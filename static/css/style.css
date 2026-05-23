@@ -1,0 +1,53 @@
+/* ----- CSS Variables ----- */
+
+:root {
+    --heading-font: "Montserrat", sans-serif;
+    --body-font: "Roboto", sans-serif;
+
+    --primary-color: #69776e;
+    --secondary-color: #c9c1a6;
+    --highlight-color: #ffd199;
+
+    --light-color: #fdf4e9;
+    --dark-color: #533528;
+}
+
+/* ----- General CSS ----- */
+
+
+body {
+    font-size: 1rem;
+}
+
+
+/* Navbar */
+
+nav {
+    background-color: var(--primary-color);
+    color: var(--alt-color);
+    font-size: 1rem;
+}
+
+.logo {
+    width: 3rem;
+    height: auto;
+}
+
+/* ----- Footer ----- */
+
+footer {
+    background-color: var(--dark-color);
+    color: var(--highlight-color);
+}
+
+footer a {
+    text-decoration: none;
+    color: var(--highlight-color);
+}
+
+
+/* ----- Media Queries ----- */
+
+/* Medium screen sizes - 768px up*/
+
+@media screen and (min-width: 768px) {}
