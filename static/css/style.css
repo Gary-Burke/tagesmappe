@@ -8,8 +8,8 @@
     --secondary-color: #c9c1a6;
     --highlight-color: #ffd199;
 
-    --light-color: #fdf4e9;
-    --dark-color: #533528;
+    --light-color: #eff1ef;
+    --dark-color: #0d0e0d;
 }
 
 /* ----- General CSS ----- */
@@ -17,6 +17,14 @@
 
 body {
     font-size: 1rem;
+    font-family: var(--body-font);
+    color: var(--dark-color);
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--heading-font);
 }
 
 
