@@ -44,15 +44,20 @@ h3 {
 
 /* ----- Navbar ----- */
 
+/* Hide desktop navbar layout by default */
+.nav-desktop {
+    display: none;
+}
+
 nav {
     background-color: var(--primary-color);
-    color: var(--alt-color);
+    color: var(--light-color);
     font-size: 1rem;
 }
 
 .logo {
-    width: 3rem;
-    height: auto;
+    height: 4rem;
+    width: auto;
 }
 
 /* ----- Footer ----- */
@@ -71,5 +76,18 @@ footer a {
 /* ----- Media Queries ----- */
 
 /* Medium screen sizes - 768px up*/
-
 @media screen and (min-width: 768px) {}
+
+/* Large screen sizes - 992px up*/
+@media screen and (min-width: 992px) {
+
+    /* Switch to desktop nav layout on larger screens */
+    .nav-desktop {
+        display: block;
+    }
+
+    /* Hide mobile layout */
+    .nav-mobile {
+        display: none;
+    }
+}
