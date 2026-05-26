@@ -55,6 +55,15 @@ nav {
     font-size: 1rem;
 }
 
+nav i {
+    font-size: 1.5rem;
+}
+
+nav a {
+    text-decoration: none;
+    color: var(--light-color);
+}
+
 .logo {
     height: 4rem;
     width: auto;
@@ -63,13 +72,13 @@ nav {
 /* ----- Footer ----- */
 
 footer {
-    background-color: var(--dark-color);
-    color: var(--highlight-color);
+    background-color: var(--secondary-color);
+    color: var(--dark-color);
 }
 
 footer a {
     text-decoration: none;
-    color: var(--highlight-color);
+    color: var(--dark-color);
 }
 
 
