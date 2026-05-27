@@ -55,7 +55,11 @@
                 <li class="list-inline-item text-center ms-3 dropdown order-lg-last">
                     <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
                         <i class="fa-solid fa-user"></i>
+                        {% if user.is_authenticated %}
+                        <p class="m-0 ms-2 position-relative" style="top: 2px;">{{ user }}</p>
+                        {% else %}
                         <p class="m-0 ms-2 position-relative" style="top: 2px;">Konto</p>
+                        {% endif %}
                     </a>
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu">
