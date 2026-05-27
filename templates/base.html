@@ -11,7 +11,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content=""> 
+    <meta name="description" content="">
     <meta name="keywords" content="">
     <meta name="author" content="">
     <title></title>
@@ -38,8 +38,46 @@
 
     <!-- Navbar section -->
     <header class="mb-0">
-        {% include "includes/navbar/mobile.html" %}
-        {% include "includes/navbar/desktop.html" %}
+        <nav class="navbar navbar-expand-lg" data-bs-theme="dark">
+            <div class="container">
+                <!-- Logo -->
+                <a class="navbar-brand" href="#">LOGO</a>
+
+                <!-- Burger Icon -->
+                <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Account Icon -->
+                <li class="list-inline-item text-center ms-3 dropdown order-lg-last">
+                    <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
+                        <i class="fa-solid fa-user"></i>
+                        <p class="m-0 ms-1">Konto</p>
+                    </a>
+                    <!-- Dropdown Menu -->
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#">Einloggen</a></li>
+                        <li><a class="dropdown-item" href="#">Registrieren</a></li>
+                    </ul>
+                </li>
+
+                <!-- Burger Icon Dropdown Menu -->
+                <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                    <div class="navbar-nav ms-auto">
+                        <a class="nav-link active" aria-current="page" href="#">Anwesenheitsliste</a>
+                        <a class="nav-link" href="#">Rechnungen</a>
+                        <a class="nav-link" href="#">Betreuungsnachweis</a>
+                        <a class="nav-link" href="#">Kinder</a>
+                        <a class="nav-link" href="#">Unternehmen</a>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </nav>
     </header>
 
 
@@ -57,14 +95,15 @@
     <!-- Footer Section -->
     <footer class="mt-auto pb-2 text-center">
         <ul class="list-unstyled list-inline mb-0 mt-3">
-                    <li class="list-inline-item border-black border-end pe-1 mx-0 pe-md-3"><a href="#">Datenschutzerklärung</a></li>
-                    <li class="list-inline-item border-black border-end pe-1 mx-0 px-md-3"><a href="#">AGB</a></li>
-                    <li class="list-inline-item px-0 mx-0 ps-md-3"><a href="#">Impressum</a></li>
-                </ul>
-                <hr>
-            <!-- Copyright -->
-            <p class="text-center my-2">&copy; 2026 Tagesmappe | WebTech
-            </p>
+            <li class="list-inline-item border-black border-end pe-1 mx-0 pe-md-3"><a href="#">Datenschutzerklärung</a>
+            </li>
+            <li class="list-inline-item border-black border-end pe-1 mx-0 px-md-3"><a href="#">AGB</a></li>
+            <li class="list-inline-item px-0 mx-0 ps-md-3"><a href="#">Impressum</a></li>
+        </ul>
+        <hr>
+        <!-- Copyright -->
+        <p class="text-center my-2">&copy; 2026 Tagesmappe | WebTech
+        </p>
     </footer>
 
     <!-- Bootstrap JS -->

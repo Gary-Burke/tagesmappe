@@ -4,8 +4,8 @@
     --heading-font: "Montserrat", sans-serif;
     --body-font: "Roboto", sans-serif;
 
-    --primary-color: #69776e;
-    --secondary-color: #c9c1a6;
+    --primary-color: #5c6d62;
+    --secondary-color: #dbd6c4;
     --highlight-color: #ffd199;
 
     --light-color: #eff1ef;
@@ -44,11 +44,6 @@ h3 {
 
 /* ----- Navbar ----- */
 
-/* Hide desktop navbar layout by default */
-.nav-desktop {
-    display: none;
-}
-
 nav {
     background-color: var(--primary-color);
     color: var(--light-color);
@@ -85,18 +80,7 @@ footer a {
 /* ----- Media Queries ----- */
 
 /* Medium screen sizes - 768px up*/
-@media screen and (min-width: 768px) {
-
-    /* Switch to desktop nav layout on larger screens */
-    .nav-desktop {
-        display: block;
-    }
-
-    /* Hide mobile layout */
-    .nav-mobile {
-        display: none;
-    }
-}
+@media screen and (min-width: 768px) {}
 
 /* Large screen sizes - 992px up*/
 @media screen and (min-width: 992px) {}
