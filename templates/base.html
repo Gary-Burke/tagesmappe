@@ -3,10 +3,11 @@
 {% url 'index' as home_url %}
 
 {% url 'account_signup' as signup_url %}
+{% url 'account_login' as login_url %}
 {% url 'account_logout' as logout_url %}
 
 <!DOCTYPE html>
-<html lang="en-US">
+<html lang="de">
 
 <head>
     <meta charset="UTF-8">
@@ -41,7 +42,7 @@
         <nav class="navbar navbar-expand-lg" data-bs-theme="dark">
             <div class="container">
                 <!-- Logo -->
-                <a class="navbar-brand" href="#">LOGO</a>
+                <a class="navbar-brand" href="{% url 'index' %}">LOGO</a>
 
                 <!-- Burger Icon -->
                 <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse"
@@ -54,12 +55,16 @@
                 <li class="list-inline-item text-center ms-3 dropdown order-lg-last">
                     <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
                         <i class="fa-solid fa-user"></i>
-                        <p class="m-0 ms-1">Konto</p>
+                        <p class="m-0 ms-2 position-relative" style="top: 2px;">Konto</p>
                     </a>
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="#">Einloggen</a></li>
-                        <li><a class="dropdown-item" href="#">Registrieren</a></li>
+                        {% if user.is_authenticated  %}
+                        <li><a class="dropdown-item" href="{% url 'account_logout' %}">Abmelden</a></li>
+                        {% else %}
+                        <li><a class="dropdown-item" href="{% url 'account_login' %}">Anmelden</a></li>
+                        <li><a class="dropdown-item" href="{% url 'account_signup' %}">Registrieren</a></li>
+                        {% endif %}
                     </ul>
                 </li>
 

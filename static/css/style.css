@@ -26,6 +26,35 @@ h3 {
     font-family: var(--heading-font);
 }
 
+.button {
+    padding: 0.2rem 1rem;
+    text-decoration: none;
+}
+
+.button-primary {
+    background-color: var(--primary-color);
+    border: 0.15rem solid var(--primary-color);
+    border-radius: 1rem;
+    color: var(--light-color);
+}
+
+.button-primary:hover {
+    background-color: transparent;
+    color: var(--primary-color);
+}
+
+.button-cancel {
+    background-color: rgb(120, 120, 120);
+    border: 0.15rem solid rgb(120, 120, 120);
+    border-radius: 1rem;
+    color: var(--light-color);
+}
+
+.button-cancel:hover {
+    background-color: transparent;
+    color: var(--primary-color);
+}
+
 /* ----- Scroll Button ----- */
 
 #scroll-top {
@@ -59,6 +88,10 @@ nav a {
     color: var(--light-color);
 }
 
+.navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.7);
+}
+
 .logo {
     height: 4rem;
     width: auto;
@@ -69,6 +102,7 @@ nav a {
 footer {
     background-color: var(--secondary-color);
     color: var(--dark-color);
+    font-size: 14px;
 }
 
 footer a {
