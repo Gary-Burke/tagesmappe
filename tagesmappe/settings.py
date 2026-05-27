@@ -58,8 +58,10 @@ INSTALLED_APPS = [
     'allauth.socialaccount',
     'crispy_forms',
     'crispy_bootstrap5',
-    'pages',
     'attendance',
+    'billing',
+    'pages',
+    'profiles',
 ]
 
 SITE_ID = 1
