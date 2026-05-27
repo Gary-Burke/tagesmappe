@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'allauth.account',
     'allauth.socialaccount',
     'pages',
+    'attendance',
 ]
 
 SITE_ID = 1
