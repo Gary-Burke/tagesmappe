@@ -11,13 +11,14 @@
     <div class="row justify-content-center mt-4">
     
         <div class="col-10 col-sm-6 col-lg-5 col-xl-4 col-xxl-3 mb-4 mb-md-0">
-            <div class="card">
+            <div class="card" id="trial">
                 <div class="card-body">
                     <h3 class="card-title">Free Trial</h5>
                     <p class="card-text">Test free of charge for 32 days.</p>
                     <p class="price">0 €</p>
                     <button class="button button-primary col-12 mb-2 mt-3 mt-md-4">Try now</button>
-                    <p class="text-center">No card details needed.</p>
+                    <p class="error-msg"></p>
+                    <p class="text-center">No card details needed.</p>                    
                     <hr>
 
                 </div>
@@ -25,13 +26,14 @@
         </div>
 
         <div class="col-10 col-sm-6 col-lg-5 col-xl-4 col-xxl-3">
-            <div class="card">
+            <div class="card" id="individual">
                 <div class="card-body">
                     <h3 class="card-title">Individual</h5>
                     <p class="card-text">Perfect for individual childminder.</p>
                     <p class="price">9.99 € <span class="fs-6 fw-normal">/ Monat</span></p>
                     <button class="button button-primary col-12 mb-2 mt-3 mt-md-4">Subscribe now</button>
-                    <p class="text-center">Billed monthly.</p>
+                    <p class="error-msg"></p>
+                    <p class="text-center">Billed monthly.</p>                                        
                     <hr>              
                     <ul>
                         <li>1 User</li>
@@ -46,5 +48,12 @@
 
     </div>
 </section>
+
+{% endblock %}
+
+{% block extras %}
+
+<!-- Custom JS -->
+<script src="{% static 'profiles/js/profile.js' %}" defer></script>
 
 {% endblock %}
