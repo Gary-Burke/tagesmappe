@@ -1,0 +1,34 @@
+.card-title {
+    font-weight: bold;
+}
+
+.price {
+    font-weight: bold;
+    font-size: 1.6rem;
+}
+
+.card-body button {
+    font-size: 1.4rem;
+    border-radius: 1.375rem;
+}
+
+.card {
+    background-color: var(--secondary-color);
+    border-radius: 1rem;
+}
+
+/* ----- Media Queries ----- */
+
+/* Medium screen sizes - 576px up*/
+@media screen and (min-width: 576px) {
+    .card {
+    min-height: 460.98px;
+}
+}
+
+/* Large screen sizes - 992px up*/
+@media screen and (min-width: 992px) {
+    .card {
+    min-height: 463.28px;
+}
+}

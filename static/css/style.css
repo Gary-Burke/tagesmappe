@@ -4,8 +4,8 @@
     --heading-font: "Montserrat", sans-serif;
     --body-font: "Roboto", sans-serif;
 
-    --primary-color: #5c6d62;
-    --secondary-color: #dbd6c4;
+    --primary-color: #0e3152;
+    --secondary-color: #EDF6FF;
     --highlight-color: #ffd199;
 
     --light-color: #eff1ef;
@@ -21,8 +21,7 @@ body {
 }
 
 h1,
-h2,
-h3 {
+h2 {
     font-family: var(--heading-font);
 }
 
