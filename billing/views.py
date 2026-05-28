@@ -9,6 +9,6 @@ def subscription_plan(request):
     print(request.GET)
 
     if not request.user.is_authenticated:
-        return redirect("account_login")
+        return redirect("account_signup")
 
     return render(request, template)
