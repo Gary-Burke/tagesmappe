@@ -1,7 +1,24 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block content %}
-<section class="container">
-    <h1>Checkout</h1>
-</section>
+
+    <div id="checkout">
+        <!-- Checkout will insert the payment form here -->         
+    </div>
+
+{% endblock %}
+
+{% block extras %}
+
+<!-- Stripe -->
+<script src="https://js.stripe.com/dahlia/stripe.js"></script>
+
+<script>
+    const stripe = Stripe("{{ STRIPE_PUBLIC_KEY }}");
+</script>
+
+<!-- Custom JS -->
+<script src="{% static 'billing/js/checkout.js' %}" defer></script>
+
 {% endblock %}

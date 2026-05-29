@@ -82,6 +82,7 @@
                         <a class="nav-link" href="#">Betreuungsnachweis</a>
                         <a class="nav-link" href="#">Kinder</a>
                         <a class="nav-link" href="#">Unternehmen</a>
+                        <a class="nav-link {% if request.path == pricing_url %}active" aria-current="page{% endif %}" href="{% url 'pricing' %}">Preise</a>
                         {% else %}
                         <a class="nav-link {% if request.path == pricing_url %}active" aria-current="page{% endif %}" href="{% url 'pricing' %}">Preise</a>
                         {% endif %}

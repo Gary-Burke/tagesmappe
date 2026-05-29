@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container">
+    <h1>complete!</h1>
+</section>
+{% endblock %}
+
+{% block extras %}
+
+<!-- Stripe -->
+<script src="https://js.stripe.com/dahlia/stripe.js"></script>
+
+{{ stripe_public_key|json_script:"stripe-public-key" }}
+
+<!-- Custom JS -->
+<script src="{% static 'billing/js/complete.js' %}" defer></script>
+
+{% endblock %}

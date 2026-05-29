@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const subscriptionPlan = e.currentTarget.closest(".card").id;
             const params = new URLSearchParams({
                 subscription_plan: subscriptionPlan,
-            });
+            });            
             window.location.href = `/billing?${params.toString()}`;
         });
     });
