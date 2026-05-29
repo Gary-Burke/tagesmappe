@@ -2,7 +2,12 @@ from django.db import models
 
 
 class SubscriptionPlan(models.Model):
-    plan_key = models.CharField(max_length=30)
+    class PlanKey(models.TextChoices):
+        INDIVIDUAL = 'individual', 'Individual'
+        KITA = 'kita', 'Kita'
+
+    plan_key = models.CharField(
+        max_length=30, choices=PlanKey.choices, unique=True)
     display_name = models.CharField(max_length=255)
     price_eur = models.DecimalField(max_digits=5, decimal_places=2)
     max_seats = models.IntegerField()
