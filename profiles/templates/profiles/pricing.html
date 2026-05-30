@@ -8,9 +8,9 @@
 {% block content %}
 
 <section class="container">
-    <div class="row justify-content-center mt-4">
+    <div class="row justify-content-center">
     
-        <div class="col-10 col-sm-6 col-lg-5 col-xl-4 col-xxl-3 mb-4 mb-md-0">
+        <div class="col-10 col-sm-6 col-lg-5 col-xl-4 col-xxl-3 mb-4 mb-md-0 mt-4">
             <div class="card" id="trial">
                 <div class="card-body">
                     <h3 class="card-title">Free Trial</h5>
@@ -25,19 +25,20 @@
             </div>
         </div>
 
-        <div class="col-10 col-sm-6 col-lg-5 col-xl-4 col-xxl-3">
-            <div class="card" id="individual">
+        {% for plan in pricing_list %}
+        <div class="col-10 col-sm-6 col-lg-5 col-xl-4 col-xxl-3 mt-4">
+            <div class="card" id="{{ plan.plan_key }}">
                 <div class="card-body">
-                    <h3 class="card-title">Individual</h5>
-                    <p class="card-text">Perfect for individual childminder.</p>
-                    <p class="price">9.99 € <span class="fs-6 fw-normal">/ Monat</span></p>
+                    <h3 class="card-title">{{ plan.display_name }}</h5>
+                    <p class="card-text">{{ plan.description }}</p>
+                    <p class="price">{{ plan.price_eur }} € <span class="fs-6 fw-normal">/ Monat</span></p>
                     <button class="button button-primary col-12 mb-2 mt-3 mt-md-4">Subscribe now</button>
                     <p class="error-msg"></p>
                     <p class="text-center">Billed monthly.</p>                                        
                     <hr>              
                     <ul>
-                        <li>1 User</li>
-                        <li>Up to 5 children</li>
+                        <li>Users: {{ plan.max_seats }}</li>
+                        <li>Children profiles: {{ plan.max_children }}</li>
                         <li>Daily attendance record</li>
                         <li>Proof of care</li>
                         <li>Generate invoices</li>
@@ -45,9 +46,11 @@
                 </div>
             </div>
         </div>
+        {% endfor %}
 
     </div>
 </section>
+
 
 {% endblock %}
 

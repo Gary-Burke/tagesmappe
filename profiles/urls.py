@@ -2,5 +2,5 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path("preise/", views.pricing, name="pricing"),
+    path("preise/", views.PricingListView.as_view(), name="pricing"),
 ]
