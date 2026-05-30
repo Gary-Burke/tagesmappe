@@ -16,28 +16,25 @@ def billing(request):
         return redirect("account_signup")
 
     subscription_plan = request.GET.get("subscription_plan")
-    print(subscription_plan)
+
     ALLOWED_PLANS = ("trial", "individual")
 
     if subscription_plan not in ALLOWED_PLANS:
         subscription_plan = "trial"
+    print("subscription_plan:", subscription_plan)
+
+    price_id = settings.STRIPE_INDIVIDUAL_PRICE_ID
+    print("price_id:", price_id)
 
     if request.method == "POST":
-        session = client.v1.checkout.sessions.create(
-            params={
-                'line_items': [{
-                    'price_data': {
-                        'currency': 'usd',
-                        'product_data': {
-                            'name': 'T-shirt',
-                        },
-                        'unit_amount': 2000,
-                    },
-                    'quantity': 1,
-                }],
-                'mode': 'payment',
-                'ui_mode': 'embedded_page',
-                'return_url':  request.build_absolute_uri("/billing/complete")+"?session_id={CHECKOUT_SESSION_ID}",  # noqa
+        session = client.v1.checkout.sessions.create(params={
+            'line_items': [{
+                'price': price_id,
+                'quantity': 1
+            }],
+            'mode': 'subscription',
+            'ui_mode': 'embedded_page',
+            'return_url':  request.build_absolute_uri("/billing/complete")+"?session_id={CHECKOUT_SESSION_ID}",  # noqa
             },
         )
 
