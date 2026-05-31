@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+
+{% block content %}
+
+<section class="container">
+    <form method="post" class="col-10 col-md-8 col-lg-6 col-xl-5 mt-4 mx-auto">
+        {{ user_profile_form|crispy }}
+        {% csrf_token %}
+        <p>Show legal docs links with checkboxes</p>
+        <button type="submit" class="button button-primary">Update</button>
+    </form>
+
+</section>
+{% endblock %}
+
+{% block extras %}
+{% endblock %}

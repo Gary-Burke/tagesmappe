@@ -1,8 +1,16 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block content %}
-<section class="container">
-    <h1>complete!</h1>
+<section class="container">    
+        <div class="row">
+            <div class="col-md-8 mt-4 offset-md-1">
+                <h2>Ihre Abo wurde erfolgreich abgeschlossen.</h2>
+                <h3>Eine Bestätigunsemail wurde an <span id="customer-email"></span> geschickt.</h3>
+                <h4>Vielen Dank für Ihre Unterstützung!</h4>
+
+            </div>        
+    </div>
 </section>
 {% endblock %}
 
