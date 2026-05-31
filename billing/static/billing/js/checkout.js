@@ -4,16 +4,38 @@ initialize();
 
 // Fetch Checkout Session and retrieve the client secret
 async function initialize() {
-    const priceId = document.getElementById('checkout').dataset.priceId; // HTML data-* attributes are converted from kebab-case to camelCase: data-price-id -> priceId
+    const priceId = document.getElementById('checkout').dataset.priceId;
 
     const fetchClientSecret = async () => {
-        const response = await fetch("/billing/", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ price_id: priceId }),
-        });
-        const { clientSecret } = await response.json();
-        return clientSecret;
+        try {
+            const response = await fetch("/billing/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    price_id: priceId
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            if (!data.clientSecret) {
+                throw new Error("No client secret returned.");
+            }
+
+            return data.clientSecret;
+
+        } catch (error) {
+            console.error("Checkout initialisation failed:", error);
+            document.getElementById('checkout').innerHTML =
+                `<p class="text-danger">Something went wrong. Please try again or contact support.</p>`;
+            throw error; // re-throw so Stripe knows fetchClientSecret failed
+        }
     };
 
     // Initialize Checkout

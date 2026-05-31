@@ -20,8 +20,18 @@ def billing(request):
     if request.method == "POST":
         data = json.loads(request.body)
         price_id = data.get("price_id")
+
         if not price_id:
             return JsonResponse({"error": "Missing price_id"}, status=400)
+
+        # Validate the price_id is actually one of ours
+        valid_price_ids = set(
+            SubscriptionPlan.objects.filter(is_active=True)
+            .values_list("stripe_price_id", flat=True)
+        )
+
+        if price_id not in valid_price_ids:
+            return JsonResponse({"error": "Invalid plan"}, status=400)
 
         session = client.v1.checkout.sessions.create(params={
             'line_items': [{
@@ -37,9 +47,10 @@ def billing(request):
         return JsonResponse({"clientSecret": session.client_secret})
 
     subscription_plan = request.GET.get("subscription_plan")
-    ALLOWED_PLANS = {"trial", "individual", "kita"}
+    ALLOWED_PLANS = {"individual", "kita"}
+
     if subscription_plan not in ALLOWED_PLANS:
-        subscription_plan = "trial"
+        return redirect("pricing")  # TODO: Redirect to T&C page
 
     try:
         plan = get_object_or_404(SubscriptionPlan, plan_key=subscription_plan)
@@ -56,7 +67,7 @@ def billing(request):
 
 def session_status(request):
     session = client.v1.checkout.sessions.retrieve(
-        request.args.get('session_id'))
+        request.GET.get('session_id'))
 
     return JsonResponse({
         "status": session.status,
