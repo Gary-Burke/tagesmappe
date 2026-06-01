@@ -82,19 +82,42 @@
                         <a class="nav-link" href="#">Betreuungsnachweis</a>
                         <a class="nav-link" href="#">Kinder</a>
                         <a class="nav-link" href="#">Unternehmen</a>
-                        <a class="nav-link {% if request.path == pricing_url %}active" aria-current="page{% endif %}" href="{% url 'pricing' %}">Preise</a>
+                        <a class="nav-link {% if request.path == pricing_url %}active" aria-current="page{% endif %}"
+                            href="{% url 'pricing' %}">Preise</a>
                         {% else %}
-                        <a class="nav-link {% if request.path == pricing_url %}active" aria-current="page{% endif %}" href="{% url 'pricing' %}">Preise</a>
+                        <a class="nav-link {% if request.path == pricing_url %}active" aria-current="page{% endif %}"
+                            href="{% url 'pricing' %}">Preise</a>
                         {% endif %}
                     </div>
                 </div>
-
-
 
             </div>
         </nav>
     </header>
 
+    <!-- Alert Messages -->
+    <div class="col-12 col-md-8 col-xl-6 text-center" id="messages">
+        {% for message in messages %}
+        <div class="alert {{ message.tags }} alert-dismissible fade show ps-2 pe-5" id="msg" role="alert">
+            {% with message.level as level %}
+            <!-- Error -->
+            {% if level == 40 %}
+            <i class="fa-solid fa-circle-xmark me-2 fs-5"></i> {{ message | safe }}
+            <!-- Warning -->
+            {% elif level == 30 %}
+            <i class="fa-solid fa-circle-exclamation me-2 fs-5"></i> {{ message | safe }}
+            <!-- Success -->
+            {% elif level == 25 %}
+            <i class="fa-solid fa-circle-check me-2 fs-5"></i> {{ message | safe }}
+            {% else %}
+            <!-- Info -->
+            <i class="fa-solid fa-circle-info me-2 fs-5"></i> {{ message | safe }}
+            {% endif %}
+            {% endwith %}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
 
     <!-- Main section -->
     <main class="mb-4">
