@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'billing',
     'pages',
     'profiles',
+    'legal',
 ]
 
 SITE_ID = 1
