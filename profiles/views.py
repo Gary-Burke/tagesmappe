@@ -1,4 +1,4 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.views.generic.list import ListView
 
@@ -23,7 +23,11 @@ class PricingListView(ListView):
 
 def onboarding(request):
 
-    user_profile_form = UserProfileForm()
+    try:
+        profile = get_object_or_404(UserProfile, user=request.user)
+        user_profile_form = UserProfileForm(instance=profile)
+    except UserProfile.DoesNotExist:
+        user_profile_form = UserProfileForm()
 
     if request.method == "POST":
         profile = get_object_or_404(UserProfile, user=request.user)
@@ -34,9 +38,12 @@ def onboarding(request):
             profile.last_name = profile.last_name.strip()
             user_profile_form.save()
             messages.success(request, "Profile updated successfully.")
+            return redirect("index")
         else:
             messages.error(
-                request, "Unable to update profile now. Please try again later")
+                request,
+                "Unable to update profile now. Please try again later."
+            )
 
     template = "profiles/onboarding.html"
     context = {
