@@ -69,7 +69,7 @@ def onboarding(request):
                     user_agent=user_agent,
                 )
 
-            return redirect("index")  # TODO: abo plan
+        return redirect("pricing")
 
     else:
         user_profile_form = UserProfileForm()

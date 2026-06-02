@@ -6,7 +6,7 @@
 
 <section class="container">
     <div class="row">
-        <div class="col-md-8 col-lg-6 col-xl-5 mt-4 offset-md-2">
+        <div class="col-md-8 col-lg-6 col-xl-5 mt-5 offset-md-2">
             <form method="post">
                 {{ user_profile_form|crispy }}
                 {% csrf_token %}
@@ -18,8 +18,8 @@
                             {% if consent_form.agb.value %}checked{% endif %}>
                         <label class="form-check-label" for="id_agb">
                             Ich habe die <a href="{{ documents.agb.s3_path }}" target="_blank">
-                                AGB {{ documents.agb.version }}
-                            </a> der Tagesmappe gelesen und akzeptiere sie.
+                                AGB
+                            </a> der Tagesmappe gelesen und akzeptiere sie.*
                         </label>
                     </div>
                     {% if consent_form.agb.errors %}
@@ -34,8 +34,8 @@
                             {% if consent_form.datenschutz.value %}checked{% endif %}>
                         <label class="form-check-label" for="id_datenschutz">
                             Ich habe die <a href="{{ documents.datenschutz.s3_path }}" target="_blank">
-                                Datenschutzerklärung {{ documents.datenschutz.version }}
-                            </a> gelesen und akzeptiere sie.
+                                Datenschutzerklärung
+                            </a> gelesen und akzeptiere sie.*
                         </label>
                     </div>
                     {% if consent_form.datenschutz.errors %}
@@ -50,16 +50,17 @@
                             {% if consent_form.av_vertrag.value %}checked{% endif %}>
                         <label class="form-check-label" for="id_av_vertrag">
                             Ich habe den <a href="{{ documents.av_vertrag.s3_path }}" target="_blank">
-                                AV-Vertrag {{ documents.av_vertrag.version }}
-                            </a> gelesen und akzeptiere ihn.
+                                AV-Vertrag
+                            </a> gelesen und akzeptiere ihn.*
                         </label>
                     </div>
                     {% if consent_form.av_vertrag.errors %}
                     <div class="text-danger small">{{ consent_form.av_vertrag.errors }}</div>
                     {% endif %}
                 </div>
+                <p class="ms-4">* Pflichtfeld</p>
 
-                <button type="submit" class="button button-primary">Akzeptieren</button>
+                <button type="submit" class="button button-primary mt-2">Akzeptieren</button>
             </form>
         </div>
     </div>
