@@ -1,10 +1,12 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib import messages
 from django.views.generic.list import ListView
 from django.contrib.auth.decorators import login_required
+from django.conf import settings
+from django.utils import timezone
+from django.db import transaction
 
 from billing.models import SubscriptionPlan
-from .models import UserProfile
+from .models import UserProfile, Account
 from .forms import UserProfileForm
 
 from legal.models import LegalDocument, ConsentRecord
@@ -27,7 +29,6 @@ class PricingListView(ListView):
 
 @login_required
 def onboarding(request):
-
     # Fetch current version of each legal document
     documents = {
         'agb': LegalDocument.get_current('agb'),
@@ -37,7 +38,6 @@ def onboarding(request):
 
     # Guard: if any document is missing, you have a data problem
     if not all(documents.values()):
-        # Log this — it means your DB has no legal documents seeded
         raise Exception(
             "One or more legal documents are missing from the database.")
 
@@ -46,30 +46,53 @@ def onboarding(request):
         user_profile_form = UserProfileForm(request.POST, instance=profile)
         consent_form = ConsentForm(request.POST)
 
+        # Check both forms are valid (no empty fields etc.)
         if user_profile_form.is_valid() and consent_form.is_valid():
-            profile = user_profile_form.save(commit=False)
-            profile.first_name = profile.first_name.strip()
-            profile.last_name = profile.last_name.strip()
-            user_profile_form.save()
 
-            # Get IP address — checks for proxy-forwarded IP first
-            ip_address = (
-                request.META.get('HTTP_X_FORWARDED_FOR',
-                                 '').split(',')[0].strip()
-                or request.META.get('REMOTE_ADDR')
-            )
-            user_agent = request.META.get('HTTP_USER_AGENT', '')
+            with transaction.atomic():
+                """
+                Best practice when writing to multiple tables in one operation.
+                If the database fails halfway through, transaction.atomic()
+                rolls everything back to the state before the block started,
+                leaving no orphaned or partial records.
+                """
 
-            # Create one ConsentRecord per document
-            for key, document in documents.items():
-                ConsentRecord.objects.create(
-                    user_profile=profile,
-                    legal_document=document,
-                    ip_address=ip_address,
-                    user_agent=user_agent,
+                # Update UserProfile
+                profile = user_profile_form.save(commit=False)
+                profile.first_name = profile.first_name.strip()
+                profile.last_name = profile.last_name.strip()
+
+                ip_address = (
+                    request.META.get('HTTP_X_FORWARDED_FOR',
+                                     '').split(',')[0].strip()
+                    or request.META.get('REMOTE_ADDR')
+                )
+                user_agent = request.META.get('HTTP_USER_AGENT', '')
+
+                # Create ConsentRecord for this UserProfile for each document
+                for document in documents.values():
+                    ConsentRecord.objects.create(
+                        user_profile=profile,
+                        legal_document=document,
+                        ip_address=ip_address,
+                        user_agent=user_agent,
+                    )
+
+                # Create the Account for this UserProfile
+                account = Account.objects.create(
+                    subscription_plan=None,
+                    account_status=Account.Status.TRIAL,
+                    trial_start_date=timezone.now(),
+                    trial_end_date=timezone.now() + timezone.timedelta(
+                        days=settings.TRIAL_DAYS),
                 )
 
-        return redirect("pricing")
+                # Link this UserProfile to Account created
+                profile.account = account
+                profile.save()
+
+            # Redirect outside the transaction — only reached if no exception
+            return redirect("pricing")
 
     else:
         user_profile_form = UserProfileForm()
@@ -81,5 +104,4 @@ def onboarding(request):
         "consent_form": consent_form,
         "documents": documents,
     }
-
     return render(request, template, context)
