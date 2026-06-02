@@ -21,6 +21,7 @@ urlpatterns = [
     path("", include("pages.urls"), name="pages_urls"),
     path("accounts/", include("allauth.urls")),
     path("admin/", admin.site.urls),
-    path("billing/", include("billing.urls"), name="billing_urls"),    
+    path("billing/", include("billing.urls"), name="billing_urls"),
+    path("business/", include("business.urls"), name="business_urls"),
     path("profiles/", include("profiles.urls"), name="profiles_urls"),
 ]
