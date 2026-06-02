@@ -43,11 +43,10 @@ def onboarding(request):
 
     if request.method == "POST":
         profile = get_object_or_404(UserProfile, user=request.user)
-        user_profile_form = UserProfileForm(request.POST, instance=profile)
         consent_form = ConsentForm(request.POST)
 
-        # Check both forms are valid (no empty fields etc.)
-        if user_profile_form.is_valid() and consent_form.is_valid():
+        # Check form is valid (no empty fields etc.)
+        if consent_form.is_valid():
 
             with transaction.atomic():
                 """
@@ -57,10 +56,8 @@ def onboarding(request):
                 leaving no orphaned or partial records.
                 """
 
-                # Update UserProfile
-                profile = user_profile_form.save(commit=False)
-                profile.first_name = profile.first_name.strip()
-                profile.last_name = profile.last_name.strip()
+                # Open current UserProfile to update below
+                profile = profile.save(commit=False)
 
                 ip_address = (
                     request.META.get('HTTP_X_FORWARDED_FOR',

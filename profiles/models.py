@@ -36,8 +36,8 @@ class UserProfile(models.Model):
         User, on_delete=models.CASCADE)
     account = models.ForeignKey(
         Account, null=True, blank=True, on_delete=models.SET_NULL)
-    first_name = models.CharField(max_length=255, blank=True)
-    last_name = models.CharField(max_length=255, blank=True)
+    first_name = models.CharField(max_length=255, blank=True)  # TODO: Delete after test  # noqa
+    last_name = models.CharField(max_length=255, blank=True) # TODO: Delete after test  # noqa
     role = models.CharField(
         max_length=30, choices=Role.choices, default=Role.OWNER)
     is_active = models.BooleanField(default=True)
