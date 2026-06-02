@@ -5,12 +5,15 @@ from django.conf import settings
 from django.utils import timezone
 from django.db import transaction
 
-from billing.models import SubscriptionPlan
 from .models import UserProfile, Account
-from .forms import UserProfileForm
+
+from billing.models import SubscriptionPlan
 
 from legal.models import LegalDocument, ConsentRecord
 from legal.forms import ConsentForm
+
+from business.forms import BusinessDetailsForm
+
 
 # Create your views here.
 
@@ -44,9 +47,10 @@ def onboarding(request):
     if request.method == "POST":
         profile = get_object_or_404(UserProfile, user=request.user)
         consent_form = ConsentForm(request.POST)
+        business_details_form = BusinessDetailsForm(request.POST)
 
-        # Check form is valid (no empty fields etc.)
-        if consent_form.is_valid():
+        # Check if both form are valid (no empty fields etc.)
+        if consent_form.is_valid() and business_details_form.is_valid():
 
             with transaction.atomic():
                 """
@@ -55,9 +59,6 @@ def onboarding(request):
                 rolls everything back to the state before the block started,
                 leaving no orphaned or partial records.
                 """
-
-                # Open current UserProfile to update below
-                profile = profile.save(commit=False)
 
                 ip_address = (
                     request.META.get('HTTP_X_FORWARDED_FOR',
@@ -88,17 +89,27 @@ def onboarding(request):
                 profile.account = account
                 profile.save()
 
+                # Create business details and link to Account
+                business = business_details_form.save(commit=False)
+                business.account = account
+                business.name = business.name.strip()
+                business.street_address = business.street_address.strip()
+                business.house_number = business.house_number.strip()
+                business.postal_code = business.postal_code.strip()
+                business.city = business.city.strip()
+                business.save()
+
             # Redirect outside the transaction — only reached if no exception
             return redirect("pricing")
 
     else:
-        user_profile_form = UserProfileForm()
         consent_form = ConsentForm()
+        business_details_form = BusinessDetailsForm()
 
     template = "profiles/onboarding.html"
     context = {
-        "user_profile_form": user_profile_form,
         "consent_form": consent_form,
+        "business_details_form": business_details_form,
         "documents": documents,
     }
     return render(request, template, context)
