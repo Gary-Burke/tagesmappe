@@ -22,6 +22,13 @@ class LegalDocument(models.Model):
     def __str__(self):
         return f"{self.document_type} v{self.version} | {self.effective_date}"
 
+    @classmethod
+    def get_current(cls, document_type):
+        """Returns the most recent active version of a given document type."""
+        return cls.objects.filter(
+            document_type=document_type
+        ).order_by('-effective_date').first()
+
 
 class ConsentRecord(models.Model):
     user_profile = models.ForeignKey(
