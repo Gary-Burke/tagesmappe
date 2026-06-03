@@ -1,4 +1,4 @@
-// Initialize Stripe.js inside template script
+// Define in template checkout script instead of here: const stripe = Stripe('pk_test...')
 
 initialize();
 

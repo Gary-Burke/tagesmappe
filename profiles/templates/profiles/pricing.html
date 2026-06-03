@@ -15,21 +15,25 @@
             <div class="card" id="{{ plan.plan_key }}">
                 <div class="card-body">
                     <h3 class="card-title">{{ plan.display_name }}</h5>
-                    <p class="card-text">{{ plan.description }}</p>
-                    <p class="price">{{ plan.price_eur }} € <span class="fs-6 fw-normal">/ Monat</span></p>
+                        <p class="card-text">{{ plan.description }}</p>
+                        <p class="price">{{ plan.price_eur }} € <span class="fs-6 fw-normal">/ Monat</span></p>
 
-                    <button class="button button-primary col-12 mb-2 mt-3 mt-md-4">Kostenlos Testen</button>
+                        {% if request.user.is_authenticated %}
+                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4">Jetzt abonnieren</button>
+                        {% else %}
+                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4">Kostenlos Testen</button>
+                        {% endif %}
 
-                    <p class="error-msg"></p>
-                    <p class="text-center">Abo monatlich kundbar</p>                                        
-                    <hr>              
-                    <ul>
-                        <li>{{ plan.max_seats }} Anwender</li>
-                        <li>Bis zum {{ plan.max_children }} Kinderprofile</li>
-                        <li>Anwesenheitslisten</li>
-                        <li>Betreuungsnachweise</li>
-                        <li>Rechnungen</li>
-                    </ul>      
+                        <p class="error-msg"></p>
+                        <p class="text-center">Abo monatlich kundbar</p>
+                        <hr>
+                        <ul>
+                            <li>{{ plan.max_seats }} Anwender</li>
+                            <li>Bis zum {{ plan.max_children }} Kinderprofile</li>
+                            <li>Anwesenheitslisten</li>
+                            <li>Betreuungsnachweise</li>
+                            <li>Rechnungen</li>
+                        </ul>
                 </div>
             </div>
         </div>

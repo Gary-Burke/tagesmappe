@@ -2,14 +2,23 @@
 {% load static %}
 
 {% block content %}
-<section class="container">    
-        <div class="row">
-            <div class="col-md-8 mt-4 offset-md-1">
-                <h2>Ihre Abo wurde erfolgreich abgeschlossen.</h2>
-                <h3>Eine Bestätigunsemail wurde an <span id="customer-email"></span> geschickt.</h3>
-                <h4>Vielen Dank für Ihre Unterstützung!</h4>
-
-            </div>        
+<section class="container">
+    <div class="row">
+        <div class="col-md-8 mt-4 offset-md-1">
+            {% if status == 'complete' %}
+            <h2>Vielen Dank für Ihr Abonnement!</h2>
+            <p>Eine Bestätigung wurde an {{ customer_email }} gesendet.</p>
+            <a href="{% url 'dashboard' %}" class="button button-primary mt-3">
+                Zum Dashboard
+            </a>
+            {% else %}
+            <h2>Zahlung nicht abgeschlossen</h2>
+            <p>Ihre Zahlung wurde nicht verarbeitet. Bitte versuchen Sie es erneut.</p>
+            <a href="{% url 'pricing' %}" class="button button-primary mt-3">
+                Zurück zur Preisübersicht
+            </a>
+            {% endif %}
+        </div>
     </div>
 </section>
 {% endblock %}
@@ -18,10 +27,5 @@
 
 <!-- Stripe -->
 <script src="https://js.stripe.com/dahlia/stripe.js"></script>
-
-{{ stripe_public_key|json_script:"stripe-public-key" }}
-
-<!-- Custom JS -->
-<script src="{% static 'billing/js/complete.js' %}" defer></script>
 
 {% endblock %}

@@ -85,13 +85,12 @@
 
                         <a class="nav-link {% if request.path == business_details_url %}active" aria-current="page{% endif %}"
                             href="{% url 'business_details' %}">Organisation</a>
-
-                        <a class="nav-link" href="#">Hilfe</a>
-                        {% else %}
+                        
+                        {% endif %}
                         <a class="nav-link {% if request.path == pricing_url %}active" aria-current="page{% endif %}"
                             href="{% url 'pricing' %}">Preise</a>
                         <a class="nav-link" href="#">Hilfe</a>
-                        {% endif %}
+                        
                     </div>
                 </div>
 
