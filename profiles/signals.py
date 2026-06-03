@@ -4,6 +4,7 @@ from django.dispatch import receiver
 from .models import UserProfile
 
 
+# Used to automatically create/save UserProfile instance when User is created
 @receiver(post_save, sender=User)
 def create_or_update_user_profile(sender, instance, created, **kwargs):
     if created:

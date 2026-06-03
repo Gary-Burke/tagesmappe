@@ -19,7 +19,10 @@ from business.forms import BusinessDetailsForm
 
 
 class PricingListView(ListView):
-
+    """
+    Generic ListView to display all the instances of
+    model: SubscriptionPlan
+    """
     model = SubscriptionPlan
     template_name = "profiles/pricing.html"
     context_object_name = "pricing_list"
@@ -32,6 +35,28 @@ class PricingListView(ListView):
 
 @login_required
 def onboarding(request):
+    """
+    app: profiles
+    models: UserProfile, Account
+
+    app: billing
+    models: SubscriptionPlan
+
+    app: legal
+    models: LegalDocument, ConsentRecord
+    forms: ConsentForm
+
+    app: business
+    forms: BusinessDetailsForm
+
+    Get all current legal documents from LegalDocument model.
+    Get logged in UserProfile from request.user
+    Create ConsentRecord for each LegalDocument by using ConsentForm and
+    link it to this UserProfile.
+    Create BusinessDetails by using BusinessDetailsForm form and
+    link it to this Account.
+
+    """
     # Fetch current version of each legal document
     documents = {
         'agb': LegalDocument.get_current('agb'),
