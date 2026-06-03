@@ -1,29 +1,36 @@
-from django.views.generic.edit import UpdateView
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 
 from .models import BusinessDetails
+from .forms import BusinessDetailsEditForm
 
 # Create your views here.
 
 
-class BusinessDetailUpdateView(UpdateView, LoginRequiredMixin):
-    model = BusinessDetails
-    fields = ["name", "street_address", "house_number", "postal_code",
-              "city", "state", "country", "email", "phone", "tax_number",]
-    template_name = "business/business.html"
+@login_required
+def business_details(request):
 
-    def get_form(self, form_class=None):
-        form = super().get_form(form_class)
+    account = request.user.userprofile.account
+    business, created = BusinessDetails.objects.get_or_create(account=account)
 
-        form.fields["name"].label = "Name der Tagespfleger/Organisation"
-        form.fields["street_address"].label = "Anschrift"
-        form.fields["house_number"].label = "Hausnummer"
-        form.fields["postal_code"].label = "Postleitzahl"
-        form.fields["city"].label = "Stadt"
-        form.fields["state"].label = "Bundesland"
-        form.fields["country"].label = "Land"
-        form.fields["email"].label = "Email"
-        form.fields["phone"].label = "Telefonnummer"
-        form.fields["tax_number"].label = "Steuernummer"
+    if request.method == "POST":
+        business_form = BusinessDetailsEditForm(
+            request.POST, instance=business)
+        if business_form.is_valid():
+            business_form.save()
+            messages.success(request,
+                             "Ihre Daten wurden erfolgreich aktualisiert!")
+            return redirect("index")
+        else:
+            messages.error(request, "Es ist ein Fehler aufgetreten")
 
-        return form
+    else:
+        business_form = BusinessDetailsEditForm(instance=business)
+
+    template = "business/business.html"
+    context = {
+        "business_form": business_form,
+    }
+
+    return render(request, template, context)

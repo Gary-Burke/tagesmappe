@@ -10,9 +10,9 @@
 
 <section class="container">
     <div class="row">
-        <div class="col-md-8 col-lg-6 col-xl-5 my-4 offset-md-2">
+        <div class="col-md-8 col-lg-6 col-xl-5 col-xxl-4 my-4 offset-md-2">
             <form method="post">
-                {{ form|crispy }}
+                {{ business_form|crispy }}
                 {% csrf_token %}
                 <button type="submit" class="button button-primary mt-2">Speichern</button>
             </form>

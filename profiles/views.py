@@ -102,7 +102,7 @@ def onboarding(request):
                 # send confirmation email TODO:
 
             # Redirect outside the transaction — only reached if no exception
-            return redirect("business")
+            return redirect("business_details")
 
     else:
         consent_form = ConsentForm()
