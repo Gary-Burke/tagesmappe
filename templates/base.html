@@ -2,6 +2,7 @@
 
 {% url 'index' as home_url %}
 {% url 'pricing' as pricing_url %}
+{% url 'business' as business_url %}
 
 {% url 'account_signup' as signup_url %}
 {% url 'account_login' as login_url %}
@@ -81,7 +82,7 @@
                         <a class="nav-link" href="#">Rechnungen</a>
                         <a class="nav-link" href="#">Betreuungsnachweis</a>
                         <a class="nav-link" href="#">Kinder</a>
-                        <a class="nav-link" href="#">Unternehmen</a>
+
                         <a class="nav-link" href="#">Hilfe</a>
                         {% else %}
                         <a class="nav-link {% if request.path == pricing_url %}active" aria-current="page{% endif %}"

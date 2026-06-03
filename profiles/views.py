@@ -99,8 +99,10 @@ def onboarding(request):
                 business.city = business.city.strip()
                 business.save()
 
+                # send confirmation email TODO:
+
             # Redirect outside the transaction — only reached if no exception
-            return redirect("pricing")
+            return redirect("business")
 
     else:
         consent_form = ConsentForm()

@@ -10,7 +10,8 @@ class BusinessDetails(models.Model):
 
     account = models.ForeignKey(
         Account, null=True, blank=True, on_delete=models.SET_NULL)
-    name = models.CharField(max_length=80, null=True, blank=True)
+    name = models.CharField(max_length=80)
+    slug = models.SlugField(max_length=255)
     street_address = models.CharField(max_length=255, null=True, blank=True)
     house_number = models.CharField(max_length=10, null=True, blank=True)
     postal_code = models.CharField(max_length=10, null=True, blank=True)
