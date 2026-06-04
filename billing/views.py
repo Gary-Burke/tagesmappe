@@ -1,13 +1,19 @@
 import stripe
 import json
+import logging
 
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+
 from .models import SubscriptionPlan
 from profiles.models import Account
+
+logger = logging.getLogger(__name__)
 
 client = stripe.StripeClient(settings.STRIPE_SECRET_KEY)
 
@@ -121,3 +127,60 @@ def complete(request):
         "customer_email": session.customer_details.email if session.customer_details else None,  # noqa
     }
     return render(request, template, context)
+
+
+@login_required
+def cancel_subscription(request):
+    """
+    Cancels the user's subscription at period end.
+    User retains access until the current billing period expires.
+    """
+    if request.method != "POST":
+        return redirect("account_settings")
+
+    account = request.user.userprofile.account
+
+    # Guard: only active subscriptions can be cancelled
+    if account.account_status != Account.Status.ACTIVE:
+        messages.error(request, "Kein aktives Abonnement gefunden.")
+        return redirect("account_settings")
+
+    if not account.stripe_subscription_id:
+        messages.error(request, "Kein Stripe-Abonnement verknüpft.")
+        return redirect("account_settings")
+
+    try:
+        # Tell Stripe to cancel at period end — not immediately
+        subscription = client.v1.subscriptions.update(
+            account.stripe_subscription_id,
+            params={"cancel_at_period_end": True}
+        )
+
+        # Store the period end date so we can show the user
+        # when their access actually ends
+        import datetime
+        period_end = datetime.datetime.fromtimestamp(
+            subscription.current_period_end
+        )
+
+        # Update account status immediately in our DB
+        account.account_status = Account.Status.CANCELLED
+        account.save()
+
+        messages.success(
+            request,
+            f"Ihr Abonnement wurde gekündigt. "
+            f"Sie haben bis zum {period_end.strftime('%d.%m.%Y')} "
+            f"weiterhin Zugang zu Tagesmappe."
+        )
+
+    except stripe.StripeError as e:
+        logger.error(
+            f"Stripe error during cancellation for account {account.id}: {e}")
+        messages.error(
+            request,
+            "Bei der Kündigung ist ein Fehler aufgetreten. "
+            "Bitte versuchen Sie es erneut oder kontaktieren Sie den Support."
+        )
+
+    return redirect("account_settings")

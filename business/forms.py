@@ -1,6 +1,5 @@
 from django import forms
 from .models import BusinessDetails
-from django_countries.fields import CountryField
 
 
 class BusinessDetailsForm(forms.ModelForm):
