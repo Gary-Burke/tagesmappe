@@ -1,0 +1,145 @@
+import stripe
+import logging
+
+from django.http import HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.conf import settings
+from profiles.models import Account
+
+
+logger = logging.getLogger(__name__)
+
+
+@csrf_exempt
+def stripe_webhook(request):
+    payload = request.body
+    sig_header = request.META.get('HTTP_STRIPE_SIGNATURE')
+
+    # Verify the event came from Stripe, not a malicious third party
+    try:
+        event = stripe.WebhookConstructEvent(
+            payload, sig_header, settings.STRIPE_WH_SECRET
+        )
+    except ValueError:
+        # Invalid payload
+        return HttpResponse(status=400)
+    except stripe.StripeError:
+        # Invalid signature
+        return HttpResponse(status=400)
+
+    event_type = event['type']
+    data = event['data']['object']
+
+    if event_type == 'checkout.session.completed':
+        handle_checkout_complete(data)
+
+    elif event_type == 'invoice.paid':
+        handle_invoice_paid(data)
+
+    elif event_type == 'invoice.payment_failed':
+        handle_payment_failed(data)
+
+    elif event_type == 'customer.subscription.deleted':
+        handle_subscription_deleted(data)
+
+    # Always return 200 — even for events you don't handle
+    # Stripe will retry if it doesn't receive 200
+    return HttpResponse(status=200)
+
+
+def handle_checkout_complete(session):
+    """
+    Fired when a user completes the Stripe checkout form and payment succeeds.
+    Activates the account and stores the Stripe IDs.
+    """
+    stripe_customer_id = session.get('customer')
+    stripe_subscription_id = session.get('subscription')
+
+    if not stripe_customer_id or not stripe_subscription_id:
+        logger.error(
+            "checkout.session.completed missing customer or subscription ID")
+        return
+
+    try:
+        account = Account.objects.get(stripe_customer_id=stripe_customer_id)
+    except Account.DoesNotExist:
+        logger.error(
+            f"No account found for stripe_customer_id: {stripe_customer_id}")
+        return
+
+    # Idempotency guard — don't reprocess if already active
+    if account.account_status == Account.Status.ACTIVE:
+        return
+
+    account.stripe_subscription_id = stripe_subscription_id
+    account.account_status = Account.Status.ACTIVE
+    account.save()
+    logger.info(
+        f"Account {account.id} activated via checkout.session.completed")
+
+
+def handle_invoice_paid(invoice):
+    """
+    Fired every time a recurring invoice is successfully paid (monthly renewal)
+    Ensures account stays active — important for recovering from a grace period
+    """
+    stripe_customer_id = invoice.get('customer')
+
+    try:
+        account = Account.objects.get(stripe_customer_id=stripe_customer_id)
+    except Account.DoesNotExist:
+        logger.error(
+            f"No account found for stripe_customer_id: {stripe_customer_id}")
+        return
+
+    if account.account_status != Account.Status.ACTIVE:
+        account.account_status = Account.Status.ACTIVE
+        account.save()
+        logger.info(
+            f"Account {account.id} restored to active via invoice.paid")
+
+
+def handle_payment_failed(invoice):
+    """
+    Fired when a renewal payment fails (expired card, insufficient funds etc.)
+    Moves account to grace period — user retains access temporarily.
+    Send an email here prompting them to update their payment details.
+    """
+    stripe_customer_id = invoice.get('customer')
+
+    try:
+        account = Account.objects.get(stripe_customer_id=stripe_customer_id)
+    except Account.DoesNotExist:
+        logger.error(
+            f"No account found for stripe_customer_id: {stripe_customer_id}")
+        return
+
+    account.account_status = Account.Status.GRACE
+    account.save()
+    logger.warning(
+        f"Account {account.id} moved to grace via invoice.payment_failed")
+    # TODO: send payment failed email via Brevo
+
+
+def handle_subscription_deleted(subscription):
+    """
+    Fired when a subscription fully ends — either after cancel_at_period_end
+    reaches the period end, or an immediate cancellation.
+    Locks the account.
+    """
+    stripe_subscription_id = subscription.get('id')
+
+    try:
+        account = Account.objects.get(
+            stripe_subscription_id=stripe_subscription_id)
+    except Account.DoesNotExist:
+        logger.error(
+            f"No account found for stripe_subscription_id: {stripe_subscription_id}")  # noqa
+        return
+
+    account.account_status = Account.Status.LOCKED
+    account.stripe_subscription_id = None
+    account.save()
+    logger.info(
+        f"Account {account.id} locked via customer.subscription.deleted")
+    # TODO: send access ended email via Brevo
