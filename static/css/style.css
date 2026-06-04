@@ -57,6 +57,21 @@ h3 {
     color: var(--primary-color);
 }
 
+/* Dashboard Template */
+.button-dash {    
+    cursor: pointer;
+    background-color: var(--secondary-color);
+    border: 0.3rem outset var(--secondary-color);
+    border-radius: 1.5rem;
+    
+}
+
+.button-dash:hover {
+    background-color: var(--primary-color);    
+    color: var(--light-color);
+}
+
+
 /* ----- Django Messages ----- */
 
 #messages {
@@ -92,7 +107,7 @@ nav {
 }
 
 nav i {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
 }
 
 nav a {
