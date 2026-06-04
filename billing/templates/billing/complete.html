@@ -7,8 +7,8 @@
         <div class="col-md-8 mt-4 offset-md-1">
             {% if status == 'complete' %}
             <h2>Vielen Dank für Ihr Abonnement!</h2>
-            <p>Eine Bestätigung wurde an {{ customer_email }} gesendet.</p>
-            <a href="{% url 'dashboard' %}" class="button button-primary mt-3">
+            <p>Eine Bestätigung wurde an <strong>{{ customer_email }}</strong> gesendet.</p>
+            <a href="{% url 'index' %}" class="button button-primary mt-3">
                 Zum Dashboard
             </a>
             {% else %}
