@@ -11,8 +11,4 @@ class UserProfileAdmin(admin.ModelAdmin):
     search_fields = ("account",)
 
 
-@admin.register(Account)
-class AccountAdmin(admin.ModelAdmin):
-
-    list_display = ("subscription_plan", "account_status",
-                    "trial_start_date", "trial_end_date",)
+admin.site.register(Account)

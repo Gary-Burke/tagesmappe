@@ -140,3 +140,13 @@ def onboarding(request):
         "documents": documents,
     }
     return render(request, template, context)
+
+
+@login_required
+def account_settings(request):
+    account = request.user.userprofile.account
+    template = "profiles/account_settings.html"
+    context = {
+        "account": account,
+    }
+    return render(request, template, context)

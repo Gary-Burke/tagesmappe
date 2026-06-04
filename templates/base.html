@@ -46,12 +46,31 @@
                 <!-- Logo -->
                 <a class="navbar-brand" href="{% url 'index' %}">LOGO</a>
 
-                <!-- Burger Icon -->
-                <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false"
-                    aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                {% if user.is_authenticated %}
+                <!-- Folder Icon -->
+                <li class="list-inline-item text-center ms-auto dropdown order-lg-last">
+                    <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <p class="m-0 ms-2 position-relative" style="top: 2px;">Mappe</p>
+                    </a>
+                    <!-- Dropdown Menu -->
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#">Anwesenheitsliste</a></li>
+                        <li><a class="dropdown-item" href="#">Rechnungen</a></li>
+                        <li><a class="dropdown-item" href="#">Betreuungsnachweis</a></li>
+                        <li><a class="dropdown-item" href="#">Kinder</a></li>
+                        <li><a class="dropdown-item" href="{% url 'business_details' %}">Organisation</a></li>
+                        <hr class="my-1">
+                        <li><a class="dropdown-item" href="{% url 'pricing' %}">Preise</a></li>
+                        <li><a class="dropdown-item" href="#">Hilfe</a></li>
+                    </ul>
+                </li>
+                {% else %}
+                <ul class="list-inline ms-auto my-0 position-relative" style="top: 2px;">
+                    <li class="list-inline-item"><a href="{% url 'pricing' %}">Preise</a></li>
+                    <li class="list-inline-item"><a href="#">Hilfe</a></li>
+                </ul>
+                {% endif %}
 
                 <!-- Account Icon -->
                 <li class="list-inline-item text-center ms-3 dropdown order-lg-last">
@@ -61,11 +80,13 @@
                         <p class="m-0 ms-2 position-relative" style="top: 2px;">{{ user }}</p>
                         {% else %}
                         <p class="m-0 ms-2 position-relative" style="top: 2px;">Konto</p>
-                        {% endif %}
+                        {% endif %}                        
                     </a>
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu">
                         {% if user.is_authenticated  %}
+                        <li><a class="dropdown-item" href="{% url 'account_settings' %}">Abo Details</a></li>
+                        <hr class="my-1">
                         <li><a class="dropdown-item" href="{% url 'account_logout' %}">Abmelden</a></li>
                         {% else %}
                         <li><a class="dropdown-item" href="{% url 'account_login' %}">Anmelden</a></li>
@@ -73,26 +94,6 @@
                         {% endif %}
                     </ul>
                 </li>
-
-                <!-- Burger Icon Dropdown Menu -->
-                <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-                    <div class="navbar-nav ms-auto">
-                        {% if user.is_authenticated %}
-                        <a class="nav-link" href="#">Anwesenheitsliste</a>
-                        <a class="nav-link" href="#">Rechnungen</a>
-                        <a class="nav-link" href="#">Betreuungsnachweis</a>
-                        <a class="nav-link" href="#">Kinder</a>
-
-                        <a class="nav-link {% if request.path == business_details_url %}active" aria-current="page{% endif %}"
-                            href="{% url 'business_details' %}">Organisation</a>
-                        
-                        {% endif %}
-                        <a class="nav-link {% if request.path == pricing_url %}active" aria-current="page{% endif %}"
-                            href="{% url 'pricing' %}">Preise</a>
-                        <a class="nav-link" href="#">Hilfe</a>
-                        
-                    </div>
-                </div>
 
             </div>
         </nav>

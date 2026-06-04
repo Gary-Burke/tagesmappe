@@ -8,7 +8,7 @@ class BusinessDetailsForm(forms.ModelForm):
     Profiles app
     """
     name = forms.CharField(
-        max_length=80, label="Name der Tagespfleger/Organisation",
+        max_length=80, label="Name der Organisation",
         required=True)
     street_address = forms.CharField(max_length=255, label="Anschrift")
     house_number = forms.CharField(max_length=10, label="Hausnummer")
@@ -32,7 +32,7 @@ class BusinessDetailsEditForm(forms.ModelForm):
                   "city", "state", "country", "email", "phone", "tax_number",)
 
         labels = {
-            "name": "Name der Tagespfleger/Organisation",
+            "name": "Name der Organisation",
             "street_address": "Anschrift",
             "house_number": "Hausnummer",
             "postal_code": "Postleitzahl",
