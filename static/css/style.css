@@ -75,7 +75,7 @@ nav a {
 }
 
 #logo {
-    height: 2.5rem;
+    height: 2rem;
     width: auto;
 }
 
@@ -94,15 +94,14 @@ nav a {
     color: var(--light-color);
 }
 
-
 /* ----- Django Messages ----- */
 
 #messages {
     position: fixed;
-    top: 56px;
+    top: 58.8px;
     left: 0;
     right: 0;
-    margin: auto;
+    margin: auto;    
 }
 
 /* ----- Scroll Button ----- */
