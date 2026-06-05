@@ -44,7 +44,8 @@
         <nav class="navbar navbar-expand-lg" data-bs-theme="dark">
             <div class="container">
                 <!-- Logo -->
-                <a class="navbar-brand" href="{% url 'index' %}">LOGO</a>
+                <a class="navbar-brand" href="{% url 'index' %}"><img src="{% static 'images/logo.webp' %}"
+                        alt="TM Logo" id="logo"></a>
 
                 {% if user.is_authenticated %}
                 <!-- Folder Icon -->
@@ -60,9 +61,9 @@
                         <li><a class="dropdown-item" href="#">Betreuungsnachweis</a></li>
                         <li><a class="dropdown-item" href="#">Kinder</a></li>
                         <li><a class="dropdown-item" href="{% url 'business_details' %}">Organisation</a></li>
-                        <hr class="my-1">
+                        <hr class="my-2">
                         <li><a class="dropdown-item" href="{% url 'pricing' %}">Preise</a></li>
-                        <li><a class="dropdown-item" href="#">Hilfe</a></li>
+                        <li><a class="dropdown-item" href="{% url 'help' %}">Hilfe</a></li>
                     </ul>
                 </li>
                 {% else %}
@@ -80,13 +81,13 @@
                         <p class="m-0 ms-2 position-relative" style="top: 2px;">{{ user }}</p>
                         {% else %}
                         <p class="m-0 ms-2 position-relative" style="top: 2px;">Konto</p>
-                        {% endif %}                        
+                        {% endif %}
                     </a>
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu">
                         {% if user.is_authenticated  %}
                         <li><a class="dropdown-item" href="{% url 'account_settings' %}">Abo Details</a></li>
-                        <hr class="my-1">
+                        <hr class="my-2">
                         <li><a class="dropdown-item" href="{% url 'account_logout' %}">Abmelden</a></li>
                         {% else %}
                         <li><a class="dropdown-item" href="{% url 'account_login' %}">Anmelden</a></li>
@@ -94,7 +95,6 @@
                         {% endif %}
                     </ul>
                 </li>
-
             </div>
         </nav>
     </header>

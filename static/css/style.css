@@ -57,13 +57,36 @@ h3 {
     color: var(--primary-color);
 }
 
+/* ----- Navbar ----- */
+
+nav {
+    background-color: var(--primary-color);
+    color: var(--light-color);
+    font-size: 1rem;
+}
+
+nav i {
+    font-size: 1.25rem;
+}
+
+nav a {
+    text-decoration: none;
+    color: var(--light-color);
+}
+
+#logo {
+    height: 2.5rem;
+    width: auto;
+}
+
 /* Dashboard Template */
-.button-dash {    
-    cursor: pointer;
+.button-dash {        
     background-color: var(--secondary-color);
-    border: 0.3rem outset var(--secondary-color);
+    border: 0.3rem outset var(--highlight-color);
     border-radius: 1.5rem;
-    
+    text-decoration: none;
+    color: var(--primary-color);
+    font-size: 1rem;
 }
 
 .button-dash:hover {
@@ -98,31 +121,6 @@ h3 {
     color: var(--primary-color);
 }
 
-/* ----- Navbar ----- */
-
-nav {
-    background-color: var(--primary-color);
-    color: var(--light-color);
-    font-size: 1rem;
-}
-
-nav i {
-    font-size: 1.25rem;
-}
-
-nav a {
-    text-decoration: none;
-    color: var(--light-color);
-}
-
-.navbar-nav .nav-link {
-    color: rgba(255, 255, 255, 0.7);
-}
-
-.logo {
-    height: 4rem;
-    width: auto;
-}
 
 /* ----- Footer ----- */
 
@@ -141,7 +139,11 @@ footer a {
 /* ----- Media Queries ----- */
 
 /* Medium screen sizes - 768px up*/
-@media screen and (min-width: 768px) {}
+@media screen and (min-width: 768px) {
+    .button-dash {            
+    font-size: 1.25rem;
+}
+}
 
 /* Large screen sizes - 992px up*/
 @media screen and (min-width: 992px) {}

@@ -12,7 +12,7 @@ class OnboardingMiddleware:
             # Has no account yet → force onboarding
             if profile and not profile.account_id:
                 allowed = [
-                    '/profiles/onboarding/', '/accounts/logout/', "/pages/"
+                    '/profiles/onboarding/', '/accounts/logout/', "/help/"
                 ]
                 if not any(request.path.startswith(p) for p in allowed):
                     return redirect("onboarding")
