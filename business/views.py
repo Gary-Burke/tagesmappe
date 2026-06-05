@@ -40,9 +40,15 @@ def business_details(request):
     else:
         business_form = BusinessDetailsEditForm(instance=business)
 
-    template = "business/business.html"
+    template = "business/business_details.html"
     context = {
         "business_form": business_form,
     }
 
     return render(request, template, context)
+
+
+@login_required
+def bank_details(request):
+    template = "business/bank_details.html"
+    return render(request, template)
