@@ -1,3 +1,17 @@
 .form-control {
     padding: 2px 10px;
 }
+
+#profile-tabs a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+#profile-tabs a.selected {
+    font-weight: bold;
+}
+
+.form-label {
+    font-weight: bold;
+    color: var(--primary-color);
+}
