@@ -60,9 +60,10 @@ INSTALLED_APPS = [
     'django_countries',
     'billing',
     'business',
+    'legal',
+    'mappe',
     'pages',
     'profiles',
-    'legal',
 ]
 
 SITE_ID = 1

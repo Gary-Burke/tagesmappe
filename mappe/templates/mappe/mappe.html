@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'mappe/css/mappe.css' %}">
+{% endblock %}
+
+{% block content %}
+    <section class="container">
+        <h1>Mappe</h1>
+    </section>
+{% endblock %}
+
+{% block extras %}
+<!-- Custom JS -->
+<script src="{% static 'mappe/js/mappe.js' %}" defer></script>
+{% endblock %}
