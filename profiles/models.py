@@ -17,6 +17,7 @@ class Account(models.Model):
         max_length=30, choices=Status.choices, default=Status.TRIAL)
     trial_start_date = models.DateTimeField(null=True, blank=True)
     trial_end_date = models.DateTimeField(null=True, blank=True)
+    subscription_start_date = models.DateTimeField(null=True, blank=True)
     stripe_customer_id = models.CharField(
         max_length=255, null=True, blank=True)
     stripe_subscription_id = models.CharField(
@@ -36,11 +37,14 @@ class UserProfile(models.Model):
         User, on_delete=models.CASCADE)
     account = models.ForeignKey(
         Account, null=True, blank=True, on_delete=models.SET_NULL)
-    first_name = models.CharField(max_length=255, blank=True)  # TODO: Delete after test  # noqa
-    last_name = models.CharField(max_length=255, blank=True) # TODO: Delete after test  # noqa
+    first_name = models.CharField(max_length=255, blank=True)
+    last_name = models.CharField(max_length=255, blank=True)
     role = models.CharField(
         max_length=30, choices=Role.choices, default=Role.OWNER)
     is_active = models.BooleanField(default=True)
+    default_start_time = models.TimeField(null=True, blank=True)
+    default_end_time = models.TimeField(null=True, blank=True)
+    lunch_duration_minutes = models.PositiveIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

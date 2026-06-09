@@ -117,6 +117,7 @@ def complete(request):
                 account.stripe_customer_id = session.customer
                 account.stripe_subscription_id = session.subscription
                 account.account_status = Account.Status.ACTIVE
+                #  TODO:
                 account.save()
         except Exception as e:
             print(f"Error updating account after checkout: {e}")
