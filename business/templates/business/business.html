@@ -36,13 +36,9 @@
 
         {% else %}
 
-        <!-- Bank Details -->
+        <!-- PLaceholder -->
         <div class="col-sm-10 col-md-8 col-lg-6 col-xl-5">
-            <form method="post">
-                {{ bank_form|crispy }}
-                {% csrf_token %}
-                <button type="submit" class="button button-primary mt-2 col-12">Speichern</button>
-            </form>
+            <h3>Placeholder</h3>
         </div>
 
         {% endif %}

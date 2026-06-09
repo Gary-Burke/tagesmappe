@@ -1,5 +1,5 @@
 from django import forms
-from .models import BusinessDetails, BankDetails
+from .models import BusinessDetails
 
 
 class BusinessDetailsForm(forms.ModelForm):
@@ -42,18 +42,4 @@ class BusinessDetailsEditForm(forms.ModelForm):
             "email": "Email",
             "phone": "Telefonnummer",
             "tax_number": "Steuernummer",
-        }
-
-
-class BankDetailsForm(forms.ModelForm):
-
-    class Meta:
-        model = BankDetails
-        exclude = ("account",)
-
-        labels = {
-            "account_holder": "Name des Kontoinhabers",
-            "bank_name": "Name der Bank",
-            "iban": "IBAN",
-            "bic": "BIC",
         }

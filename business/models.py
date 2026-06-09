@@ -8,8 +8,8 @@ from profiles.models import Account
 
 class BusinessDetails(models.Model):
 
-    account = models.ForeignKey(
-        Account, null=True, blank=True, on_delete=models.SET_NULL)
+    account = models.OneToOneField(
+        Account, on_delete=models.CASCADE, related_name='business_details')
     name = models.CharField(max_length=80, null=True, blank=True)
     street_address = models.CharField(max_length=255, null=True, blank=True)
     house_number = models.CharField(max_length=10, null=True, blank=True)
@@ -28,20 +28,3 @@ class BusinessDetails(models.Model):
 
     def __str__(self):
         return self.name
-
-
-class BankDetails(models.Model):
-
-    account = models.ForeignKey(
-        Account, null=True, blank=True, on_delete=models.SET_NULL)
-    account_holder = models.CharField(max_length=80, null=True, blank=True)
-    bank_name = models.CharField(max_length=255, null=True, blank=True)
-    iban = models.CharField(max_length=50, null=True, blank=True)
-    bic = models.CharField(max_length=50, null=True, blank=True)
-
-    class Meta:
-        verbose_name_plural = 'Bank details'
-        ordering = ["account_holder"]
-
-    def __str__(self):
-        return self.account_holder
