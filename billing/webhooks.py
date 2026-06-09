@@ -1,5 +1,6 @@
 import stripe
 import logging
+import datetime
 
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -73,7 +74,9 @@ def handle_checkout_complete(session):
 
     account.stripe_subscription_id = stripe_subscription_id
     account.account_status = Account.Status.ACTIVE
-    # TODO:
+    account.subscription_start_date = datetime.datetime.fromtimestamp(
+        session.get('created'), tz=datetime.timezone.utc
+    )  # Get timestamp directly from the Stripe session
     account.save()
     logger.info(
         f"Account {account.id} activated via checkout.session.completed")

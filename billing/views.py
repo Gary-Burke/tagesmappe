@@ -1,6 +1,7 @@
 import stripe
 import json
 import logging
+import datetime
 
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
@@ -117,7 +118,9 @@ def complete(request):
                 account.stripe_customer_id = session.customer
                 account.stripe_subscription_id = session.subscription
                 account.account_status = Account.Status.ACTIVE
-                #  TODO:
+                account.subscription_start_date = datetime.datetime.fromtimestamp(  # noqa
+                    session.created, tz=datetime.timezone.utc
+                )  # Get timestamp directly from the Stripe session
                 account.save()
         except Exception as e:
             print(f"Error updating account after checkout: {e}")
