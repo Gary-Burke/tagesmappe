@@ -27,4 +27,4 @@ class BusinessDetails(models.Model):
         ordering = ["name"]
 
     def __str__(self):
-        return self.name
+        return self.name or f"Unnamed ({self.pk})"
