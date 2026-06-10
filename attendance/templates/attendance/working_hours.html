@@ -3,6 +3,10 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+
+<!-- Flatpicker for time selection -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
 {% endblock %}
 
 {% block content %}
@@ -11,9 +15,9 @@
     <div class="row justify-content-center">
 
         <!-- Work Week Form -->
-        <form method="POST" class="col-12 col-lg-9 col-xxl-6 mt-3" id="working-hours-form">
+        <form method="POST" class="col-12 col-lg-9 col-xxl-8 mt-4" id="working-hours-form">
             {% csrf_token %}
-            <table class="table mb-4">
+            <table class="table table-bordered border-secondary-subtle mb-4">
                 <thead>
                     <tr>
                         <th>Tag</th>
@@ -26,15 +30,15 @@
                 </thead>
                 <tbody>
                     {% for day in week %}
-                    <tr>
+                    <tr {% if day.date == today %}class="table-active"{% endif %}>
                         <td>{{ day.date|date:"D" }}</td>
                         <td>{{ day.date|date:"d.m" }}</td>
                         <td>
-                            <input type="time" name="arrived_{{ day.date|date:'Y-m-d' }}"
+                            <input type="time" name="arrived_{{ day.date|date:'Y-m-d' }}" class="timepicker"
                                 value="{{ day.record.time_arrived|default:profile.default_start_time|time:'H:i' }}">
                         </td>
                         <td>
-                            <input type="time" name="departed_{{ day.date|date:'Y-m-d' }}"
+                            <input type="time" name="departed_{{ day.date|date:'Y-m-d' }}" class="timepicker"
                                 value="{{ day.record.time_departed|default:profile.default_end_time|time:'H:i' }}">
                         </td>
                         <td>
@@ -55,7 +59,7 @@
             </table>
             <button class="button button-cancel">Abbrechen</button>
             <button type="submit" class="button button-primary ms-2">Speichern</button>
-            <p class="mt-3">*<strong>Arbeitszeit</strong> wurde erst berechnet und gespeichert nachdem die Zeit gespeichert wurden.</p>
+            <p class="mt-3">*<strong>Arbeitszeit</strong> wurde erst berechnet und gespeichert nachdem Sie Ihre aktuelle Zeit gespeichert haben.</p>
         </form>
 
         
@@ -65,6 +69,18 @@
 {% endblock %}
 
 {% block extras %}
+<!-- Flatpicker for time selection -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+    flatpickr(".timepicker", {
+        enableTime: true,
+        noCalendar: true,
+        dateFormat: "H:i",
+        time_24hr: true,
+        minuteIncrement: 15
+    });
+</script>
 
 <!-- Custom JS -->
 <script src="{% static 'attendance/js/working_hours.js' %}" defer></script>

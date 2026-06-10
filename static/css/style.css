@@ -120,6 +120,22 @@ nav a {
     color: var(--primary-color);
 }
 
+/* ----- Flatpickr ----- */
+
+.flatpickr-calendar {
+    width: 7.5rem !important;
+}
+
+.timepicker {
+    width: 3.75rem;
+}
+
+
+
+.flatpickr-hour,
+.flatpickr-minute {
+    width: 3rem !important;
+}
 
 /* ----- Footer ----- */
 

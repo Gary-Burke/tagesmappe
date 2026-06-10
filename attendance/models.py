@@ -18,10 +18,8 @@ class Leave(models.Model):
         SICK = 'sick',    'Sick Leave'
 
     class LeaveType(models.TextChoices):
-        FULL_PAID = 'full_paid',   'Full Day Paid'
-        HALF_PAID = 'half_paid',   'Half Day Paid'
-        FULL_UNPAID = 'full_unpaid', 'Full Day Unpaid'
-        HALF_UNPAID = 'half_unpaid', 'Half Day Unpaid'
+        FULL_DAY = 'full_day',   'Full Day'
+        HALF_DAY = 'half_day',   'Half Day'
 
     user_profile = models.ForeignKey(
         UserProfile, on_delete=models.CASCADE, related_name="leaves")
@@ -32,7 +30,7 @@ class Leave(models.Model):
     status = models.CharField(
         max_length=30, choices=Status.choices, default=Status.PENDING)
     leave_type = models.CharField(
-        max_length=30, choices=LeaveType.choices, default=LeaveType.FULL_PAID)
+        max_length=30, choices=LeaveType.choices, default=LeaveType.FULL_DAY)
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

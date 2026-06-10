@@ -18,7 +18,7 @@ def working_hours(request):
     # Get Monday of the current week
     today = date.today()
     monday = today - timedelta(days=today.weekday())
-    week_days = [monday + timedelta(days=i) for i in range(5)]  # Mon-Fri
+    week_days = [monday + timedelta(days=i) for i in range(7)]  # Mon-Sun
 
     # Fetch any existing records for this week
     existing = WorkingHours.objects.filter(
@@ -62,5 +62,6 @@ def working_hours(request):
     context = {
         'week': week,
         'profile': profile,
+        'today': today,
     }
     return render(request, template, context)
