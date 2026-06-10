@@ -32,7 +32,7 @@ class LegalDocument(models.Model):
 
 class ConsentRecord(models.Model):
     user_profile = models.ForeignKey(
-        UserProfile, on_delete=models.PROTECT)
+        UserProfile, on_delete=models.PROTECT, related_name="consent_records")
     legal_document = models.ForeignKey(
         LegalDocument, on_delete=models.PROTECT)
     consented_at = models.DateTimeField(auto_now_add=True)

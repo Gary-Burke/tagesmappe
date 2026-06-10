@@ -36,7 +36,8 @@ class UserProfile(models.Model):
     user = models.OneToOneField(
         User, on_delete=models.CASCADE)
     account = models.ForeignKey(
-        Account, null=True, blank=True, on_delete=models.SET_NULL)
+        Account, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="user_profiles")
     first_name = models.CharField(max_length=255, blank=True)
     last_name = models.CharField(max_length=255, blank=True)
     role = models.CharField(
