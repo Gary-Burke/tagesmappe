@@ -4,6 +4,9 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'profiles/css/profile.css' %}">
+
+<!-- Flatpicker for time selection -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 {% endblock %}
 
 
@@ -11,7 +14,7 @@
 
 <section class="container">
     <div class="row">
-        <div class="col-md-8 col-lg-6 col-xl-5 my-4 offset-md-2">
+        <div class="col-md-7 col-lg-6 col-xl-4 my-4 offset-md-2">
             <form method="post" id="userprofile">
 
                 {{ form|crispy }}
@@ -25,4 +28,16 @@
 {% endblock %}
 
 {% block extras %}
+<!-- Flatpicker for time selection -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+    flatpickr(".timepicker", {
+        enableTime: true,
+        noCalendar: true,
+        dateFormat: "H:i",
+        time_24hr: true,
+        minuteIncrement: 15
+    });
+</script>
 {% endblock %}

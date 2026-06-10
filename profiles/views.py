@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.db import transaction
 
 from .models import UserProfile, Account
+from .forms import UserProfileForm
 
 from billing.models import SubscriptionPlan
 
@@ -157,7 +158,6 @@ def account_settings(request):
 class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
 
     model = UserProfile
-    fields = ["first_name", "last_name", "default_start_time",
-              "default_end_time", "lunch_duration_minutes", ]
+    form_class = UserProfileForm
     template_name = "profiles/userprofile.html"
-    
+    success_url = "/dashboard/"
