@@ -56,8 +56,9 @@ class WorkingHours(models.Model):
         Returns total working hours as a timedelta.
         Returns None if departure time is not yet recorded.
         """
-        if not self.time_departed:
-            return None
+        if not self.time_departed or self.time_departed == 0:
+            worked = 0
+            return
 
         # Convert TimeField values to timedelta for arithmetic
         arrived = timedelta(
@@ -82,7 +83,7 @@ class WorkingHours(models.Model):
         Returns '---' if departure time is not yet recorded.
         """
         total = self.total_hours()
-        if total is None:
+        if total == 0:
             return '---'
 
         total_minutes = int(total.total_seconds() // 60)

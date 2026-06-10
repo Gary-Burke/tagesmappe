@@ -42,19 +42,21 @@ def working_hours(request):
             date_str = day.strftime('%Y-%m-%d')
             arrived = request.POST.get(f'arrived_{date_str}')
             departed = request.POST.get(f'departed_{date_str}')
-            lunch = request.POST.get(f'lunch_{date_str}') or None
+            lunch = request.POST.get(f'lunch_{date_str}')
+
+            print("lunch:", lunch)
 
             # Only save if at least arrival time was provided
-            if arrived:
-                WorkingHours.objects.update_or_create(
-                    user_profile=profile,
-                    workday=day,
-                    defaults={
-                        'time_arrived': arrived,
-                        'time_departed': departed or None,
-                        'lunch_duration_minutes': lunch,
-                    }
-                )
+
+            WorkingHours.objects.update_or_create(
+                user_profile=profile,
+                workday=day,
+                defaults={
+                    'time_arrived': arrived,
+                    'time_departed': departed,
+                    'lunch_duration_minutes': lunch,
+                }
+            )
 
         messages.success(request, "Ihre Arbeitszeit wurden gespeichert.")
         return redirect('dashboard')

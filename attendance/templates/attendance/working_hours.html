@@ -41,10 +41,10 @@
                             <input type="time" name="departed_{{ day.date|date:'Y-m-d' }}" class="timepicker"
                                 value="{{ day.record.time_departed|default:profile.default_end_time|time:'H:i' }}">
                         </td>
-                        <td>
-                            <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}"
+                        <td class="w-25">
+                            <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}" class="w-50"
                                 value="{{ day.record.lunch_duration_minutes|default:profile.lunch_duration_minutes }}"
-                                min="0" step="15">
+                                min="0" step="15" >
                         </td>
                         <td class="total-hours">
                             {% if day.record %}
@@ -71,16 +71,6 @@
 {% block extras %}
 <!-- Flatpicker for time selection -->
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-
-<script>
-    flatpickr(".timepicker", {
-        enableTime: true,
-        noCalendar: true,
-        dateFormat: "H:i",
-        time_24hr: true,
-        minuteIncrement: 15
-    });
-</script>
 
 <!-- Custom JS -->
 <script src="{% static 'attendance/js/working_hours.js' %}" defer></script>
