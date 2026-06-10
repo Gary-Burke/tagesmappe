@@ -1,4 +1,5 @@
 from django.db import models
+from datetime import timedelta
 
 from profiles.models import UserProfile
 
@@ -52,8 +53,47 @@ class WorkingHours(models.Model):
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def total_hours(self):
+        """
+        Returns total working hours as a timedelta.
+        Returns None if departure time is not yet recorded.
+        """
+        if not self.time_departed:
+            return None
+
+        # Convert TimeField values to timedelta for arithmetic
+        arrived = timedelta(
+            hours=self.time_arrived.hour,
+            minutes=self.time_arrived.minute
+        )
+        departed = timedelta(
+            hours=self.time_departed.hour,
+            minutes=self.time_departed.minute
+        )
+        worked = departed - arrived
+
+        # Subtract lunch break if recorded
+        if self.lunch_duration_minutes:
+            worked -= timedelta(minutes=self.lunch_duration_minutes)
+
+        return worked
+
+    def total_hours_display(self):
+        """
+        Returns total hours as a readable string e.g. '7h 30m'.
+        Returns '---' if departure time is not yet recorded.
+        """
+        total = self.total_hours()
+        if total is None:
+            return '---'
+
+        total_minutes = int(total.total_seconds() // 60)
+        hours, minutes = divmod(total_minutes, 60)
+        return f"{hours}h {minutes:02d}m"
+
     class Meta:
         unique_together = ('user_profile', 'workday')
+        verbose_name_plural = 'Working hours'
 
     def __str__(self):
         return (

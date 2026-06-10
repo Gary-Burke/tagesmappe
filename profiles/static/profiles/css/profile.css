@@ -17,9 +17,13 @@
     border-radius: 1rem;
 }
 
-/* Onboarding Template */
 .form-control {
     padding: 2px 10px;
+}
+
+.form-label {
+    color: var(--primary-color);
+    font-weight: bold;
 }
 
 /* ----- Media Queries ----- */
