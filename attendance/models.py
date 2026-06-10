@@ -1,25 +1,24 @@
 from django.db import models
 from datetime import timedelta
-
 from profiles.models import UserProfile
-
-# Create your models here.
 
 
 class Leave(models.Model):
+
     class Status(models.TextChoices):
-        PENDING = 'pending',   'Pending'
-        APPROVED = 'approved',  'Approved'
-        COMPLETED = 'completed', 'Completed'
+        PENDING = 'pending',   'Ausstehend'
+        APPROVED = 'approved',  'Genehmigt'
+        DENIED = 'denied',    'Abgelehnt'
+        COMPLETED = 'completed', 'Abgeschlossen'
 
     class Category(models.TextChoices):
-        ANNUAL = 'annual',  'Annual Leave'
-        SPECIAL = 'special', 'Special Leave'
-        SICK = 'sick',    'Sick Leave'
+        ANNUAL = 'annual',  'Jahresurlaub'
+        SPECIAL = 'special', 'Sonderurlaub'
+        SICK = 'sick',    'Krankenstand'
 
     class LeaveType(models.TextChoices):
-        FULL_DAY = 'full_day',   'Full Day'
-        HALF_DAY = 'half_day',   'Half Day'
+        FULL_DAY = 'full_day', 'Ganztägig'
+        HALF_DAY = 'half_day', 'Halbtägig'
 
     user_profile = models.ForeignKey(
         UserProfile, on_delete=models.CASCADE, related_name="leaves")
@@ -32,6 +31,11 @@ class Leave(models.Model):
     leave_type = models.CharField(
         max_length=30, choices=LeaveType.choices, default=LeaveType.FULL_DAY)
     notes = models.TextField(blank=True)
+    approved_by = models.ForeignKey(
+        UserProfile, null=True, blank=True,
+        on_delete=models.SET_NULL,
+        related_name="approved_leaves")
+    approved_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -42,6 +46,7 @@ class Leave(models.Model):
 
 
 class WorkingHours(models.Model):
+
     user_profile = models.ForeignKey(
         UserProfile, on_delete=models.CASCADE, related_name="working_hours")
     workday = models.DateField()
@@ -56,11 +61,9 @@ class WorkingHours(models.Model):
         Returns total working hours as a timedelta.
         Returns None if departure time is not yet recorded.
         """
-        if not self.time_departed or self.time_departed == 0:
-            worked = 0
-            return
+        if self.time_departed is None:
+            return None
 
-        # Convert TimeField values to timedelta for arithmetic
         arrived = timedelta(
             hours=self.time_arrived.hour,
             minutes=self.time_arrived.minute
@@ -71,7 +74,6 @@ class WorkingHours(models.Model):
         )
         worked = departed - arrived
 
-        # Subtract lunch break if recorded
         if self.lunch_duration_minutes:
             worked -= timedelta(minutes=self.lunch_duration_minutes)
 
@@ -83,9 +85,8 @@ class WorkingHours(models.Model):
         Returns '---' if departure time is not yet recorded.
         """
         total = self.total_hours()
-        if total == 0:
+        if total is None:
             return '---'
-
         total_minutes = int(total.total_seconds() // 60)
         hours, minutes = divmod(total_minutes, 60)
         return f"{hours}h {minutes:02d}m"
