@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'profiles/css/profile.css' %}">
+{% endblock %}
+
+
+{% block content %}
+
+<section class="container">
+    <div class="row">
+        <div class="col-md-8 col-lg-6 col-xl-5 my-4 offset-md-2">
+            <form method="post" id="userprofile">
+
+                {{ form|crispy }}
+                {% csrf_token %}
+                <button type="submit" class="button button-primary mt-2">Speichern</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extras %}
+{% endblock %}

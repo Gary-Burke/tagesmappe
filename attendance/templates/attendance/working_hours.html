@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="container">
+    <div class="row justify-content-center">
+        <p>{{ profile.first_name }}</p>
+        <p>{{ profile.last_name }}</p>
+        <p>{{ profile.default_start_time }}</p>
+        <p>{{ profile.default_end_time }}</p>
+        <p>{{ profile.lunch_duration_minutes }}</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extras %}
+
+<!-- Custom JS -->
+<script src="{% static 'attendance/js/attendance.js' %}" defer></script>
+
+{% endblock %}

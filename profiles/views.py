@@ -1,6 +1,8 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic.list import ListView
+from django.views.generic.edit import UpdateView
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.conf import settings
 from django.utils import timezone
 from django.db import transaction
@@ -150,3 +152,12 @@ def account_settings(request):
         "account": account,
     }
     return render(request, template, context)
+
+
+class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
+
+    model = UserProfile
+    fields = ["first_name", "last_name", "default_start_time",
+              "default_end_time", "lunch_duration_minutes", ]
+    template_name = "profiles/userprofile.html"
+    

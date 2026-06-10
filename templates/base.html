@@ -51,7 +51,7 @@
                     </a>
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="#">Anwesenheitsliste</a></li>
+                        <li><a class="dropdown-item" href="{% url 'working_hours' %}">Hours</a></li>
                         <li><a class="dropdown-item" href="#">Rechnungen</a></li>
                         <li><a class="dropdown-item" href="#">Betreuungsnachweis</a></li>
                         <li><a class="dropdown-item" href="#">Kinder</a></li>
@@ -82,6 +82,7 @@
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu">
                         {% if user.is_authenticated  %}
+                        <li><a class="dropdown-item" href="#" data-user-id="{{ user.userprofile.id }}" id="userprofile-link">User Profile</a></li>
                         <li><a class="dropdown-item" href="{% url 'account_settings' %}">Konto Details</a></li>
                         <hr class="my-2">
                         <li><a class="dropdown-item" href="{% url 'account_logout' %}">Abmelden</a></li>
