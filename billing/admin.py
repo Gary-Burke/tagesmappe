@@ -8,4 +8,4 @@ from .models import SubscriptionPlan
 class SubscriptionPlanAdmin(admin.ModelAdmin):
 
     list_display = ("display_name", "price_eur", "max_seats",
-                    "max_children", "is_active",)
+                    "is_active",)
