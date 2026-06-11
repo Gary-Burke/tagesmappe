@@ -1,5 +1,10 @@
+import uuid
 from django.db import models
 from django.contrib.auth.models import User
+
+from django.utils import timezone
+from datetime import timedelta
+
 from billing.models import SubscriptionPlan
 
 
@@ -50,3 +55,38 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return f"{self.user.username} | {self.user.email}"
+
+
+class Invitation(models.Model):
+
+    class Status(models.TextChoices):
+        PENDING = 'pending',  'Ausstehend'
+        ACCEPTED = 'accepted', 'Angenommen'
+        EXPIRED = 'expired',  'Abgelaufen'
+        REVOKED = 'revoked',  'Widerrufen'
+
+    account = models.ForeignKey(
+        Account, on_delete=models.CASCADE, related_name='invitations')
+    invited_by = models.ForeignKey(
+        UserProfile, on_delete=models.CASCADE, related_name='sent_invitations')
+    email = models.EmailField()
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    status = models.CharField(
+        max_length=30, choices=Status.choices, default=Status.PENDING)
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        # One active invite per email per account
+        unique_together = ('account', 'email')
+
+    def is_valid(self):
+        return self.status == self.Status.PENDING and self.expires_at > timezone.now()  # noqa
+
+    def save(self, *args, **kwargs):
+        if not self.pk:
+            self.expires_at = timezone.now() + timedelta(days=7)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.email} → Account {self.account_id} | {self.status}"

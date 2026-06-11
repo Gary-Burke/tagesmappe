@@ -36,6 +36,10 @@ def working_hours(request):
 
             # Arrival is required — without it there is nothing to save
             if arrived:
+                """
+                'update_or_create' uses fields to lookup DB entries
+                'defaults' is what is used to write to the DB
+                """
                 lunch_value = int(lunch) if lunch else None
                 WorkingHours.objects.update_or_create(
                     user_profile=profile,

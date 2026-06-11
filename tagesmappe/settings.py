@@ -61,7 +61,7 @@ INSTALLED_APPS = [
     'attendance',
     'billing',
     'business',
-    'legal',    
+    'legal',
     'pages',
     'profiles',
 ]
