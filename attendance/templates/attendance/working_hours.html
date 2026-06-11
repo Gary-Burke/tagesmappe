@@ -2,19 +2,13 @@
 {% load static %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
-
-<!-- Flatpicker for time selection -->
+<link rel="stylesheet" href="{% static 'attendance/css/working_hours.css' %}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-
 {% endblock %}
 
 {% block content %}
-
 <section class="container">
     <div class="row justify-content-center">
-
-        <!-- Work Week Form -->
         <form method="POST" class="col-12 col-lg-9 col-xxl-8 mt-4" id="working-hours-form">
             {% csrf_token %}
             <table class="table table-bordered border-secondary-subtle mb-4">
@@ -30,49 +24,48 @@
                 </thead>
                 <tbody>
                     {% for day in week %}
-                    <tr {% if day.date == today %}class="table-active"{% endif %}>
+                    <tr {% if day.date == today %}class="table-info"{% elif day.is_weekend %}class="table-secondary"{% endif %}>
                         <td>{{ day.date|date:"D" }}</td>
                         <td>{{ day.date|date:"d.m" }}</td>
                         <td>
-                            <input type="time" name="arrived_{{ day.date|date:'Y-m-d' }}" class="timepicker"
-                                value="{{ day.record.time_arrived|default:profile.default_start_time|time:'H:i' }}">
+                            <input type="text" name="arrived_{{ day.date|date:'Y-m-d' }}"
+                                class="timepicker"
+                                value="{{ day.record.time_arrived|time:'H:i' }}">
                         </td>
                         <td>
-                            <input type="time" name="departed_{{ day.date|date:'Y-m-d' }}" class="timepicker"
-                                value="{{ day.record.time_departed|default:profile.default_end_time|time:'H:i' }}">
+                            <input type="text" name="departed_{{ day.date|date:'Y-m-d' }}"
+                                class="timepicker"
+                                value="{{ day.record.time_departed|time:'H:i' }}">
                         </td>
                         <td class="w-25">
-                            <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}" class="w-50"
-                                value="{{ day.record.lunch_duration_minutes|default:profile.lunch_duration_minutes }}"
-                                min="0" step="15" >
+                            <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}"
+                                class="w-50"
+                                value="{{ day.record.lunch_duration_minutes }}"
+                                min="0" step="15">
                         </td>
                         <td class="total-hours">
                             {% if day.record %}
-                            {{ day.record.total_hours_display }}
+                                {{ day.record.total_hours_display }}
                             {% else %}
-                            ---
+                                ---
                             {% endif %}
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
-            <button class="button button-cancel">Abbrechen</button>
+            <button type="button" class="button button-cancel">Abbrechen</button>
             <button type="submit" class="button button-primary ms-2">Speichern</button>
-            <p class="mt-3">*<strong>Arbeitszeit</strong> wurde erst berechnet und gespeichert nachdem Sie Ihre aktuelle Zeit gespeichert haben.</p>
+            <p class="mt-3">
+                *<strong>Arbeitszeit</strong> wurde erst berechnet und gespeichert
+                nachdem Sie Ihre aktuelle Zeit gespeichert haben.
+            </p>
         </form>
-
-        
-
     </div>
 </section>
 {% endblock %}
 
 {% block extras %}
-<!-- Flatpicker for time selection -->
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-
-<!-- Custom JS -->
 <script src="{% static 'attendance/js/working_hours.js' %}" defer></script>
-
 {% endblock %}
