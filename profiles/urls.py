@@ -12,4 +12,5 @@ urlpatterns = [
          name='revoke_invite'),
     path('accept-invite/<uuid:token>/',
          views.accept_invite, name='accept_invite'),
+    path('employee-consent/', views.employee_consent, name='employee_consent'),
 ]

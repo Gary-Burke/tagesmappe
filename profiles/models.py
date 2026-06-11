@@ -47,6 +47,7 @@ class UserProfile(models.Model):
     last_name = models.CharField(max_length=255, blank=True)
     role = models.CharField(
         max_length=30, choices=Role.choices, default=Role.OWNER)
+    has_consented = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     default_start_time = models.TimeField(null=True, blank=True)
     default_end_time = models.TimeField(null=True, blank=True)

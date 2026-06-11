@@ -94,6 +94,7 @@ def onboarding(request):
                 )
 
                 profile.account = account
+                profile.has_consented = True
                 profile.save()
 
                 business = business_details_form.save(commit=False)
@@ -323,3 +324,63 @@ def revoke_invite(request, token):
             request, "Diese Einladung kann nicht widerrufen werden.")
 
     return redirect('seat_management')
+
+
+@login_required
+def employee_consent(request):
+    profile = request.user.userprofile
+
+    # Only staff who haven't consented yet should be here
+    if profile.role != UserProfile.Role.STAFF:
+        return redirect('dashboard')
+    if profile.has_consented:
+        return redirect('dashboard')
+
+    documents = {
+        'agb': LegalDocument.get_current('agb'),
+        'datenschutz': LegalDocument.get_current('datenschutz'),
+        'av_vertrag': LegalDocument.get_current('av_vertrag'),
+    }
+
+    if not all(documents.values()):
+        missing = [key for key, doc in documents.items() if doc is None]
+        logger.error(
+            "Employee consent blocked: missing legal documents: %s", missing
+        )
+        return render(request, 'profiles/employee_consent.html', {
+            'documents_unavailable': True,
+            'documents': documents,
+        })
+
+    if request.method == "POST":
+        consent_form = ConsentForm(request.POST)
+
+        if consent_form.is_valid():
+            with transaction.atomic():
+                ip_address = (
+                    request.META.get('HTTP_X_FORWARDED_FOR',
+                                     '').split(',')[0].strip()
+                    or request.META.get('REMOTE_ADDR')
+                )
+                user_agent = request.META.get('HTTP_USER_AGENT', '')
+
+                for document in documents.values():
+                    ConsentRecord.objects.create(
+                        user_profile=profile,
+                        legal_document=document,
+                        ip_address=ip_address,
+                        user_agent=user_agent,
+                    )
+
+                profile.has_consented = True
+                profile.save()
+
+            return redirect('dashboard')
+    else:
+        consent_form = ConsentForm()
+
+    return render(request, 'profiles/employee_consent.html', {
+        'consent_form': consent_form,
+        'documents': documents,
+        'documents_unavailable': False,
+    })
