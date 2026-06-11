@@ -142,6 +142,11 @@ class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
     template_name = "profiles/userprofile.html"
     success_url = "/dashboard/"
 
+    def form_valid(self, form):
+        messages.success(self.request,
+                         "Ihre Daten wurden aktualisiert.")
+        return super().form_valid(form)
+
 
 # No @login_required — this is a public link clicked from an email
 def accept_invite(request, token):

@@ -9,5 +9,4 @@ document.addEventListener("DOMContentLoaded", function () {
         window.location.href = `/profiles/userprofile/${userprofileId}`;
     })
     
-
 });

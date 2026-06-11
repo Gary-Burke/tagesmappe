@@ -1,37 +1,64 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'pages/css/dashboard.css' %}">
+{% endblock %}
 
 {% block content %}
 
 <div class="container text-center">
-  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-2 g-md-3 mt-2">
 
-    <div class="col">
-      <a class="p-3 button-dash d-block" href="{% url 'working_hours' %}">Hours</a>
-    </div>
+  <h1 class="mt-4 mb-5 text-start">{{ account.business_details }}</h1>
 
-    <div class="col">
-      <a class="p-3 button-dash d-block" href="">Rechnungen</a>
-    </div>
+  {% if user.userprofile.first_name %}
+  <h3 class="text-start ms-3 ms-lg-5">Hallo {{ user.userprofile.first_name }}</h3>
+  {% else %}
+  <h3 class="text-start ms-3 ms-lg-5">Hallo {{ user }}</h3>
+  {% endif %}
 
-    <div class="col">
-      <a class="p-3 button-dash d-block" href="">Betreuungsnachweis</a>
-    </div>
-    
-    <div class="col">
-      <a class="p-3 button-dash d-block" href="">Kinder</a>
-    </div>
+  <div class="d-flex flex-row justify-content-center flex-wrap mt-3">
 
-        <div class="col">
-      <a class="p-3 button-dash d-block" href="">Jugendamt</a>
-    </div>
+    <a class="p-2 m-3 mx-lg-5 d-block border" href="{% url 'working_hours' %}"><i class="fa-solid fa-clock">
+        <p>Arbeitszeit</p>
+      </i></a>
 
-        <div class="col">
-      <a class="p-3 button-dash d-block" href="{% url 'business_details' %}">Organisation</a>
-    </div>
-   
+    <a class="p-2 m-3 mx-lg-5 d-block border" href="#"><i class="fa-solid fa-calendar-days">
+        <p>Urlaub/Krank</p>
+      </i></a>
+
+    <a class="p-2 m-3 mx-lg-5 d-block border" href="#"><i class="fa-solid fa-calendar-check">
+        <p>Urlaub/Krank Liste</p>
+      </i></a>
+
+    <a class="p-2 m-3 mx-lg-5 d-block border" href="#"><i class="fa-solid fa-users">
+        <p>Team Kalender</p>
+      </i></a>
+
+    {% if user.userprofile.role == "owner" %}
+    <a class="p-2 m-3 mx-lg-5 d-block border" href="{% url 'business_details' %}"><i class="fa-solid fa-sitemap">
+        <p>Organisation</p>
+      </i></a>
+    {% endif %}
+
+    <a class="p-2 m-3 mx-lg-5 d-block border" href="#" id="userprofile-link-dash" data-user-id="{{ user.userprofile.id }}"><i
+        class="fa-solid fa-user-tie">
+        <p>Mein Profil</p>
+      </i></a>
+
   </div>
 </div>
+
+{% endblock %}
+
+{% block extras %}
+<script>
+  // Load userprofile url dynamically bases on userprofile ID from template
+  document.getElementById("userprofile-link-dash").addEventListener("click", function (e) {
+    e.preventDefault();
+    const userprofileId = document.getElementById("userprofile-link").dataset.userId;
+    window.location.href = `/profiles/userprofile/${userprofileId}`;
+  })
+</script>
 
 {% endblock %}

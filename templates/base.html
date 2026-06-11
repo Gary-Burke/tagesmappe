@@ -43,20 +43,21 @@
                         alt="TM Logo" id="logo"></a>
 
                 {% if user.is_authenticated %}
-                <!-- Folder Icon -->
+                <!-- Burger Icon -->
                 <li class="list-inline-item text-center ms-auto dropdown order-lg-last">
                     <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
-                        <i class="fa-solid fa-folder-open"></i>
-                        <p class="m-0 ms-2 position-relative" style="top: 2px;">Mappe</p>
+                        <i class="fa-solid fa-bars"></i>
                     </a>
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="{% url 'working_hours' %}">Hours</a></li>
-                        <li><a class="dropdown-item" href="#">Rechnungen</a></li>
-                        <li><a class="dropdown-item" href="#">Betreuungsnachweis</a></li>
-                        <li><a class="dropdown-item" href="#">Kinder</a></li>
-                        <li><a class="dropdown-item" href="#">Jugendamt</a></li>
+                        <li><a class="dropdown-item" href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li><a class="dropdown-item" href="{% url 'working_hours' %}">Arbeitszeit</a></li>
+                        <li><a class="dropdown-item" href="#">Urlaub/Krank</a></li>
+                        <li><a class="dropdown-item" href="#">Urlaub/Krank Liste</a></li>
+                        <li><a class="dropdown-item" href="#">Team Kalender</a></li>
+                        {% if user.userprofile.role == "owner" %}
                         <li><a class="dropdown-item" href="{% url 'business_details' %}">Organisation</a></li>
+                        {% endif %}
                         <hr class="my-2">
                         <li><a class="dropdown-item" href="{% url 'pricing' %}">Preise</a></li>
                         <li><a class="dropdown-item" href="{% url 'help' %}">Hilfe</a></li>
@@ -73,17 +74,25 @@
                 <li class="list-inline-item text-center ms-3 dropdown order-lg-last">
                     <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
                         <i class="fa-solid fa-user"></i>
-                        {% if user.is_authenticated %}
+                        {% if user.is_authenticated and user.userprofile.first_name %}                        
+                        <p class="m-0 ms-2 position-relative" style="top: 2px;">{{ user.userprofile.first_name }}</p>
+                        {% elif user.is_authenticated %}
                         <p class="m-0 ms-2 position-relative" style="top: 2px;">{{ user }}</p>
                         {% else %}
                         <p class="m-0 ms-2 position-relative" style="top: 2px;">Konto</p>
                         {% endif %}
+
                     </a>
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu">
                         {% if user.is_authenticated  %}
-                        <li><a class="dropdown-item" href="#" data-user-id="{{ user.userprofile.id }}" id="userprofile-link">User Profile</a></li>
+                        <li><a class="dropdown-item" href="#" data-user-id="{{ user.userprofile.id }}"
+                                id="userprofile-link">Mein Profil</a></li>
+                        {% endif %}
+                        {% if user.is_authenticated and user.userprofile.role == "owner" %}
                         <li><a class="dropdown-item" href="{% url 'account_settings' %}">Konto Details</a></li>
+                        {% endif %}                        
+                        {% if user.is_authenticated  %}
                         <hr class="my-2">
                         <li><a class="dropdown-item" href="{% url 'account_logout' %}">Abmelden</a></li>
                         {% else %}
