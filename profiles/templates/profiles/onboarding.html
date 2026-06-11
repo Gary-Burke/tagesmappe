@@ -12,8 +12,18 @@
 <section class="container">
     <div class="row">
         <div class="col-md-8 col-lg-6 col-xl-5 my-4 offset-md-2">
-            <form method="post" id="onboarding-form">
 
+            {% if documents_unavailable %}
+            <h1 class="h4 mb-3">Registrierung vorübergehend nicht verfügbar</h1>
+            <p class="text-secondary mb-4">
+                Die Registrierung kann im Moment nicht abgeschlossen werden.
+                Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren
+                <a href="/help/">Support</a>.
+            </p>
+
+            {% else %}
+
+            <form method="post" id="onboarding-form">
                 {{ business_details_form|crispy }}
                 {% csrf_token %}
 
@@ -69,6 +79,8 @@
 
                 <button type="submit" class="button button-primary mt-2">Akzeptieren</button>
             </form>
+
+            {% endif %}
         </div>
     </div>
 </section>

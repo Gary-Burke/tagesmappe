@@ -1,26 +1,23 @@
-from django.urls import reverse
-from django.core.mail import send_mail
-from django.template.loader import render_to_string
-from django.contrib import messages
-
-from django.shortcuts import render, get_object_or_404, redirect
-from django.views.generic.list import ListView
-from django.views.generic.edit import UpdateView
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.conf import settings
-from django.utils import timezone
-from django.db import transaction
-
-from .models import UserProfile, Account, Invitation
-from .forms import UserProfileForm
-
-from billing.models import SubscriptionPlan
-
-from legal.models import LegalDocument, ConsentRecord
-from legal.forms import ConsentForm
-
 from business.forms import BusinessDetailsForm
+from legal.forms import ConsentForm
+from legal.models import LegalDocument, ConsentRecord
+from billing.models import SubscriptionPlan
+from .forms import UserProfileForm
+from .models import UserProfile, Account, Invitation
+from django.db import transaction
+from django.utils import timezone
+from django.conf import settings
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
+from django.views.generic.edit import UpdateView
+from django.views.generic.list import ListView
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib import messages
+from django.template.loader import render_to_string
+from django.core.mail import send_mail
+from django.urls import reverse
+import logging
+logger = logging.getLogger(__name__)
 
 
 # Create your views here.
@@ -54,8 +51,17 @@ def onboarding(request):
     }
 
     if not all(documents.values()):
-        raise Exception(
-            "One or more legal documents are missing from the database.")
+        missing = [key for key, doc in documents.items() if doc is None]
+        logger.error(
+            "Onboarding blocked: missing legal documents: %s",
+            missing
+        )
+        return render(request, 'profiles/onboarding.html', {
+            'documents_unavailable': True,
+            'consent_form': None,
+            'business_details_form': None,
+            'documents': documents,
+        })
 
     if request.method == "POST":
         # profile already fetched above — no second get_object_or_404 needed
@@ -183,7 +189,7 @@ def seat_management(request):
 
     account = profile.account
 
-    # Guard: no account linked (e.g. superuser without onboarding, or data issue)
+    # Guard: no account linked (e.g. superuser without onboarding / data issue)
     if not account:
         return redirect('onboarding')
 
