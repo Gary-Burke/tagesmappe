@@ -76,10 +76,6 @@ class Invitation(models.Model):
     expires_at = models.DateTimeField()
     created_at = models.DateTimeField(auto_now_add=True)
 
-    class Meta:
-        # One active invite per email per account
-        unique_together = ('account', 'email')
-
     def is_valid(self):
         return self.status == self.Status.PENDING and self.expires_at > timezone.now()  # noqa
 

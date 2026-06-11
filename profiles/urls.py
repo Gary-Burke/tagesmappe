@@ -2,8 +2,14 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path("userprofile/<int:pk>/", views.UserProfileUpdateView.as_view(), name="userprofile"),
+    path("userprofile/<int:pk>/",
+         views.UserProfileUpdateView.as_view(), name="userprofile"),
     path("pricing/", views.PricingListView.as_view(), name="pricing"),
     path("onboarding/", views.onboarding, name="onboarding"),
     path("account-settings/", views.account_settings, name="account_settings"),
+    path('seats/', views.seat_management, name='seat_management'),
+    path('seats/revoke/<uuid:token>/', views.revoke_invite,
+         name='revoke_invite'),
+    path('accept-invite/<uuid:token>/',
+         views.accept_invite, name='accept_invite'),
 ]

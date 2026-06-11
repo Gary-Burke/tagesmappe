@@ -1,3 +1,8 @@
+from django.urls import reverse
+from django.core.mail import send_mail
+from django.template.loader import render_to_string
+from django.contrib import messages
+
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic.list import ListView
 from django.views.generic.edit import UpdateView
@@ -7,7 +12,7 @@ from django.conf import settings
 from django.utils import timezone
 from django.db import transaction
 
-from .models import UserProfile, Account
+from .models import UserProfile, Account, Invitation
 from .forms import UserProfileForm
 
 from billing.models import SubscriptionPlan
@@ -22,10 +27,7 @@ from business.forms import BusinessDetailsForm
 
 
 class PricingListView(ListView):
-    """
-    Generic ListView to display all the instances of
-    model: SubscriptionPlan
-    """
+
     model = SubscriptionPlan
     template_name = "profiles/pricing.html"
     context_object_name = "pricing_list"
@@ -38,28 +40,12 @@ class PricingListView(ListView):
 
 @login_required
 def onboarding(request):
-    """
-    app: profiles
-    models: UserProfile, Account
+    profile = get_object_or_404(UserProfile, user=request.user)
 
-    app: billing
-    models: SubscriptionPlan
+    # Guard: invited employees already have an account linked via signal
+    if profile.account:
+        return redirect('dashboard')
 
-    app: legal
-    models: LegalDocument, ConsentRecord
-    forms: ConsentForm
-
-    app: business
-    forms: BusinessDetailsForm
-
-    Get all current legal documents from LegalDocument model.
-    Get logged in UserProfile from request.user
-    Create ConsentRecord for each LegalDocument by using ConsentForm and
-    link it to this UserProfile.
-    Create BusinessDetails by using BusinessDetailsForm form and
-    link it to this Account.
-
-    """
     # Fetch current version of each legal document
     documents = {
         'agb': LegalDocument.get_current('agb'),
@@ -67,27 +53,17 @@ def onboarding(request):
         'av_vertrag': LegalDocument.get_current('av_vertrag'),
     }
 
-    # Guard: if any document is missing, you have a data problem
     if not all(documents.values()):
         raise Exception(
             "One or more legal documents are missing from the database.")
 
     if request.method == "POST":
-        profile = get_object_or_404(UserProfile, user=request.user)
+        # profile already fetched above — no second get_object_or_404 needed
         consent_form = ConsentForm(request.POST)
         business_details_form = BusinessDetailsForm(request.POST)
 
-        # Check if both form are valid (no empty fields etc.)
         if consent_form.is_valid() and business_details_form.is_valid():
-
             with transaction.atomic():
-                """
-                Best practice when writing to multiple tables in one operation.
-                If the database fails halfway through, transaction.atomic()
-                rolls everything back to the state before the block started,
-                leaving no orphaned or partial records.
-                """
-
                 ip_address = (
                     request.META.get('HTTP_X_FORWARDED_FOR',
                                      '').split(',')[0].strip()
@@ -95,7 +71,6 @@ def onboarding(request):
                 )
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
 
-                # Create ConsentRecord for this UserProfile for each document
                 for document in documents.values():
                     ConsentRecord.objects.create(
                         user_profile=profile,
@@ -104,7 +79,6 @@ def onboarding(request):
                         user_agent=user_agent,
                     )
 
-                # Create the Account for this UserProfile
                 account = Account.objects.create(
                     subscription_plan=None,
                     account_status=Account.Status.TRIAL,
@@ -113,11 +87,9 @@ def onboarding(request):
                         days=settings.TRIAL_DAYS),
                 )
 
-                # Link this UserProfile to Account created
                 profile.account = account
                 profile.save()
 
-                # Create business details and link to Account
                 business = business_details_form.save(commit=False)
                 business.account = account
                 business.name = business.name.strip()
@@ -127,9 +99,6 @@ def onboarding(request):
                 business.city = business.city.strip()
                 business.save()
 
-                # send confirmation email TODO:
-
-            # Redirect outside the transaction — only reached if no exception
             return redirect("index")
 
     else:
@@ -148,6 +117,10 @@ def onboarding(request):
 @login_required
 def account_settings(request):
     account = request.user.userprofile.account
+
+    if not account:
+        return redirect('onboarding')
+
     template = "profiles/account_settings.html"
     context = {
         "account": account,
@@ -161,3 +134,186 @@ class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
     form_class = UserProfileForm
     template_name = "profiles/userprofile.html"
     success_url = "/dashboard/"
+
+
+# No @login_required — this is a public link clicked from an email
+def accept_invite(request, token):
+    """
+    Validates the invite token, stores it in the session,
+    and redirects the employee to AllAuth signup.
+    """
+    # If already logged in they cannot accept an invite
+    if request.user.is_authenticated:
+        messages.warning(
+            request,
+            "Sie sind bereits angemeldet. Bitte melden Sie sich ab, "
+            "um eine Einladung anzunehmen."
+        )
+        return redirect('dashboard')
+
+    invitation = get_object_or_404(Invitation, token=token)
+
+    if not invitation.is_valid():
+        if invitation.status == Invitation.Status.ACCEPTED:
+            error = "Diese Einladung wurde bereits angenommen."
+        elif invitation.status == Invitation.Status.REVOKED:
+            error = "Diese Einladung wurde widerrufen. Bitte wenden Sie sich an Ihren Arbeitgeber."  # noqa
+        else:
+            error = "Diese Einladung ist abgelaufen. Bitte wenden Sie sich an Ihren Arbeitgeber."  # noqa
+
+        return render(
+            request, 'profiles/invite_invalid.html', {'error': error})
+
+    # Store token and email in session — picked up by user_signed_up signal
+    request.session['invite_token'] = str(invitation.token)
+    request.session['invite_email'] = invitation.email
+
+    # Pre-fill the email on the AllAuth signup form
+    return redirect(f"/accounts/signup/?email={invitation.email}")
+
+
+@login_required
+def seat_management(request):
+    """Owner-only view to manage employee seats and invitations."""
+    profile = request.user.userprofile
+
+    # Guard: staff members cannot manage seats
+    if profile.role != UserProfile.Role.OWNER:
+        return redirect('dashboard')
+
+    account = profile.account
+
+    # Guard: no account linked (e.g. superuser without onboarding, or data issue)
+    if not account:
+        return redirect('onboarding')
+
+    staff = UserProfile.objects.filter(
+        account=account,
+        role=UserProfile.Role.STAFF,
+    ).select_related('user').order_by('last_name', 'first_name')
+
+    pending_invites = Invitation.objects.filter(
+        account=account,
+        status=Invitation.Status.PENDING,
+    ).order_by('-created_at')
+
+    staff_count = staff.count()
+    # During trial there is no subscription plan — no seat limit applies
+    max_seats = (
+        account.subscription_plan.max_seats
+        if account.subscription_plan
+        else None
+    )
+    seats_available = max_seats is None or staff_count < max_seats
+
+    if request.method == "POST":
+        email = request.POST.get('email', '').strip().lower()
+
+        if not email:
+            messages.error(request, "Bitte geben Sie eine E-Mail-Adresse ein.")
+            return redirect('seat_management')
+
+        if not seats_available:
+            messages.error(
+                request,
+                "Sie haben die maximale Anzahl an Mitarbeiterplätzen erreicht."
+            )
+            return redirect('seat_management')
+
+        # Guard: email already belongs to someone on this account
+        if UserProfile.objects.filter(
+                account=account, user__email=email).exists():
+            messages.error(
+                request,
+                "Diese E-Mail-Adresse ist bereits mit Ihrem Konto verknüpft."
+            )
+            return redirect('seat_management')
+
+        # Guard: a pending invite for this email already exists on this account
+        already_invited = Invitation.objects.filter(
+            account=account,
+            email=email,
+            status=Invitation.Status.PENDING
+        ).exists()
+        if already_invited:
+            messages.warning(
+                request,
+                f"An {email} wurde bereits eine Einladung gesendet."
+            )
+            return redirect('seat_management')
+
+        invitation = Invitation.objects.create(
+            account=account,
+            invited_by=profile,
+            email=email,
+        )
+
+        invite_url = request.build_absolute_uri(
+            reverse('accept_invite', args=[str(invitation.token)])
+        )
+        business_name = (
+            account.business_details.name
+            if hasattr(account, 'business_details')
+            else 'Tagesmappe'
+        )
+        inviter_name = (
+            f"{profile.first_name} {profile.last_name}".strip()
+            or request.user.email
+        )
+
+        subject = f"Einladung zu Tagesmappe – {business_name}"
+        message = render_to_string('profiles/emails/invite_email.txt', {
+            'invite_url': invite_url,
+            'business_name': business_name,
+            'inviter_name': inviter_name,
+            'expires_days': 7,
+        })
+
+        try:
+            send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email])
+        except Exception:
+            invitation.delete()
+            messages.error(
+                request,
+                "Die Einladung konnte nicht gesendet werden. Bitte versuchen Sie es erneut."  # noqa
+            )
+            return redirect('seat_management')
+
+        messages.success(request, f"Einladung an {email} wurde gesendet.")
+        return redirect('seat_management')
+
+    context = {
+        'staff': staff,
+        'pending_invites': pending_invites,
+        'staff_count': staff_count,
+        'max_seats': max_seats,
+        'seats_available': seats_available,
+    }
+    return render(request, 'profiles/seat_management.html', context)
+
+
+@login_required
+def revoke_invite(request, token):
+    """Revokes a pending invitation. POST only."""
+    if request.method != "POST":
+        return redirect('seat_management')
+
+    profile = request.user.userprofile
+
+    if profile.role != UserProfile.Role.OWNER:
+        return redirect('dashboard')
+
+    invitation = get_object_or_404(
+        Invitation, token=token, account=profile.account
+    )
+
+    if invitation.status == Invitation.Status.PENDING:
+        invitation.status = Invitation.Status.REVOKED
+        invitation.save()
+        messages.success(
+            request, f"Einladung für {invitation.email} wurde widerrufen.")
+    else:
+        messages.warning(
+            request, "Diese Einladung kann nicht widerrufen werden.")
+
+    return redirect('seat_management')
