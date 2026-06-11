@@ -60,6 +60,7 @@ class WorkingHours(models.Model):
         """
         Returns total working hours as a timedelta.
         Returns None if departure time is not yet recorded.
+        Handles nightshifts where departure time is earlier than arrival.
         """
         if self.time_departed is None:
             return None
@@ -72,7 +73,12 @@ class WorkingHours(models.Model):
             hours=self.time_departed.hour,
             minutes=self.time_departed.minute
         )
-        worked = departed - arrived
+
+        # Nightshift: departure is on the next calendar day
+        if departed < arrived:
+            worked = timedelta(hours=24) + (departed - arrived)
+        else:
+            worked = departed - arrived
 
         if self.lunch_duration_minutes:
             worked -= timedelta(minutes=self.lunch_duration_minutes)
