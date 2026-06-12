@@ -4,9 +4,8 @@ import logging
 import datetime
 
 from django.http import JsonResponse
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect
 from django.conf import settings
-from django.views.decorators.csrf import csrf_exempt
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -20,16 +19,20 @@ client = stripe.StripeClient(settings.STRIPE_SECRET_KEY)
 
 # Create your views here.
 
-# billing/views.py
-
 
 def get_plan_from_subscription(stripe_subscription_id):
-    subscription = client.v1.subscriptions.retrieve(stripe_subscription_id)
-    price_id = subscription['items']['data'][0]['price']['id']
-    return SubscriptionPlan.objects.filter(stripe_price_id=price_id).first()
+    try:
+        subscription = client.v1.subscriptions.retrieve(stripe_subscription_id)
+        price_id = subscription['items']['data'][0]['price']['id']
+        return SubscriptionPlan.objects.filter(
+            stripe_price_id=price_id).first()
+    except (stripe.StripeError, KeyError, IndexError) as e:
+        logger.error(
+            f"Failed to retrieve plan for subscription {stripe_subscription_id}: {e}")  # noqa
+        return None
 
 
-@csrf_exempt
+@login_required
 def billing(request):
     """
     Create Checkout Session Stripe
@@ -39,7 +42,11 @@ def billing(request):
         return redirect("account_signup")
 
     if request.method == "POST":
-        data = json.loads(request.body)
+        try:
+            data = json.loads(request.body)
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Invalid JSON"}, status=400)
+
         price_id = data.get("price_id")
 
         if not price_id:
@@ -69,6 +76,7 @@ def billing(request):
 
         session = client.v1.checkout.sessions.create(params={
             'customer': account.stripe_customer_id,
+            'client_reference_id': str(account.id),
             'mode': 'subscription',
             'line_items': [{
                 'price': price_id,
@@ -93,9 +101,9 @@ def billing(request):
     if subscription_plan not in ALLOWED_PLANS:
         return redirect("pricing")
 
-    try:
-        plan = get_object_or_404(SubscriptionPlan, plan_key=subscription_plan)
-    except SubscriptionPlan.DoesNotExist:
+    plan = SubscriptionPlan.objects.filter(
+        plan_key=subscription_plan, is_active=True).first()
+    if not plan:
         return redirect("pricing")
 
     template = "billing/checkout.html"
@@ -106,19 +114,7 @@ def billing(request):
     return render(request, template, context)
 
 
-def session_status(request):
-    session = client.v1.checkout.sessions.retrieve(
-        request.GET.get('session_id'))
-
-    print("session.customer_details.email:", session.customer_details.email)
-
-    return JsonResponse({
-        "status": session.status,
-        "customer_email": session.customer_details.email,
-        "return_url": session.return_url,
-    })
-
-
+@login_required
 def complete(request):
     session_id = request.GET.get('session_id')
 
@@ -133,9 +129,20 @@ def complete(request):
     if session.status == 'complete':
         try:
             account = request.user.userprofile.account
+
             # Only update if not already active
             # Guards against double processing/booking
             if account.account_status != Account.Status.ACTIVE:
+
+                # Verify this session belongs to the logged-in user's account
+                if session.client_reference_id != str(account.id):
+                    logger.warning(
+                        f"Session/account mismatch: user {request.user.id}'s account "  # noqa
+                        f"is {account.id}, but session client_reference_id is "  # noqa
+                        f"{session.client_reference_id}"
+                    )
+                    return redirect('pricing')
+
                 account.stripe_customer_id = session.customer
                 account.stripe_subscription_id = session.subscription
                 account.account_status = Account.Status.ACTIVE
@@ -149,7 +156,8 @@ def complete(request):
 
                 account.save()
         except Exception as e:
-            print(f"Error updating account after checkout: {e}")
+            logger.error(
+                f"Error updating account after checkout for user {request.user.id}: {e}")  # noqa
 
     template = "billing/complete.html"
     context = {
@@ -188,9 +196,8 @@ def cancel_subscription(request):
 
         # Store the period end date so we can show the user
         # when their access actually ends
-        import datetime
         period_end = datetime.datetime.fromtimestamp(
-            subscription.current_period_end
+            subscription.current_period_end, tz=datetime.timezone.utc
         )
 
         # Update account status immediately in our DB

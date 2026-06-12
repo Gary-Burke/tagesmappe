@@ -6,6 +6,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     initialize();
 
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
     // Fetch Checkout Session and retrieve the client secret
     async function initialize() {
         const priceId = document.getElementById('checkout').dataset.priceId;
@@ -15,7 +21,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 const response = await fetch("/billing/", {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken"),
                     },
                     body: JSON.stringify({
                         price_id: priceId
@@ -50,4 +57,6 @@ document.addEventListener("DOMContentLoaded", function () {
         // Mount Checkout
         checkout.mount('#checkout');
     }
+
+
 });
