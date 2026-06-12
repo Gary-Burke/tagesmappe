@@ -11,6 +11,7 @@
     <div class="row">
         <div class="col-md-8 col-lg-6 col-xl-5 my-4 offset-md-2">
 
+            {% if account.account_status == "active" %}
             <div class="mt-2">
                 <h1 class="mb-4">Mein Konto</h1>
                 <ul class="list-unstyled fs-5">
@@ -24,16 +25,27 @@
                     des aktuellen Abrechnungszeitraums.
                 </p>
                 <a href="{% url 'dashboard' %}" class="button button-cancel me-2">Abbrechen</a>
-                <button type="button" class="button btn btn-outline-danger border-2" id="cancel-account-button">Abo kündigen</button>
-
+                <button type="button" class="button btn btn-outline-danger border-2" id="cancel-account-button">Abo
+                    kündigen</button>
             </div>
 
-            {% if account.account_status == 'cancelled' %}
+            {% elif account.account_status == 'cancelled' %}
             <div class="mt-4">
                 <p class="text-warning">
                     Ihr Abonnement wurde gekündigt.
                     Sie haben bis zum Ende des Abrechnungszeitraums weiterhin Zugang.
                 </p>
+            </div>
+
+            {% elif account.account_status == 'trial' %}
+            <div class="mt-2">
+                <h1 class="mb-4">Mein Konto</h1>
+                <p>Konto Plan: <span>Kostenlose Testversion </span></p>
+                <p>Gültig bis zum: <span>{{ account.trial_end_date }}</span></p>
+                
+                <a href="{% url 'dashboard' %}" class="button button-cancel me-2">Abbrechen</a>
+                <a href="{% url 'pricing' %}" class="button button-primary">Plan ändern</a>
+
             </div>
             {% endif %}
 

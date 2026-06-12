@@ -7,6 +7,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 from profiles.models import Account
 
+from.views import get_plan_from_subscription
+
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +73,10 @@ def handle_checkout_complete(session):
     # Idempotency guard — don't reprocess if already active
     if account.account_status == Account.Status.ACTIVE:
         return
+    
+    plan = get_plan_from_subscription(stripe_subscription_id)
+    if plan:
+        account.subscription_plan = plan
 
     account.stripe_subscription_id = stripe_subscription_id
     account.account_status = Account.Status.ACTIVE

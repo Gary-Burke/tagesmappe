@@ -20,6 +20,14 @@ client = stripe.StripeClient(settings.STRIPE_SECRET_KEY)
 
 # Create your views here.
 
+# billing/views.py
+
+
+def get_plan_from_subscription(stripe_subscription_id):
+    subscription = client.v1.subscriptions.retrieve(stripe_subscription_id)
+    price_id = subscription['items']['data'][0]['price']['id']
+    return SubscriptionPlan.objects.filter(stripe_price_id=price_id).first()
+
 
 @csrf_exempt
 def billing(request):
@@ -46,15 +54,28 @@ def billing(request):
         if price_id not in valid_price_ids:
             return JsonResponse({"error": "Invalid plan"}, status=400)
 
+        account = request.user.userprofile.account
+
+        # Create Stripe Customer once per account
+        if not account.stripe_customer_id:
+            profile = request.user.userprofile
+            customer = client.v1.customers.create(params={
+                "email": request.user.email,
+                "name": f"{profile.first_name} {profile.last_name}",
+                "metadata": {"account_id": account.id}
+            })
+            account.stripe_customer_id = customer.id
+            account.save()
+
         session = client.v1.checkout.sessions.create(params={
+            'customer': account.stripe_customer_id,
             'mode': 'subscription',
             'line_items': [{
                 'price': price_id,
                 'quantity': 1
             }],
-
             'ui_mode': 'embedded_page',
-            'return_url':  request.build_absolute_uri("/billing/complete/")+"?session_id={CHECKOUT_SESSION_ID}",  # noqa
+            'return_url':  request.build_absolute_uri("/billing/complete/") + "?session_id={CHECKOUT_SESSION_ID}",  # noqa
             # success_url=Stripe-hosted Checkout / return_url=Embedded Checkout
             },
         )
@@ -121,6 +142,11 @@ def complete(request):
                 account.subscription_start_date = datetime.datetime.fromtimestamp(  # noqa
                     session.created, tz=datetime.timezone.utc
                 )  # Get timestamp directly from the Stripe session
+
+                plan = get_plan_from_subscription(session.subscription)
+                if plan:
+                    account.subscription_plan = plan
+
                 account.save()
         except Exception as e:
             print(f"Error updating account after checkout: {e}")
