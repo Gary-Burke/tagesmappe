@@ -23,6 +23,7 @@ class Account(models.Model):
     trial_start_date = models.DateTimeField(null=True, blank=True)
     trial_end_date = models.DateTimeField(null=True, blank=True)
     subscription_start_date = models.DateTimeField(null=True, blank=True)
+    current_period_end = models.DateTimeField(null=True, blank=True)
     stripe_customer_id = models.CharField(
         max_length=255, null=True, blank=True)
     stripe_subscription_id = models.CharField(

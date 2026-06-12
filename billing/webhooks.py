@@ -84,15 +84,13 @@ def handle_checkout_complete(session):
         session.get('created'), tz=datetime.timezone.utc
     )  # Get timestamp directly from the Stripe session
     account.save()
+
+    # TODO: Email to customer confirmation
     logger.info(
         f"Account {account.id} activated via checkout.session.completed")
 
 
 def handle_invoice_paid(invoice):
-    """
-    Fired every time a recurring invoice is successfully paid (monthly renewal)
-    Ensures account stays active — important for recovering from a grace period
-    """
     stripe_customer_id = invoice.get('customer')
 
     try:
@@ -102,11 +100,18 @@ def handle_invoice_paid(invoice):
             f"No account found for stripe_customer_id: {stripe_customer_id}")
         return
 
+    # Update period end from the invoice's line item period
+    period_end = invoice.get('lines', {}).get('data', [{}])[
+        0].get('period', {}).get('end')
+    if period_end:
+        account.current_period_end = datetime.datetime.fromtimestamp(
+            period_end, tz=datetime.timezone.utc
+        )
+
     if account.account_status != Account.Status.ACTIVE:
         account.account_status = Account.Status.ACTIVE
-        account.save()
-        logger.info(
-            f"Account {account.id} restored to active via invoice.paid")
+
+    account.save()
 
 
 def handle_payment_failed(invoice):
