@@ -9,42 +9,20 @@
 {% block content %}
 
 <section class="container">
-    <div class="d-flex flex-column flex-md-row mt-4 mb-2">
+    <div class="row">
+        <div class="col-md-8 col-lg-6 col-xl-5 my-4 offset-md-2">
 
-        <!-- Legend Index  -->
-        <div class="col-md-3 col-lg-2 me-lg-4">
-            <ul class="list-unstyled" id="profile-tabs">
-                <li class="mb-1"><a href="{% url 'business_details' %}" data-path="business_details"
-                        class="{% if current_path == 'business_details' %}selected" aria-current="page{% endif %}">Business Details</a></li>
+            <div class="mt-2">
+                <form method="post">
+                    {{ business_form|crispy }}
+                    {% csrf_token %}
+                    <a href="{% url 'dashboard' %}" class="button button-cancel me-2">Abbrechen</a>
+                    <button type="submit" class="button button-primary mt-2">Speichern</button>
+                </form>
+            </div>
 
-                <li class="my-1"><a href="#" data-path="Placeholder"
-                        class="">Placeholder</a></li>
-            </ul>
-             <hr class="d-md-none">
         </div>
-
-        {% if current_path == 'business_details' %}
-
-        <!-- Business Details -->
-        <div class="col-sm-10 col-md-8 col-lg-6 col-xl-5">
-            <form method="post">
-                {{ business_form|crispy }}
-                {% csrf_token %}
-                <button type="submit" class="button button-primary mt-2 col-12">Speichern</button>
-            </form>
-        </div>
-
-        {% else %}
-
-        <!-- PLaceholder -->
-        <div class="col-sm-10 col-md-8 col-lg-6 col-xl-5">
-            <h3>Placeholder</h3>
-        </div>
-
-        {% endif %}
-
     </div>
 </section>
 
 {% endblock %}
-

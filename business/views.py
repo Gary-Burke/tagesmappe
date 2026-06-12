@@ -55,15 +55,9 @@ def business_details(request):
     else:
         business_form = BusinessDetailsEditForm(instance=business)
 
-    if not request.GET.get("path"):
-        path = "business_details"
-    else:
-        path = request.GET.get("path")
-
     template = "business/business.html"
     context = {
         "business_form": business_form,
-        "current_path": path,
     }
 
     return render(request, template, context)

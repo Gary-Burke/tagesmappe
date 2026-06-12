@@ -41,9 +41,9 @@
             <div class="mt-2">
                 <h1 class="mb-4">Mein Konto</h1>
                 <p>Konto Plan: <span>Kostenlose Testversion </span></p>
-                <p>Gültig bis zum: <span>{{ account.trial_end_date }}</span></p>
+                <p>Gültig bis zum: <span>{{ account.trial_end_date|date:"D d.m.y" }}</span></p>
                 
-                <a href="{% url 'dashboard' %}" class="button button-cancel me-2">Abbrechen</a>
+                <a href="{% url 'dashboard' %}" class="button button-cancel me-2 mt-2">Abbrechen</a>
                 <a href="{% url 'pricing' %}" class="button button-primary">Plan ändern</a>
 
             </div>
