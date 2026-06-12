@@ -1,9 +1,11 @@
+from business.views import owner_required
 from business.forms import BusinessDetailsForm
 from legal.forms import ConsentForm
 from legal.models import LegalDocument, ConsentRecord
 from billing.models import SubscriptionPlan
 from .forms import UserProfileForm
 from .models import UserProfile, Account, Invitation
+
 from django.db import transaction
 from django.utils import timezone
 from django.conf import settings
@@ -11,6 +13,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.decorators import login_required
 from django.views.generic.edit import UpdateView
 from django.views.generic.list import ListView
+
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.template.loader import render_to_string
@@ -122,6 +125,7 @@ def onboarding(request):
 
 
 @login_required
+@owner_required
 def account_settings(request):
     account = request.user.userprofile.account
 
@@ -185,6 +189,7 @@ def accept_invite(request, token):
 
 
 @login_required
+@owner_required
 def seat_management(request):
     """Owner-only view to manage employee seats and invitations."""
     profile = request.user.userprofile

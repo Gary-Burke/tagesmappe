@@ -1,6 +1,8 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from functools import wraps
+
 
 from .models import BusinessDetails
 from .forms import BusinessDetailsEditForm
@@ -8,7 +10,20 @@ from .forms import BusinessDetailsEditForm
 # Create your views here.
 
 
+# Decorator to check owner status of user
+def owner_required(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        profile = request.user.userprofile
+
+        if profile.role != "owner":
+            return redirect('dashboard')
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
+
 @login_required
+@owner_required
 def business_details(request):
     """
     Get instance of BusinessDetails to prepopulate the form with GET.
