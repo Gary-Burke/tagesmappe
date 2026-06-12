@@ -54,12 +54,10 @@
                     {% endfor %}
                 </tbody>
             </table>
-            <button type="button" class="button button-cancel">Abbrechen</button>
+            
+            <a href="{% url 'dashboard' %}" class="button button-cancel">Abbrechen</a>
             <button type="submit" class="button button-primary ms-2">Speichern</button>
-            <p class="mt-3">
-                *<strong>Arbeitszeit</strong> wurde erst berechnet und gespeichert
-                nachdem Sie Ihre aktuelle Zeit gespeichert haben.
-            </p>
+
         </form>
     </div>
 </section>

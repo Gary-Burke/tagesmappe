@@ -29,14 +29,18 @@ h3 {
 /* ----- General Buttons ----- */
 
 .button {
-    padding: 0.2rem 1rem;
+    display: inline-block;
+    padding: 0.4rem 1.2rem;
     text-decoration: none;
+    line-height: 1.2;
+    box-sizing: border-box;
+    margin: 0;
+    border-radius: 1.2rem;
 }
 
 .button-primary {
     background-color: var(--primary-color);
-    border: 0.15rem solid var(--primary-color);
-    border-radius: 1rem;
+    border: 0.15rem solid var(--primary-color);    
     color: var(--light-color);
 }
 
@@ -47,8 +51,7 @@ h3 {
 
 .button-cancel {
     background-color: rgb(120, 120, 120);
-    border: 0.15rem solid rgb(120, 120, 120);
-    border-radius: 1rem;
+    border: 0.15rem solid rgb(120, 120, 120);    
     color: var(--light-color);
 }
 
