@@ -8,8 +8,8 @@
             {% if status == 'complete' %}
             <h2>Vielen Dank für Ihr Abonnement!</h2>
             <p>Eine Bestätigung wurde an <strong>{{ customer_email }}</strong> gesendet.</p>
-            <a href="{% url 'index' %}" class="button button-primary mt-3">
-                Zum Dashboard
+            <a href="{% url 'dashboard' %}" class="button button-primary mt-3">
+                Dashboard
             </a>
             {% else %}
             <h2>Zahlung nicht abgeschlossen</h2>
