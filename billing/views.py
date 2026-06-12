@@ -13,23 +13,14 @@ from django.contrib.auth.decorators import login_required
 from .models import SubscriptionPlan
 from profiles.models import Account
 
+from .utils import get_plan_from_subscription, send_order_confirm_email
+
+
 logger = logging.getLogger(__name__)
 
 client = stripe.StripeClient(settings.STRIPE_SECRET_KEY)
 
 # Create your views here.
-
-
-def get_plan_from_subscription(stripe_subscription_id):
-    try:
-        subscription = client.v1.subscriptions.retrieve(stripe_subscription_id)
-        price_id = subscription['items']['data'][0]['price']['id']
-        return SubscriptionPlan.objects.filter(
-            stripe_price_id=price_id).first()
-    except (stripe.StripeError, KeyError, IndexError) as e:
-        logger.error(
-            f"Failed to retrieve plan for subscription {stripe_subscription_id}: {e}")  # noqa
-        return None
 
 
 @login_required
@@ -73,6 +64,7 @@ def billing(request):
             })
             account.stripe_customer_id = customer.id
             account.save()
+            send_order_confirm_email(account)
 
         session = client.v1.checkout.sessions.create(params={
             'customer': account.stripe_customer_id,

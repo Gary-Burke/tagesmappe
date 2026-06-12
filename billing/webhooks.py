@@ -7,8 +7,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 from profiles.models import Account
 
-from .views import get_plan_from_subscription
-
+from .utils import get_plan_from_subscription, send_order_confirm_email
 
 logger = logging.getLogger(__name__)
 
@@ -85,7 +84,8 @@ def handle_checkout_complete(session):
     )  # Get timestamp directly from the Stripe session
     account.save()
 
-    # TODO: Email to customer confirmation
+    send_order_confirm_email(account)
+
     logger.info(
         f"Account {account.id} activated via checkout.session.completed")
 

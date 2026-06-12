@@ -19,6 +19,7 @@ from django.contrib import messages
 from django.template.loader import render_to_string
 from django.core.mail import send_mail
 from django.urls import reverse
+
 import logging
 logger = logging.getLogger(__name__)
 
@@ -194,10 +195,6 @@ def seat_management(request):
     """Owner-only view to manage employee seats and invitations."""
     profile = request.user.userprofile
 
-    # Guard: staff members cannot manage seats
-    if profile.role != UserProfile.Role.OWNER:
-        return redirect('dashboard')
-
     account = profile.account
 
     # Guard: no account linked (e.g. superuser without onboarding / data issue)
@@ -278,7 +275,7 @@ def seat_management(request):
             or request.user.email
         )
 
-        subject = f"Einladung zu Tagesmappe – {business_name}"
+        subject = f"Einladung zu Tagesmappe - {business_name}"
         message = render_to_string('profiles/emails/invite_email.txt', {
             'invite_url': invite_url,
             'business_name': business_name,
@@ -310,15 +307,13 @@ def seat_management(request):
 
 
 @login_required
+@owner_required
 def revoke_invite(request, token):
     """Revokes a pending invitation. POST only."""
     if request.method != "POST":
         return redirect('seat_management')
 
     profile = request.user.userprofile
-
-    if profile.role != UserProfile.Role.OWNER:
-        return redirect('dashboard')
 
     invitation = get_object_or_404(
         Invitation, token=token, account=profile.account

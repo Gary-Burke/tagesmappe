@@ -1,0 +1,12 @@
+Hallo {{ name }},
+
+this is a confirmation email from Taggesmappe, that you have successfully signed your business {{ business_name }} up for our subscription plan.
+
+Plan: {{ plan }}
+Price per month: {{ price }}
+Maximum amount of seats: {{ seats }}
+
+If you have any questions or concerns please send us an email to support@tagesmappe.de
+
+Mit freundlichen Grüßen
+Ihr Tagesmappe-Team
