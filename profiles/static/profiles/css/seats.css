@@ -1,0 +1,8 @@
+#profile-tabs a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+#profile-tabs a.selected {
+    font-weight: bold;
+}

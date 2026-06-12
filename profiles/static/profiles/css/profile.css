@@ -26,18 +26,27 @@
     font-weight: bold;
 }
 
+#profile-tabs a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+#profile-tabs a.selected {
+    font-weight: bold;
+}
+
 /* ----- Media Queries ----- */
 
 /* Medium screen sizes - 576px up*/
 @media screen and (min-width: 576px) {
     .card {
-    min-height: 460.98px;
-}
+        min-height: 460.98px;
+    }
 }
 
 /* Large screen sizes - 992px up*/
 @media screen and (min-width: 992px) {
     .card {
-    min-height: 463.28px;
-}
+        min-height: 463.28px;
+    }
 }

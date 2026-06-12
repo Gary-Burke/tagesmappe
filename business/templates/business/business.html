@@ -9,19 +9,29 @@
 {% block content %}
 
 <section class="container">
-    <div class="row">
-        <div class="col-md-8 col-lg-6 col-xl-5 my-4 offset-md-2">
+    <div class="d-flex flex-column flex-md-row mt-4 mb-2">
 
-            <div class="mt-2">
-                <form method="post">
-                    {{ business_form|crispy }}
-                    {% csrf_token %}
-                    <a href="{% url 'dashboard' %}" class="button button-cancel me-2">Abbrechen</a>
-                    <button type="submit" class="button button-primary mt-2">Speichern</button>
-                </form>
-            </div>
-
+        <!-- Legend Index  -->
+        <div class="col-md-3 col-lg-2 me-lg-4">
+            <ul class="list-unstyled" id="profile-tabs">
+                <li class="mb-1"><a href="{% url 'business_details' %}" class="selected" aria-current="page">Business
+                        Details</a></li>
+                <li class="mb-1"><a href="{% url 'seat_management' %}" class="">Seats
+                        </a></li>                        
+            </ul>
+            <hr class="d-md-none">
         </div>
+
+        <!-- Business Details -->
+        <div class="col-sm-10 col-md-8 col-lg-6 col-xl-5">
+            <form method="post">
+                {{ business_form|crispy }}
+                {% csrf_token %}
+                <a href="{% url 'dashboard' %}" class="button button-cancel me-2">Abbrechen</a>
+                <button type="submit" class="button button-primary mt-2">Speichern</button>
+            </form>
+        </div>
+
     </div>
 </section>
 
