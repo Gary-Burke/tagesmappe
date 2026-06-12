@@ -7,27 +7,67 @@
 
 {% block content %}
 
-{% if account.account_status == 'active' %}
-<div class="mt-4">
-    <h5>Abonnement kündigen</h5>
-    <p class="text-muted small">
-        Nach der Kündigung behalten Sie den Zugang bis zum Ende
-        des aktuellen Abrechnungszeitraums.
-    </p>
-    <form method="POST" action="{% url 'cancel_subscription' %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-outline-danger"
-            onclick="return confirm('Möchten Sie Ihr Abonnement wirklich kündigen?')">
-            Abonnement kündigen
-        </button>
-    </form>
-</div>
-{% elif account.account_status == 'cancelled' %}
-<div class="mt-4">
-    <p class="text-warning">
-        Ihr Abonnement wurde gekündigt.
-        Sie haben bis zum Ende des Abrechnungszeitraums weiterhin Zugang.
-    </p>
-</div>
-{% endif %}
+<section class="container">
+    <div class="row">
+        <div class="col-md-8 col-lg-6 col-xl-5 my-4 offset-md-2">
+
+            <div class="mt-2">
+                <h1 class="mb-4">Mein Konto</h1>
+                <ul class="list-unstyled fs-5">
+                    <li>Konto Plan: <span>{{ account.subscription_plan.display_name }}</span></li>
+                    <li>Anzahl der Benutzer: <span>{{ account.subscription_plan.max_seats }}</span></li>
+                    <li>Monatliche Beitrag: <span>{{ account.subscription_plan.price_eur }} €</span></li>
+                </ul>
+
+                <p class="text-muted small">
+                    Nach der Kündigung behalten Sie den Zugang bis zum Ende
+                    des aktuellen Abrechnungszeitraums.
+                </p>
+
+                <button type="button" class="btn btn-outline-danger" id="cancel-account-button">Abo kündigen</button>
+
+            </div>
+
+            {% if account.account_status == 'cancelled' %}
+            <div class="mt-4">
+                <p class="text-warning">
+                    Ihr Abonnement wurde gekündigt.
+                    Sie haben bis zum Ende des Abrechnungszeitraums weiterhin Zugang.
+                </p>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div class="modal" tabindex="-1" id="delete-modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Abo kündigen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Möchten Sie Ihr Abonnement wirklich kündigen?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                    <form method="POST" action="{% url 'cancel_subscription' %}" id="cancel-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Kündigen</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endblock %}
+
+{% block extras %}
+
+<!-- Custom JS -->
+<script src="{% static 'profiles/js/account_settings.js' %}" defer></script>
+
 {% endblock %}

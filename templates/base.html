@@ -90,7 +90,7 @@
                                 id="userprofile-link">Mein Profil</a></li>
                         {% endif %}
                         {% if user.is_authenticated and user.userprofile.role == "owner" %}
-                        <li><a class="dropdown-item" href="{% url 'account_settings' %}">Konto Details</a></li>
+                        <li><a class="dropdown-item" href="{% url 'account_settings' %}">Mein Konto</a></li>
                         {% endif %}                        
                         {% if user.is_authenticated  %}
                         <hr class="my-2">

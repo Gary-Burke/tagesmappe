@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const params = new URLSearchParams({
                 subscription_plan: subscriptionPlan,
             });            
-            window.location.href = `/billing?${params.toString()}`;
+            window.location.href = `/billing?${params.toString()}/`;
         });
     });
 
