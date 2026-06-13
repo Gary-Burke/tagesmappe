@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% load i18n %}
+{% load allauth %}
+{% block head_title %}
+    {% translate "Account Inactive" %}
+{% endblock head_title %}
+{% block content %}
+<div class="container">
+<div class="row">
+<div class="col-md-8 mt-4 offset-md-2">
+
+    {% element h1 %}
+        {% translate "Account Inactive" %}
+    {% endelement %}
+    {% element p %}
+        {% translate "This account is inactive. Please contact your employer to re-activate it or contact our support team." %}
+    {% endelement %}
+
+    <a href="{% url 'index' %}" class="button button-primary my-2">Home</a>
+
+</div>
+</div>
+</div>
+{% endblock content %}

@@ -1,3 +1,6 @@
+from allauth.account.forms import ResetPasswordForm
+from attendance.models import Leave
+
 from business.views import owner_required
 from business.forms import BusinessDetailsForm
 from legal.forms import ConsentForm
@@ -196,14 +199,19 @@ def seat_management(request):
     profile = request.user.userprofile
 
     account = profile.account
-
-    # Guard: no account linked (e.g. superuser without onboarding / data issue)
     if not account:
         return redirect('onboarding')
 
     staff = UserProfile.objects.filter(
         account=account,
         role=UserProfile.Role.STAFF,
+        is_active=True,
+    ).select_related('user').order_by('last_name', 'first_name')
+
+    former_staff = UserProfile.objects.filter(
+        account=account,
+        role=UserProfile.Role.STAFF,
+        is_active=False,
     ).select_related('user').order_by('last_name', 'first_name')
 
     pending_invites = Invitation.objects.filter(
@@ -212,7 +220,6 @@ def seat_management(request):
     ).order_by('-created_at')
 
     staff_count = staff.count()
-    # During trial there is no subscription plan — no seat limit applies
     max_seats = (
         account.subscription_plan.max_seats
         if account.subscription_plan
@@ -234,19 +241,47 @@ def seat_management(request):
             )
             return redirect('seat_management')
 
-        # Guard: email already belongs to someone on this account
+        # Rehire check: a previously removed employee on THIS account.
+        # Must run before the "already linked" guard below, since their
+        # UserProfile.account was never cleared on removal.
+        removed_employee = UserProfile.objects.filter(
+            account=account,
+            user__email__iexact=email,
+            role=UserProfile.Role.STAFF,
+            is_active=False,
+        ).select_related('user').first()
+
+        if removed_employee:
+            return _reactivate_employee(request, removed_employee)
+
+        # Guard: email already belongs to an active member of this account
         if UserProfile.objects.filter(
-                account=account, user__email=email).exists():
+            account=account, user__email__iexact=email, is_active=True
+        ).exists():
             messages.error(
                 request,
                 "Diese E-Mail-Adresse ist bereits mit Ihrem Konto verknüpft."
             )
             return redirect('seat_management')
 
+        # Guard: email belongs to a UserProfile on a DIFFERENT account.
+        # Without this, the invite below would be created and emailed,
+        # but AllAuth signup would reject it on the duplicate-email check —
+        # a dead end for the invited person.
+        if UserProfile.objects.filter(
+            user__email__iexact=email
+        ).exclude(account=account).exclude(account__isnull=True).exists():
+            messages.error(
+                request,
+                "Diese E-Mail-Adresse ist bereits einem anderen Konto "
+                "zugeordnet. Bitte kontaktieren Sie unseren Support."
+            )
+            return redirect('seat_management')
+
         # Guard: a pending invite for this email already exists on this account
         already_invited = Invitation.objects.filter(
             account=account,
-            email=email,
+            email__iexact=email,
             status=Invitation.Status.PENDING
         ).exists()
         if already_invited:
@@ -275,7 +310,7 @@ def seat_management(request):
             or request.user.email
         )
 
-        subject = f"Einladung zu Tagesmappe - {business_name}"
+        subject = f"Einladung zu Tagesmappe – {business_name}"
         message = render_to_string('profiles/emails/invite_email.txt', {
             'invite_url': invite_url,
             'business_name': business_name,
@@ -287,9 +322,11 @@ def seat_management(request):
             send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email])
         except Exception:
             invitation.delete()
+            logger.exception("Failed to send invite email to %s", email)
             messages.error(
                 request,
-                "Die Einladung konnte nicht gesendet werden. Bitte versuchen Sie es erneut."  # noqa
+                "Die Einladung konnte nicht gesendet werden. "
+                "Bitte versuchen Sie es erneut."
             )
             return redirect('seat_management')
 
@@ -298,12 +335,69 @@ def seat_management(request):
 
     context = {
         'staff': staff,
+        'former_staff': former_staff,
         'pending_invites': pending_invites,
         'staff_count': staff_count,
         'max_seats': max_seats,
         'seats_available': seats_available,
     }
     return render(request, 'profiles/seat_management.html', context)
+
+
+def _reactivate_employee(request, employee_profile):
+    """
+    Reactivates a previously removed employee on the same account.
+
+    The employee's User and UserProfile rows were never deleted on
+    removal, only deactivated — so reactivating them in place restores
+    login and re-links them to ALL their existing WorkingHours and Leave
+    records automatically, since those FKs were never disturbed.
+
+    has_consented is reset to False so the middleware routes them through
+    employee_consent again on next login (legal documents may have
+    changed since they left).
+    """
+    user = employee_profile.user
+
+    with transaction.atomic():
+        user.is_active = True
+        user.save()
+
+        employee_profile.is_active = True
+        employee_profile.has_consented = False
+        employee_profile.save()
+
+    reset_form = ResetPasswordForm({'email': user.email})
+    if reset_form.is_valid():
+        try:
+            reset_form.save(request)
+        except Exception:
+            logger.exception("Password reset email failed for %s", user.email)
+            messages.warning(
+                request,
+                f"{user.email} wurde reaktiviert, aber die E-Mail zum "
+                f"Zurücksetzen des Passworts konnte nicht gesendet werden. "
+                f"Bitte informieren Sie die Person, sich über "
+                f"'Passwort vergessen' anzumelden."
+            )
+        else:
+            messages.success(
+                request,
+                f"{user.email} wurde reaktiviert und erhält eine E-Mail "
+                f"zum Zurücksetzen des Passworts."
+            )
+    else:
+        logger.error("ResetPasswordForm invalid for %s: %s",
+                     user.email, reset_form.errors)
+        messages.warning(
+            request,
+            f"{user.email} wurde reaktiviert, aber die E-Mail zum "
+            f"Zurücksetzen des Passworts konnte nicht gesendet werden. "
+            f"Bitte informieren Sie die Person, sich über "
+            f"'Passwort vergessen' anzumelden."
+        )
+
+    return redirect('seat_management')
 
 
 @login_required
@@ -389,3 +483,58 @@ def employee_consent(request):
         'documents': documents,
         'documents_unavailable': False,
     })
+
+
+@login_required
+@owner_required
+def remove_employee(request, profile_id):
+    """
+    Permanently revokes an employee's access. POST only.
+
+    The UserProfile and all historical records (WorkingHours, Leave)
+    remain intact for reporting. The Django User account is deactivated,
+    which blocks login entirely — including invalidating any existing
+    session on the employee's next request.
+    """
+    if request.method != "POST":
+        return redirect('seat_management')
+
+    profile = request.user.userprofile
+
+    if not profile.account:
+        return redirect('onboarding')
+
+    employee = get_object_or_404(
+        UserProfile,
+        pk=profile_id,
+        account=profile.account,
+        role=UserProfile.Role.STAFF,
+    )
+
+    if not employee.is_active:
+        messages.warning(
+            request, f"{employee.user.email} wurde bereits entfernt.")
+        return redirect('seat_management')
+
+    with transaction.atomic():
+        employee.user.is_active = False
+        employee.user.save()
+
+        employee.is_active = False
+        employee.save()
+
+        Leave.objects.filter(
+            user_profile=employee,
+            status=Leave.Status.PENDING,
+        ).update(
+            status=Leave.Status.DENIED,
+            approved_by=profile,
+            approved_at=timezone.now(),
+        )
+
+    messages.success(
+        request,
+        f"{employee.user.email} wurde entfernt. Arbeitszeit- und Urlaubsdaten "
+        f"bleiben für Berichte erhalten."
+    )
+    return redirect('seat_management')

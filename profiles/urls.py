@@ -13,4 +13,6 @@ urlpatterns = [
     path('accept-invite/<uuid:token>/',
          views.accept_invite, name='accept_invite'),
     path('employee-consent/', views.employee_consent, name='employee_consent'),
+    path('seats/remove/<int:profile_id>/',
+         views.remove_employee, name='remove_employee'),
 ]
