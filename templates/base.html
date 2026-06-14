@@ -52,7 +52,7 @@
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="{% url 'dashboard' %}">Dashboard</a></li>
                         <li><a class="dropdown-item" href="{% url 'working_hours' %}">Arbeitszeit</a></li>
-                        <li><a class="dropdown-item" href="#">Urlaub/Krank</a></li>
+                        <li><a class="dropdown-item" href="{% url 'leave_request' %}">Urlaub/Krank</a></li>
                         <li><a class="dropdown-item" href="#">Urlaub/Krank Liste</a></li>
                         <li><a class="dropdown-item" href="#">Team Kalender</a></li>
                         {% if user.userprofile.role == "owner" %}

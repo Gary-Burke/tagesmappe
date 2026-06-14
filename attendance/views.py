@@ -5,6 +5,8 @@ from .models import WorkingHours
 from datetime import date, timedelta, datetime
 from django.urls import reverse
 
+from .forms import LeaveRequestForm
+
 
 @login_required
 def working_hours(request):
@@ -77,4 +79,17 @@ def working_hours(request):
         'prev_week': (monday - timedelta(days=7)).strftime('%Y-%m-%d'),
         'next_week': (monday + timedelta(days=7)).strftime('%Y-%m-%d'),
     }
+    return render(request, template, context)
+
+
+@login_required
+def leave_request(request):
+
+    template = "attendance/leave_request.html"
+    leave_request_form = LeaveRequestForm()
+
+    context = {
+        "leave_request_form": leave_request_form,
+    }
+
     return render(request, template, context)

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+{% endblock %}
+
+{% block content %}
+<section class="container">
+    <div class="row justify-content-center">
+
+        <!-- Leave Request Form -->
+        <form method="POST" class="col-10 col-sm-8 col-md-6 col-lg-4 col-xxl-3 mt-4" id="leave-form">
+            <h2 class="mb-3">Urlaubsantrag</h2>
+
+            {% csrf_token %}
+            {{ leave_request_form|crispy }}
+            <div class="d-flex flex-row justify-content-evenly my-2">
+                <a href="{% url 'dashboard' %}" class="button button-cancel">Abbrechen</a>
+                <button type="submit" class="button button-save">Absenden</button>
+            </div>
+        </form>
+
+        <!-- Leave List -->
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extras %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="{% static 'attendance/js/attendance.js' %}" defer></script>
+{% endblock %}
