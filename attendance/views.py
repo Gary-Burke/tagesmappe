@@ -2,7 +2,8 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import WorkingHours
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime
+from django.urls import reverse
 
 
 @login_required
@@ -10,7 +11,22 @@ def working_hours(request):
     template = 'attendance/working_hours.html'
     profile = request.user.userprofile
     today = date.today()
-    monday = today - timedelta(days=today.weekday())
+
+    # Determine which Monday to show.
+    # The ?week= parameter carries an absolute date (YYYY-MM-DD) — not a
+    # relative direction. This means each prev/next link knows exactly
+    # which week to load, regardless of how many times the user has navigated.
+    week_str = request.GET.get('week')
+    if week_str:
+        try:
+            monday = datetime.strptime(week_str, '%Y-%m-%d').date()
+            # Snap to Monday in case of a malformed or non-Monday date
+            monday -= timedelta(days=monday.weekday())
+        except ValueError:
+            monday = today - timedelta(days=today.weekday())
+    else:
+        monday = today - timedelta(days=today.weekday())
+
     week_days = [monday + timedelta(days=i) for i in range(7)]  # Mon–Sun
 
     existing = WorkingHours.objects.filter(
@@ -24,7 +40,7 @@ def working_hours(request):
         week.append({
             'date': day,
             'record': records.get(day),
-            'is_weekend': day.weekday() >= 5,  # Saturday=5, Sunday=6
+            'is_weekend': day.weekday() >= 5,
         })
 
     if request.method == "POST":
@@ -34,12 +50,7 @@ def working_hours(request):
             departed = request.POST.get(f'departed_{date_str}') or None
             lunch = request.POST.get(f'lunch_{date_str}') or None
 
-            # Arrival is required — without it there is nothing to save
             if arrived:
-                """
-                'update_or_create' uses fields to lookup DB entries
-                'defaults' is what is used to write to the DB
-                """
                 lunch_value = int(lunch) if lunch else None
                 WorkingHours.objects.update_or_create(
                     user_profile=profile,
@@ -52,11 +63,18 @@ def working_hours(request):
                 )
 
         messages.success(request, "Ihre Arbeitszeit wurden gespeichert.")
-        return redirect('dashboard')
+        # Return to the same week after saving, not the dashboard
+        return redirect(
+            f"{reverse('working_hours')}?week={monday.strftime('%Y-%m-%d')}"
+        )
 
     context = {
         'week': week,
         'profile': profile,
         'today': today,
+        'monday': monday,
+        'sunday': monday + timedelta(days=6),
+        'prev_week': (monday - timedelta(days=7)).strftime('%Y-%m-%d'),
+        'next_week': (monday + timedelta(days=7)).strftime('%Y-%m-%d'),
     }
     return render(request, template, context)

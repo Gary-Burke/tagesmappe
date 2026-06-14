@@ -11,6 +11,18 @@
     <div class="row justify-content-center">
         <form method="POST" class="col-12 col-lg-9 col-xxl-8 mt-4" id="working-hours-form">
             {% csrf_token %}
+
+            <!-- Week navigation -->
+            <div class="d-flex flex-row justify-content-center align-content-center align-items-center mb-3">
+                <a href="?week={{ prev_week }}" id="prev" class="me-4"><i class="fa-solid fa-circle-arrow-left"></i></a>
+                <h1 class="text-center m-0">
+                    {{ monday|date:"d.m" }} - {{ sunday|date:"d.m.Y" }}
+                </h1>
+                <a href="?week={{ next_week }}" id="next" class="ms-4"><i class="fa-solid fa-circle-arrow-right"></i></a>
+                <a href="?week={{ today }}" class="ms-5 button button-alt">Heute</a>
+            </div>
+
+            <!-- Working Hours Time Table -->
             <table class="table table-bordered border-secondary-subtle mb-4">
                 <thead>
                     <tr>
@@ -24,39 +36,38 @@
                 </thead>
                 <tbody>
                     {% for day in week %}
-                    <tr {% if day.date == today %}class="table-info"{% elif day.is_weekend %}class="table-secondary"{% endif %}>
+                    <tr {% if day.date == today %}class="table-info" {% elif day.is_weekend %}class="table-secondary"
+                        {% endif %}>
                         <td>{{ day.date|date:"D" }}</td>
                         <td>{{ day.date|date:"d.m" }}</td>
                         <td>
-                            <input type="text" name="arrived_{{ day.date|date:'Y-m-d' }}"
-                                class="timepicker"
+                            <input type="text" name="arrived_{{ day.date|date:'Y-m-d' }}" class="timepicker"
                                 value="{{ day.record.time_arrived|time:'H:i' }}">
                         </td>
                         <td>
-                            <input type="text" name="departed_{{ day.date|date:'Y-m-d' }}"
-                                class="timepicker"
+                            <input type="text" name="departed_{{ day.date|date:'Y-m-d' }}" class="timepicker"
                                 value="{{ day.record.time_departed|time:'H:i' }}">
                         </td>
                         <td class="w-25">
-                            <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}"
-                                class="w-50"
-                                value="{{ day.record.lunch_duration_minutes }}"
-                                min="0" step="15">
+                            <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}" class="w-50"
+                                value="{{ day.record.lunch_duration_minutes }}" min="0" step="15">
                         </td>
                         <td class="total-hours">
                             {% if day.record %}
-                                {{ day.record.total_hours_display }}
+                            {{ day.record.total_hours_display }}
                             {% else %}
-                                ---
+                            ---
                             {% endif %}
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
-            
-            <a href="{% url 'dashboard' %}" class="button button-cancel">Abbrechen</a>
-            <button type="submit" class="button button-primary ms-2">Speichern</button>
+            <div class="d-flex flex-row justify-content-end">
+                <a href="{% url 'dashboard' %}" class="button button-cancel">Abbrechen</a>
+                <button type="submit" class="button button-primary mx-3">Speichern</button>
+            </div>
+
 
         </form>
     </div>
