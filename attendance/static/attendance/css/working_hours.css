@@ -15,7 +15,7 @@
 
 #prev,
 #next {
-    color: var(--highlight-color);
-    font-size: 1.5rem;
+    color: var(--primary-color);
+    font-size: 1.75rem;
     
 }

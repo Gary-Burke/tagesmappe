@@ -10,7 +10,7 @@
 
     --light-color: #FAFAFA;
     --dark-color: #070707;
-    --grey-color: rgb(120, 120, 120)
+    --grey-color: rgb(125, 125, 125)
 }
 
 /* ----- General CSS ----- */
@@ -50,13 +50,13 @@ h3 {
     color: var(--primary-color);
 }
 
-.button-alt {
+.button-save {
     background-color: var(--highlight-color);
     border: 0.15rem solid var(--highlight-color);    
     color: var(--light-color);
 }
 
-.button-alt:hover {
+.button-save:hover {
     background-color: var(--light-color);
     color: var(--highlight-color);
 }

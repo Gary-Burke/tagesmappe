@@ -14,12 +14,12 @@
 
             <!-- Week navigation -->
             <div class="d-flex flex-row justify-content-center align-content-center align-items-center mb-3">
-                <a href="?week={{ prev_week }}" id="prev" class="me-4"><i class="fa-solid fa-circle-arrow-left"></i></a>
+                <a href="?week={{ prev_week }}" id="prev" class="me-4"><i class="fa-solid fa-circle-chevron-left"></i></a>
                 <h1 class="text-center m-0">
                     {{ monday|date:"d.m" }} - {{ sunday|date:"d.m.Y" }}
                 </h1>
-                <a href="?week={{ next_week }}" id="next" class="ms-4"><i class="fa-solid fa-circle-arrow-right"></i></a>
-                <a href="?week={{ today }}" class="ms-5 button button-alt">Heute</a>
+                <a href="?week={{ next_week }}" id="next" class="ms-4"><i class="fa-solid fa-circle-chevron-right"></i></a>
+                <a href="?week={{ monday }}" class="ms-5 button button-primary py-1 px-3">Heute</a>
             </div>
 
             <!-- Working Hours Time Table -->
@@ -65,7 +65,7 @@
             </table>
             <div class="d-flex flex-row justify-content-end">
                 <a href="{% url 'dashboard' %}" class="button button-cancel">Abbrechen</a>
-                <button type="submit" class="button button-primary mx-3">Speichern</button>
+                <button type="submit" class="button button-save mx-3">Speichern</button>
             </div>
 
 
