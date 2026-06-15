@@ -11,6 +11,7 @@ class Leave(models.Model):
         APPROVED = 'approved',  'Genehmigt'
         DENIED = 'denied',    'Abgelehnt'
         COMPLETED = 'completed', 'Abgeschlossen'
+        WITHDRAWN = 'withdrawn', 'Abgesagt'
 
     class Category(models.TextChoices):
         ANNUAL = 'annual',  'Jahresurlaub'

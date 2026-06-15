@@ -2,11 +2,12 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .models import WorkingHours
 from datetime import date, timedelta, datetime
 from django.urls import reverse
 
+from .models import WorkingHours
 from .forms import LeaveRequestForm
+from .utils import existing_leave_check
 
 
 @login_required
@@ -91,16 +92,44 @@ def leave_request(request):
     if request.method == "POST":
         leave_request_form = LeaveRequestForm(request.POST)
         if leave_request_form.is_valid():
+            date_start = leave_request_form.cleaned_data['date_start']
+            date_end = leave_request_form.cleaned_data['date_end']
+
+            if existing_leave_check(profile, date_start, date_end):
+                messages.warning(
+                    request,
+                    "Ihr Antrag überschneidet sich mit einem bestehenden "
+                    "Urlaubsantrag. Bitte wählen Sie einen anderen Zeitraum."
+                )
+                # Re-render the form with the user's input intact
+                return render(request, template, {
+                    'leave_request_form': leave_request_form
+                })
+
             leave = leave_request_form.save(commit=False)
             leave.user_profile = profile
             leave.save()
             messages.success(request, "Ihr Urlaubsantrag wurde abgesendet.")
             return redirect('dashboard')
-
     else:
         leave_request_form = LeaveRequestForm()
 
     context = {
         "leave_request_form": leave_request_form,
     }
+    return render(request, template, context)
+
+
+def leave_summary(request):
+    template = "attendance/leave_request.html"
+    profile = request.user.userprofile
+
+    leave_dates = existing_leave_check(profile)
+
+    context = {
+        "leave_dates": leave_dates,
+    }
+
+    print("leave_dates:", leave_dates)
+
     return render(request, template, context)
