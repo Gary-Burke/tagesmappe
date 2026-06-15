@@ -1,11 +1,13 @@
 # attendance/views.py
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.generic import ListView
 from django.contrib import messages
 from datetime import date, timedelta, datetime
 from django.urls import reverse
 
-from .models import WorkingHours
+from .models import WorkingHours, Leave
 from .forms import LeaveRequestForm
 from .utils import existing_leave_check
 
@@ -120,16 +122,13 @@ def leave_request(request):
     return render(request, template, context)
 
 
-def leave_summary(request):
-    template = "attendance/leave_request.html"
-    profile = request.user.userprofile
+class LeaveList(LoginRequiredMixin, ListView):
+    template_name = "attendance/leave_summary.html"
+    context_object_name = "leave_list"
 
-    leave_dates = existing_leave_check(profile)
+    def get_queryset(self):
 
-    context = {
-        "leave_dates": leave_dates,
-    }
+        queryset = Leave.objects.filter(
+            user_profile__user=self.request.user)
 
-    print("leave_dates:", leave_dates)
-
-    return render(request, template, context)
+        return queryset
