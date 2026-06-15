@@ -1,3 +1,4 @@
+# attendance/models.py
 from django.db import models
 from datetime import timedelta
 from profiles.models import UserProfile
@@ -30,13 +31,17 @@ class Leave(models.Model):
         max_length=30, choices=Status.choices, default=Status.PENDING)
     leave_type = models.CharField(
         max_length=30, choices=LeaveType.choices, default=LeaveType.FULL_DAY)
-    notes = models.TextField(blank=True)
+    notes = models.TextField(blank=True, null=True)
     approved_by = models.ForeignKey(
         UserProfile, null=True, blank=True,
         on_delete=models.SET_NULL,
         related_name="approved_leaves")
     approved_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name_plural = 'Leave'
+        ordering = ["status", "-date_start"]
 
     def __str__(self):
         return (

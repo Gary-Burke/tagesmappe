@@ -1,3 +1,4 @@
+# attendance/views.py
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -84,12 +85,22 @@ def working_hours(request):
 
 @login_required
 def leave_request(request):
-
     template = "attendance/leave_request.html"
-    leave_request_form = LeaveRequestForm()
+    profile = request.user.userprofile
+
+    if request.method == "POST":
+        leave_request_form = LeaveRequestForm(request.POST)
+        if leave_request_form.is_valid():
+            leave = leave_request_form.save(commit=False)
+            leave.user_profile = profile
+            leave.save()
+            messages.success(request, "Ihr Urlaubsantrag wurde abgesendet.")
+            return redirect('dashboard')
+
+    else:
+        leave_request_form = LeaveRequestForm()
 
     context = {
         "leave_request_form": leave_request_form,
     }
-
     return render(request, template, context)
