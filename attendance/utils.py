@@ -2,15 +2,20 @@
 from .models import Leave
 
 
-def existing_leave_check(profile, date_start, date_end):
+def existing_leave_check(profile, date_start, date_end, exclude_pk=None):
     """
     Returns True if the given date range overlaps with any active
     or pending leave for this profile.
     Two date ranges overlap when: start_a <= end_b AND end_a >= start_b.
+    exclude_pk: optionally exclude a specific Leave pk — used when editing
+    an existing record so it doesn't conflict with itself.
     """
-    return profile.leaves.filter(
+    qs = profile.leaves.filter(
         date_start__lte=date_end,
         date_end__gte=date_start,
     ).exclude(
         status__in=[Leave.Status.DENIED, Leave.Status.WITHDRAWN]
-    ).exists()
+    )
+    if exclude_pk is not None:
+        qs = qs.exclude(pk=exclude_pk)
+    return qs.exists()

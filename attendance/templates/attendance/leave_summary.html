@@ -37,8 +37,9 @@
                     {% if leave.status == "pending" or leave.status == "approved" %}
 
                     <!-- Edit Button Icon -->
-                    <td><a href="#" data-leave-id="{{ leave.id }}" class="leave-edit"><i
-                                class="fa-solid fa-pencil edit"></i></a></td>
+                    <td><a href="{% url 'leave_edit' leave.id %}"
+                            class="leave-edit">
+                        <i class="fa-solid fa-pencil edit"></i></a></td>
 
                     <!-- Cancel Button Icon -->
                     <td><a href="#"                            

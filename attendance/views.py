@@ -167,3 +167,54 @@ def leave_withdraw(request, pk):
     leave.save()
     messages.success(request, "Ihr Antrag wurde abgesagt.")
     return redirect("leave_summary")
+
+
+@login_required
+def leave_edit(request, pk):
+    template = "attendance/leave_request.html"
+    profile = request.user.userprofile
+    leave = get_object_or_404(
+        Leave,
+        pk=pk,
+        user_profile__user=request.user  # ownership guard
+    )
+
+    if leave.status not in [Leave.Status.PENDING, ]:
+        messages.warning(
+            request,
+            "Dieser Antrag kann nicht mehr geändert werden."
+        )
+        return redirect("leave_summary")
+
+    if request.method == "POST":
+        leave_request_form = LeaveRequestForm(request.POST, instance=leave)
+
+        if leave_request_form.is_valid():
+            date_start = leave_request_form.cleaned_data['date_start']
+            date_end = leave_request_form.cleaned_data['date_end']
+
+            if existing_leave_check(
+                    profile, date_start, date_end, exclude_pk=leave.pk):
+                messages.warning(
+                    request,
+                    "Ihr Antrag überschneidet sich mit einem bestehenden "
+                    "Urlaubsantrag. Bitte wählen Sie einen anderen Zeitraum."
+                )
+                # Re-render the form with the user's input intact
+                return render(request, template, {
+                    'leave_request_form': leave_request_form
+                })
+
+            leave = leave_request_form.save(commit=False)
+            leave.user_profile = profile
+            leave.save()
+            messages.success(request, "Ihr Antrag wurde aktualisiert.")
+            return redirect("leave_summary")
+    else:
+        leave_request_form = LeaveRequestForm(instance=leave)
+
+    context = {
+        "leave_request_form": leave_request_form,
+    }
+
+    return render(request, template, context)

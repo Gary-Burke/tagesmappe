@@ -10,5 +10,7 @@ urlpatterns = [
     path("leave_summary/", LeaveList.as_view(), name="leave_summary"),
     path("leave_withdraw/<int:pk>/", views.leave_withdraw,
          name="leave_withdraw"),
+    path("leave_edit/<int:pk>/", views.leave_edit,
+         name="leave_edit"),
 
 ]
