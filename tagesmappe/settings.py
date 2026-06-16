@@ -84,6 +84,7 @@ INSTALLED_APPS = [
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
+    'axes',
     'crispy_forms',
     'crispy_bootstrap5',
     'django_countries',
@@ -124,7 +125,15 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
     'profiles.middleware.OnboardingMiddleware',
+    'axes.middleware.AxesMiddleware',
 ]
+
+# Axes configuration - brute-force login protection package
+AXES_FAILURE_LIMIT = 5           # lock after 5 failed attempts
+AXES_COOLOFF_TIME = 1            # lock for 1 hour
+AXES_LOCKOUT_PARAMETERS = ['username', 'ip_address']
+AXES_NEVER_LOCKOUT_WHITELIST = True
+AXES_IP_WHITELIST = ['127.0.0.1']  # your local dev IP
 
 ROOT_URLCONF = 'tagesmappe.urls'
 
