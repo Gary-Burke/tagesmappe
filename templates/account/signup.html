@@ -9,7 +9,7 @@
 
 <div class="container">
   <div class="row">
-    <div class="col col-md-8 col-lg-6 mt-4 offset-md-2">
+    <div class="col col-md-8 col-lg-6 mt-4 offset-md-2"> 
       <h2>Registrieren</h2>
 
       {% blocktrans %}
@@ -18,7 +18,7 @@
         <a class="link" href="{{ login_url }}"><strong>Anmelden</strong></a>
         {% endblocktrans %}</p>
 
-      <form class="signup" id="signup_form" method="post" action="{% url 'account_signup' %}">
+      <form class="signup col-sm-9 col-md-10 col-xl-9" id="signup_form" method="post" action="{% url 'account_signup' %}">
         {% csrf_token %}
         {{ form|crispy }}
 

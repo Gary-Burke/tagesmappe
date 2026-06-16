@@ -224,4 +224,4 @@ STRIPE_WH_SECRET = os.environ.get('STRIPE_WH_SECRET', '')
 TRIAL_DAYS = 32
 
 # Maintenance mode profiles/middleware.py
-MAINTENANCE_MODE = os.environ.get("maintenance mode middleware", False)
+MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", False)
