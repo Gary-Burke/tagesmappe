@@ -1,5 +1,6 @@
 from django.shortcuts import redirect, render
 from django.conf import settings
+from django.urls import reverse
 
 
 class OnboardingMiddleware:
@@ -12,12 +13,12 @@ class OnboardingMiddleware:
 
             if profile:
                 allowed = [
-                    '/profiles/onboarding/',
-                    '/profiles/employee-consent/',
-                    '/profiles/accept-invite/',
-                    '/accounts/logout/',
-                    '/help/',
+                    reverse('onboarding'),
+                    reverse('accept_invite'),
+                    reverse('employee_consent'),
+                    reverse('account_logout'),
                 ]
+
                 is_allowed = any(request.path.startswith(p) for p in allowed)
 
                 # No account yet → owner needs to complete onboarding
@@ -39,6 +40,6 @@ class MaintenanceModeMiddleware:
     def __call__(self, request):
         if getattr(settings, 'MAINTENANCE_MODE', False):
             if not request.path.startswith('/admin'):
-                return render(request, 'index', status=503)
+                return render(request, 'index.html', status=503)
 
         return self.get_response(request)
