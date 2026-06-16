@@ -40,13 +40,18 @@ SECRET_KEY = os.environ.get("SECRET_KEY")
 DEBUG = os.environ.get("DEBUG", False)
 
 ALLOWED_HOSTS = [
-    '.127.0.0.1',
+    '127.0.0.1',
     'localhost',
-    'tagesmappe.onrender.com',
+    '.onrender.com',
     'tagesmappe.de',
     'www.tagesmappe.de',
 ]
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://tagesmappe.de',
+    'https://www.tagesmappe.de',
+    'https://*.onrender.com',
+]
 
 # Application definition
 
