@@ -4,6 +4,7 @@ from .views import LeaveList
 
 urlpatterns = [
     path("working_hours/", views.working_hours, name="working_hours"),
+    path("leave_dashboard/", views.leave_dashboard, name="leave_dashboard"),
     path("leave_request/", views.leave_request, name="leave_request"),
     path("leave_summary/", LeaveList.as_view(), name="leave_summary"),
 ]

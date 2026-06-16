@@ -125,10 +125,20 @@ def leave_request(request):
 class LeaveList(LoginRequiredMixin, ListView):
     template_name = "attendance/leave_summary.html"
     context_object_name = "leave_list"
+    paginate_by = 10
+
+    def get_paginate_by(self, queryset):
+        return int(self.request.GET.get("limit", self.paginate_by))
 
     def get_queryset(self):
-
         queryset = Leave.objects.filter(
             user_profile__user=self.request.user)
 
-        return queryset
+        return queryset.order_by("-date_start")
+
+
+@login_required
+def leave_dashboard(request):
+    template = 'attendance/leave_dashboard.html'
+
+    return render(request, template)

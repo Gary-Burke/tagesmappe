@@ -1,0 +1,31 @@
+<!-- attendance/leave_summary.html -->
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="container text-center leave-dashboard">
+
+    <div class="d-flex flex-row justify-content-center flex-wrap mt-4">
+
+        <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'leave_request' %}"><i class="fa-solid fa-calendar-plus">
+                <p>Beantragen</p>
+            </i></a>
+
+        <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'leave_summary' %}"><i class="fa-solid fa-calendar-check">
+                <p>Verlauf</p>
+            </i></a>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block extras %}
+
+{% endblock %}

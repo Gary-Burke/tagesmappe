@@ -7,11 +7,11 @@ from profiles.models import UserProfile
 class Leave(models.Model):
 
     class Status(models.TextChoices):
-        PENDING = 'pending',   'Ausstehend'  # yellow
-        APPROVED = 'approved',  'Genehmigt'  # green
-        DENIED = 'denied',    'Abgelehnt'  # red
-        COMPLETED = 'completed', 'Abgeschlossen'  # black
-        WITHDRAWN = 'withdrawn', 'Abgesagt'  # grey
+        PENDING = 'pending',   'Ausstehend'
+        APPROVED = 'approved',  'Genehmigt'
+        DENIED = 'denied',    'Abgelehnt'
+        COMPLETED = 'completed', 'Abgeschlossen'
+        WITHDRAWN = 'withdrawn', 'Abgesagt'
 
     class Category(models.TextChoices):
         ANNUAL = 'annual',  'Jahresurlaub'

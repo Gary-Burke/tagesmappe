@@ -20,5 +20,60 @@
 #prev,
 #next {
     color: var(--primary-color);
-    font-size: 1.75rem;   
+    font-size: 1.75rem;
+}
+
+/* Leave dashboard */
+.leave-dashboard i {
+    font-size: 4rem;
+}
+
+.leave-dashboard i p {
+    font-size: 1rem;
+    font-family: var(--body-font);
+    color: var(--dark-color);
+    font-weight: 400;
+    margin-top: 1rem;
+    margin-bottom: 0;
+}
+
+/* Leave Summary */
+.status-pending {
+    color: purple !important;
+}
+
+.status-approved {
+    color: green !important;
+}
+
+.status-declined {
+    color: red !important;
+}
+
+.status-withdrawn {
+    color: grey !important;
+}
+
+.status-completed {
+    color: black !important;
+}
+
+.edit {
+    color: var(--grey-color);
+}
+
+/* Media Queries*/
+
+/* Large screen sizes - 992px up*/
+@media screen and (min-width: 992px) {
+    .leave-summary table {
+        width: 70%;
+    }
+}
+
+/* X-Large screen sizes - 1400px up*/
+@media screen and (min-width: 1400px) {
+    .leave-summary table {
+        width: 55%;
+    }
 }
