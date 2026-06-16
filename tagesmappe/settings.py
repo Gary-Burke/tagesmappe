@@ -53,23 +53,21 @@ CSRF_TRUSTED_ORIGINS = [
     'https://*.onrender.com',
 ]
 
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-SECURE_SSL_REDIRECT = True
-
-SECURE_HSTS_SECONDS = 3600  # increase to 31536000 once stable
-SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-# Leave SECURE_HSTS_PRELOAD out for now
-
-SESSION_COOKIE_SECURE = True
+# Safe for all environments
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
-
-CSRF_COOKIE_SECURE = True
-# Leave CSRF_COOKIE_HTTPONLY out unless you're sure
-
 X_FRAME_OPTIONS = 'DENY'
-SECURE_CONTENT_TYPE_NOSNIFF = True
-SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+
+# Production only - DEVELOPMENT must NOT be added to deploy platform (Render, Heroku...)  # noqa
+if 'DEVELOPMENT' not in os.environ:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 3600
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
 # Application definition
 
