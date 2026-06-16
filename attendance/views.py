@@ -1,8 +1,11 @@
 # attendance/views.py
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import ListView
+
+from django.views.decorators.http import require_POST
+
 from django.contrib import messages
 from datetime import date, timedelta, datetime
 from django.urls import reverse
@@ -142,3 +145,25 @@ def leave_dashboard(request):
     template = 'attendance/leave_dashboard.html'
 
     return render(request, template)
+
+
+@login_required
+@require_POST
+def leave_withdraw(request, pk):
+    leave = get_object_or_404(
+        Leave,
+        pk=pk,
+        user_profile__user=request.user  # ownership guard
+    )
+
+    if leave.status not in [Leave.Status.PENDING, Leave.Status.APPROVED]:
+        messages.warning(
+            request,
+            "Dieser Antrag kann nicht mehr abgesagt werden."
+        )
+        return redirect("leave_summary")
+
+    leave.status = Leave.Status.WITHDRAWN
+    leave.save()
+    messages.success(request, "Ihr Antrag wurde abgesagt.")
+    return redirect("leave_summary")

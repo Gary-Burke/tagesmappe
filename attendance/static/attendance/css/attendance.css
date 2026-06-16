@@ -59,7 +59,11 @@
 }
 
 .edit {
-    color: var(--grey-color);
+    color: var(--primary-color);
+}
+
+.cancel {
+    color: #e43f50;
 }
 
 /* Media Queries*/

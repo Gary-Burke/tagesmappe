@@ -10,9 +10,9 @@
 
 <section class="container">
     <div class="row offset-md-1 leave-summary">
-
         <h2 class="my-4 col-12">Mein Urlaub</h2>
 
+        {% if leave_list %}
         <table class="table ms-lg-5">
             <thead>
                 <tr>
@@ -22,38 +22,83 @@
                     <th scope="col">Art</th>
                     <th scope="col">Status</th>
                     <th></th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
                 {% for leave in leave_list %}
                 <tr>
-                    <td>{{ leave.get_category_display }}</td>
-                    <td>{{ leave.date_start|date:"d.m" }}</td>
-                    <td>{{ leave.date_end|date:"d.m.Y" }}</td>
-                    <td>{{ leave.get_leave_type_display }}</td>
+                    <td class="status-{{ leave.status }}">{{ leave.get_category_display }}</td>
+                    <td class="status-{{ leave.status }}">{{ leave.date_start|date:"d.m" }}</td>
+                    <td class="status-{{ leave.status }}">{{ leave.date_end|date:"d.m.Y" }}</td>
+                    <td class="status-{{ leave.status }}">{{ leave.get_leave_type_display }}</td>
                     <td class="status-{{ leave.status }}">{{ leave.get_status_display  }}</td>
+
                     {% if leave.status == "pending" or leave.status == "approved" %}
-                    <td><a href=""><i class="fa-solid fa-pencil edit"></i></a></td>
+
+                    <!-- Edit Button Icon -->
+                    <td><a href="#" data-leave-id="{{ leave.id }}" class="leave-edit"><i
+                                class="fa-solid fa-pencil edit"></i></a></td>
+
+                    <!-- Cancel Button Icon -->
+                    <td><a href="#"                            
+                            data-cancel-url="{% url 'leave_withdraw' leave.id %}"
+                            class="leave-cancel">
+                            <i class="fa-solid fa-trash-can cancel"></i></a></td>
+                                
                     {% else %}
+                    <td></td>
                     <td></td>
                     {% endif %}
                 </tr>
                 {% endfor %}
 
             </tbody>
+
+            
         </table>
+        {% else %}
+        <p class="ms-lg-5">Sie haben bisher noch keinen Antrag erstellt.</p>
+        {% endif %}
 
         {% if page_obj.has_next %}
-        <a href="?limit={{ page_obj.paginator.per_page|add:10 }}">
-            Load 10 more items
+        <a href="?limit={{ page_obj.paginator.per_page|add:10 }}" class="ms-lg-5 my-2 text-secondary">
+            Load more items (displaying {{ leave_list|length }} from {{ page_obj.paginator.count }})
         </a>
         {% endif %}
 
+        <div class="d-flex flex-row justify-content-start mt-5 mb-3 ms-lg-5">
+            <a href="{% url 'leave_dashboard' %}" class="button button-cancel">Zurück</a>
+</div>
+        
     </div>
+
+    <!-- Cancel Modal -->
+    <div class="modal" tabindex="-1" id="cancel-modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Antrag Absagen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Möchten Sie Ihr Antrag wirklich absagen?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                    <form method="POST" action="#" id="cancel-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Absagen</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </section>
 
 {% endblock %}
 
 {% block extras %}
-
+<script src="{% static 'attendance/js/leave_summary.js' %}" defer></script>
 {% endblock %}
