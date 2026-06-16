@@ -1,1 +1,1 @@
-web: gunicorn tagesmappe.wsgi
+web: gunicorn tagesmappe.wsgi:application
