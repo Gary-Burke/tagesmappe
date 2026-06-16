@@ -107,6 +107,7 @@ ACCOUNT_LOGIN_METHODS = {'username', 'email'}
 
 # Needed for AllAuth to work
 AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
     'django.contrib.auth.backends.ModelBackend',
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
@@ -124,8 +125,9 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
-    'profiles.middleware.OnboardingMiddleware',
     'axes.middleware.AxesMiddleware',
+    'profiles.middleware.OnboardingMiddleware',
+    'profiles.middleware.MaintenanceModeMiddleware',
 ]
 
 # Axes configuration - brute-force login protection package
@@ -222,3 +224,6 @@ STRIPE_WH_SECRET = os.environ.get('STRIPE_WH_SECRET', '')
 
 # Trial Period
 TRIAL_DAYS = 32
+
+# Maintenance mode profiles/middleware.py
+MAINTENANCE_MODE = os.environ.get("maintenance mode middleware", False)

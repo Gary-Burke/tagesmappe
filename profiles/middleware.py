@@ -1,4 +1,5 @@
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
+from django.conf import settings
 
 
 class OnboardingMiddleware:
@@ -26,5 +27,18 @@ class OnboardingMiddleware:
                 # Has account but hasn't consented → staff needs to consent
                 if profile.account_id and not profile.has_consented and not is_allowed:  # noqa
                     return redirect('employee_consent')
+
+        return self.get_response(request)
+
+
+class MaintenanceModeMiddleware:
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if getattr(settings, 'MAINTENANCE_MODE', False):
+            if not request.path.startswith('/admin'):
+                return render(request, 'index', status=503)
 
         return self.get_response(request)
