@@ -44,8 +44,8 @@ class UserProfile(models.Model):
     account = models.ForeignKey(
         Account, null=True, blank=True, on_delete=models.SET_NULL,
         related_name="user_profiles")
-    first_name = models.CharField(max_length=255)
-    last_name = models.CharField(max_length=255)
+    first_name = models.CharField(max_length=255, null=True)
+    last_name = models.CharField(max_length=255, null=True)
     role = models.CharField(
         max_length=30, choices=Role.choices, default=Role.OWNER)
     has_consented = models.BooleanField(default=False)
