@@ -10,7 +10,7 @@ class BusinessDetails(models.Model):
 
     account = models.OneToOneField(
         Account, on_delete=models.CASCADE, related_name='business_details')
-    name = models.CharField(max_length=80, null=True, blank=True)
+    name = models.CharField(max_length=80)
     street_address = models.CharField(max_length=255, null=True, blank=True)
     house_number = models.CharField(max_length=10, null=True, blank=True)
     postal_code = models.CharField(max_length=10, null=True, blank=True)

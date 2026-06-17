@@ -2,26 +2,21 @@ from django import forms
 from .models import BusinessDetails
 
 
-class BusinessDetailsForm(forms.ModelForm):
+class BusinessDetailsOnboardingForm(forms.ModelForm):
     """
     Form used during onbaording
     Profiles app
     """
-    name = forms.CharField(
-        max_length=80, label="Name der Organisation",
-        required=True)
-    street_address = forms.CharField(max_length=255, label="Anschrift")
-    house_number = forms.CharField(max_length=10, label="Hausnummer")
-    postal_code = forms.CharField(max_length=10, label="Postleitzahl")
-    city = forms.CharField(max_length=80, label="Stadt")
-
     class Meta:
         model = BusinessDetails
-        fields = ("name", "street_address", "house_number",
-                  "postal_code", "city")
+        fields = ("name", )
+
+        labels = {
+            "name": "Name der Organisation",
+        }
 
 
-class BusinessDetailsEditForm(forms.ModelForm):
+class BusinessDetailsForm(forms.ModelForm):
     """
     Form used to edit and update existing or missing details
     Business app

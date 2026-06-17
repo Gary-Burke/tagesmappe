@@ -37,16 +37,13 @@
                     {% if leave.status == "pending" or leave.status == "approved" %}
 
                     <!-- Edit Button Icon -->
-                    <td><a href="{% url 'leave_edit' leave.id %}"
-                            class="leave-edit">
-                        <i class="fa-solid fa-pencil edit"></i></a></td>
+                    <td><a href="{% url 'leave_edit' leave.id %}" class="leave-edit">
+                            <i class="fa-solid fa-pencil edit"></i></a></td>
 
                     <!-- Cancel Button Icon -->
-                    <td><a href="#"                            
-                            data-cancel-url="{% url 'leave_withdraw' leave.id %}"
-                            class="leave-cancel">
+                    <td><a href="#" data-cancel-url="{% url 'leave_withdraw' leave.id %}" class="leave-cancel">
                             <i class="fa-solid fa-trash-can cancel"></i></a></td>
-                                
+
                     {% else %}
                     <td></td>
                     <td></td>
@@ -56,7 +53,7 @@
 
             </tbody>
 
-            
+
         </table>
         {% else %}
         <p class="ms-lg-5">Sie haben bisher noch keinen Antrag erstellt.</p>
@@ -70,8 +67,8 @@
 
         <div class="d-flex flex-row justify-content-start mt-5 mb-3 ms-lg-5">
             <a href="{% url 'leave_dashboard' %}" class="button button-cancel">Zurück</a>
-</div>
-        
+        </div>
+
     </div>
 
     <!-- Cancel Modal -->

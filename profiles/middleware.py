@@ -14,7 +14,7 @@ class OnboardingMiddleware:
             if profile:
                 allowed = [
                     reverse('onboarding'),
-                    reverse('accept_invite'),
+                    '/profiles/accept-invite/',
                     reverse('employee_consent'),
                     reverse('account_logout'),
                 ]

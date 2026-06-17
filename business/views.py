@@ -5,7 +5,7 @@ from functools import wraps
 
 
 from .models import BusinessDetails
-from .forms import BusinessDetailsEditForm
+from .forms import BusinessDetailsForm
 
 # Create your views here.
 
@@ -42,7 +42,7 @@ def business_details(request):
     """
 
     if request.method == "POST":
-        business_form = BusinessDetailsEditForm(
+        business_form = BusinessDetailsForm(
             request.POST, instance=business)
         if business_form.is_valid():
             business_form.save()
@@ -53,7 +53,7 @@ def business_details(request):
             messages.error(request, "Es ist ein Fehler aufgetreten")
 
     else:
-        business_form = BusinessDetailsEditForm(instance=business)
+        business_form = BusinessDetailsForm(instance=business)
 
     template = "business/business.html"
     context = {

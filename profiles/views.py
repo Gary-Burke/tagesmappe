@@ -2,11 +2,11 @@ from allauth.account.forms import ResetPasswordForm
 from attendance.models import Leave
 
 from business.views import owner_required
-from business.forms import BusinessDetailsForm
+from business.forms import BusinessDetailsOnboardingForm
 from legal.forms import ConsentForm
 from legal.models import LegalDocument, ConsentRecord
 from billing.models import SubscriptionPlan
-from .forms import UserProfileForm
+from .forms import UserProfileForm, UserProfileOnboardingForm
 from .models import UserProfile, Account, Invitation
 
 from django.db import transaction
@@ -73,9 +73,10 @@ def onboarding(request):
     if request.method == "POST":
         # profile already fetched above — no second get_object_or_404 needed
         consent_form = ConsentForm(request.POST)
-        business_details_form = BusinessDetailsForm(request.POST)
+        business_details_form = BusinessDetailsOnboardingForm(request.POST)
+        profile_form = UserProfileOnboardingForm(request.POST)
 
-        if consent_form.is_valid() and business_details_form.is_valid():
+        if consent_form.is_valid() and business_details_form.is_valid() and profile_form.is_valid():  # noqa
             with transaction.atomic():
                 ip_address = (
                     request.META.get('HTTP_X_FORWARDED_FOR',
@@ -83,6 +84,9 @@ def onboarding(request):
                     or request.META.get('REMOTE_ADDR')
                 )
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
+
+                profile.first_name = profile_form.cleaned_data["first_name"]
+                profile.last_name = profile_form.cleaned_data["last_name"]
 
                 for document in documents.values():
                     ConsentRecord.objects.create(
@@ -107,24 +111,23 @@ def onboarding(request):
                 business = business_details_form.save(commit=False)
                 business.account = account
                 business.name = business.name.strip()
-                business.street_address = business.street_address.strip()
-                business.house_number = business.house_number.strip()
-                business.postal_code = business.postal_code.strip()
-                business.city = business.city.strip()
                 business.save()
 
             return redirect("index")
 
     else:
         consent_form = ConsentForm()
-        business_details_form = BusinessDetailsForm()
+        business_details_form = BusinessDetailsOnboardingForm()
+        profile_form = UserProfileOnboardingForm()
 
     template = "profiles/onboarding.html"
     context = {
         "consent_form": consent_form,
         "business_details_form": business_details_form,
         "documents": documents,
+        'profile_form': profile_form,
     }
+
     return render(request, template, context)
 
 
@@ -453,8 +456,9 @@ def employee_consent(request):
 
     if request.method == "POST":
         consent_form = ConsentForm(request.POST)
+        profile_form = UserProfileForm(request.POST)
 
-        if consent_form.is_valid():
+        if consent_form.is_valid() and profile_form.is_valid():
             with transaction.atomic():
                 ip_address = (
                     request.META.get('HTTP_X_FORWARDED_FOR',
@@ -462,6 +466,9 @@ def employee_consent(request):
                     or request.META.get('REMOTE_ADDR')
                 )
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
+
+                profile.first_name = profile_form.cleaned_data["first_name"]
+                profile.last_name = profile_form.cleaned_data["last_name"]
 
                 for document in documents.values():
                     ConsentRecord.objects.create(
@@ -477,11 +484,13 @@ def employee_consent(request):
             return redirect('dashboard')
     else:
         consent_form = ConsentForm()
+        profile_form = UserProfileForm()
 
     return render(request, 'profiles/employee_consent.html', {
         'consent_form': consent_form,
         'documents': documents,
         'documents_unavailable': False,
+        'profile_form': profile_form,
     })
 
 
