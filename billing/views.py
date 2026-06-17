@@ -62,7 +62,6 @@ def billing(request):
             })
             account.stripe_customer_id = customer.id
             account.save()
-            send_order_confirm_email(account)
 
         session = client.v1.checkout.sessions.create(params={
             'customer': account.stripe_customer_id,
@@ -145,6 +144,9 @@ def complete(request):
                     account.subscription_plan = plan
 
                 account.save()
+
+                send_order_confirm_email(account)
+
         except Exception as e:
             logger.error(
                 f"Error updating account after checkout for user {request.user.id}: {e}")  # noqa

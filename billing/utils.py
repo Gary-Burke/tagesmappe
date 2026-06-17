@@ -59,3 +59,4 @@ def send_order_confirm_email(account):
     )
 
     send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [customer_email])
+    logger.info(f"Order confirmation email sent to {customer_email}")
