@@ -39,7 +39,11 @@ class PricingListView(ListView):
     def get_queryset(self):
         queryset = SubscriptionPlan.objects.filter(is_active=True)
 
-        return queryset.order_by("price_eur")
+        if queryset:
+            return queryset.order_by("price_eur")
+        else:
+            logger.error("Subscription Plans are missing from DB / not active")
+            return queryset.order_by("price_eur")
 
 
 @login_required
@@ -226,7 +230,7 @@ def seat_management(request):
     max_seats = (
         account.subscription_plan.max_seats
         if account.subscription_plan
-        else None
+        else settings.TRIAL_MAX_SEATS
     )
     seats_available = max_seats is None or staff_count < max_seats
 

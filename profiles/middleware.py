@@ -1,9 +1,21 @@
+# profiles/middleware.py
 from django.shortcuts import redirect, render
 from django.conf import settings
-from django.urls import reverse
 
 
 class OnboardingMiddleware:
+    # Computed once at startup, not on every request.
+    # Use path prefixes — startswith() then correctly matches
+    # any sub-path (e.g. /profiles/accept-invite/<uuid>/).
+    ALLOWED_PATHS = [
+        '/profiles/onboarding/',
+        '/profiles/employee-consent/',
+        '/profiles/accept-invite/',
+        '/billing/',
+        '/accounts/',   # covers AllAuth login, logout, signup, password reset
+        '/help/',
+    ]
+
     def __init__(self, get_response):
         self.get_response = get_response
 
@@ -12,14 +24,9 @@ class OnboardingMiddleware:
             profile = getattr(request.user, 'userprofile', None)
 
             if profile:
-                allowed = [
-                    reverse('onboarding'),
-                    '/profiles/accept-invite/',
-                    reverse('employee_consent'),
-                    reverse('account_logout'),
-                ]
-
-                is_allowed = any(request.path.startswith(p) for p in allowed)
+                is_allowed = any(
+                    request.path.startswith(p) for p in self.ALLOWED_PATHS
+                )
 
                 # No account yet → owner needs to complete onboarding
                 if not profile.account_id and not is_allowed:

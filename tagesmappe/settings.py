@@ -223,6 +223,7 @@ STRIPE_WH_SECRET = os.environ.get('STRIPE_WH_SECRET', '')
 
 # Trial Period
 TRIAL_DAYS = 32
+TRIAL_MAX_SEATS = 10
 
 # Maintenance mode profiles/middleware.py
 MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", False)

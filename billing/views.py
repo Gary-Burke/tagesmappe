@@ -1,3 +1,4 @@
+# billing/views.py
 import stripe
 import json
 import logging
@@ -28,9 +29,6 @@ def billing(request):
     """
     Create Checkout Session Stripe
     """
-
-    if not request.user.is_authenticated:
-        return redirect("account_signup")
 
     if request.method == "POST":
         try:
@@ -86,15 +84,15 @@ def billing(request):
 
     # Get all plan_keys from model that are Active
     ALLOWED_PLANS = set(
-        SubscriptionPlan.objects.filter(is_active=True)
-        .values_list("plan_key", flat=True)
-    )
+        SubscriptionPlan.objects.filter(is_active=True).values_list(
+            "plan_key", flat=True))
 
     if subscription_plan not in ALLOWED_PLANS:
         return redirect("pricing")
 
     plan = SubscriptionPlan.objects.filter(
         plan_key=subscription_plan, is_active=True).first()
+
     if not plan:
         return redirect("pricing")
 

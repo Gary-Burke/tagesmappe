@@ -1,3 +1,4 @@
+# billing/utils.py
 import stripe
 import logging
 from django.conf import settings
@@ -23,7 +24,7 @@ def get_plan_from_subscription(stripe_subscription_id):
 
 
 def send_order_confirm_email(account):
-    
+
     profile = account.user_profiles.filter(role=UserProfile.Role.OWNER).first()
 
     if not profile:
