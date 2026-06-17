@@ -10,6 +10,7 @@
 <section class="container">
     <div class="row justify-content-center">
 
+        {% if pricing_list %}
         {% for plan in pricing_list %}
         <div class="col-10 col-sm-6 col-lg-5 col-xl-4 col-xxl-3 mt-4">
             <div class="card" id="{{ plan.plan_key }}">
@@ -28,17 +29,21 @@
                         <p class="text-center">Abo monatlich kundbar</p>
                         <hr>
                         <ul>
-                            <li>{{ plan.max_seats }} Anwender</li>
-                            <li>Bis zum {{ plan.max_children }} Kinderprofile</li>
-                            <li>Anwesenheitslisten</li>
-                            <li>Betreuungsnachweise</li>
-                            <li>Rechnungen</li>
+                            <li>Bis zum {{ plan.max_seats }} Mitarbeiter</li>                            
+                            <li>Arbeitszeiterfassung</li>
+                            <li>Urlaubsverwaltung</li>                            
                         </ul>
                 </div>
             </div>
         </div>
         {% endfor %}
-
+        {% else %}
+        <h3 class="h4 mt-4">Preise und Pläne sind im Moment nicht verfügbar</h3>
+        <p class="my-3">
+            Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren
+            <a href="/help/">Support</a>.
+        </p>
+        {% endif %}
     </div>
 </section>
 
