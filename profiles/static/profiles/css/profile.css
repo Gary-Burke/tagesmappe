@@ -17,14 +17,6 @@
     border-radius: 1rem;
 }
 
-.form-control {
-    padding: 2px 10px;
-}
-
-.form-label {
-    color: var(--primary-color);
-}
-
 #profile-tabs a {
     color: var(--primary-color);
     text-decoration: none;

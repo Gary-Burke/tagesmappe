@@ -43,7 +43,7 @@ def send_order_confirm_email(account):
 
     subject = render_to_string(
         "billing/emails/order_confirm_subject.txt",
-        {"plan": plan, "name": name}
+        {"plan": plan, "business_name": business_name}
     ).strip()
 
     body = render_to_string(
