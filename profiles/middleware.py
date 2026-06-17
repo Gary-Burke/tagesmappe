@@ -45,7 +45,7 @@ class MaintenanceModeMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if getattr(settings, 'MAINTENANCE_MODE', False):
+        if settings.MAINTENANCE_MODE:
             if not request.path.startswith('/admin'):
                 return render(request, 'pages/index.html', status=503)
 
