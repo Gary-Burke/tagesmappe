@@ -13,16 +13,20 @@
 {% block content %}
 
 <section class="container">
-    <h2 class="my-3 mb-2">Mein Profil</h2>
+    <div class="row justify-content-center">
 
-    <div class="row">
-        <div class="col-md-7 col-lg-6 col-xl-4 offset-md-1 mt-3">
+        <div class="col-11 col-sm-8 col-md-7 col-lg-5 col-xl-4">
+
+            <h2 class="col-12 text-start mb-4">Mein Profil</h2>
+
             <form method="post" id="userprofile">
 
                 {{ form|crispy }}
                 {% csrf_token %}
-                <a href="{% url 'dashboard' %}" class="button button-cancel me-2">Abbrechen</a>
-                <button type="submit" class="button button-primary mt-2">Speichern</button>
+                <div class="d-flex flex-row justify-content-end my-2">
+                    <a href="{% url 'dashboard' %}" class="button button-cancel me-2 me-sm-0">Abbrechen</a>
+                    <button type="submit" class="button button-primary mx-sm-3">Speichern</button>
+                </div>
             </form>
         </div>
     </div>

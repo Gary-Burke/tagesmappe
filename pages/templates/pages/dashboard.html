@@ -9,12 +9,12 @@
 
 <div class="container text-center">
 
-  <h1 class="mt-4 mb-5 text-start">{{ account.business_details }}</h1>
+  <h1 class="text-start">{{ account.business_details }}</h1>
 
   {% if user.userprofile.first_name %}
-  <h3 class="text-start ms-3 ms-lg-5">Hallo {{ user.userprofile.first_name }}</h3>
+  <h3 class="text-start ms-3 ms-lg-5 my-4">Hallo {{ user.userprofile.first_name }}</h3>
   {% else %}
-  <h3 class="text-start ms-3 ms-lg-5">Hallo {{ user }}</h3>
+  <h3 class="text-start ms-3 ms-lg-5 my-4">Hallo {{ user }}</h3>
   {% endif %}
 
   <div class="d-flex flex-row justify-content-center flex-wrap mt-3">

@@ -7,68 +7,71 @@
 
 {% block content %}
 <section class="container">
-    <h2 class="mb-4 mt-3">Mein Konto</h2>
+    <div class="row justify-content-center">
+        <div class="col-sm-8 col-md-6 col-lg-4">
+            <h2 class="col-12 text-start mb-4">Mein Konto</h2>
 
-    {% if account.account_status == "active" %}
-    <dl class="row ms-sm-3">
-        <dt class="col-sm-5 col-md-4 col-lg-3 col-xl-2">Konto Plan:</dt>
-        <dd class="col-sm-6 col-lg-9 px-sm-0">{{ account.subscription_plan.display_name }}</dd>
-        <dt class="col-sm-5 col-md-4 col-lg-3 col-xl-2">Seats (max):</dt>
-        <dd class="col-sm-6 col-lg-9 px-sm-0">{{ account.subscription_plan.max_seats }}</dd>
-        <dt class="col-sm-5 col-md-4 col-lg-3 col-xl-2">Monatliche Beitrag:</dt>
-        <dd class="col-sm-6 col-lg-9 px-sm-0">{{ account.subscription_plan.price_eur }} €</dd>
-        <dt class="col-sm-5 col-md-4 col-lg-3 col-xl-2">Nächste Abrechnung:</dt>
-        <dd class="col-sm-6 col-lg-9 px-sm-0">{{ account.current_period_end|date:"d.m.Y" }}</dd>
-    </dl>
+            {% if account.account_status == "active" %}
+            <dl class="row">
+                <dt class="col-8">Konto Plan:</dt>
+                <dd class="col-4">{{ account.subscription_plan.display_name }}</dd>
+                <dt class="col-8">Seats (max):</dt>
+                <dd class="col-4">{{ account.subscription_plan.max_seats }}</dd>
+                <dt class="col-8">Monatliche Beitrag:</dt>
+                <dd class="col-4">{{ account.subscription_plan.price_eur }} €</dd>
+                <dt class="col-8">Nächste Abrechnung:</dt>
+                <dd class="col-4">{{ account.current_period_end|date:"d.m.Y" }}</dd>
+            </dl>
 
-    <a href="{% url 'dashboard' %}" class="button button-primary ms-sm-4 my-3">Dashboard</a>
-    <button type="button" class="button btn btn-outline-danger border-2 ms-sm-3" id="cancel-account-button">Abo
-        kündigen</button>
+            <a href="{% url 'dashboard' %}" class="button button-primary my-3">Dashboard</a>
+            <button type="button" class="button btn btn-outline-danger border-2 ms-2 ms-sm-3" id="cancel-account-button">Abo
+                kündigen</button>
 
-    {% elif account.account_status == 'cancelled' %}
-    <div class="mt-4">
-        <p class="text-warning">
-            Ihr Abonnement wurde gekündigt.
-            Sie haben bis zum Ende des Abrechnungszeitraums weiterhin Zugang.
-        </p>
-    </div>
+            {% elif account.account_status == 'cancelled' %}
+            <div class="mt-4">
+                <p class="text-warning">
+                    Ihr Abonnement wurde gekündigt.
+                    Sie haben bis zum Ende des Abrechnungszeitraums weiterhin Zugang.
+                </p>
+            </div>
 
-    {% elif account.account_status == 'trial' %}
-    <dl class="row ms-sm-3">
-        <dt class="col-sm-5 col-md-4 col-lg-3 col-xl-2">Konto Plan:</dt>
-        <dd class="col-sm-6 col-lg-9 px-sm-0">Kostenlose Testversion</dd>
-        <dt class="col-sm-5 col-md-4 col-lg-3 col-xl-2">Seats (max):</dt>
-        <dd class="col-sm-6 col-lg-9 px-sm-0">10</dd>
-        <dt class="col-sm-5 col-md-4 col-lg-3 col-xl-2">Gültig bis zum:</dt>
-        <dd class="col-sm-6 col-lg-9 px-sm-0">{{ account.trial_end_date|date:"D d.m.y" }}</dd>
-    </dl>
+            {% elif account.account_status == 'trial' %}
+            <dl class="row">
+                <dt class="col-8">Konto Plan:</dt>
+                <dd class="col-4">Kostenlose Testversion</dd>
+                <dt class="col-8">Seats (max):</dt>
+                <dd class="col-4">10</dd>
+                <dt class="col-8">Gültig bis zum:</dt>
+                <dd class="col-4">{{ account.trial_end_date|date:"D d.m.y" }}</dd>
+            </dl>
+            
+            <a href="{% url 'dashboard' %}" class="button button-cancel my-3">Dashboard</a>
+            <a href="{% url 'pricing' %}" class="button button-primary ms-2 ms-sm-3">Plan ändern</a>
+            {% endif %}
 
-    <a href="{% url 'dashboard' %}" class="button button-cancel ms-sm-4 my-3">Dashboard</a>
-    <a href="{% url 'pricing' %}" class="button button-primary ms-sm-3">Plan ändern</a>
-    {% endif %}
-
-    <!-- Delete Modal -->
-    <div class="modal" tabindex="-1" id="delete-modal">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Abo kündigen</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Möchten Sie Ihr Abonnement wirklich kündigen?</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
-                    <form method="POST" action="{% url 'cancel_subscription' %}" id="cancel-form">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-danger">Kündigen</button>
-                    </form>
+            <!-- Delete Modal -->
+            <div class="modal" tabindex="-1" id="delete-modal">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Abo kündigen</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Möchten Sie Ihr Abonnement wirklich kündigen?</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                            <form method="POST" action="{% url 'cancel_subscription' %}" id="cancel-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Kündigen</button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-
 </section>
 {% endblock %}
 

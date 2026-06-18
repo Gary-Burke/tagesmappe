@@ -9,11 +9,11 @@
 {% block content %}
 
 <section class="container">
-    <div class="row offset-md-1 leave-summary">
-        <h2 class="my-4 col-12">Mein Urlaub</h2>
+    <div class="row justify-content-center leave-summary">
+        <h2 class="col-12 text-center">Meine Abwesenheitsverlauf</h2>
 
         {% if leave_list %}
-        <table class="table ms-lg-5">
+        <table class="table">
             <thead>
                 <tr>
                     <th scope="col">Kategorie</th>
@@ -50,23 +50,21 @@
                     {% endif %}
                 </tr>
                 {% endfor %}
-
             </tbody>
-
-
         </table>
+        
         {% else %}
-        <p class="ms-lg-5">Sie haben bisher noch keinen Antrag erstellt.</p>
+        <p>Sie haben bisher noch keinen Antrag erstellt.</p>
         {% endif %}
 
         {% if page_obj.has_next %}
-        <a href="?limit={{ page_obj.paginator.per_page|add:10 }}" class="ms-lg-5 my-2 text-secondary">
+        <a href="?limit={{ page_obj.paginator.per_page|add:10 }}" class="my-2 text-secondary">
             Load more items (displaying {{ leave_list|length }} from {{ page_obj.paginator.count }})
         </a>
         {% endif %}
 
-        <div class="d-flex flex-row justify-content-start mt-5 mb-3 ms-lg-5">
-            <a href="{% url 'leave_dashboard' %}" class="button button-cancel">Zurück</a>
+        <div class="col-12 text-center">
+            <a href="{% url 'leave_dashboard' %}" class="button button-cancel my-2">Zurück</a>
         </div>
 
     </div>

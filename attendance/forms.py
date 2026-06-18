@@ -20,7 +20,7 @@ class LeaveRequestForm(forms.ModelForm):
             "date_start": "Startdatum",
             "date_end": "Enddatum",
             "leave_type": "Art",
-            "notes": "",
+            "notes": "Anmerkungen",
         }
 
         widgets = {

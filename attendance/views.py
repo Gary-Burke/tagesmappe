@@ -132,7 +132,7 @@ def leave_request(request):
             leave.user_profile = profile
             leave.save()
             messages.success(request, "Ihr Urlaubsantrag wurde abgesendet.")
-            return redirect('dashboard')
+            return redirect('leave_summary')
     else:
         leave_request_form = LeaveRequestForm()
 
