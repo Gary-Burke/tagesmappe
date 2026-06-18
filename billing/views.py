@@ -55,11 +55,33 @@ def billing(request):
         # Create Stripe Customer once per account
         if not account.stripe_customer_id:
             profile = request.user.userprofile
-            customer = client.v1.customers.create(params={
+            business_details = getattr(account, 'business_details', None)
+
+            customer_params = {
                 "email": request.user.email,
                 "name": f"{profile.first_name} {profile.last_name}",
-                "metadata": {"account_id": account.id}
-            })
+                "metadata": {
+                    "account_id": account.id,
+                    "business_name": business_details.name if business_details else "",  # noqa
+                }
+            }
+
+            # Add structured address if business details exist
+            if business_details:
+                customer_params["address"] = {
+                    "line1": f"{business_details.street_address} {business_details.house_number or ''}".strip(),  # noqa
+                    "postal_code": business_details.postal_code or "",
+                    "city": business_details.city or "",
+                    "state": business_details.state or "",
+                    "country": str(business_details.country) if business_details.country else "DE",  # noqa
+                }
+                # Business name goes on the customer as shipping name
+                customer_params["shipping"] = {
+                    "name": business_details.name or f"{profile.first_name} {profile.last_name}",  # noqa
+                    "address": customer_params["address"],
+                }
+
+            customer = client.v1.customers.create(params=customer_params)
             account.stripe_customer_id = customer.id
             account.save()
 
