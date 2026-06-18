@@ -112,3 +112,10 @@ class WorkingHours(models.Model):
             f"{self.user_profile} | {self.workday} | "
             f"{self.time_arrived} to {self.time_departed}"
         )
+    
+    def total_minutes(self):
+        total = self.total_hours()
+        if total is None:
+            return 0
+
+        return int(total.total_seconds() // 60)

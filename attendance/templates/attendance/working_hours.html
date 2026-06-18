@@ -23,7 +23,7 @@
             </div>
 
             <!-- Working Hours Time Table -->
-            <table class="table table-bordered border-secondary-subtle mb-4">
+            <table class="table table-bordered border-secondary-subtle my-4">
                 <thead>
                     <tr>
                         <th>Tag</th>
@@ -52,7 +52,7 @@
                             <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}" class="w-50"
                                 value="{{ day.record.lunch_duration_minutes }}" min="0" step="15">
                         </td>
-                        <td class="total-hours">
+                        <td class="total-hours" data-minutes="{{ day.record.total_minutes }}">
                             {% if day.record %}
                             {{ day.record.total_hours_display }}
                             {% else %}
@@ -61,8 +61,21 @@
                         </td>
                     </tr>
                     {% endfor %}
+
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td class="fw-bold text-end">Gesamtwochenstunden</td>
+                        <td class="fw-bold" id="week-total">{{ week_total }}</td>
+                    </tr>
                 </tbody>
             </table>
+            
+            <div>
+                
+            </div>
             <div class="d-flex flex-row justify-content-end">
                 <a href="{% url 'dashboard' %}" class="button button-cancel">Zurück</a>
                 <button type="submit" class="button button-save mx-3">Speichern</button>
@@ -76,5 +89,5 @@
 
 {% block extras %}
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="{% static 'attendance/js/attendance.js' %}" defer></script>
+<script src="{% static 'attendance/js/working_hours.js' %}" defer></script>
 {% endblock %}

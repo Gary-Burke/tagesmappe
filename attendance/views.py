@@ -42,7 +42,10 @@ def working_hours(request):
         user_profile=profile,
         workday__in=week_days
     )
-    records = {record.workday: record for record in existing}
+
+    records = {}
+    for record in existing:
+        records[record.workday] = record
 
     week = []
     for day in week_days:
@@ -51,6 +54,19 @@ def working_hours(request):
             'record': records.get(day),
             'is_weekend': day.weekday() >= 5,
         })
+
+    week_total = sum(
+        (
+            day["record"].total_hours()
+            for day in week
+            if day["record"] and day["record"].total_hours()
+        ),
+        timedelta()
+    )
+
+    total_minutes = int(week_total.total_seconds() // 60)
+    hours, minutes = divmod(total_minutes, 60)
+    week_total = f"{hours}h {minutes:02d}m"
 
     if request.method == "POST":
         for day in week_days:
@@ -85,6 +101,7 @@ def working_hours(request):
         'sunday': monday + timedelta(days=6),
         'prev_week': (monday - timedelta(days=7)).strftime('%Y-%m-%d'),
         'next_week': (monday + timedelta(days=7)).strftime('%Y-%m-%d'),
+        'week_total': week_total,
     }
     return render(request, template, context)
 

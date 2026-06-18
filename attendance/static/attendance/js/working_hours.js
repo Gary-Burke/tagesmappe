@@ -20,6 +20,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const departedMins = timeToMinutes(departedInput.value);
         const lunch = parseInt(lunchInput.value) || 0;
 
+        const weekTotalDisplay = document.getElementById("week-total");
+
         if (arrivedMins !== null && departedMins !== null) {
             let total;
             // Nightshift: departure is on the next calendar day
@@ -33,13 +35,31 @@ document.addEventListener("DOMContentLoaded", function () {
                 const hours = Math.floor(total / 60);
                 const mins = total % 60;
                 totalCell.textContent = `${hours}h ${String(mins).padStart(2, '0')}m`;
+                totalCell.dataset.minutes = total;
             } else {
                 // Lunch duration meets or exceeds working time
                 totalCell.textContent = '---';
+                totalCell.dataset.minutes = 0;
             }
         } else {
             totalCell.textContent = '---';
         }
+
+        updateWeekTotal();
+    }
+
+    function updateWeekTotal() {
+        let weekMinutes = 0;
+
+        document.querySelectorAll('.total-hours').forEach(cell => {
+            weekMinutes += parseInt(cell.dataset.minutes || 0);
+        });
+
+        const hours = Math.floor(weekMinutes / 60);
+        const minutes = weekMinutes % 60;
+
+        document.getElementById("week-total").textContent =
+            `${hours}h ${String(minutes).padStart(2, '0')}m`;
     }
 
     flatpickr(".timepicker", {
