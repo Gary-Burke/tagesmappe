@@ -56,8 +56,8 @@ def handle_checkout_complete(session):
     Fired when a user completes the Stripe checkout form and payment succeeds.
     Activates the account and stores the Stripe IDs.
     """
-    stripe_customer_id = session.get('customer')
-    stripe_subscription_id = session.get('subscription')
+    stripe_customer_id = session.customer
+    stripe_subscription_id = session.subscription
 
     if not stripe_customer_id or not stripe_subscription_id:
         logger.error(
@@ -82,7 +82,7 @@ def handle_checkout_complete(session):
     account.stripe_subscription_id = stripe_subscription_id
     account.account_status = Account.Status.ACTIVE
     account.subscription_start_date = datetime.datetime.fromtimestamp(
-        session.get('created'), tz=datetime.timezone.utc
+        session.created, tz=datetime.timezone.utc
     )  # Get timestamp directly from the Stripe session
     account.save()
 
@@ -93,7 +93,7 @@ def handle_checkout_complete(session):
 
 
 def handle_invoice_paid(invoice):
-    stripe_customer_id = invoice.get('customer')
+    stripe_customer_id = invoice.customer
 
     try:
         account = Account.objects.get(stripe_customer_id=stripe_customer_id)
@@ -103,8 +103,11 @@ def handle_invoice_paid(invoice):
         return
 
     # Update period end from the invoice's line item period
-    period_end = invoice.get('lines', {}).get('data', [{}])[
-        0].get('period', {}).get('end')
+    try:
+        period_end = invoice.lines.data[0].period.end
+    except (AttributeError, IndexError):
+        period_end = None
+
     if period_end:
         account.current_period_end = datetime.datetime.fromtimestamp(
             period_end, tz=datetime.timezone.utc
@@ -122,7 +125,7 @@ def handle_payment_failed(invoice):
     Moves account to grace period — user retains access temporarily.
     Send an email here prompting them to update their payment details.
     """
-    stripe_customer_id = invoice.get('customer')
+    stripe_customer_id = invoice.customer
 
     try:
         account = Account.objects.get(stripe_customer_id=stripe_customer_id)
@@ -144,7 +147,7 @@ def handle_subscription_deleted(subscription):
     reaches the period end, or an immediate cancellation.
     Locks the account.
     """
-    stripe_subscription_id = subscription.get('id')
+    stripe_subscription_id = subscription.id
 
     try:
         account = Account.objects.get(
