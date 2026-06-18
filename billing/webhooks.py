@@ -20,13 +20,13 @@ def stripe_webhook(request):
 
     # Verify the event came from Stripe, not a malicious third party
     try:
-        event = stripe.WebhookConstructEvent(
+        event = stripe.Webhook.construct_event(
             payload, sig_header, settings.STRIPE_WH_SECRET
         )
     except ValueError:
         # Invalid payload
         return HttpResponse(status=400)
-    except stripe.StripeError:
+    except stripe.SignatureVerificationError:
         # Invalid signature
         return HttpResponse(status=400)
 
