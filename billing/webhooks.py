@@ -33,20 +33,21 @@ def stripe_webhook(request):
     event_type = event['type']
     data = event['data']['object']
 
-    if event_type == 'checkout.session.completed':
-        handle_checkout_complete(data)
+    try:
+        if event_type == 'checkout.session.completed':
+            handle_checkout_complete(data)
+        elif event_type == 'invoice.paid':
+            handle_invoice_paid(data)
+        elif event_type == 'invoice.payment_failed':
+            handle_payment_failed(data)
+        elif event_type == 'customer.subscription.deleted':
+            handle_subscription_deleted(data)
+    except Exception as e:
+        logger.error(f"Unhandled exception in webhook handler for {event_type}: {e}", exc_info=True)  # noqa
+        # Still return 200 — the error is ours, not Stripe's
+        # Remove this return 200 if you WANT Stripe to retry on errors
+        return HttpResponse(status=200)
 
-    elif event_type == 'invoice.paid':
-        handle_invoice_paid(data)
-
-    elif event_type == 'invoice.payment_failed':
-        handle_payment_failed(data)
-
-    elif event_type == 'customer.subscription.deleted':
-        handle_subscription_deleted(data)
-
-    # Always return 200 — even for events you don't handle
-    # Stripe will retry if it doesn't receive 200
     return HttpResponse(status=200)
 
 
