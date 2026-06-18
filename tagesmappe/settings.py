@@ -42,7 +42,6 @@ DEBUG = os.environ.get("DEBUG", False)
 ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
-    '.onrender.com',
     'tagesmappe.de',
     'www.tagesmappe.de',
 ]
@@ -50,7 +49,6 @@ ALLOWED_HOSTS = [
 CSRF_TRUSTED_ORIGINS = [
     'https://tagesmappe.de',
     'https://www.tagesmappe.de',
-    'https://*.onrender.com',
 ]
 
 # Safe for all environments
