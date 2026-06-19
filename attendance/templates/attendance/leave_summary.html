@@ -29,22 +29,19 @@
             <tbody>
                 {% for leave in leave_list %}
                 <tr>
-                    <td class="status-{{ leave.status }}">{{ leave.get_category_display }}</td>
-                    <td class="status-{{ leave.status }}">{{ leave.date_start|date:"d.m" }}</td>
-                    <td class="status-{{ leave.status }}">{{ leave.date_end|date:"d.m.Y" }}</td>
-                    <td class="status-{{ leave.status }}">{{ leave.get_leave_type_display }}</td>
+                    <td>{{ leave.get_category_display }}</td>
+                    <td>{{ leave.date_start|date:"d.m" }}</td>
+                    <td>{{ leave.date_end|date:"d.m.Y" }}</td>
+                    <td>{{ leave.get_leave_type_display }}</td>
                     <td class="status-{{ leave.status }}">{{ leave.get_status_display  }}</td>
-
+                    
                     {% if leave.status == "pending" or leave.status == "approved" %}
-
                     <!-- Edit Button Icon -->
                     <td><a href="{% url 'leave_edit' leave.id %}" class="leave-edit">
                             <i class="fa-solid fa-pencil edit"></i></a></td>
-
                     <!-- Cancel Button Icon -->
                     <td><a href="#" data-cancel-url="{% url 'leave_withdraw' leave.id %}" class="leave-cancel">
                             <i class="fa-solid fa-trash-can cancel"></i></a></td>
-
                     {% else %}
                     <td></td>
                     <td></td>
@@ -60,12 +57,13 @@
 
         <!-- Display Leave summary report -->
         <div class="row justify-content-end my-2 px-0 mx-0 col-10 col-sm-12 col-lg-8 col-xl-7">
-            <div class="col-sm-6 col-md-4 text-end px-0 me-xl-4">
+            <div class="col-sm-6 text-end px-0 me-xl-4">
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item fw-bold">Zusammenfassung</li>
                     <li class="list-group-item">Jahresurlaub: {{ total_annual_days }}</li>
                     <li class="list-group-item">Krankheitstage: {{ total_sick_days }}</li>
                     <li class="list-group-item">Sonderurlaub: {{ total_special_days }}</li>
+                    <li class="list-group-item"><small>* Ohne abgelehnte/abgesagte Anträge</small></li>
                 </ul>
             </div>
         </div>

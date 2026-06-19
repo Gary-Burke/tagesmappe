@@ -19,3 +19,11 @@ def existing_leave_check(profile, date_start, date_end, exclude_pk=None):
     if exclude_pk is not None:
         qs = qs.exclude(pk=exclude_pk)
     return qs.exists()
+
+
+def date_validation(start, end):
+
+    if end < start:
+        return False
+    else:
+        return True

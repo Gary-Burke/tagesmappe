@@ -13,7 +13,7 @@ from django.urls import reverse
 
 from .models import WorkingHours, Leave
 from .forms import LeaveRequestForm
-from .utils import existing_leave_check
+from .utils import existing_leave_check, date_validation
 
 
 @login_required
@@ -117,6 +117,16 @@ def leave_request(request):
         if leave_request_form.is_valid():
             date_start = leave_request_form.cleaned_data['date_start']
             date_end = leave_request_form.cleaned_data['date_end']
+
+            if not date_validation(date_start, date_end):
+                messages.warning(
+                    request,
+                    "Das Enddatum muss nach dem Startdatum liegen"
+                )
+                # Re-render the form with the user's input intact
+                return render(request, template, {
+                    'leave_request_form': leave_request_form
+                })
 
             if existing_leave_check(profile, date_start, date_end):
                 messages.warning(
@@ -247,6 +257,16 @@ def leave_edit(request, pk):
         if leave_request_form.is_valid():
             date_start = leave_request_form.cleaned_data['date_start']
             date_end = leave_request_form.cleaned_data['date_end']
+
+            if not date_validation(date_start, date_end):
+                messages.warning(
+                    request,
+                    "Das Enddatum muss nach dem Startdatum liegen"
+                )
+                # Re-render the form with the user's input intact
+                return render(request, template, {
+                    'leave_request_form': leave_request_form
+                })
 
             if existing_leave_check(
                     profile, date_start, date_end, exclude_pk=leave.pk):
