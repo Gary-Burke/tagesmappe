@@ -1,16 +1,31 @@
 <!-- attendance/leave_summary.html -->
 {% extends "base.html" %}
 {% load static %}
+{% load crispy_forms_tags %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 {% endblock %}
 
 {% block content %}
 
 <section class="container">
-    <div class="row justify-content-center leave-summary">
-        <h2 class="col-12 text-center mb-4">Meine Abwesenheitsverlauf</h2>
+
+    <div class="row justify-content-between align-items-start leave-summary">
+
+        <h2 class="col-12 text-center mb-5">Meine Abwesenheitsverlauf</h2>
+
+        <!-- Filter Options -->         
+        <form method="get" class="col-2">
+            <p class="fw-bold">Filter</p>
+            <hr>
+            {{ summary_form|crispy }}
+            <div class="d-flex flex-row justify-content-between">
+                <a href="{% url 'leave_summary' %}" class="button button-cancel px-3">Reset</a>
+                <button type="submit" class="button button-save px-3">Anwenden</button>
+            </div>
+        </form>
 
         <!-- Display leave history -->
         {% if leave_list %}
@@ -34,7 +49,7 @@
                     <td>{{ leave.date_end|date:"d.m.Y" }}</td>
                     <td>{{ leave.get_leave_type_display }}</td>
                     <td class="status-{{ leave.status }}">{{ leave.get_status_display  }}</td>
-                    
+
                     {% if leave.status == "pending" or leave.status == "approved" %}
                     <!-- Edit Button Icon -->
                     <td><a href="{% url 'leave_edit' leave.id %}" class="leave-edit">
@@ -51,22 +66,18 @@
             </tbody>
         </table>
 
-        {% else %}
-        <p>Sie haben bisher noch keinen Antrag erstellt.</p>
-        {% endif %}
-
         <!-- Display Leave summary report -->
-        <div class="row justify-content-end my-2 px-0 mx-0 col-10 col-sm-12 col-lg-8 col-xl-7">
-            <div class="col-sm-6 text-end px-0 me-xl-4">
-                <ul class="list-group list-group-flush">
-                    <li class="list-group-item fw-bold">Zusammenfassung</li>
-                    <li class="list-group-item">Jahresurlaub: {{ total_annual_days }}</li>
-                    <li class="list-group-item">Krankheitstage: {{ total_sick_days }}</li>
-                    <li class="list-group-item">Sonderurlaub: {{ total_special_days }}</li>
-                    <li class="list-group-item"><small>* Ohne abgelehnte/abgesagte Anträge</small></li>
-                </ul>
-            </div>
-        </div>
+        <ul class="list-group list-group-flush col-2">
+            <li class="list-group-item fw-bold">Zusammenfassung</li>
+            <li class="list-group-item">Jahresurlaub: {{ total_annual_days }}</li>
+            <li class="list-group-item">Krankheitstage: {{ total_sick_days }}</li>
+            <li class="list-group-item">Sonderurlaub: {{ total_special_days }}</li>
+            <li class="list-group-item"><small>* Ohne abgelehnte/abgesagte Anträge</small></li>
+        </ul>
+
+        {% else %}
+        <p class="col-9">Es gibt keine Suchergebnisse, die diesem Filter entsprechen.</p>
+        {% endif %}
 
         {% if page_obj.has_next %}
         <a href="?limit={{ page_obj.paginator.per_page|add:10 }}" class="my-2 text-secondary">
@@ -107,5 +118,10 @@
 {% endblock %}
 
 {% block extras %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="{% static 'attendance/js/leave_summary.js' %}" defer></script>
+
+<script>
+
+</script>
 {% endblock %}
