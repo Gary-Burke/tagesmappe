@@ -3,8 +3,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import ListView
-
 from django.views.decorators.http import require_POST
+
+from django.db.models import Sum, Count, F, ExpressionWrapper, DurationField
 
 from django.contrib import messages
 from datetime import date, timedelta, datetime
@@ -151,10 +152,47 @@ class LeaveList(LoginRequiredMixin, ListView):
         return int(self.request.GET.get("limit", self.paginate_by))
 
     def get_queryset(self):
-        queryset = Leave.objects.filter(
+        qs = Leave.objects.filter(
             user_profile__user=self.request.user)
+        return qs.order_by("-date_start")
 
-        return queryset.order_by("-date_start")
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        qs = self.get_queryset().exclude(
+            status__in=[Leave.Status.DENIED, Leave.Status.WITHDRAWN]
+        )
+
+        totals = (
+            qs.annotate(
+                num_days=ExpressionWrapper(
+                    F('date_end') - F('date_start'),
+                    output_field=DurationField()
+                )
+            )
+            .order_by()  # ← clears ordering so date_start is not added to GROUP BY  # noqa
+            .values('category')
+            .annotate(
+                total_days=Sum('num_days'),
+                num_requests=Count('id'),
+            )
+        )
+
+        def to_days(row):
+            td = row['total_days']
+            # Sum of (end - start) is exclusive — add num_requests to get +1 per record.  # noqa
+            # e.g. Aug 5 → Aug 8: (8-5)=3 + 1 = 4 days
+            # Two requests of 4 and 3 days: (3+2) + 2 = 7 days
+            return (td.days if td else 0) + row['num_requests']
+
+        day_totals = {row['category']: to_days(row) for row in totals}
+
+        context['total_annual_days'] = day_totals.get(Leave.Category.ANNUAL, 0)
+        context['total_special_days'] = day_totals.get(
+            Leave.Category.SPECIAL, 0)
+        context['total_sick_days'] = day_totals.get(Leave.Category.SICK, 0)
+
+        return context
 
 
 @login_required

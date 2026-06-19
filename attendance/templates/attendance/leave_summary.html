@@ -10,8 +10,9 @@
 
 <section class="container">
     <div class="row justify-content-center leave-summary">
-        <h2 class="col-12 text-center">Meine Abwesenheitsverlauf</h2>
+        <h2 class="col-12 text-center mb-4">Meine Abwesenheitsverlauf</h2>
 
+        <!-- Display leave history -->
         {% if leave_list %}
         <table class="table">
             <thead>
@@ -52,10 +53,22 @@
                 {% endfor %}
             </tbody>
         </table>
-        
+
         {% else %}
         <p>Sie haben bisher noch keinen Antrag erstellt.</p>
         {% endif %}
+
+        <!-- Display Leave summary report -->
+        <div class="row justify-content-end my-2 px-0 mx-0 col-10 col-sm-12 col-lg-8 col-xl-7">
+            <div class="col-sm-6 col-md-4 text-end px-0 me-xl-4">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item fw-bold">Zusammenfassung</li>
+                    <li class="list-group-item">Jahresurlaub: {{ total_annual_days }}</li>
+                    <li class="list-group-item">Krankheitstage: {{ total_sick_days }}</li>
+                    <li class="list-group-item">Sonderurlaub: {{ total_special_days }}</li>
+                </ul>
+            </div>
+        </div>
 
         {% if page_obj.has_next %}
         <a href="?limit={{ page_obj.paginator.per_page|add:10 }}" class="my-2 text-secondary">
@@ -64,7 +77,7 @@
         {% endif %}
 
         <div class="col-12 text-center">
-            <a href="{% url 'leave_dashboard' %}" class="button button-cancel my-2">Zurück</a>
+            <a href="{% url 'leave_dashboard' %}" class="button button-cancel my-3">Zurück</a>
         </div>
 
     </div>
