@@ -156,7 +156,7 @@ def leave_request(request):
 class LeaveList(LoginRequiredMixin, ListView):
     template_name = "attendance/leave_summary.html"
     context_object_name = "leave_list"
-    paginate_by = 10
+    paginate_by = 2
 
     def get_paginate_by(self, queryset):
         return int(self.request.GET.get("limit", self.paginate_by))

@@ -9,10 +9,11 @@
 {% endblock %}
 
 {% block content %}
-<div class="overlay fade-element"></div>
-<section class="container">
 
-    <div class="row justify-content-between align-items-start leave-summary">
+<section class="container">
+    <div class="overlay fade-element"></div>
+
+    <div class="row justify-content-start align-items-start leave-summary">
 
         <h2 class="col-12 text-center mb-3">Meine Abwesenheitsverlauf</h2>
 
@@ -22,8 +23,8 @@
             <!-- Filter Icon -->
             <i class="fa-solid fa-sliders p-2" id="filter-icon"></i>
 
-            <!-- Filter Options -->            
-            <form method="get" class="col-sm-7 col-md-5 col-lg-4 col-xl-3 p-3 fade-element" id="filter-leave-form">                
+            <!-- Filter Options -->
+            <form method="get" class="col-sm-7 col-md-5 col-lg-4 col-xl-3 p-3 fade-element" id="filter-leave-form">
                 {{ summary_form|crispy }}
                 <div class="d-flex flex-row justify-content-end my-4">
                     <a href="{% url 'leave_summary' %}" class="button button-cancel px-3">Zurücksetzen</a>
@@ -32,48 +33,51 @@
             </form>
         </div>
 
-        <!-- Display leave history -->
+        <!-- Display leave history Table -->
         {% if leave_list %}
-        <table class="table table-bordered table-responsive">
-            <thead>
-                <tr>
-                    <th scope="col">Kategorie</th>
-                    <th scope="col">Ab</th>
-                    <th scope="col">Bis</th>
-                    <th scope="col">Art</th>
-                    <th scope="col">Status</th>
-                    <th></th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for leave in leave_list %}
-                <tr>
-                    <td>{{ leave.get_category_display }}</td>
-                    <td>{{ leave.date_start|date:"d.m" }}</td>
-                    <td>{{ leave.date_end|date:"d.m.Y" }}</td>
-                    <td>{{ leave.get_leave_type_display }}</td>
-                    <td class="status-{{ leave.status }}">{{ leave.get_status_display  }}</td>
+        <div class="table-responsive px-0" style="width: fit-content;">
+            <table class="table table-bordered mt-2">
+                <thead>
+                    <tr>
+                        <th scope="col">Kategorie</th>
+                        <th scope="col">Ab</th>
+                        <th scope="col">Bis</th>
+                        <th scope="col">Art</th>
+                        <th scope="col">Status</th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leave in leave_list %}
+                    <tr>
+                        <td>{{ leave.get_category_display }}</td>
+                        <td>{{ leave.date_start|date:"d.m" }}</td>
+                        <td>{{ leave.date_end|date:"d.m.Y" }}</td>
+                        <td>{{ leave.get_leave_type_display }}</td>
+                        <td class="status-{{ leave.status }}">{{ leave.get_status_display  }}</td>
 
-                    {% if leave.status == "pending" or leave.status == "approved" %}
-                    <!-- Edit Button Icon -->
-                    <td><a href="{% url 'leave_edit' leave.id %}" class="leave-edit">
-                            <i class="fa-solid fa-pencil edit"></i></a></td>
-                    <!-- Cancel Button Icon -->
-                    <td><a href="#" data-cancel-url="{% url 'leave_withdraw' leave.id %}" class="leave-cancel">
-                            <i class="fa-solid fa-trash-can cancel"></i></a></td>
-                    {% else %}
-                    <td></td>
-                    <td></td>
-                    {% endif %}
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                        {% if leave.status == "pending" or leave.status == "approved" %}
+                        <!-- Edit Button Icon -->
+                        <td><a href="{% url 'leave_edit' leave.id %}" class="leave-edit">
+                                <i class="fa-solid fa-pencil edit"></i></a></td>
+                        <!-- Cancel Button Icon -->
+                        <td><a href="#" data-cancel-url="{% url 'leave_withdraw' leave.id %}" class="leave-cancel">
+                                <i class="fa-solid fa-trash-can cancel"></i></a></td>
+                        {% else %}
+                        <td></td>
+                        <td></td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
 
         <!-- Display Leave summary report -->
-        <ul class="list-group col-10" id="leave-report">
+        <ul class="list-group col-10 col-sm-8 col-md-6 col-lg-3 px-0 mt-2 mx-auto ms-sm-0 ms-lg-5" id="leave-report">
             <li class="list-group-item fw-bold">Zusammenfassung</li>
+            <li class="list-group-item">Zeitraum: {{ total_annual_days }}</li>
             <li class="list-group-item">Jahresurlaub: {{ total_annual_days }}</li>
             <li class="list-group-item">Krankheitstage: {{ total_sick_days }}</li>
             <li class="list-group-item">Sonderurlaub: {{ total_special_days }}</li>
@@ -85,13 +89,13 @@
         {% endif %}
 
         {% if page_obj.has_next %}
-        <a href="?limit={{ page_obj.paginator.per_page|add:10 }}" class="my-2 text-secondary">
+        <a href="?limit={{ page_obj.paginator.per_page|add:10 }}" class="my-3 text-secondary ms-sm-0">
             Load more items (displaying {{ leave_list|length }} from {{ page_obj.paginator.count }})
         </a>
         {% endif %}
 
         <div class="col-12 text-center">
-            <a href="{% url 'leave_dashboard' %}" class="button button-cancel my-3">Zurück</a>
+            <a href="{% url 'leave_dashboard' %}" class="button button-cancel mt-4">Zurück</a>
         </div>
 
     </div>
