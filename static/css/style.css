@@ -27,6 +27,33 @@ h3 {
     font-family: var(--heading-font);
 }
 
+.hidden {
+    display: none;
+}
+
+.overlay {    
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(19, 52, 83, .85);
+    z-index: 999;
+}
+
+.fade-element {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-2rem);
+  transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s ease;
+}
+
+.fade-element.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
 /* ----- General Buttons ----- */
 
 .button {
@@ -41,7 +68,7 @@ h3 {
 
 .button-primary {
     background-color: var(--primary-color);
-    border: 0.15rem solid var(--primary-color);    
+    border: 0.15rem solid var(--primary-color);
     color: var(--light-color);
 }
 
@@ -52,7 +79,7 @@ h3 {
 
 .button-save {
     background-color: var(--highlight-color);
-    border: 0.15rem solid var(--highlight-color);    
+    border: 0.15rem solid var(--highlight-color);
     color: var(--light-color);
 }
 
@@ -101,12 +128,12 @@ nav a {
     top: 58.8px;
     left: 0;
     right: 0;
-    margin: auto;    
+    margin: auto;
 }
 
 /* ----- Crispy Forms ----- */
 
-.form-label {    
+.form-label {
     color: var(--primary-color);
 }
 

@@ -20,6 +20,7 @@
 }
 
 /* Leave dashboard */
+
 .leave-dashboard i {
     font-size: 4rem;
 }
@@ -34,6 +35,7 @@
 }
 
 /* Leave Summary */
+
 .status-pending {
     color: purple !important;
 }
@@ -62,7 +64,39 @@
     color: #e43f50;
 }
 
+#filter-section {
+    z-index: 1000;
+    position: relative;
+}
+
+#filter-icon {
+    font-size: 1.6rem;
+    color: var(--primary-color);
+    cursor: pointer;
+    background-color: white;
+    border-radius: 0.5rem;
+    width: fit-content;
+}
+
+#filter-leave-form {
+    position: absolute;
+    top: 2.6rem;
+}
+
+#filter-leave-form {
+    background-color: white;
+    border-radius: 0.5rem;
+}
+
 /* Media Queries*/
+
+/* Medium screen sizes - 768px up*/
+@media screen and (min-width: 768px) {
+    #filter-leave-form {        
+        top: 0;
+        left: 2.6rem;
+    }
+}
 
 /* Large screen sizes - 992px up*/
 @media screen and (min-width: 992px) {

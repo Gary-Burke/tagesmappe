@@ -9,27 +9,32 @@
 {% endblock %}
 
 {% block content %}
-
+<div class="overlay fade-element"></div>
 <section class="container">
 
     <div class="row justify-content-between align-items-start leave-summary">
 
-        <h2 class="col-12 text-center mb-5">Meine Abwesenheitsverlauf</h2>
+        <h2 class="col-12 text-center mb-3">Meine Abwesenheitsverlauf</h2>
 
-        <!-- Filter Options -->         
-        <form method="get" class="col-2">
-            <p class="fw-bold">Filter</p>
-            <hr>
-            {{ summary_form|crispy }}
-            <div class="d-flex flex-row justify-content-between">
-                <a href="{% url 'leave_summary' %}" class="button button-cancel px-3">Reset</a>
-                <button type="submit" class="button button-save px-3">Anwenden</button>
-            </div>
-        </form>
+        <!-- Filter Section -->
+        <div class="d-flex flex-column flex-sm-row px-md-0 mb-2" id="filter-section">
+
+            <!-- Filter Icon -->
+            <i class="fa-solid fa-sliders p-2" id="filter-icon"></i>
+
+            <!-- Filter Options -->            
+            <form method="get" class="col-sm-7 col-md-5 col-lg-4 col-xl-3 p-3 fade-element" id="filter-leave-form">                
+                {{ summary_form|crispy }}
+                <div class="d-flex flex-row justify-content-end my-4">
+                    <a href="{% url 'leave_summary' %}" class="button button-cancel px-3">Zurücksetzen</a>
+                    <button type="submit" class="button button-save px-3 ms-2">Anwenden</button>
+                </div>
+            </form>
+        </div>
 
         <!-- Display leave history -->
         {% if leave_list %}
-        <table class="table">
+        <table class="table table-bordered table-responsive">
             <thead>
                 <tr>
                     <th scope="col">Kategorie</th>
@@ -67,7 +72,7 @@
         </table>
 
         <!-- Display Leave summary report -->
-        <ul class="list-group list-group-flush col-2">
+        <ul class="list-group col-10" id="leave-report">
             <li class="list-group-item fw-bold">Zusammenfassung</li>
             <li class="list-group-item">Jahresurlaub: {{ total_annual_days }}</li>
             <li class="list-group-item">Krankheitstage: {{ total_sick_days }}</li>
