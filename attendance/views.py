@@ -156,18 +156,18 @@ def leave_request(request):
 class LeaveList(LoginRequiredMixin, ListView):
     template_name = "attendance/leave_summary.html"
     context_object_name = "leave_list"
-    paginate_by = 2
+    paginate_by = 10
 
     def get_paginate_by(self, queryset):
         return int(self.request.GET.get("limit", self.paginate_by))
 
     def get_queryset(self):
-        qs = Leave.objects.filter(
-            user_profile__user=self.request.user
-        )
+        qs = Leave.objects.filter(user_profile__user=self.request.user)
 
-        # Pass GET data if present, None if empty — an unbound form
-        # returns is_valid()=False so no filters are applied on first load.
+        # Defaults: current calendar year
+        self.date_start = date(date.today().year, 1, 1)
+        self.date_end = date(date.today().year, 12, 31)
+
         self.summary_form = LeaveSummaryForm(self.request.GET or None)
 
         if self.summary_form.is_valid():
@@ -183,23 +183,28 @@ class LeaveList(LoginRequiredMixin, ListView):
             if status:
                 qs = qs.filter(status=status)
 
-            start = self.summary_form.cleaned_data.get("date_start")
-            end = self.summary_form.cleaned_data.get("date_end")
-            if start and end:
-                # Same overlap logic as existing_leave_check:
-                # start_a <= end_b AND end_a >= start_b
-                qs = qs.filter(
-                    date_start__lte=end,
-                    date_end__gte=start,
-                )
+            # Override defaults only if the user supplied a valid date.
+            # This keeps self.date_start / self.date_end in sync with
+            # whatever was actually used to filter the queryset.
+            form_start = self.summary_form.cleaned_data.get("date_start")
+            form_end = self.summary_form.cleaned_data.get("date_end")
+
+            if form_start:
+                self.date_start = form_start
+            if form_end:
+                self.date_end = form_end
+
+        # Applied once, using the final resolved dates — no double filter.
+        qs = qs.filter(
+            date_start__lte=self.date_end,
+            date_end__gte=self.date_start,
+        )
 
         return qs.order_by("-date_start")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        # self.object_list is already set by ListView — no second query needed.
-        # Totals reflect the current filter state.
         qs = self.object_list.exclude(
             status__in=[Leave.Status.DENIED, Leave.Status.WITHDRAWN]
         )
@@ -224,13 +229,15 @@ class LeaveList(LoginRequiredMixin, ListView):
             return (td.days if td else 0) + row['num_requests']
 
         day_totals = {row['category']: to_days(row) for row in totals}
+
         context['total_annual_days'] = day_totals.get(Leave.Category.ANNUAL, 0)
         context['total_special_days'] = day_totals.get(
             Leave.Category.SPECIAL, 0)
         context['total_sick_days'] = day_totals.get(Leave.Category.SICK, 0)
 
-        # summary_form was set in get_queryset(), which ListView always
-        # calls before get_context_data().
+        # Guaranteed to be date objects and always match what was filtered.
+        context['start_date'] = self.date_start
+        context['end_date'] = self.date_end
         context['summary_form'] = self.summary_form
 
         return context
