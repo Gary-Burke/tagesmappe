@@ -240,6 +240,10 @@ class LeaveList(LoginRequiredMixin, ListView):
         context['end_date'] = self.date_end
         context['summary_form'] = self.summary_form
 
+        query_params = self.request.GET.copy()
+        query_params.pop("limit", None)
+        context["query_string"] = query_params.urlencode()
+
         return context
 
 
