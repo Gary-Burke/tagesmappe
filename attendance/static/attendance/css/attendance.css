@@ -13,12 +13,6 @@
     width: 3rem !important;
 }
 
-#prev,
-#next {
-    color: var(--primary-color);
-    font-size: 1.75rem;
-}
-
 /* Leave dashboard */
 
 .leave-dashboard i {
@@ -80,7 +74,7 @@
 
 #filter-leave-form {
     position: absolute;
-    top: 2.6rem;
+    top: 3rem;
 }
 
 #filter-leave-form {
@@ -88,26 +82,65 @@
     border-radius: 0.5rem;
 }
 
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(19, 52, 83, .85);
+    z-index: 999;
+}
+
+.fade-element {
+    opacity: 0;
+    visibility: hidden;
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: opacity 0.4s ease,
+        transform 0.4s ease,
+        visibility 0.4s ease;
+}
+
+.fade-element.show {
+    opacity: 1;
+    visibility: visible;
+    transform: scaleY(1);
+}
+
+/* Working hours */
+
+#prev,
+#next {
+    color: var(--primary-color);
+    font-size: 1.1rem;
+}
+
 /* Media Queries*/
+
+/* Medium screen sizes - 576px up*/
+@media screen and (min-width: 576px) {
+
+    #prev,
+    #next {
+        color: var(--primary-color);
+        font-size: 1.75rem;
+    }
+}
 
 /* Medium screen sizes - 768px up*/
 @media screen and (min-width: 768px) {
-    #filter-leave-form {        
+    #filter-leave-form {
         top: 0;
-        left: 2.6rem;
+        left: 4rem;
     }
-}
 
-/* Large screen sizes - 992px up*/
-@media screen and (min-width: 992px) {
-    .leave-summary table {
-        width: 70%;
+    .fade-element {                
+        transform: scaleX(0);
+        transform-origin: left;
     }
-}
 
-/* X-Large screen sizes - 1400px up*/
-@media screen and (min-width: 1400px) {
-    .leave-summary table {
-        width: 55%;
+    .fade-element.show {                
+        transform: scaleX(1);
     }
 }
