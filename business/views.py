@@ -1,10 +1,8 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from functools import wraps
 from attendance.utils import leave_days_in_period
 
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic.list import ListView
 
 from datetime import date
@@ -16,19 +14,9 @@ from .models import BusinessDetails
 from .forms import BusinessDetailsForm
 from profiles.models import UserProfile
 
+from .utils import OwnerRequiredMixin, owner_required
+
 # Create your views here.
-
-
-# Decorator to check owner status of user
-def owner_required(view_func):
-    @wraps(view_func)
-    def wrapper(request, *args, **kwargs):
-        profile = request.user.userprofile
-
-        if profile.role != UserProfile.Role.OWNER:
-            return redirect('dashboard')
-        return view_func(request, *args, **kwargs)
-    return wrapper
 
 
 @login_required
@@ -73,17 +61,9 @@ def business_details(request):
     return render(request, template, context)
 
 
-class EmployeeOverview(LoginRequiredMixin, ListView):
+class EmployeeOverview(OwnerRequiredMixin, ListView):
     template_name = "business/business.html"
     context_object_name = "employee_overview"
-
-    def get(self, request, *args, **kwargs):
-        if request.user.userprofile.role != UserProfile.Role.OWNER:
-            messages.error(
-                request,
-                "These rights are only reserved for Admins!")
-            return redirect('dashboard')
-        return super().get(request, *args, **kwargs)
 
     def get_selected_year(self):
         this_year = date.today().year
@@ -124,7 +104,7 @@ class EmployeeOverview(LoginRequiredMixin, ListView):
                     to_attr="selected_year_leaves",
                 )
             )
-            .order_by("last_name", "first_name")
+            .order_by("first_name", "last_name")
         )
 
     def get_context_data(self, **kwargs):

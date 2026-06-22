@@ -1,7 +1,7 @@
 from allauth.account.forms import ResetPasswordForm
 from attendance.models import Leave
 
-from business.views import owner_required
+from business.utils import owner_required
 from business.forms import BusinessDetailsOnboardingForm
 from legal.forms import ConsentForm
 from legal.models import LegalDocument, ConsentRecord
