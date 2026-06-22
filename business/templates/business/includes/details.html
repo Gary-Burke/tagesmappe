@@ -1,0 +1,11 @@
+{% load crispy_forms_tags %}
+
+<!-- Business Details -->
+<div class="col-sm-10 col-md-8 col-lg-6 col-xl-5">
+    <form method="post">
+        {{ business_form|crispy }}
+        {% csrf_token %}
+        <a href="{% url 'dashboard' %}" class="button button-cancel me-2">Abbrechen</a>
+        <button type="submit" class="button button-primary mt-2">Speichern</button>
+    </form>
+</div>

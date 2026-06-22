@@ -347,8 +347,10 @@ def seat_management(request):
         'staff_count': staff_count,
         'max_seats': max_seats,
         'seats_available': seats_available,
+        "path": "seat_management",
     }
-    return render(request, 'profiles/seat_management.html', context)
+    template = "business/business.html"
+    return render(request, template, context)
 
 
 def _reactivate_employee(request, employee_profile):

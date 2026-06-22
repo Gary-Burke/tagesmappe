@@ -58,6 +58,7 @@ def business_details(request):
     template = "business/business.html"
     context = {
         "business_form": business_form,
+        "path": "business_details",
     }
 
     return render(request, template, context)
