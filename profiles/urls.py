@@ -2,8 +2,6 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path("employee-overview/", views.EmployeeOverview.as_view(),
-         name="employee_overview"),
     path("userprofile/<int:pk>/",
          views.UserProfileUpdateView.as_view(), name="userprofile"),
     path("pricing/", views.PricingListView.as_view(), name="pricing"),
