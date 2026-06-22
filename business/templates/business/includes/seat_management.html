@@ -2,15 +2,15 @@
 <div class="col-md-9 col-xl-8 ms-md-4 ms-lg-5">
 
     <!-- Header -->
-    <div class="d-flex align-items-baseline gap-3 mb-1">        
-        <h5>
+           
+        <h2 class="h6 text-light rounded p-2 seats">
             {% if max_seats %}
             {{ staff_count }} / {{ max_seats }} Plätze belegt
             {% else %}
             {{ staff_count }} Mitarbeiter
             {% endif %}
-        </h5>
-    </div>
+        </h2>
+    
 
     <p class="text-secondary mb-4">
         Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen
@@ -79,7 +79,7 @@
     {% endif %}
 
     <!-- Active Staff -->
-    <h2 class="h5 mb-2 mt-5 text-success fw-bold">Aktive Mitarbeiter</h2>
+    <h2 class="h6 mb-2 mt-5 bg-success text-light rounded p-2">Aktive Mitarbeiter</h2>
     {% if staff %}
     <table class="table table-bordered border-secondary-subtle mb-4">
         <thead>
@@ -156,7 +156,7 @@
     </table>
     {% endif %}
 
-<div class="col-10 text-center my-3">
+<div class="col-10 text-center mb-3 mt-4">
         <a href="{% url 'dashboard' %}" class="button button-primary">Dashboard</a>
 </div>
 
