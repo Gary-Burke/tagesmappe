@@ -1,16 +1,15 @@
-<!-- Body -->
+<!-- Seat Management -->
 <div class="col-md-9 col-xl-7">
 
     <!-- Header -->
-    <div class="d-flex align-items-baseline gap-3 mb-1">
-        <h1 class="h3 mb-0">Mitarbeiterverwaltung</h1>
-        <span class="text-secondary fs-6">
+    <div class="d-flex align-items-baseline gap-3 mb-1">        
+        <h5>
             {% if max_seats %}
             {{ staff_count }} / {{ max_seats }} Plätze belegt
             {% else %}
             {{ staff_count }} Mitarbeiter
             {% endif %}
-        </span>
+        </h5>
     </div>
     <p class="text-secondary mb-4">
         Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen
@@ -79,7 +78,7 @@
     {% endif %}
 
     <!-- Active Staff -->
-    <h2 class="h6 mb-2">Aktive Mitarbeiter</h2>
+    <h2 class="h5 mb-2 mt-5 text-success fw-bold">Aktive Mitarbeiter</h2>
     {% if staff %}
     <table class="table table-bordered border-secondary-subtle mb-4">
         <thead>

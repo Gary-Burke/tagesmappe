@@ -553,3 +553,31 @@ def remove_employee(request, profile_id):
         f"bleiben für Berichte erhalten."
     )
     return redirect('seat_management')
+
+
+class EmployeeOverview(LoginRequiredMixin, ListView):
+    template_name = "business/business.html"
+    context_object_name = "employee_overview"
+
+    def get_queryset(self):
+        return UserProfile.objects.filter(
+            account=self.request.user.userprofile.account
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        this_year = date.today().year
+
+        try:
+            year = int(self.request.GET.get("year", this_year))
+        except ValueError:
+            year = this_year
+
+        context["path"] = "employee_overview"
+        context["this_year"] = this_year
+        context["year"] = year
+        context["prev_year"] = year - 1
+        context["next_year"] = year + 1
+
+        return context

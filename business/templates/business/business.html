@@ -4,6 +4,7 @@
 
 {% url 'business_details' as business_details_url %}
 {% url 'seat_management' as seat_management_url %}
+{% url 'employee_overview' as employee_overview_url %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'business/css/business.css' %}">
@@ -17,21 +18,33 @@
         <!-- Legend Index  -->
         <div class="col-md-3 col-lg-2 me-lg-4">
             <ul class="list-unstyled" id="profile-tabs">
-                <li class="mb-1"><a href="{% url 'business_details' %}" class="{% if path == 'business_details' %}selected{% endif %}"{% if path == 'business_details' %} aria-current="page"{% endif %}>Unternehmensdetails
-                        </a></li>
-                <li class="mb-1"><a href="{% url 'seat_management' %}" class="{% if path == 'seat_management' %}selected{% endif %}"{% if path == 'seat_management' %} aria-current="page"{% endif %}>Mitarbeiterverwaltung
-                        </a></li>                        
+                <li class="mb-1"><a href="{% url 'business_details' %}"
+                        class="{% if path == 'business_details' %}selected{% endif %}"
+                        {% if path == 'business_details' %} aria-current="page" {% endif %}>Unternehmensdetails
+                    </a></li>
+                <li class="mb-1"><a href="{% url 'seat_management' %}"
+                        class="{% if path == 'seat_management' %}selected{% endif %}" {% if path == 'seat_management' %}
+                        aria-current="page" {% endif %}>Mitarbeiterverwaltung
+                    </a></li>
+                <li class="mb-1"><a href="{% url 'employee_overview' %}"
+                        class="{% if path == 'employee_overview' %}selected{% endif %}"
+                        {% if path == 'employee_overview' %} aria-current="page" {% endif %}>Team Überblick
+                    </a></li>
             </ul>
             <hr class="d-md-none">
         </div>
-        
+
         <!-- Business Details -->
         {% if path == 'business_details' %}
         {% include "business/includes/details.html" %}
 
         <!-- Seat Management -->
-        {% elif path == 'seat_management' %}        
+        {% elif path == 'seat_management' %}
         {% include "business/includes/seat_management.html" %}
+
+        <!-- Employee Overview -->
+        {% elif path == 'employee_overview' %}
+        {% include "business/includes/employee_overview.html" %}
 
         {% endif %}
 

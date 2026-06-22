@@ -6,3 +6,9 @@
 #profile-tabs a.selected {
     font-weight: bold;
 }
+
+#prev,
+#next {
+    color: var(--primary-color);
+    font-size: 1.75rem;
+}
