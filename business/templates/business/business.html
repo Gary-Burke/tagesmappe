@@ -13,7 +13,7 @@
 {% block content %}
 
 <section class="container">
-    <div class="d-flex flex-column flex-md-row mb-2">
+    <div class="d-flex flex-column flex-md-row my-2">
 
         <!-- Legend Index  -->
         <div class="col-md-3 col-lg-2 me-lg-4">
@@ -25,6 +25,10 @@
                 <li class="mb-1"><a href="{% url 'seat_management' %}"
                         class="{% if path == 'seat_management' %}selected{% endif %}" {% if path == 'seat_management' %}
                         aria-current="page" {% endif %}>Mitarbeiterverwaltung
+                    </a></li>
+                <li class="mb-1"><a href="{% url 'leave_agreements' %}"
+                        class="{% if path == 'leave_agreements' %}selected{% endif %}"
+                        {% if path == 'leave_agreements' %} aria-current="page" {% endif %}>Urlaubsvereinbarungen
                     </a></li>
                 <li class="mb-1"><a href="{% url 'employee_overview' %}"
                         class="{% if path == 'employee_overview' %}selected{% endif %}"
@@ -41,6 +45,10 @@
         <!-- Seat Management -->
         {% elif path == 'seat_management' %}
         {% include "business/includes/seat_management.html" %}
+
+        <!-- Seat Management -->
+        {% elif path == 'leave_agreements' %}
+        {% include "business/includes/leave_agreements.html" %}
 
         <!-- Employee Overview -->
         {% elif path == 'employee_overview' %}

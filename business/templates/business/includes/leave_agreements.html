@@ -1,0 +1,33 @@
+<!-- Leave Agreements -->
+<div class="col-12 col-md-9 col-lg-8 col-xl-7 col-xxl-6 ms-md-2 ms-lg-4">
+
+    <!-- Table Employee Overview -->
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Urlaubsansatz (Anteilig)</th>
+                    <th>Jährliche Urlaub</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employee in leave_agreements_list  %}
+                <tr>
+                    <td>{{ employee.first_name }} {{ employee.last_name }}</td>
+                    <td>{{ employee.special_leave_taken|floatformat:"-1" }}</td>
+                    <td>{{ employee.sick_leave_taken|floatformat:"-1" }}</td>
+                    <td><a href="#" class="leave-edit">
+                                    <i class="fa-solid fa-pencil edit"></i></a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="text-center my-4">
+        <a href="{% url 'dashboard' %}" class="button button-primary">Dashboard</a>
+    </div>
+
+</div>

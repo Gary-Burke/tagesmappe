@@ -61,6 +61,26 @@ def business_details(request):
     return render(request, template, context)
 
 
+class LeaveAgreementsListView(OwnerRequiredMixin, ListView):
+    template_name = "business/business.html"
+    context_object_name = "leave_agreements_list"
+
+    def get_queryset(self):
+        qs = UserProfile.objects.filter(
+            account=self.request.user.userprofile.account,
+            is_active=True,
+            )
+
+        return qs.order_by("first_name", "last_name")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["path"] = "leave_agreements"
+
+        return context
+
+
 class EmployeeOverview(OwnerRequiredMixin, ListView):
     template_name = "business/business.html"
     context_object_name = "employee_overview"
