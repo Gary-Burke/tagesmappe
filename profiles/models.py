@@ -54,6 +54,10 @@ class UserProfile(models.Model):
     default_start_time = models.TimeField(null=True, blank=True)
     default_end_time = models.TimeField(null=True, blank=True)
     lunch_duration_minutes = models.PositiveIntegerField(null=True, blank=True)
+    initial_leave_days = models.DecimalField(
+        max_digits=5, decimal_places=2, default=0, blank=True)
+    annual_leave_days = models.DecimalField(
+        max_digits=5, decimal_places=2, default=0, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
