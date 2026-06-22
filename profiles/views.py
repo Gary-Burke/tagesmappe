@@ -1,5 +1,6 @@
 from allauth.account.forms import ResetPasswordForm
 from attendance.models import Leave
+from attendance.utils import leave_days_in_period
 
 from business.views import owner_required
 from business.forms import BusinessDetailsOnboardingForm
@@ -9,7 +10,10 @@ from billing.models import SubscriptionPlan
 from .forms import UserProfileForm, UserProfileOnboardingForm
 from .models import UserProfile, Account, Invitation
 
+from datetime import date
+
 from django.db import transaction
+from django.db.models import Prefetch
 from django.utils import timezone
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -559,20 +563,69 @@ class EmployeeOverview(LoginRequiredMixin, ListView):
     template_name = "business/business.html"
     context_object_name = "employee_overview"
 
+    def get_selected_year(self):
+        this_year = date.today().year
+
+        try:
+            return int(self.request.GET.get("year", this_year))
+        except ValueError:
+            return this_year
+
+    def get_year_range(self):
+        year = self.get_selected_year()
+        return date(year, 1, 1), date(year, 12, 31)
+
     def get_queryset(self):
-        return UserProfile.objects.filter(
-            account=self.request.user.userprofile.account
+        year_start, year_end = self.get_year_range()
+
+        leave_qs = Leave.objects.filter(
+            category__in=[
+                Leave.Category.ANNUAL,
+                Leave.Category.SPECIAL,
+                Leave.Category.SICK,
+            ],
+            status__in=[
+                Leave.Status.APPROVED,
+                Leave.Status.COMPLETED,
+            ],
+            date_start__lte=year_end,
+            date_end__gte=year_start,
+        )
+
+        return (
+            UserProfile.objects
+            .filter(account=self.request.user.userprofile.account)
+            .prefetch_related(
+                Prefetch(
+                    "leaves",
+                    queryset=leave_qs,
+                    to_attr="selected_year_leaves",
+                )
+            )
+            .order_by("last_name", "first_name")
         )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
         this_year = date.today().year
+        year = self.get_selected_year()
+        year_start, year_end = self.get_year_range()
 
-        try:
-            year = int(self.request.GET.get("year", this_year))
-        except ValueError:
-            year = this_year
+        for employee in context["employee_overview"]:
+            employee.annual_leave_taken = 0
+            employee.special_leave_taken = 0
+            employee.sick_leave_taken = 0
+
+            for leave in employee.selected_year_leaves:
+                days = leave_days_in_period(leave, year_start, year_end)
+
+                if leave.category == Leave.Category.ANNUAL:
+                    employee.annual_leave_taken += days
+                elif leave.category == Leave.Category.SPECIAL:
+                    employee.special_leave_taken += days
+                elif leave.category == Leave.Category.SICK:
+                    employee.sick_leave_taken += days
 
         context["path"] = "employee_overview"
         context["this_year"] = this_year

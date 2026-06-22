@@ -21,6 +21,21 @@ def existing_leave_check(profile, date_start, date_end, exclude_pk=None):
     return qs.exists()
 
 
+def leave_days_in_period(leave, period_start, period_end):
+    start = max(leave.date_start, period_start)
+    end = min(leave.date_end, period_end)
+
+    if start > end:
+        return 0
+
+    days = (end - start).days + 1
+
+    if leave.leave_type == Leave.LeaveType.HALF_DAY:
+        return days * 0.5
+
+    return days
+
+
 def date_validation(start, end):
 
     if end < start:

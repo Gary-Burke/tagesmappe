@@ -1,5 +1,5 @@
 <!-- Seat Management -->
-<div class="col-md-9 col-xl-7">
+<div class="col-md-9 col-xl-8 ms-md-4 ms-lg-5">
 
     <!-- Header -->
     <div class="d-flex align-items-baseline gap-3 mb-1">        
@@ -11,6 +11,7 @@
             {% endif %}
         </h5>
     </div>
+
     <p class="text-secondary mb-4">
         Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen
         Registrierungslink. Wurde eine E-Mail-Adresse zuvor bereits für Ihr
@@ -154,10 +155,10 @@
         </tbody>
     </table>
     {% endif %}
+
+<div class="col-10 text-center my-3">
+        <a href="{% url 'dashboard' %}" class="button button-primary">Dashboard</a>
 </div>
 
-<div class="col-12">
-    <div class="d-flex flex-row justify-content-center mt-5 mb-3">
-        <a href="{% url 'dashboard' %}" class="button button-cancel">Abbrechen</a>
-    </div>
 </div>
+
