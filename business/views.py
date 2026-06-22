@@ -25,7 +25,7 @@ def owner_required(view_func):
     def wrapper(request, *args, **kwargs):
         profile = request.user.userprofile
 
-        if profile.role != "owner":
+        if profile.role != UserProfile.Role.OWNER:
             return redirect('dashboard')
         return view_func(request, *args, **kwargs)
     return wrapper
@@ -76,6 +76,14 @@ def business_details(request):
 class EmployeeOverview(LoginRequiredMixin, ListView):
     template_name = "business/business.html"
     context_object_name = "employee_overview"
+
+    def get(self, request, *args, **kwargs):
+        if request.user.userprofile.role != UserProfile.Role.OWNER:
+            messages.error(
+                request,
+                "These rights are only reserved for Admins!")
+            return redirect('dashboard')
+        return super().get(request, *args, **kwargs)
 
     def get_selected_year(self):
         this_year = date.today().year
