@@ -7,7 +7,7 @@
             <thead>
                 <tr>
                     <th>Name</th>
-                    <th>Urlaubsansatz (Anteilig)</th>
+                    <th>Urlaubsansatz</th>
                     <th>Jährliche Urlaub</th>
                     <th></th>
                 </tr>
@@ -18,7 +18,7 @@
                     <td>{{ employee.first_name }} {{ employee.last_name }}</td>
                     <td>{{ employee.initial_leave_days|floatformat:"-1" }}</td>
                     <td>{{ employee.annual_leave_days|floatformat:"-1" }}</td>
-                    <td><a href="#" class="leave-edit">
+                    <td><a href="{% url 'employee-leave-agreement' employee.id %}" class="leave-edit">
                                     <i class="fa-solid fa-pencil edit"></i></a></td>
                 </tr>
                 {% endfor %}

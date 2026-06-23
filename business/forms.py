@@ -1,5 +1,22 @@
 from django import forms
 from .models import BusinessDetails
+from profiles.models import UserProfile
+from decimal import Decimal, InvalidOperation
+
+
+class CompactDecimalField(forms.DecimalField):
+    def prepare_value(self, value):
+        value = super().prepare_value(value)
+
+        if value in self.empty_values:
+            return value
+
+        try:
+            decimal_value = Decimal(str(value))
+        except (InvalidOperation, ValueError):
+            return value
+
+        return format(decimal_value.normalize(), "f")
 
 
 class BusinessDetailsOnboardingForm(forms.ModelForm):
@@ -38,3 +55,34 @@ class BusinessDetailsForm(forms.ModelForm):
             "phone": "Telefonnummer",
             "tax_number": "Steuernummer",
         }
+
+
+class EmployeeLeaveAgreementForm(forms.ModelForm):
+    initial_leave_days = CompactDecimalField(
+        max_digits=5,
+        decimal_places=2,
+        label="Urlaubsansatz*",
+    )
+    annual_leave_days = CompactDecimalField(
+        max_digits=5,
+        decimal_places=2,
+        label="Jährliche Urlaub",
+    )
+
+    class Meta:
+        model = UserProfile
+        fields = ("initial_leave_days", "annual_leave_days",)
+
+        labels = {
+            "initial_leave_days": "Urlaubsansatz*",
+            "annual_leave_days": "Jährliche Urlaub",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if not self.is_bound:
+            for field_name in ("initial_leave_days", "annual_leave_days"):
+                value = self.initial.get(field_name)
+                if value is not None:
+                    self.initial[field_name] = f"{value:g}"

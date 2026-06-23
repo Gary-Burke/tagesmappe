@@ -2,8 +2,9 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from attendance.utils import leave_days_in_period
+from django.urls import reverse_lazy
 
-from django.views.generic.list import ListView
+from django.views.generic import ListView, UpdateView
 
 from datetime import date
 from django.db.models import Prefetch
@@ -11,7 +12,7 @@ from django.db.models import Prefetch
 from attendance.models import Leave
 
 from .models import BusinessDetails
-from .forms import BusinessDetailsForm
+from .forms import BusinessDetailsForm, EmployeeLeaveAgreementForm
 from profiles.models import UserProfile
 
 from .utils import OwnerRequiredMixin, owner_required
@@ -61,27 +62,7 @@ def business_details(request):
     return render(request, template, context)
 
 
-class LeaveAgreementsListView(OwnerRequiredMixin, ListView):
-    template_name = "business/business.html"
-    context_object_name = "leave_agreements_list"
-
-    def get_queryset(self):
-        qs = UserProfile.objects.filter(
-            account=self.request.user.userprofile.account,
-            is_active=True,
-            )
-
-        return qs.order_by("first_name", "last_name")
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        context["path"] = "leave_agreements"
-
-        return context
-
-
-class EmployeeOverview(OwnerRequiredMixin, ListView):
+class EmployeeOverviewList(OwnerRequiredMixin, ListView):
     template_name = "business/business.html"
     context_object_name = "employee_overview"
 
@@ -156,3 +137,40 @@ class EmployeeOverview(OwnerRequiredMixin, ListView):
         context["next_year"] = year + 1
 
         return context
+
+
+class LeaveAgreementsList(OwnerRequiredMixin, ListView):
+    template_name = "business/business.html"
+    context_object_name = "leave_agreements_list"
+
+    def get_queryset(self):
+        qs = UserProfile.objects.filter(
+            account=self.request.user.userprofile.account,
+            is_active=True,
+        )
+
+        return qs.order_by("first_name", "last_name")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["path"] = "leave_agreements"
+
+        return context
+
+
+class EmployeeLeaveAgreementUpdate(OwnerRequiredMixin, UpdateView):
+    model = UserProfile
+    form_class = EmployeeLeaveAgreementForm
+    template_name = "business/employee_leave_agreement.html"
+    success_url = reverse_lazy("leave_agreements")
+
+    def get_queryset(self):
+        return UserProfile.objects.filter(
+            account=self.request.user.userprofile.account,
+            is_active=True,
+        )
+
+    def form_valid(self, form):
+        messages.success(self.request, "Die Daten wurden aktualisiert.")
+        return super().form_valid(form)
