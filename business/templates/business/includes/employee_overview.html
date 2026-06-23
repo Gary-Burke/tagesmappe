@@ -58,3 +58,17 @@
 </div>
 
 </div>
+
+{% block extras %}
+<script>
+    let thisYear = Number("{{ this_year }}");
+    let year = Number("{{ year }}");
+    let nextButton = document.getElementById("next");
+
+    if (year > thisYear) {
+        nextButton.classList.toggle("hidden");
+    };
+    
+</script>
+
+{% endblock %}

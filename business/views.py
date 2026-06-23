@@ -71,7 +71,10 @@ class EmployeeOverviewList(OwnerRequiredMixin, ListView):
         this_year = date.today().year
 
         try:
-            return int(self.request.GET.get("year", this_year))
+            year_selected = int(self.request.GET.get("year", this_year))
+            if year_selected > this_year + 1:
+                year_selected = this_year + 1
+            return year_selected
         except ValueError:
             return this_year
 
