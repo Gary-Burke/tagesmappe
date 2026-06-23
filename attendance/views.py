@@ -113,6 +113,15 @@ def leave_request(request):
     profile = request.user.userprofile
 
     if request.method == "POST":
+        if not profile.initial_leave_days or not profile.annual_leave_days:
+            messages.error(
+                request,
+                "Ihr Teamleiter haben bisher noch keine Urlaubsvereinbarungen"
+                " für Sie eingegeben. Kontaktieren Sie Ihr Teamleiter"
+                " und versuchen Sie es nochmal danach einzutragen."
+            )
+            return redirect("dashboard")
+
         leave_request_form = LeaveRequestForm(request.POST)
         if leave_request_form.is_valid():
             date_start = leave_request_form.cleaned_data['date_start']
