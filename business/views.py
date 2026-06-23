@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from attendance.utils import leave_days_in_period
+from attendance.services import get_employee_leave_year_summary
 from django.urls import reverse_lazy
 
 from django.views.generic import ListView, UpdateView
@@ -119,6 +120,8 @@ class EmployeeOverviewList(OwnerRequiredMixin, ListView):
             employee.annual_leave_taken = 0
             employee.special_leave_taken = 0
             employee.sick_leave_taken = 0
+            employee.leave_year_summary = get_employee_leave_year_summary(
+                employee, year)
 
             for leave in employee.selected_year_leaves:
                 days = leave_days_in_period(leave, year_start, year_end)

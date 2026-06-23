@@ -24,7 +24,10 @@
                     <th>Name</th>
                     <th>Sonderurlaub</th>
                     <th>Krankheitstage</th>
-                    <th>Jahresurlaub Anfang</th>
+                    <th>Jahresurlaub</th>
+                    <th>Übertrag</th>
+                    <th>Übertrag genutzt</th>
+                    <th>Übertrag verfallen</th>
                     <th>Jahresurlaub Genommen</th>
                     <th>Jahresurlaub Rest</th>
 
@@ -36,9 +39,12 @@
                     <td>{{ employee.first_name }} {{ employee.last_name }}</td>
                     <td>{{ employee.special_leave_taken|floatformat:"-1" }}</td>
                     <td>{{ employee.sick_leave_taken|floatformat:"-1" }}</td>
-                    <td></td>
-                    <td>{{ employee.annual_leave_taken|floatformat:"-1" }}</td>
-                    <td></td>
+                    <td>{{ employee.leave_year_summary.entitlement_days|floatformat:"-1" }}</td>
+                    <td>{{ employee.leave_year_summary.carried_over_days|floatformat:"-1" }}</td>
+                    <td>{{ employee.leave_year_summary.carryover_used_days|floatformat:"-1" }}</td>
+                    <td>{{ employee.leave_year_summary.carryover_expired_days|floatformat:"-1" }}</td>
+                    <td>{{ employee.leave_year_summary.annual_leave_taken_days|floatformat:"-1" }}</td>
+                    <td>{{ employee.leave_year_summary.remaining_days|floatformat:"-1" }}</td>
 
                 </tr>
                 {% endfor %}

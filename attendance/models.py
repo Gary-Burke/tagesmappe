@@ -1,5 +1,6 @@
 # attendance/models.py
 from django.db import models
+from django.utils import timezone
 from datetime import timedelta
 from profiles.models import UserProfile
 
@@ -49,6 +50,41 @@ class Leave(models.Model):
             f"{self.user_profile} | {self.category} | "
             f"{self.date_start} to {self.date_end} | {self.status}"
         )
+
+
+class EmployeeLeaveYear(models.Model):
+    user_profile = models.ForeignKey(
+        UserProfile, on_delete=models.CASCADE, related_name="leave_years")
+    year = models.PositiveIntegerField()
+    entitlement_days = models.DecimalField(
+        max_digits=6, decimal_places=2, default=0)
+    carried_over_days = models.DecimalField(
+        max_digits=6, decimal_places=2, default=0)
+    carryover_used_days = models.DecimalField(
+        max_digits=6, decimal_places=2, default=0)
+    carryover_expired_days = models.DecimalField(
+        max_digits=6, decimal_places=2, default=0)
+    annual_leave_taken_days = models.DecimalField(
+        max_digits=6, decimal_places=2, default=0)
+    current_year_used_days = models.DecimalField(
+        max_digits=6, decimal_places=2, default=0)
+    remaining_days = models.DecimalField(
+        max_digits=6, decimal_places=2, default=0)
+    calculated_at = models.DateTimeField(default=timezone.now)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("user_profile", "year")
+        ordering = ["-year", "user_profile__first_name", "user_profile__last_name"]
+        verbose_name = "Employee leave year"
+        verbose_name_plural = "Employee leave years"
+
+    @property
+    def available_days(self):
+        return self.entitlement_days + self.carried_over_days
+
+    def __str__(self):
+        return f"{self.user_profile} | {self.year}"
 
 
 class WorkingHours(models.Model):

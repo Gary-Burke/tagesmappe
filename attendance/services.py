@@ -1,0 +1,164 @@
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
+
+from django.utils import timezone
+
+from .models import EmployeeLeaveYear, Leave
+from .utils import leave_days_in_period
+
+
+APPROVED_LEAVE_STATUSES = [
+    Leave.Status.APPROVED,
+    Leave.Status.COMPLETED,
+]
+
+ZERO = Decimal("0")
+
+
+@dataclass
+class LeaveYearSummary:
+    year: int
+    entitlement_days: Decimal = ZERO
+    carried_over_days: Decimal = ZERO
+    carryover_used_days: Decimal = ZERO
+    carryover_expired_days: Decimal = ZERO
+    annual_leave_taken_days: Decimal = ZERO
+    current_year_used_days: Decimal = ZERO
+    remaining_days: Decimal = ZERO
+
+    @property
+    def available_days(self):
+        return self.entitlement_days + self.carried_over_days
+
+
+def decimal_days(value):
+    return Decimal(str(value)).quantize(Decimal("0.01"))
+
+
+def first_leave_year(profile):
+    if profile.created_at:
+        return timezone.localtime(profile.created_at).year
+
+    return date.today().year
+
+
+def entitlement_for_year(profile, year):
+    if year == first_leave_year(profile):
+        return profile.initial_leave_days or ZERO
+
+    return profile.annual_leave_days or ZERO
+
+
+def annual_leave_days(profile, year, period_start, period_end):
+    leaves = Leave.objects.filter(
+        user_profile=profile,
+        category=Leave.Category.ANNUAL,
+        status__in=APPROVED_LEAVE_STATUSES,
+        date_start__lte=period_end,
+        date_end__gte=period_start,
+    )
+
+    total = ZERO
+    for leave in leaves:
+        total += decimal_days(
+            leave_days_in_period(leave, period_start, period_end)
+        )
+
+    return total
+
+
+def carryover_expiry_reached(year, as_of):
+    return year < as_of.year or as_of >= date(year, 4, 1)
+
+
+def empty_leave_year_summary(year):
+    return LeaveYearSummary(year=year)
+
+
+def calculate_employee_leave_year(profile, year, previous_summary, as_of=None):
+    as_of = as_of or date.today()
+    year_start = date(year, 1, 1)
+    year_end = date(year, 12, 31)
+    carryover_deadline = date(year, 3, 31)
+
+    balance, _ = EmployeeLeaveYear.objects.get_or_create(
+        user_profile=profile,
+        year=year,
+        defaults={
+            "entitlement_days": entitlement_for_year(profile, year),
+        },
+    )
+
+    carried_over = (
+        max(previous_summary.remaining_days, ZERO)
+        if previous_summary
+        else ZERO
+    )
+    annual_taken = annual_leave_days(profile, year, year_start, year_end)
+    q1_annual_taken = annual_leave_days(
+        profile, year, year_start, carryover_deadline)
+
+    carryover_used = min(carried_over, q1_annual_taken)
+    carryover_expired = ZERO
+
+    if carryover_expiry_reached(year, as_of):
+        carryover_expired = carried_over - carryover_used
+
+    current_year_used = annual_taken - carryover_used
+    remaining = (
+        balance.entitlement_days
+        + carried_over
+        - carryover_used
+        - carryover_expired
+        - current_year_used
+    )
+
+    balance.carried_over_days = carried_over
+    balance.carryover_used_days = carryover_used
+    balance.carryover_expired_days = carryover_expired
+    balance.annual_leave_taken_days = annual_taken
+    balance.current_year_used_days = current_year_used
+    balance.remaining_days = remaining
+    balance.calculated_at = timezone.now()
+    balance.save(update_fields=[
+        "carried_over_days",
+        "carryover_used_days",
+        "carryover_expired_days",
+        "annual_leave_taken_days",
+        "current_year_used_days",
+        "remaining_days",
+        "calculated_at",
+    ])
+
+    return LeaveYearSummary(
+        year=year,
+        entitlement_days=balance.entitlement_days,
+        carried_over_days=balance.carried_over_days,
+        carryover_used_days=balance.carryover_used_days,
+        carryover_expired_days=balance.carryover_expired_days,
+        annual_leave_taken_days=balance.annual_leave_taken_days,
+        current_year_used_days=balance.current_year_used_days,
+        remaining_days=balance.remaining_days,
+    )
+
+
+def get_employee_leave_year_summary(profile, year, as_of=None):
+    start_year = first_leave_year(profile)
+
+    if year < start_year:
+        return empty_leave_year_summary(year)
+
+    previous_summary = None
+    summary = None
+
+    for leave_year in range(start_year, year + 1):
+        summary = calculate_employee_leave_year(
+            profile=profile,
+            year=leave_year,
+            previous_summary=previous_summary,
+            as_of=as_of,
+        )
+        previous_summary = summary
+
+    return summary
