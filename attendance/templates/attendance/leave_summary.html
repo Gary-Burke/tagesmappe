@@ -34,8 +34,8 @@
         </div>
 
         <!-- Display leave history Table -->
-        {% if leave_list %}
-        <div class="col-lg-11 col-xl-10 col-xxl-9">
+        <div class="col-lg-11 col-xl-10 col-xxl-9 mt-3 mt-lg-2 ms-xl-4">
+            {% if leave_list %}
             <div class="table-responsive">
                 <table class="table table-bordered">
                     <thead>
@@ -82,20 +82,25 @@
                 {% endif %}
             </div>
 
+            {% else %}
+            <p class="text-primary-emphasis my-2">Es gibt keine Suchergebnisse, die diesem Filter entsprechen.</p>
+            {% endif %}
+
             <!-- Display Leave summary report -->
             <ul class="list-group rounded-0 my-4" style="width: fit-content;" id="leave-report">
-                <li class="list-group-item fw-bold">Zusammenfassung</li>
-                <li class="list-group-item">Zeitraum: {{ start_date|date:"d.m.Y" }} - {{ end_date|date:"d.m.Y" }}</li>
-                <li class="list-group-item">Jahresurlaub: {{ total_annual_days }}</li>
-                <li class="list-group-item">Krankheitstage: {{ total_sick_days }}</li>
-                <li class="list-group-item">Sonderurlaub: {{ total_special_days }}</li>
+                <li class="list-group-item fw-bold">Aktuelle Stand</li>
+                <li class="list-group-item">Zeitraum: {{ year }}</li>
+                <li class="list-group-item">Sonderurlaub: {{ special_leave_taken|floatformat:"-1" }}</li>
+                <li class="list-group-item">Krankheitstage: {{ sick_leave_taken|floatformat:"-1" }}</li>
+                <li class="list-group-item">Jahresurlaub: {{ leave_year_summary.entitlement_days|floatformat:"-1" }}</li>
+                <li class="list-group-item">Resturlaub: {{ leave_year_summary.carried_over_days|floatformat:"-1" }}</li>
+                <li class="list-group-item">Resturlaub genutzt: {{ leave_year_summary.carryover_used_days|floatformat:"-1" }}</li>
+                <li class="list-group-item">Resturlaub verfallen: {{ leave_year_summary.carryover_expired_days|floatformat:"-1" }}</li>
+                <li class="list-group-item">Jahresurlaub Genommen: {{ leave_year_summary.annual_leave_taken_days|floatformat:"-1" }}</li>
+                <li class="list-group-item">Jahresurlaub Rest: {{ leave_year_summary.remaining_days|floatformat:"-1" }}</li>
                 <li class="list-group-item"><small>* Ohne abgelehnte/abgesagte Anträge</small></li>
             </ul>
         </div>
-
-        {% else %}
-        <p class="text-primary-emphasis ms-2">Es gibt keine Suchergebnisse, die diesem Filter entsprechen.</p>
-        {% endif %}
 
         <div class="col-12 text-center">
             <a href="{% url 'leave_dashboard' %}" class="button button-cancel mt-4">Zurück</a>

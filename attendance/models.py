@@ -75,7 +75,8 @@ class EmployeeLeaveYear(models.Model):
 
     class Meta:
         unique_together = ("user_profile", "year")
-        ordering = ["-year", "user_profile__first_name", "user_profile__last_name"]
+        ordering = ["-year", "user_profile__first_name",
+                    "user_profile__last_name"]
         verbose_name = "Employee leave year"
         verbose_name_plural = "Employee leave years"
 

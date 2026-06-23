@@ -5,15 +5,18 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import ListView
 from django.views.decorators.http import require_POST
 
-from django.db.models import Sum, Count, F, ExpressionWrapper, DurationField
-
 from django.contrib import messages
 from datetime import date, timedelta, datetime
 from django.urls import reverse
 
+from .services import get_employee_leave_year_summary
+from .utils import leave_days_in_period
+
 from .models import WorkingHours, Leave
 from .forms import LeaveRequestForm, LeaveSummaryForm
 from .utils import existing_leave_check, date_validation
+
+from profiles.models import UserProfile
 
 
 @login_required
@@ -213,36 +216,34 @@ class LeaveList(LoginRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        employee = UserProfile.objects.get(user=self.request.user)
+        year = date.today().year
+        year_start = date(year, 1, 1)
+        year_end = date(year, 12, 31)
 
-        qs = self.object_list.exclude(
-            status__in=[Leave.Status.DENIED, Leave.Status.WITHDRAWN]
+        # Separate queryset for the summary — not affected by the list filters
+        this_year_leaves = Leave.objects.filter(
+            user_profile=employee,
+            status__in=[Leave.Status.APPROVED, Leave.Status.COMPLETED],
+            date_start__lte=year_end,
+            date_end__gte=year_start,
         )
 
-        totals = (
-            qs.annotate(
-                num_days=ExpressionWrapper(
-                    F('date_end') - F('date_start'),
-                    output_field=DurationField()
-                )
-            )
-            .order_by()
-            .values('category')
-            .annotate(
-                total_days=Sum('num_days'),
-                num_requests=Count('id'),
-            )
-        )
+        context["year"] = year
+        context["annual_leave_taken"] = 0
+        context["special_leave_taken"] = 0
+        context["sick_leave_taken"] = 0
+        context["leave_year_summary"] = get_employee_leave_year_summary(
+            employee, year)
 
-        def to_days(row):
-            td = row['total_days']
-            return (td.days if td else 0) + row['num_requests']
-
-        day_totals = {row['category']: to_days(row) for row in totals}
-
-        context['total_annual_days'] = day_totals.get(Leave.Category.ANNUAL, 0)
-        context['total_special_days'] = day_totals.get(
-            Leave.Category.SPECIAL, 0)
-        context['total_sick_days'] = day_totals.get(Leave.Category.SICK, 0)
+        for leave in this_year_leaves:
+            days = leave_days_in_period(leave, year_start, year_end)
+            if leave.category == Leave.Category.ANNUAL:
+                context["annual_leave_taken"] += days
+            elif leave.category == Leave.Category.SPECIAL:
+                context["special_leave_taken"] += days
+            elif leave.category == Leave.Category.SICK:
+                context["sick_leave_taken"] += days
 
         # Guaranteed to be date objects and always match what was filtered.
         context['start_date'] = self.date_start
@@ -253,7 +254,6 @@ class LeaveList(LoginRequiredMixin, ListView):
         query_params = self.request.GET.copy()
         query_params.pop("limit", None)
         context["query_string"] = query_params.urlencode()
-
         return context
 
 
