@@ -324,7 +324,10 @@ def leave_edit(request, pk):
         user_profile__user=request.user  # ownership guard
     )
 
-    if leave.status not in [Leave.Status.PENDING, ]:
+    if leave.status not in [
+            Leave.Status.PENDING,
+            Leave.Status.APPROVED,
+    ]:
         messages.warning(
             request,
             "Dieser Antrag kann nicht mehr geändert werden."
@@ -362,6 +365,7 @@ def leave_edit(request, pk):
 
             leave = leave_request_form.save(commit=False)
             leave.user_profile = profile
+            leave.status = Leave.Status.PENDING
             leave.save()
             messages.success(request, "Ihr Antrag wurde aktualisiert.")
             return redirect("leave_summary")
