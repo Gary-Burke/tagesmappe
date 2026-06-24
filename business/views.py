@@ -1,16 +1,18 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from attendance.utils import leave_days_in_period
-from attendance.services import get_employee_leave_year_summary
 from django.urls import reverse_lazy
+from django.db.models import Prefetch
+from django.utils import timezone
 
 from django.views.generic import ListView, UpdateView
 
-from datetime import date
-from django.db.models import Prefetch
+from attendance.utils import leave_days_in_period
+from attendance.services import get_employee_leave_year_summary
 
-from attendance.models import Leave
+from datetime import date
+
+from attendance.models import Leave, EmployeeLeaveYear
 
 from .models import BusinessDetails
 from .forms import BusinessDetailsForm, EmployeeLeaveAgreementForm
@@ -178,5 +180,21 @@ class EmployeeLeaveAgreementUpdate(OwnerRequiredMixin, UpdateView):
         )
 
     def form_valid(self, form):
+        # Let super() save the UserProfile — self.object is set after this
+        response = super().form_valid(form)
+        profile = self.object
+
+        first_year = timezone.localtime(profile.created_at).year
+
+        # Only update EmployeeLeaveYear rows that already exist
+        leave_years = EmployeeLeaveYear.objects.filter(user_profile=profile)
+
+        for leave_year in leave_years:
+            if leave_year.year == first_year:
+                leave_year.entitlement_days = profile.initial_leave_days
+            else:
+                leave_year.entitlement_days = profile.annual_leave_days
+            leave_year.save(update_fields=["entitlement_days"])
+
         messages.success(self.request, "Die Daten wurden aktualisiert.")
-        return super().form_valid(form)
+        return response
