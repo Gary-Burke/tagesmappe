@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="container">
+    <div class="row justify-content-center mx-0">
+        <h2 class="mb-4 col-12 text-center">Abwesenheitsanträge</h2>
+
+        <!-- Leave Requests -->
+        <div class="list-group px-0 col-sm-9 col-md-8 col-lg-6 col-xl-4">
+
+            {% if leave_requests %}
+            {% for request in leave_requests %}
+            <a href="#" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">{{ request.user_profile.first_name }} {{ request.user_profile.last_name }}</h5>
+                    <small>{{ request.get_status_display  }}</small>
+                </div>
+                <p class="mb-1">{{ request.date_start|date:"d.m.Y" }} - {{ request.date_end|date:"d.m.Y" }}</p>
+                <small>{{ request.get_leave_type_display }} {{ request.get_category_display }}</small>
+            </a>
+            {% endfor %}
+            {% else %}
+            <li class="list-group-item">Es liegt aktuell keine Abwesenheitsanträge vor</li>
+            {% endif %}
+            
+            <div class="col-12 text-end">
+                <a href="{% url 'leave_dashboard' %}" class="button button-cancel my-4">Zurück</a>
+            </div>
+        </div>
+
+
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extras %}
+
+{% endblock %}

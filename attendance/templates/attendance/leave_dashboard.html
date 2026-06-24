@@ -21,6 +21,12 @@
                 <p>Verlauf</p>
             </i></a>
 
+        {% if user.userprofile.role == "owner" %}
+        <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'team_leave_requests' %}"><i class="fa-solid fa-list-check">
+                <p>Anträge</p>
+            </i></a>
+        {% endif %}
+
     </div>
     <div class="d-flex flex-row justify-content-center mt-5 mb-3">
         <a href="{% url 'dashboard' %}" class="button button-cancel">Zurück</a>

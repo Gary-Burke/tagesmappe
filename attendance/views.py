@@ -17,6 +17,7 @@ from .forms import LeaveRequestForm, LeaveSummaryForm
 from .utils import existing_leave_check, date_validation
 
 from profiles.models import UserProfile
+from business.utils import OwnerRequiredMixin
 
 
 @login_required
@@ -246,6 +247,17 @@ class LeaveList(LoginRequiredMixin, ListView):
         query_params.pop("limit", None)
         context["query_string"] = query_params.urlencode()
         return context
+
+
+class LeaveRequestsList(OwnerRequiredMixin, ListView):
+    template_name = "attendance/team_leave_requests.html"
+    context_object_name = "leave_requests"
+
+    def get_queryset(self):
+        return (Leave.objects.filter(
+            user_profile__account=self.request.user.userprofile.account,
+            status=Leave.Status.PENDING
+            ))
 
 
 @login_required
