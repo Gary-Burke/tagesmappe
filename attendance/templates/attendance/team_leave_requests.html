@@ -14,14 +14,14 @@
         <div class="list-group px-0 col-sm-9 col-md-8 col-lg-6 col-xl-4">
 
             {% if leave_requests %}
-            {% for request in leave_requests %}
-            <a href="#" class="list-group-item list-group-item-action">
+            {% for leave in leave_requests %}
+            <a href="{% url 'employee_leave_request' leave.id %}" class="list-group-item list-group-item-action">
                 <div class="d-flex w-100 justify-content-between">
-                    <h5 class="mb-1">{{ request.user_profile.first_name }} {{ request.user_profile.last_name }}</h5>
-                    <small>{{ request.get_status_display  }}</small>
+                    <h5 class="mb-1">{{ leave.user_profile.first_name }} {{ leave.user_profile.last_name }}</h5>
+                    <small>{{ leave.get_status_display  }}</small>
                 </div>
-                <p class="mb-1">{{ request.date_start|date:"d.m.Y" }} - {{ request.date_end|date:"d.m.Y" }}</p>
-                <small>{{ request.get_leave_type_display }} {{ request.get_category_display }}</small>
+                <p class="mb-1">{{ leave.date_start|date:"d.m.Y" }} - {{ leave.date_end|date:"d.m.Y" }}</p>
+                <small>{{ leave.get_leave_type_display }} {{ leave.get_category_display }}</small>
             </a>
             {% endfor %}
             {% else %}

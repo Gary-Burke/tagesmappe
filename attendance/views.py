@@ -2,18 +2,18 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import ListView
+from django.views.generic import ListView, UpdateView
 from django.views.decorators.http import require_POST
 
 from django.contrib import messages
 from datetime import date, timedelta, datetime
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 
 from .services import get_employee_leave_year_summary
 from .utils import leave_days_in_period
 
 from .models import WorkingHours, Leave
-from .forms import LeaveRequestForm, LeaveSummaryForm
+from .forms import LeaveRequestForm, LeaveSummaryForm, EmployeeLeaveRequestUpdateForm  # noqa
 from .utils import existing_leave_check, date_validation
 
 from profiles.models import UserProfile
@@ -252,12 +252,37 @@ class LeaveList(LoginRequiredMixin, ListView):
 class LeaveRequestsList(OwnerRequiredMixin, ListView):
     template_name = "attendance/team_leave_requests.html"
     context_object_name = "leave_requests"
+    model = Leave
 
     def get_queryset(self):
         return (Leave.objects.filter(
             user_profile__account=self.request.user.userprofile.account,
             status=Leave.Status.PENDING
-            ))
+        ).order_by("date_start"))
+
+
+class EmployeeLeaveRequestUpdate(OwnerRequiredMixin, UpdateView):
+    model = Leave
+    form_class = EmployeeLeaveRequestUpdateForm
+    template_name = "attendance/employee_leave_request.html"
+    success_url = reverse_lazy("team_leave_requests")
+
+    def get_queryset(self):
+        return Leave.objects.filter(
+            user_profile__account=self.request.user.userprofile.account,
+            status=Leave.Status.PENDING,
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["leave_request_form"] = context["form"]
+        context["userprofile"] = self.object.user_profile
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request,
+                         "Der Antrag wurde aktualisiert.")
+        return super().form_valid(form)
 
 
 @login_required

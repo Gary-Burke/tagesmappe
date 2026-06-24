@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="container">
+    <div class="row justify-content-center">
+        <h2 class="mb-4 text-center">Abwesenheitsantrag</h2>
+        <!-- Leave Request Form -->
+        <form method="POST" style="width: fit-content;">
+            <h3 class="mb-3">{{ userprofile.first_name }} {{ userprofile.last_name }}</h3>
+            <h4 class="mb-3">{{ leave.date_start|date:"d.m.Y" }} - {{ leave.date_end|date:"d.m.Y" }}</h4>
+            <h5 class="mb-3">{{ leave.get_category_display }}</h5>
+            
+            {% csrf_token %}
+            {{ leave_request_form|crispy }}
+
+            <div class="d-flex flex-row justify-content-evenly my-4">
+                <a href="{% url 'team_leave_requests' %}" class="button button-cancel">Zurück</a>
+                <button type="submit" class="button button-save">Speichern</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extras %}
+
+{% endblock %}

@@ -158,6 +158,12 @@ class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
     template_name = "profiles/userprofile.html"
     success_url = "/dashboard/"
 
+    def get_queryset(self):
+        return UserProfile.objects.filter(
+            account=self.request.user.userprofile.account,
+            is_active=True,
+        )
+
     def form_valid(self, form):
         messages.success(self.request,
                          "Ihre Daten wurden aktualisiert.")

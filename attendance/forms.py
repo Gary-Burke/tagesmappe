@@ -71,3 +71,19 @@ class LeaveSummaryForm(forms.Form):
         label="Enddatum",
         widget=forms.DateInput(attrs={"type": "date"})
     )
+
+
+class EmployeeLeaveRequestUpdateForm(forms.ModelForm):
+    class Meta:
+        model = Leave
+        fields = ("status",)
+        widgets = {
+            "status": forms.Select(attrs={"class": "status"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["status"].choices = [
+            (Leave.Status.APPROVED, "Genehmigt"),
+            (Leave.Status.DENIED, "Abgelehnt"),
+        ]
