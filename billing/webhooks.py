@@ -6,6 +6,7 @@ import datetime
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
+from django.views.decorators.http import require_POST
 from profiles.models import Account
 
 from .utils import get_plan_from_subscription, send_order_confirm_email
@@ -14,6 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 @csrf_exempt
+@require_POST
 def stripe_webhook(request):
     payload = request.body
     sig_header = request.META.get('HTTP_STRIPE_SIGNATURE')
@@ -78,6 +80,11 @@ def handle_checkout_complete(session):
     plan = get_plan_from_subscription(stripe_subscription_id)
     if plan:
         account.subscription_plan = plan
+    else:
+        logger.warning(
+            f"Could not resolve plan for subscription {stripe_subscription_id}"
+            f" on account {account.id}"
+        )
 
     account.stripe_subscription_id = stripe_subscription_id
     account.account_status = Account.Status.ACTIVE
@@ -86,10 +93,16 @@ def handle_checkout_complete(session):
     )  # Get timestamp directly from the Stripe session
     account.save()
 
-    send_order_confirm_email(account)
-
     logger.info(
         f"Account {account.id} activated via checkout.session.completed")
+
+    try:
+        send_order_confirm_email(account)
+    except Exception as e:
+        logger.error(
+            f"Failed to send confirmation email for account {account.id}: {e}",
+            exc_info=True
+        )
 
 
 def handle_invoice_paid(invoice):
@@ -113,10 +126,15 @@ def handle_invoice_paid(invoice):
             period_end, tz=datetime.timezone.utc
         )
 
-    if account.account_status != Account.Status.ACTIVE:
+    if account.account_status == Account.Status.GRACE:
         account.account_status = Account.Status.ACTIVE
 
     account.save()
+
+    logger.info(
+        f"Account {account.id} renewed via invoice.paid — "
+        f"period ends {account.current_period_end}"
+    )
 
 
 def handle_payment_failed(invoice):
@@ -133,6 +151,9 @@ def handle_payment_failed(invoice):
         logger.error(
             f"No account found for stripe_customer_id: {stripe_customer_id}")
         return
+
+    if account.account_status == Account.Status.GRACE:
+        return  # already in grace — idempotency guard
 
     account.account_status = Account.Status.GRACE
     account.save()
@@ -159,7 +180,10 @@ def handle_subscription_deleted(subscription):
 
     account.account_status = Account.Status.LOCKED
     account.stripe_subscription_id = None
+    account.subscription_plan = None
+    account.current_period_end = None
     account.save()
+
     logger.info(
         f"Account {account.id} locked via customer.subscription.deleted")
     # TODO: send access ended email via Brevo
