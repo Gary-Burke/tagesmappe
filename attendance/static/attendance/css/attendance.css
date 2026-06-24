@@ -31,23 +31,23 @@
 /* Leave Summary */
 
 .status-pending {
-    color: purple !important;
+    color: #fd7e14 !important;
 }
 
 .status-approved {
-    color: green !important;
+    color: #198754 !important;
 }
 
 .status-denied {
-    color: red !important;
+    color: #DC3545 !important;
 }
 
 .status-withdrawn {
-    color: grey !important;
+    color: var(--grey-color) !important;
 }
 
 .status-completed {
-    color: black !important;
+    color: var(--dark-color) !important;
 }
 
 .edit {
