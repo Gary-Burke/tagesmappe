@@ -12,16 +12,24 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    const fadeElements = document.querySelectorAll(".fade-element");    
+    const fadeElements = document.querySelectorAll(".fade-element");
     const filterIcon = document.getElementById("filter-icon");
 
     filterIcon.addEventListener("click", () => {
         fadeElements.forEach(element => {
             element.classList.toggle("show");
         });
-        
+
     });
 
-    
+    // Change colour of Leave Remaining based on values
+    document.querySelectorAll("[data-id='remaining-days']").forEach(element => {
+        let remainingDays = Number(element.innerHTML);
+        if (remainingDays < 0) {
+            element.classList.add("text-danger", "fw-semibold")
+        } else if (remainingDays > 0) {
+            element.classList.add("text-success", "fw-semibold")
+        }
+    });
 
 });

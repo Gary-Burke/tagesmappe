@@ -33,9 +33,10 @@
             </form>
         </div>
 
-        <!-- Display leave history Table -->
-        <div class="col-lg-11 col-xl-10 col-xxl-9 mt-3 mt-lg-2 ms-xl-4">
+        <div class="mt-2">
+
             {% if leave_list %}
+            <!-- Display leave history Table -->
             <div class="table-responsive">
                 <table class="table table-bordered">
                     <thead>
@@ -86,20 +87,37 @@
             <p class="text-primary-emphasis my-2">Es gibt keine Suchergebnisse, die diesem Filter entsprechen.</p>
             {% endif %}
 
-            <!-- Display Leave summary report -->
-            <ul class="list-group rounded-0 my-4" style="width: fit-content;" id="leave-report">
-                <li class="list-group-item fw-bold">Aktuelle Stand</li>
-                <li class="list-group-item">Zeitraum: {{ year }}</li>
-                <li class="list-group-item">Sonderurlaub: {{ special_leave_taken|floatformat:"-1" }}</li>
-                <li class="list-group-item">Krankheitstage: {{ sick_leave_taken|floatformat:"-1" }}</li>
-                <li class="list-group-item">Jahresurlaub: {{ leave_year_summary.entitlement_days|floatformat:"-1" }}</li>
-                <li class="list-group-item">Resturlaub: {{ leave_year_summary.carried_over_days|floatformat:"-1" }}</li>
-                <li class="list-group-item">Resturlaub genutzt: {{ leave_year_summary.carryover_used_days|floatformat:"-1" }}</li>
-                <li class="list-group-item">Resturlaub verfallen: {{ leave_year_summary.carryover_expired_days|floatformat:"-1" }}</li>
-                <li class="list-group-item">Jahresurlaub Genommen: {{ leave_year_summary.annual_leave_taken_days|floatformat:"-1" }}</li>
-                <li class="list-group-item">Jahresurlaub Rest: {{ leave_year_summary.remaining_days|floatformat:"-1" }}</li>
-                <li class="list-group-item"><small>* Ohne abgelehnte/abgesagte Anträge</small></li>
-            </ul>
+            <!-- Table Employee Overview -->
+            <div class="table-responsive mt-4">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Zeitraum</th>
+                            <th>Sonderurlaub</th>
+                            <th>Krankheitstage</th>
+                            <th class="bg-body-secondary">Jahresurlaub Anfang</th>
+                            <th>Resturlaub Anfang</th>
+                            <th>Resturlaub Genommen</th>
+                            <th>Resturlaub verfallen</th>
+                            <th class="bg-body-secondary">Jahresurlaub Genommen</th>
+                            <th>Jahresurlaub Übrig</th>
+                        </tr>
+                    </thead>
+                    <tbody>                        
+                        <tr>
+                            <td>{{ year }}</td>
+                            <td>{{ special_leave_taken|floatformat:"-1" }}</td>
+                            <td>{{ sick_leave_taken|floatformat:"-1" }}</td>
+                            <td class="bg-body-secondary">{{ leave_year_summary.entitlement_days|floatformat:"-1" }}</td>
+                            <td>{{ leave_year_summary.carried_over_days|floatformat:"-1" }}</td>
+                            <td>{{ leave_year_summary.carryover_used_days|floatformat:"-1" }}</td>
+                            <td>{{ leave_year_summary.carryover_expired_days|floatformat:"-1" }}</td>
+                            <td class="bg-body-secondary">{{ leave_year_summary.annual_leave_taken_days|floatformat:"-1" }}</td>
+                            <td data-id="remaining-days">{{ leave_year_summary.remaining_days|floatformat:"-1" }}</td>
+                        </tr>                        
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <div class="col-12 text-center">
@@ -137,8 +155,4 @@
 {% block extras %}
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="{% static 'attendance/js/leave_summary.js' %}" defer></script>
-
-<script>
-
-</script>
 {% endblock %}

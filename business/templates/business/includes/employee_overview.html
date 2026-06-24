@@ -30,7 +30,6 @@
                     <th>Resturlaub verfallen</th>
                     <th class="bg-body-secondary">Jahresurlaub Genommen</th>
                     <th>Jahresurlaub Übrig</th>
-
                 </tr>
             </thead>
             <tbody>
@@ -45,7 +44,6 @@
                     <td>{{ employee.leave_year_summary.carryover_expired_days|floatformat:"-1" }}</td>
                     <td class="bg-body-secondary">{{ employee.leave_year_summary.annual_leave_taken_days|floatformat:"-1" }}</td>
                     <td data-id="remaining-days">{{ employee.leave_year_summary.remaining_days|floatformat:"-1" }}</td>
-
                 </tr>
                 {% endfor %}
             </tbody>
@@ -82,5 +80,4 @@
     });
 
 </script>
-
 {% endblock %}
