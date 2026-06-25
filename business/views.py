@@ -27,8 +27,10 @@ from .utils import OwnerRequiredMixin, owner_required
 @owner_required
 def business_details(request):
     """
+    Lets owner set/update the business details
     Get instance of BusinessDetails to prepopulate the form with GET.
-    Update instance with POST
+    Model: business/BusinessDetails
+    Form: business/BusinessDetailsForm
     """
 
     account = request.user.userprofile.account
@@ -66,6 +68,13 @@ def business_details(request):
 
 
 class EmployeeOverviewList(OwnerRequiredMixin, ListView):
+    """
+    Displays a list to the owner with an overview of all employee leave.
+    Also calculates and siaplys the remaining days of leave per employee.
+    Year navigation available in the template to the user.
+    Model: attendance/Leave
+    Model: profiles/UserProfile
+    """
     template_name = "business/business.html"
     context_object_name = "employee_overview"
 
@@ -148,6 +157,11 @@ class EmployeeOverviewList(OwnerRequiredMixin, ListView):
 
 
 class LeaveAgreementsList(OwnerRequiredMixin, ListView):
+    """
+    Displays a list to the owner with an overview of all employee leave
+    agreements - amount of leave per year allocated to each employee.
+    Model: profiles/UserProfile
+    """
     template_name = "business/business.html"
     context_object_name = "leave_agreements_list"
 
@@ -168,6 +182,12 @@ class LeaveAgreementsList(OwnerRequiredMixin, ListView):
 
 
 class EmployeeLeaveAgreementUpdate(OwnerRequiredMixin, UpdateView):
+    """
+    Allows owner to update amount of leave the employee is entitled to per year
+    agreements - amount of leave per year allocated to each employee.
+    Model: profiles/UserProfile
+    Form: business/EmployeeLeaveAgreementForm
+    """
     model = UserProfile
     form_class = EmployeeLeaveAgreementForm
     template_name = "business/employee_leave_agreement.html"
@@ -189,6 +209,9 @@ class EmployeeLeaveAgreementUpdate(OwnerRequiredMixin, UpdateView):
         # Only update EmployeeLeaveYear rows that already exist
         leave_years = EmployeeLeaveYear.objects.filter(user_profile=profile)
 
+        # entitlement_days is employee agreement of annual amount of leave days
+        # first_year means pro rata amount (not full year) or when user joined
+        # Tagesmappe - amount of leave left at that time.
         for leave_year in leave_years:
             if leave_year.year == first_year:
                 leave_year.entitlement_days = profile.initial_leave_days
