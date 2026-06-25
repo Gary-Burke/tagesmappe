@@ -40,6 +40,7 @@
                             <th>Abfahrt</th>
                             <th>Mittagspause (min)</th>
                             <th>Arbeitszeit</th>
+                            <th>Notes</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -67,6 +68,7 @@
                                 ---
                                 {% endif %}
                             </td>
+                            <td>{{ day.record.notes }}</td>
                         </tr>
                         {% endfor %}
 
