@@ -40,7 +40,7 @@
                             <th>Abfahrt</th>
                             <th>Mittagspause (min)</th>
                             <th>Arbeitszeit</th>
-                            <th>Notes</th>
+                            <th>Abwesenheit</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -68,17 +68,23 @@
                                 ---
                                 {% endif %}
                             </td>
-                            <td>{{ day.record.notes }}</td>
+                            <td>
+                                {% if day.leave %}
+                                {{ day.leave.get_category_display }} {{ day.leave.get_leave_type_display }}
+                                {% else %}
+                                ---
+                                {% endif %}
+                            </td>
                         </tr>
                         {% endfor %}
-
                         <tr>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td class="fw-bold text-end">Gesamtwochenstunden</td>
-                            <td class="fw-bold" id="week-total">{{ week_total }}</td>
+                            <td class="fw-bold" id="week-total">{{ total_hours }}h {{ total_minutes|stringformat:"02d" }}min</td>
+                            <td class="fw-bold" id="week-total">{{ week_leave_total }}h</td>
                         </tr>
                     </tbody>
                 </table>

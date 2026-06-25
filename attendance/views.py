@@ -31,6 +31,14 @@ def working_hours(request):
     profile = request.user.userprofile
     today = date.today()
 
+    # Changes leave status from approved to completed
+    # if the leave end date is in the past
+    Leave.objects.filter(
+        user_profile__user=request.user,
+        status=Leave.Status.APPROVED,
+        date_end__lt=today
+    ).update(status=Leave.Status.COMPLETED)
+
     # Determine which Monday to show.
     # The ?week= parameter carries an absolute date (YYYY-MM-DD) — not a
     # relative direction. This means each prev/next link knows exactly
@@ -48,11 +56,31 @@ def working_hours(request):
 
     week_days = [monday + timedelta(days=i) for i in range(7)]  # Mon–Sun
 
+    # Return exisitng instances matching selected week (date range)
     existing = WorkingHours.objects.filter(
         user_profile=profile,
         workday__in=week_days
     )
 
+    # Store all leave from user that is completed
+    leaves = Leave.objects.filter(
+        user_profile__user=request.user,
+        status=Leave.Status.COMPLETED,
+    )
+
+    # Store all leave as individual days
+    # Used by adding to list week and passing to template
+    leave_days = {}
+    for leave in leaves:
+        start = leave.date_start
+        end = leave.date_end
+        duration = (end - start).days + 1
+
+        for i in range(duration):
+            leave_days[start + timedelta(days=i)] = leave
+
+    # Store working hours record per day in range
+    # Used by adding to list week and passing to template
     records = {}
     for record in existing:
         records[record.workday] = record
@@ -62,9 +90,11 @@ def working_hours(request):
         week.append({
             'date': day,
             'record': records.get(day),
+            'leave': leave_days.get(day),
             'is_weekend': day.weekday() >= 5,
         })
 
+    # Calculate total amount of time worked during selected week
     week_total = sum(
         (
             day["record"].total_hours()
@@ -75,8 +105,15 @@ def working_hours(request):
     )
 
     total_minutes = int(week_total.total_seconds() // 60)
-    hours, minutes = divmod(total_minutes, 60)
-    week_total = f"{hours}h {minutes:02d}m"
+    total_hours, total_minutes = divmod(total_minutes, 60)
+
+    # Calculate total amount of leave during selected week
+    week_leave_total = sum(
+        4 if day["leave"] and day["leave"].leave_type == Leave.LeaveType.HALF_DAY  # noqa
+        else 8 if day["leave"]
+        else 0
+        for day in week
+        )
 
     if request.method == "POST":
         for day in week_days:
@@ -111,7 +148,9 @@ def working_hours(request):
         'sunday': monday + timedelta(days=6),
         'prev_week': (monday - timedelta(days=7)).strftime('%Y-%m-%d'),
         'next_week': (monday + timedelta(days=7)).strftime('%Y-%m-%d'),
-        'week_total': week_total,
+        'total_hours': total_hours,
+        'total_minutes': total_minutes,
+        'week_leave_total': week_leave_total,
     }
     return render(request, template, context)
 
