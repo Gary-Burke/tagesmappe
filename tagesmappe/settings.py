@@ -219,7 +219,7 @@ STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')
 STRIPE_WH_SECRET = os.environ.get('STRIPE_WH_SECRET', '')
 
 # Trial Period
-TRIAL_DAYS = 32
+TRIAL_DAYS = 21
 TRIAL_MAX_SEATS = 10
 
 # Maintenance mode profiles/middleware.py

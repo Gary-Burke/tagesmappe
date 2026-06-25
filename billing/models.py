@@ -5,6 +5,7 @@ from django.db import models
 class SubscriptionPlan(models.Model):
     class PlanKey(models.TextChoices):
         INDIVIDUAL = 'individual', 'Individual'
+        PLUS = 'plus', 'Plus'
 
     plan_key = models.CharField(
         max_length=30, choices=PlanKey.choices, unique=True)
