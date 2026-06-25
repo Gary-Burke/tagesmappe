@@ -1,11 +1,10 @@
 /* ----- Flatpickr ----- */
+.timepicker {
+    width: 4.5rem;
+}
 
 .flatpickr-calendar {
     width: 7.5rem !important;
-}
-
-.timepicker {
-    width: 3.75rem;
 }
 
 .flatpickr-hour,
@@ -31,19 +30,23 @@
 /* Leave Summary */
 
 .status-pending {
-    color: #fd7e14 !important;
+    color: #332701 !important;
+    background-color: #FFF3CD !important;
 }
 
 .status-approved {
-    color: #198754 !important;
+    color: #051B11 !important;
+    background-color: #D1E7DD !important;
 }
 
 .status-denied {
-    color: #DC3545 !important;
+    color: #2C0B0E !important;
+    background-color: #F8D7DA !important;
 }
 
 .status-withdrawn {
-    color: var(--grey-color) !important;
+    color: #212529 !important;
+    background-color: #E2E3E5 !important;
 }
 
 .status-completed {

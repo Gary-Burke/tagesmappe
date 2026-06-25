@@ -10,8 +10,8 @@
 
 {% block content %}
 
-<section class="container-md">
-    <div class="row justify-content-start px-sm-2 px-md-0">
+<section class="container-xl">
+    <div class="row justify-content-start">
 
         <div class="overlay fade-element"></div>
 
@@ -53,10 +53,10 @@
                     <tbody>
                         {% for leave in leave_list %}
                         <tr>
-                            <td>{{ leave.get_category_display }}</td>
-                            <td>{{ leave.date_start|date:"d.m.Y" }}</td>
-                            <td>{{ leave.date_end|date:"d.m.Y" }}</td>
-                            <td>{{ leave.get_leave_type_display }}</td>
+                            <td class="status-{{ leave.status }}">{{ leave.get_category_display }}</td>
+                            <td class="status-{{ leave.status }}">{{ leave.date_start|date:"d.m.Y" }}</td>
+                            <td class="status-{{ leave.status }}">{{ leave.date_end|date:"d.m.Y" }}</td>
+                            <td class="status-{{ leave.status }}">{{ leave.get_leave_type_display }}</td>
                             <td class="status-{{ leave.status }}">{{ leave.get_status_display  }}</td>
 
                             {% if leave.status == "pending" or leave.status == "approved" %}
