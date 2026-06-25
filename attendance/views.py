@@ -22,6 +22,11 @@ from business.utils import OwnerRequiredMixin
 
 @login_required
 def working_hours(request):
+    """
+    Displays user current work week and lets them save their working hours.
+    Filter allows for navigation to prev/next weeks.
+    Model: attendance/WorkingHours
+    """
     template = 'attendance/working_hours.html'
     profile = request.user.userprofile
     today = date.today()
@@ -113,6 +118,11 @@ def working_hours(request):
 
 @login_required
 def leave_request(request):
+    """
+    Lets user submit a leave request.
+    Model: attendance/Leave
+    Form: attendance/LeaveRequestForm
+    """
     template = "attendance/leave_request.html"
     profile = request.user.userprofile
 
@@ -158,12 +168,31 @@ def leave_request(request):
 
 
 class LeaveList(LoginRequiredMixin, ListView):
+    """
+    List View to display leave history of current user.
+    Filter available in template for user to use.
+    Displays current period leave summary.
+    Model: attendance/Leave
+    """
     template_name = "attendance/leave_summary.html"
     context_object_name = "leave_list"
     paginate_by = 10
 
     def get_paginate_by(self, queryset):
         return int(self.request.GET.get("limit", self.paginate_by))
+
+    def get(self, request, *args, **kwargs):
+        today = date.today()
+
+        # Changes leave status from approved to completed
+        # if the leave end date is in the past
+        Leave.objects.filter(
+            user_profile__user=self.request.user,
+            status=Leave.Status.APPROVED,
+            date_end__lt=today
+        ).update(status=Leave.Status.COMPLETED)
+
+        return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
         qs = Leave.objects.filter(user_profile__user=self.request.user)
@@ -172,6 +201,7 @@ class LeaveList(LoginRequiredMixin, ListView):
         self.date_start = date(date.today().year, 1, 1)
         self.date_end = date(date.today().year, 12, 31)
 
+        # Filter used by user
         self.summary_form = LeaveSummaryForm(self.request.GET or None)
 
         if self.summary_form.is_valid():
@@ -242,7 +272,7 @@ class LeaveList(LoginRequiredMixin, ListView):
         context['end_date'] = self.date_end
         context['summary_form'] = self.summary_form
 
-        # Preserve URL and pass to template for pagination
+        # Preserve URL params and pass to template for pagination
         query_params = self.request.GET.copy()
         query_params.pop("limit", None)
         context["query_string"] = query_params.urlencode()
@@ -250,6 +280,10 @@ class LeaveList(LoginRequiredMixin, ListView):
 
 
 class LeaveRequestsList(OwnerRequiredMixin, ListView):
+    """
+    Displays list of all requested leave to the owner - pending leave
+    model: attendance/Leave
+    """
     template_name = "attendance/team_leave_requests.html"
     context_object_name = "leave_requests"
     model = Leave
@@ -262,6 +296,11 @@ class LeaveRequestsList(OwnerRequiredMixin, ListView):
 
 
 class EmployeeLeaveRequestUpdate(OwnerRequiredMixin, UpdateView):
+    """
+    Lets owner update the status for the leave request to approved or denied
+    Form: attendance/EmployeeLeaveRequestUpdateForm
+    Model: attendance/Leave
+    """
     model = Leave
     form_class = EmployeeLeaveRequestUpdateForm
     template_name = "attendance/employee_leave_request.html"
@@ -295,6 +334,10 @@ def leave_dashboard(request):
 @login_required
 @require_POST
 def leave_withdraw(request, pk):
+    """
+    Allows user to withdraw leave that is pending/approved (NOT completed)
+    Model: attendance/Leave
+    """
     leave = get_object_or_404(
         Leave,
         pk=pk,
@@ -316,6 +359,12 @@ def leave_withdraw(request, pk):
 
 @login_required
 def leave_edit(request, pk):
+    """
+    Allows user to edit leave that is pending/approved (NOT completed).
+    Once approved will change to pending after edit.
+    Model: attendance/Leave
+    Form: attendance/LeaveRequestForm
+    """
     template = "attendance/leave_request.html"
     profile = request.user.userprofile
     leave = get_object_or_404(
