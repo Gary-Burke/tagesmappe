@@ -30,10 +30,6 @@
                         class="{% if path == 'leave_agreements' %}selected{% endif %}"
                         {% if path == 'leave_agreements' %} aria-current="page" {% endif %}>Urlaubsvereinbarungen
                     </a></li>
-                <li class="mb-1"><a href="{% url 'employee_overview' %}"
-                        class="{% if path == 'employee_overview' %}selected{% endif %}"
-                        {% if path == 'employee_overview' %} aria-current="page" {% endif %}>Team Überblick
-                    </a></li>
             </ul>
             <hr class="d-md-none">
         </div>
@@ -49,10 +45,6 @@
         <!-- Seat Management -->
         {% elif path == 'leave_agreements' %}
         {% include "business/includes/leave_agreements.html" %}
-
-        <!-- Employee Overview -->
-        {% elif path == 'employee_overview' %}
-        {% include "business/includes/employee_overview.html" %}
 
         {% endif %}
 

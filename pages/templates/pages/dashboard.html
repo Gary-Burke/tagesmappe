@@ -27,10 +27,6 @@
         <p>Abwesenheit</p>
       </i></a>
 
-    <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="#"><i class="fa-solid fa-users">
-        <p>Team Kalender</p>
-      </i></a>
-
     {% if user.userprofile.role == "owner" %}
     <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="{% url 'business_details' %}"><i class="fa-solid fa-sitemap">
         <p>Organisation</p>

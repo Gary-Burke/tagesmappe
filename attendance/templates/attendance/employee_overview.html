@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="container-xl">
+    <div class="row justify-content-start">
+
+        <!-- Week navigation -->
+        <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-3">
+            <a href="?year={{ prev_year }}" id="prev" class="me-2 me-sm-4"><i
+                    class="fa-solid fa-circle-chevron-left"></i></a>
+            <h1 class="text-center m-0">
+                {{ year }}
+            </h1>
+            <a href="?year={{ next_year }}" id="next" class="ms-2 ms-sm-4"><i
+                    class="fa-solid fa-circle-chevron-right"></i></a>
+
+            <!-- Heute Button -->
+            <div class="col-12 text-center">
+                <a href="?year={{ this_year }}" class="button button-primary py-1 px-3 my-2">{{ this_year }}</a>
+            </div>
+        </div>
+
+        <!-- Table Employee Overview -->
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Sonderurlaub</th>
+                        <th>Krankheitstage</th>
+                        <th class="bg-body-secondary">Jahresurlaub Anfang</th>
+                        <th>Resturlaub Anfang</th>
+                        <th>Resturlaub Genommen</th>
+                        <th>Resturlaub verfallen</th>
+                        <th class="bg-body-secondary">Jahresurlaub Genommen</th>
+                        <th>Jahresurlaub Übrig</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in employee_overview  %}
+                    <tr>
+                        <td>{{ employee.first_name }} {{ employee.last_name }}</td>
+                        <td>{{ employee.special_leave_taken|floatformat:"-1" }}</td>
+                        <td>{{ employee.sick_leave_taken|floatformat:"-1" }}</td>
+                        <td class="bg-body-secondary">
+                            {{ employee.leave_year_summary.entitlement_days|floatformat:"-1" }}</td>
+                        <td>{{ employee.leave_year_summary.carried_over_days|floatformat:"-1" }}</td>
+                        <td>{{ employee.leave_year_summary.carryover_used_days|floatformat:"-1" }}</td>
+                        <td>{{ employee.leave_year_summary.carryover_expired_days|floatformat:"-1" }}</td>
+                        <td class="bg-body-secondary">
+                            {{ employee.leave_year_summary.annual_leave_taken_days|floatformat:"-1" }}</td>
+                        <td data-id="remaining-days">{{ employee.leave_year_summary.remaining_days|floatformat:"-1" }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="text-center my-4">
+            <a href="{% url 'dashboard' %}" class="button button-primary">Dashboard</a>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extras %}
+<script>
+    // Hide next year button after user navigates to next year
+    let thisYear = Number("{{ this_year }}");
+    let year = Number("{{ year }}");
+    let nextButton = document.getElementById("next");
+
+    if (year > thisYear) {
+        nextButton.classList.toggle("hidden");
+    };
+
+    // Change colour of Leave Remaining based on values
+    document.querySelectorAll("[data-id='remaining-days']").forEach(element => {
+        let remainingDays = Number(element.innerHTML);
+        if (remainingDays < 0) {
+            element.classList.add("text-danger", "fw-semibold")
+        } else if (remainingDays > 0) {
+            element.classList.add("text-success", "fw-semibold")
+        }
+    });
+</script>
+{% endblock %}

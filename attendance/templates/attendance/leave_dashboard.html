@@ -9,7 +9,7 @@
 {% block content %}
 
 <section class="container text-center leave-dashboard">
-    <h2>Meine Abwesenheit</h2>
+    <h2>Abwesenheit</h2>
 
     <div class="d-flex flex-row justify-content-center flex-wrap mt-4">
 
@@ -25,6 +25,12 @@
         <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'team_leave_requests' %}"><i class="fa-solid fa-list-check">
                 <p>Anträge</p>
             </i></a>
+
+        <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'employee_overview' %}"><i class="fa-solid fa-users">
+                <p>Team Überblick</p>
+            </i></a>
+
+
         {% endif %}
 
     </div>
