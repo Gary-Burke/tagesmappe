@@ -225,9 +225,26 @@ TRIAL_MAX_SEATS = 10
 # Maintenance mode profiles/middleware.py
 MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", False)
 
-# settings.py — add this temporarily TODO: Remove before prod
-# LOGGING = {
-#     'version': 1,
-#     'handlers': {'console': {'class': 'logging.StreamHandler'}},
-#     'loggers': {'django.db.backends': {'handlers': ['console'], 'level': 'DEBUG'}},
-# }
+# Used to trace errors in logs on Render for example
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",  # prints to terminal Deployment platform , i.e Render  # noqa
+            },
+        "file": {
+            "class": "logging.FileHandler",
+            "filename": "debug.log",  # created at project root
+        },
+    },
+
+    "loggers": {
+        # "" means "catch everything"
+        "": {
+            "handlers": ["console", "file"],
+            "level": "WARNING",  # only WARNING and above in production / DEBUG for development  # noqa
+        }
+    }
+}
