@@ -180,8 +180,7 @@ def team_hours_overview(request):
     if anchor_str:
         try:
             anchor = date.fromisoformat(anchor_str)
-            # normalise to Monday
-            anchor = anchor - timedelta(days=anchor.weekday())
+            anchor = anchor - timedelta(days=anchor.weekday())  # normalise to Monday  # noqa
         except ValueError:
             anchor = current_monday
     else:
@@ -215,6 +214,18 @@ def team_hours_overview(request):
         .select_related('user_profile__user')
     )
 
+    # --- Leave Records ---
+    leave_records = (
+        Leave.objects
+        .filter(
+            user_profile__account=request.user.userprofile.account,
+            status=Leave.Status.COMPLETED,
+            date_start__lte=latest_end,
+            date_end__gte=earliest_start,
+        )
+        .select_related('user_profile__user')
+    )
+
     # --- 2. Build workday → week_start lookup ---
     workday_to_week_start = {}
     for week in display_weeks:
@@ -230,6 +241,27 @@ def team_hours_overview(request):
         if week_start:
             user_week_minutes[record.user_profile_id][week_start] += record.total_minutes()  # noqa
 
+    # --- 3.5. Aggregate leave minutes per user per week ---
+    HALF_DAY_MINUTES = 240  # 4 hours
+    FULL_DAY_MINUTES = 480  # 8 hours
+
+    user_week_leave_minutes = defaultdict(lambda: defaultdict(int))
+
+    for leave in leave_records:
+        day_cursor = max(leave.date_start, earliest_start)
+        day_end = min(leave.date_end, latest_end)
+
+        while day_cursor <= day_end:
+            week_start = workday_to_week_start.get(day_cursor)
+            if week_start:
+                leave_mins = (
+                    HALF_DAY_MINUTES
+                    if leave.leave_type == Leave.LeaveType.HALF_DAY
+                    else FULL_DAY_MINUTES
+                )
+                user_week_leave_minutes[leave.user_profile_id][week_start] += leave_mins  # noqa
+            day_cursor += timedelta(days=1)
+
     # --- 4. Build rows for ALL employees (including those with no hours) ---
     all_profiles = (
         UserProfile.objects
@@ -238,18 +270,26 @@ def team_hours_overview(request):
         .order_by('user__last_name', 'user__first_name')
     )
 
-    # week_starts follows display_weeks order (oldest → newest)
     week_starts = [w['start'] for w in display_weeks]
     employee_rows = []
+    combined_rows = []
 
     for profile in all_profiles:
         weekly_totals = []
+        weekly_combined_totals = []
 
         for week_start in week_starts:
+            # Working hours
             mins = user_week_minutes[profile.pk].get(week_start, 0)
-
             weekly_totals.append({
                 'value': minutes_to_display(mins),
+                'this_week': week_start == current_monday,
+            })
+            # Combined: working hours + leave hours
+            leave_mins = user_week_leave_minutes[profile.pk].get(week_start, 0)
+            combined_mins = mins + leave_mins
+            weekly_combined_totals.append({
+                'value': minutes_to_display(combined_mins),
                 'this_week': week_start == current_monday,
             })
 
@@ -257,10 +297,15 @@ def team_hours_overview(request):
             'name': profile.user.get_full_name() or profile.user.username,
             'weekly_totals': weekly_totals,
         })
+        combined_rows.append({
+            'name': profile.user.get_full_name() or profile.user.username,
+            'weekly_combined_totals': weekly_combined_totals,
+        })
 
     context = {
         'display_weeks': display_weeks,
         'employee_rows': employee_rows,
+        'combined_rows': combined_rows,
         'anchor': anchor,
         'prev_anchor': prev_anchor,
         'next_anchor': next_anchor,
@@ -268,6 +313,7 @@ def team_hours_overview(request):
         'range_end': latest_end,
         'current_monday': current_monday,
     }
+
     return render(request, template, context)
 
 

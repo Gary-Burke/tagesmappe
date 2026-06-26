@@ -32,12 +32,44 @@
                 <!-- Today button -->
                 <div class="col-12 text-center">
                     <a href="?anchor={{ current_monday|date:'Y-m-d' }}"
-                        class="button button-primary py-1 px-3 my-2 {% if anchor == current_monday %}invisible{% endif %}"">Heute</a>
+                        class="button button-primary py-1 px-3 my-2 {% if anchor == current_monday %}invisible{% endif %}">Heute</a>
                 </div>
             </div>
 
-            <!-- Working Hours Table -->
+            <!-- Leave Table -->
+            <!-- Combined Hours Table (worked + leave) -->
+            <h5 class="my-2">Gesamtzahl der Arbeitsstunden (mit Urlaub und Krankheitstage)</h5>
             <div class="table-responsive">
+                <table class="table table-bordered border-secondary-subtle table-striped">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            {% for week in display_weeks %}
+                            <th {% if week.this_week %}class="table-info" {% endif %}>
+                                {{ week.label }}<br>
+                                <small>{{ week.start|date:"d M" }} - {{ week.end|date:"d M" }}</small>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in combined_rows %}
+                        <tr>
+                            <td>{{ row.name }}</td>
+                            {% for total in row.weekly_combined_totals %}
+                            <td {% if total.this_week %}class="table-info" {% endif %}>
+                                {{ total.value }}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Working Hours Table -->
+            <h5 class="my-2 mt-2">Gesamtzahl der aktiv gearbeiteten Stunden (ohne Urlaub und Krankheitstage)</h5>
+            <div class=" table-responsive">
                 <table class="table table-bordered border-secondary-subtle table-striped">
                     <thead>
                         <tr>
@@ -70,9 +102,7 @@
             <div class="d-flex flex-row justify-content-end my-2">
                 <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel">Zurück</a>
                 <a href="{% url 'dashboard' %}" class="button button-primary mx-3">Dashboard</a>
-
             </div>
-
         </form>
     </div>
 </section>
