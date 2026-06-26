@@ -1,7 +1,7 @@
 # attendance/urls.py
 from django.urls import path
 from . import views
-from .views import LeaveList, LeaveRequestsList, EmployeeLeaveRequestUpdate, EmployeeOverviewList  # noqa
+from .views import LeaveList, LeaveRequestsList, EmployeeLeaveRequestUpdate, EmployeeLeaveOverviewList, TeamHoursOverviewList  # noqa
 
 urlpatterns = [
     path("working_hours/", views.working_hours, name="working_hours"),

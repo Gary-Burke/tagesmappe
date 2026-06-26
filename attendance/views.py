@@ -319,7 +319,7 @@ class LeaveList(LoginRequiredMixin, ListView):
         return context
 
 
-class EmployeeOverviewList(OwnerRequiredMixin, ListView):
+class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
     """
     Displays a list to the owner with an overview of all employee leave.
     Also calculates and siaplys the remaining days of leave per employee.
@@ -327,7 +327,7 @@ class EmployeeOverviewList(OwnerRequiredMixin, ListView):
     Model: attendance/Leave
     Model: profiles/UserProfile
     """
-    template_name = "attendance/employee_overview.html"
+    template_name = "attendance/team_leave_overview.html"
     context_object_name = "employee_overview"
 
     def get_selected_year(self):
