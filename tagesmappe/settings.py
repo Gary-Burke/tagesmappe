@@ -128,6 +128,12 @@ MIDDLEWARE = [
     'profiles.middleware.MaintenanceModeMiddleware',
 ]
 
+# Django Debug Toolbar
+if DEBUG:
+    INSTALLED_APPS += ['debug_toolbar']
+    MIDDLEWARE += ['debug_toolbar.middleware.DebugToolbarMiddleware']
+    INTERNAL_IPS = ['127.0.0.1']
+
 # Axes configuration - brute-force login protection package
 AXES_FAILURE_LIMIT = 5           # lock after 5 failed attempts
 AXES_COOLOFF_TIME = 1            # lock for 1 hour
