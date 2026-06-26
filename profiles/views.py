@@ -324,7 +324,7 @@ def seat_management(request):
             or request.user.email
         )
 
-        subject = f"Einladung zu Tagesmappe – {business_name}"
+        subject = f"Einladung zu Tagesmappe - {business_name}"
         message = render_to_string('profiles/emails/invite_email.txt', {
             'invite_url': invite_url,
             'business_name': business_name,
