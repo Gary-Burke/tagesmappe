@@ -14,6 +14,7 @@
             <!-- Week navigation -->
             <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-3">
 
+                <!-- Prev button -->
                 <a href="?anchor={{ prev_anchor|date:'Y-m-d' }}" id="prev" class="me-2 me-sm-4">
                     <i class="fa-solid fa-circle-chevron-left"></i>
                 </a>
@@ -22,13 +23,16 @@
                     {{ range_start|date:"d.m" }} - {{ range_end|date:"d.m.Y" }}
                 </h1>
 
-                <a href="?anchor={{ next_anchor|date:'Y-m-d' }}" id="next" class="ms-2 ms-sm-4">
+                <!-- Next Button -->
+                <a href="?anchor={{ next_anchor|date:'Y-m-d' }}" id="next"
+                    class="ms-2 ms-sm-4 {% if anchor == current_monday %}invisible{% endif %}">
                     <i class="fa-solid fa-circle-chevron-right"></i>
                 </a>
 
-                <!-- Heute button -->
+                <!-- Today button -->
                 <div class="col-12 text-center">
-                    <a href="?anchor={{ today|date:'Y-m-d' }}" class="button button-primary py-1 px-3 my-2">Heute</a>
+                    <a href="?anchor={{ current_monday|date:'Y-m-d' }}"
+                        class="button button-primary py-1 px-3 my-2 {% if anchor == current_monday %}invisible{% endif %}"">Heute</a>
                 </div>
             </div>
 
@@ -39,29 +43,33 @@
                         <tr>
                             <th>Employee</th>
                             {% for week in display_weeks %}
-                            <th {% if week.label == 'Diese Woche' %}class="table-info" {% endif %}>
+                            <th {% if week.this_week %}class="table-info" {% endif %}>
                                 {{ week.label }}<br>
                                 <small>{{ week.start|date:"d M" }} - {{ week.end|date:"d M" }}</small>
                             </th>
                             {% endfor %}
                         </tr>
                     </thead>
+
                     <tbody>
                         {% for row in employee_rows %}
                         <tr>
                             <td>{{ row.name }}</td>
                             {% for total in row.weekly_totals %}
-                            <td>{{ total }}</td>
+                            <td {% if total.this_week %}class="table-info" {% endif %}>
+                                {{ total.value }}
+                            </td>
                             {% endfor %}
                         </tr>
                         {% endfor %}
                     </tbody>
+
                 </table>
             </div>
 
             <div class="d-flex flex-row justify-content-end my-2">
                 <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel">Zurück</a>
-                <a href="{% url 'dashboard' %}" class="button button-primary mx-2">Dashboard</a>
+                <a href="{% url 'dashboard' %}" class="button button-primary mx-3">Dashboard</a>
 
             </div>
 
@@ -73,5 +81,4 @@
 
 {% block extras %}
 
-<script src="{% static 'attendance/js/team_hours-overview.js' %}" defer></script>
 {% endblock %}

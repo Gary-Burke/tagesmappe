@@ -12,17 +12,22 @@
 
         <!-- Week navigation -->
         <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-3">
+
+            <!-- Prev Button -->
             <a href="?year={{ prev_year }}" id="prev" class="me-2 me-sm-4"><i
                     class="fa-solid fa-circle-chevron-left"></i></a>
+
             <h1 class="text-center m-0">
                 {{ year }}
             </h1>
-            <a href="?year={{ next_year }}" id="next" class="ms-2 ms-sm-4"><i
+
+            <!-- Next Button -->
+            <a href="?year={{ next_year }}" id="next" class="ms-2 ms-sm-4 {% if year == this_year %}invisible{% endif %}"><i
                     class="fa-solid fa-circle-chevron-right"></i></a>
 
-            <!-- Heute Button -->
+            <!-- Today Button -->
             <div class="col-12 text-center">
-                <a href="?year={{ this_year }}" class="button button-primary py-1 px-3 my-2">{{ this_year }}</a>
+                <a href="?year={{ this_year }}" class="button button-primary py-1 px-3 my-2 {% if year == this_year %}invisible{% endif %}"">{{ this_year }}</a>
             </div>
         </div>
 
@@ -75,15 +80,6 @@
 
 {% block extras %}
 <script>
-    // Hide next year button after user navigates to next year
-    let thisYear = Number("{{ this_year }}");
-    let year = Number("{{ year }}");
-    let nextButton = document.getElementById("next");
-
-    if (year > thisYear) {
-        nextButton.classList.toggle("hidden");
-    };
-
     // Change colour of Leave Remaining based on values
     document.querySelectorAll("[data-id='remaining-days']").forEach(element => {
         let remainingDays = Number(element.innerHTML);

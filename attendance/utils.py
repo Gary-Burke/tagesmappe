@@ -66,12 +66,13 @@ def get_week_ranges(anchor=None, num_weeks=5):
         week_start = monday - timedelta(weeks=i)
         week_end = week_start + timedelta(days=6)
         week_number = week_start.isocalendar().week
-
-        label = 'Diese Woche' if week_start == current_monday else f'KW {week_number}'
+        label = 'Diese Woche' if week_start == current_monday else f'KW {week_number}'  # noqa
+        this_week = True if week_start == current_monday else False
         weeks.append({
             'label': label,
             'start': week_start,
             'end': week_end,
+            'this_week': this_week,
         })
     return weeks
 

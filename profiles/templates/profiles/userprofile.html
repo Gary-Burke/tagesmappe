@@ -24,8 +24,8 @@
                 {{ form|crispy }}
                 {% csrf_token %}
                 <div class="d-flex flex-row justify-content-end my-2">
-                    <a href="{% url 'dashboard' %}" class="button button-cancel me-2 me-sm-0">Abbrechen</a>
-                    <button type="submit" class="button button-primary mx-sm-3">Speichern</button>
+                    <a href="{% url 'dashboard' %}" class="button button-cancel">Abbrechen</a>
+                    <button type="submit" class="button button-primary mx-3">Speichern</button>
                 </div>
             </form>
         </div>

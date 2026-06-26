@@ -179,9 +179,10 @@ def team_hours_overview(request):
 
     if anchor_str:
         try:
-            anchor = date.fromisoformat(anchor_str)            
-            anchor = anchor - timedelta(days=anchor.weekday())  # normalise to Monday
-        except ValueError:            
+            anchor = date.fromisoformat(anchor_str)
+            # normalise to Monday
+            anchor = anchor - timedelta(days=anchor.weekday())
+        except ValueError:
             anchor = current_monday
     else:
         anchor = current_monday
@@ -227,7 +228,7 @@ def team_hours_overview(request):
     for record in records:
         week_start = workday_to_week_start.get(record.workday)
         if week_start:
-            user_week_minutes[record.user_profile_id][week_start] += record.total_minutes()
+            user_week_minutes[record.user_profile_id][week_start] += record.total_minutes()  # noqa
 
     # --- 4. Build rows for ALL employees (including those with no hours) ---
     all_profiles = (
@@ -242,23 +243,30 @@ def team_hours_overview(request):
     employee_rows = []
 
     for profile in all_profiles:
-        weekly_totals = []        
+        weekly_totals = []
+
         for week_start in week_starts:
-            mins = user_week_minutes[profile.pk].get(week_start, 0)            
-            weekly_totals.append(minutes_to_display(mins))
+            mins = user_week_minutes[profile.pk].get(week_start, 0)
+
+            weekly_totals.append({
+                'value': minutes_to_display(mins),
+                'this_week': week_start == current_monday,
+            })
 
         employee_rows.append({
             'name': profile.user.get_full_name() or profile.user.username,
-            'weekly_totals': weekly_totals,   # Aligned with display_weeks order            
+            'weekly_totals': weekly_totals,
         })
 
     context = {
         'display_weeks': display_weeks,
         'employee_rows': employee_rows,
+        'anchor': anchor,
         'prev_anchor': prev_anchor,
         'next_anchor': next_anchor,
         'range_start': earliest_start,
         'range_end': latest_end,
+        'current_monday': current_monday,
     }
     return render(request, template, context)
 
