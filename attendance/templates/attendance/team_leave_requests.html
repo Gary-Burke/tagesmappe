@@ -27,14 +27,12 @@
             {% else %}
             <li class="list-group-item">Es liegt aktuell keine Abwesenheitsanträge vor</li>
             {% endif %}
-            
-            <div class="col-12 text-center">
-                <a href="{% url 'leave_dashboard' %}" class="button button-cancel my-4">Zurück</a>
-            </div>
+
         </div>
-
-
-
+        <div class="col-12 text-center mt-4">
+            <a href="{% url 'leave_dashboard' %}" class="button button-cancel mx-2">Zurück</a>
+            <a href="{% url 'dashboard' %}" class="button button-primary mx-2">Dashboard</a>
+        </div>
     </div>
 </section>
 {% endblock %}

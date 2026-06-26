@@ -5,7 +5,10 @@
     <form method="post">
         {{ business_form|crispy }}
         {% csrf_token %}
-        <a href="{% url 'dashboard' %}" class="button button-cancel me-2">Abbrechen</a>
-        <button type="submit" class="button button-primary mt-2">Speichern</button>
+
+        <div class="col-12 text-end mt-4">
+            <a href="{% url 'dashboard' %}" class="button button-cancel me-2">Abbrechen</a>
+            <button type="submit" class="button button-primary mt-2">Speichern</button>
+        </div>
     </form>
 </div>

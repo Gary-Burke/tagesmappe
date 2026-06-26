@@ -22,3 +22,7 @@
 .edit {
     color: var(--primary-color);
 }
+
+.employee-leave-agreement .form-control {
+    width: 6rem;
+}

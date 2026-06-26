@@ -398,8 +398,7 @@ class EmployeeOverviewList(OwnerRequiredMixin, ListView):
                     employee.special_leave_taken += days
                 elif leave.category == Leave.Category.SICK:
                     employee.sick_leave_taken += days
-
-        context["path"] = "employee_overview"
+        
         context["this_year"] = this_year
         context["year"] = year
         context["prev_year"] = year - 1
