@@ -5,12 +5,15 @@
     --body-font: "Roboto", sans-serif;
 
     --primary-color: #133453;
+    --primary-offset-color: #2c659b;
     --secondary-color: #DEF5FF;
     --highlight-color: #198754;
+    --highlight-offset-color: #3fb67e;
 
     --light-color: #FAFAFA;
     --dark-color: #070707;
-    --grey-color: #7B868F;
+    --grey-color: #717c85;
+    --grey-offset-color: #a8b2b9;
 }
 
 /* ----- General CSS ----- */
@@ -45,34 +48,37 @@ h3 {
 }
 
 .button-primary {
-    background-color: var(--primary-color);
+    background-image: linear-gradient(to top, var(--primary-color), var(--primary-offset-color));
     border: 0.15rem solid var(--primary-color);
     color: var(--light-color);
 }
 
 .button-primary:hover {
-    background-color: var(--light-color);
+    background-image: none;
+    background-color: var(--secondary-color);
     color: var(--primary-color);
 }
 
 .button-save {
-    background-color: var(--highlight-color);
+    background-image: linear-gradient(to top, var(--highlight-color), var(--highlight-offset-color));
     border: 0.15rem solid var(--highlight-color);
     color: var(--light-color);
 }
 
 .button-save:hover {
+    background-image: none;
     background-color: var(--light-color);
     color: var(--highlight-color);
 }
 
 .button-cancel {
-    background-color: var(--grey-color);
+    background-image: linear-gradient(to top, var(--grey-color), var(--grey-offset-color));
     border: 0.15rem solid var(--grey-color);
     color: var(--light-color);
 }
 
 .button-cancel:hover {
+    background-image: none;
     background-color: var(--light-color);
     color: var(--grey-color);
 }
