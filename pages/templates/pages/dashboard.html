@@ -19,9 +19,15 @@
 
   <div class="d-flex flex-row justify-content-center flex-wrap mt-3">
 
+    {% if user.userprofile.role == "owner" %}
+    <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="{% url 'owner_hours_dashboard' %}"><i class="fa-solid fa-clock">
+        <p>Arbeitszeit</p>
+      </i></a>
+    {% else %}
     <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="{% url 'working_hours' %}"><i class="fa-solid fa-clock">
         <p>Arbeitszeit</p>
       </i></a>
+    {% endif %}
 
     <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="{% url 'leave_dashboard' %}"><i class="fa-solid fa-calendar-days">
         <p>Abwesenheit</p>
@@ -33,8 +39,8 @@
       </i></a>
     {% endif %}
 
-    <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="#" id="userprofile-link-dash" data-user-id="{{ user.userprofile.id }}"><i
-        class="fa-solid fa-user-tie">
+    <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="#" id="userprofile-link-dash"
+      data-user-id="{{ user.userprofile.id }}"><i class="fa-solid fa-user-tie">
         <p>Mein Profil</p>
       </i></a>
 

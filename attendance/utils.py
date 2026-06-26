@@ -1,5 +1,6 @@
 # attendance/utils.py
 from .models import Leave
+from datetime import date, timedelta
 
 
 def existing_leave_check(profile, date_start, date_end, exclude_pk=None):
@@ -42,3 +43,42 @@ def date_validation(start, end):
         return False
     else:
         return True
+
+
+def get_week_ranges(anchor=None, num_weeks=5):
+    """
+    Returns weeks as a list, newest first (index 0 = anchor week).
+    anchor: a date within the most recent week to show. Defaults to today.
+
+    Note: never use date.today() as a default argument directly —
+    it gets evaluated once at import time, not each call.
+    """
+    if anchor is None:
+        anchor = date.today()
+
+    today = date.today()
+    current_monday = today - timedelta(days=today.weekday())
+    monday = anchor - timedelta(days=anchor.weekday())
+
+    weeks = []
+
+    for i in range(num_weeks):
+        week_start = monday - timedelta(weeks=i)
+        week_end = week_start + timedelta(days=6)
+        week_number = week_start.isocalendar().week
+
+        label = 'Diese Woche' if week_start == current_monday else f'KW {week_number}'
+        weeks.append({
+            'label': label,
+            'start': week_start,
+            'end': week_end,
+        })
+    return weeks
+
+
+def minutes_to_display(total_minutes):
+    """Converts an integer of minutes to a readable string like '7h 30m'."""
+    if not total_minutes:
+        return '—'
+    hours, mins = divmod(total_minutes, 60)
+    return f'{hours}h {mins:02d}m'

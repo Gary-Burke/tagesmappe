@@ -224,3 +224,10 @@ TRIAL_MAX_SEATS = 10
 
 # Maintenance mode profiles/middleware.py
 MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", False)
+
+# settings.py — add this temporarily TODO: Remove before prod
+# LOGGING = {
+#     'version': 1,
+#     'handlers': {'console': {'class': 'logging.StreamHandler'}},
+#     'loggers': {'django.db.backends': {'handlers': ['console'], 'level': 'DEBUG'}},
+# }

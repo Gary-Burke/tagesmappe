@@ -8,98 +8,67 @@
 {% block content %}
 <section class="container-lg">
     <div class="row justify-content-center">
-        <form method="POST" class="col-12 col-xl-10 col-xxl-9" id="working-hours-form">
+        <form method="POST" class="" id="working-hours-form">
             {% csrf_token %}
 
             <!-- Week navigation -->
             <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-3">
-                <a href="?week={{ prev_week }}" id="prev" class="me-2 me-sm-4"><i
-                        class="fa-solid fa-circle-chevron-left"></i></a>
+
+                <a href="?anchor={{ prev_anchor|date:'Y-m-d' }}" id="prev" class="me-2 me-sm-4">
+                    <i class="fa-solid fa-circle-chevron-left"></i>
+                </a>
+
                 <h1 class="text-center m-0">
-                    {{ monday|date:"d.m" }} - {{ sunday|date:"d.m.Y" }}
+                    {{ range_start|date:"d.m" }} - {{ range_end|date:"d.m.Y" }}
                 </h1>
-                <a href="?week={{ next_week }}" id="next" class="ms-2 ms-sm-4"><i
-                        class="fa-solid fa-circle-chevron-right"></i></a>
 
-                <!-- Heute Button -->
+                <a href="?anchor={{ next_anchor|date:'Y-m-d' }}" id="next" class="ms-2 ms-sm-4">
+                    <i class="fa-solid fa-circle-chevron-right"></i>
+                </a>
+
+                <!-- Heute button -->
                 <div class="col-12 text-center">
-                    <a href="?week={{ monday }}" class="button button-primary py-1 px-3 my-2">Heute</a>
+                    <a href="?anchor={{ today|date:'Y-m-d' }}" class="button button-primary py-1 px-3 my-2">Heute</a>
                 </div>
-
             </div>
 
-            <!-- Working Hours Time Table -->
+            <!-- Working Hours Table -->
             <div class="table-responsive">
-                <table class="table table-bordered border-secondary-subtle">
+                <table class="table table-bordered border-secondary-subtle table-striped">
                     <thead>
                         <tr>
-                            <th>Tag</th>
-                            <th>Datum</th>
-                            <th>Ankunft</th>
-                            <th>Abfahrt</th>
-                            <th>Mittagspause (min)</th>
-                            <th>Arbeitszeit</th>
-                            <th>Abwesenheit</th>
+                            <th>Employee</th>
+                            {% for week in display_weeks %}
+                            <th {% if week.label == 'Diese Woche' %}class="table-info" {% endif %}>
+                                {{ week.label }}<br>
+                                <small>{{ week.start|date:"d M" }} - {{ week.end|date:"d M" }}</small>
+                            </th>
+                            {% endfor %}
                         </tr>
                     </thead>
                     <tbody>
-                        {% for day in week %}
-                        <tr {% if day.date == today %}class="table-info"
-                            {% elif day.is_weekend %}class="table-secondary" {% endif %}>
-                            <td>{{ day.date|date:"D" }}</td>
-                            <td>{{ day.date|date:"d.m.Y" }}</td>
-                            <td>
-                                <input type="text" name="arrived_{{ day.date|date:'Y-m-d' }}" class="timepicker"
-                                    value="{{ day.record.time_arrived|time:'H:i' }}">
-                            </td>
-                            <td>
-                                <input type="text" name="departed_{{ day.date|date:'Y-m-d' }}" class="timepicker"
-                                    value="{{ day.record.time_departed|time:'H:i' }}">
-                            </td>
-                            <td>
-                                <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}"
-                                    value="{{ day.record.lunch_duration_minutes }}" min="0" step="15" class="w-75">
-                            </td>
-                            <td class="total-hours" data-minutes="{{ day.record.total_minutes }}">
-                                {% if day.record %}
-                                {{ day.record.total_hours_display }}
-                                {% else %}
-                                ---
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if day.leave %}
-                                {{ day.leave.get_category_display }} {{ day.leave.get_leave_type_display }}
-                                {% else %}
-                                ---
-                                {% endif %}
-                            </td>
+                        {% for row in employee_rows %}
+                        <tr>
+                            <td>{{ row.name }}</td>
+                            {% for total in row.weekly_totals %}
+                            <td>{{ total }}</td>
+                            {% endfor %}
                         </tr>
                         {% endfor %}
-                        <tr>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td class="fw-bold text-end">Gesamtwochenstunden</td>
-                            <td class="fw-bold" id="week-total">{{ total_hours }}h {{ total_minutes|stringformat:"02d" }}min</td>
-                            <td class="fw-bold" id="week-total">{{ week_leave_total }}h</td>
-                        </tr>
                     </tbody>
                 </table>
             </div>
-            <div>
 
-            </div>
             <div class="d-flex flex-row justify-content-end my-2">
-                <a href="{% url 'dashboard' %}" class="button button-cancel">Zurück</a>
-                <button type="submit" class="button button-save mx-3">Speichern</button>
-            </div>
+                <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel">Zurück</a>
+                <a href="{% url 'dashboard' %}" class="button button-primary mx-2">Dashboard</a>
 
+            </div>
 
         </form>
     </div>
 </section>
+
 {% endblock %}
 
 {% block extras %}

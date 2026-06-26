@@ -9,9 +9,10 @@ from django.db.models import Prefetch
 from django.contrib import messages
 from datetime import date, timedelta, datetime
 from django.urls import reverse, reverse_lazy
+from collections import defaultdict
 
 from .services import get_employee_leave_year_summary
-from .utils import leave_days_in_period
+from .utils import leave_days_in_period, get_week_ranges, minutes_to_display
 from business.utils import owner_required
 
 from .models import WorkingHours, Leave
@@ -20,6 +21,14 @@ from .utils import existing_leave_check, date_validation
 
 from profiles.models import UserProfile
 from business.utils import OwnerRequiredMixin
+
+
+@login_required
+@owner_required
+def owner_hours_dashboard(request):
+    template = "attendance/owner_hours_dashboard.html"
+
+    return render(request, template)
 
 
 @login_required
@@ -161,16 +170,96 @@ def working_hours(request):
 @owner_required
 def team_hours_overview(request):
     template = "attendance/team_hours_overview.html"
+    num_weeks = 10
     today = date.today()
+    current_monday = today - timedelta(days=today.weekday())
 
-    weekly_summary = WorkingHours.objects.filter(
-        user_profile__account=request.user.userprofile.account 
+    # --- Parse anchor from GET param ---
+    anchor_str = request.GET.get('anchor')
+
+    if anchor_str:
+        try:
+            anchor = date.fromisoformat(anchor_str)            
+            anchor = anchor - timedelta(days=anchor.weekday())  # normalise to Monday
+        except ValueError:            
+            anchor = current_monday
+    else:
+        anchor = current_monday
+
+    # Guard: never allow navigation beyond the current week
+    if anchor > current_monday:
+        anchor = current_monday
+
+    # weeks[0] = anchor week (newest), weeks[-1] = oldest
+    weeks = get_week_ranges(anchor, num_weeks)
+
+    # Reversed for display: oldest first, current/newest week last
+    display_weeks = list(reversed(weeks))
+
+    # Navigation anchors
+    prev_anchor = anchor - timedelta(weeks=num_weeks)
+    next_anchor = min(anchor + timedelta(weeks=num_weeks), current_monday)
+
+    earliest_start = display_weeks[0]['start']   # oldest Monday
+    latest_end = display_weeks[-1]['end']         # newest Sunday
+
+    # --- 1. Single DB query for all relevant records ---
+    records = (
+        WorkingHours.objects
+        .filter(
+            user_profile__account=request.user.userprofile.account,
+            workday__range=(earliest_start, latest_end),
+            time_departed__isnull=False,
+        )
+        .select_related('user_profile__user')
     )
 
-    context = {
-        "today": today,
-    }
+    # --- 2. Build workday → week_start lookup ---
+    workday_to_week_start = {}
+    for week in display_weeks:
+        current_day = week['start']
+        while current_day <= week['end']:
+            workday_to_week_start[current_day] = week['start']
+            current_day += timedelta(days=1)
 
+    # --- 3. Aggregate minutes per user per week ---
+    user_week_minutes = defaultdict(lambda: defaultdict(int))
+    for record in records:
+        week_start = workday_to_week_start.get(record.workday)
+        if week_start:
+            user_week_minutes[record.user_profile_id][week_start] += record.total_minutes()
+
+    # --- 4. Build rows for ALL employees (including those with no hours) ---
+    all_profiles = (
+        UserProfile.objects
+        .filter(account=request.user.userprofile.account)
+        .select_related('user')
+        .order_by('user__last_name', 'user__first_name')
+    )
+
+    # week_starts follows display_weeks order (oldest → newest)
+    week_starts = [w['start'] for w in display_weeks]
+    employee_rows = []
+
+    for profile in all_profiles:
+        weekly_totals = []        
+        for week_start in week_starts:
+            mins = user_week_minutes[profile.pk].get(week_start, 0)            
+            weekly_totals.append(minutes_to_display(mins))
+
+        employee_rows.append({
+            'name': profile.user.get_full_name() or profile.user.username,
+            'weekly_totals': weekly_totals,   # Aligned with display_weeks order            
+        })
+
+    context = {
+        'display_weeks': display_weeks,
+        'employee_rows': employee_rows,
+        'prev_anchor': prev_anchor,
+        'next_anchor': next_anchor,
+        'range_start': earliest_start,
+        'range_end': latest_end,
+    }
     return render(request, template, context)
 
 
@@ -367,6 +456,7 @@ class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
         year_start, year_end = self.get_year_range()
 
         leave_qs = Leave.objects.filter(
+            user_profile__account=self.request.user.userprofile.account,
             category__in=[
                 Leave.Category.ANNUAL,
                 Leave.Category.SPECIAL,
