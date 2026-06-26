@@ -12,6 +12,7 @@ from django.urls import reverse, reverse_lazy
 
 from .services import get_employee_leave_year_summary
 from .utils import leave_days_in_period
+from business.utils import owner_required
 
 from .models import WorkingHours, Leave
 from .forms import LeaveRequestForm, LeaveSummaryForm, EmployeeLeaveRequestUpdateForm  # noqa
@@ -153,6 +154,23 @@ def working_hours(request):
         'total_minutes': total_minutes,
         'week_leave_total': week_leave_total,
     }
+    return render(request, template, context)
+
+
+@login_required
+@owner_required
+def team_hours_overview(request):
+    template = "attendance/team_hours_overview.html"
+    today = date.today()
+
+    weekly_summary = WorkingHours.objects.filter(
+        user_profile__account=request.user.userprofile.account 
+    )
+
+    context = {
+        "today": today,
+    }
+
     return render(request, template, context)
 
 
@@ -398,7 +416,7 @@ class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
                     employee.special_leave_taken += days
                 elif leave.category == Leave.Category.SICK:
                     employee.sick_leave_taken += days
-        
+
         context["this_year"] = this_year
         context["year"] = year
         context["prev_year"] = year - 1
