@@ -46,74 +46,78 @@
     <!-- Pending Invitations -->
     {% if pending_invites %}
     <h2 class="h6 mb-2 mt-5 rounded p-2 bg-warning text-black">Ausstehende Einladungen</h2>
-    <table class="table table-bordered border-secondary-subtle mb-4">
-        <thead>
-            <tr>
-                <th>E-Mail</th>
-                <th>Gesendet am</th>
-                <th>Läuft ab am</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for invite in pending_invites %}
-            <tr>
-                <td>{{ invite.email }}</td>
-                <td>{{ invite.created_at|date:"d.m.Y" }}</td>
-                <td>{{ invite.expires_at|date:"d.m.Y" }}</td>
-                <td class="text-center">
-                    <form method="POST" action="{% url 'revoke_invite' invite.token %}"
-                        onsubmit="return confirm('Einladung für {{ invite.email }} wirklich widerrufen?')">
-                        {% csrf_token %}
-                        <button type="submit" class="button btn btn-outline-danger">
-                            Widerrufen
-                        </button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-responsive">
+        <table class="table table-bordered border-secondary-subtle mb-4">
+            <thead>
+                <tr>
+                    <th>E-Mail</th>
+                    <th>Gesendet am</th>
+                    <th>Läuft ab am</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invite in pending_invites %}
+                <tr>
+                    <td>{{ invite.email }}</td>
+                    <td>{{ invite.created_at|date:"d.m.Y" }}</td>
+                    <td>{{ invite.expires_at|date:"d.m.Y" }}</td>
+                    <td class="text-center">
+                        <form method="POST" action="{% url 'revoke_invite' invite.token %}"
+                            onsubmit="return confirm('Einladung für {{ invite.email }} wirklich widerrufen?')">
+                            {% csrf_token %}
+                            <button type="submit" class="button btn btn-outline-danger">
+                                Widerrufen
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% endif %}
 
     <!-- Active Staff -->
     <h2 class="h6 mb-2 mt-5 bg-success text-light rounded p-2">Aktive Mitarbeiter</h2>
     {% if staff %}
-    <table class="table table-bordered border-secondary-subtle mb-4">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>E-Mail</th>
-                <th>Dabei seit</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for member in staff %}
-            <tr>
-                <td>
-                    {% if member.first_name or member.last_name %}
-                    {{ member.first_name }} {{ member.last_name }}
-                    {% else %}
-                    <span class="text-secondary">—</span>
-                    {% endif %}
-                </td>
-                <td>{{ member.user.email }}</td>
+    <div class="table-responsive">
+        <table class="table table-bordered border-secondary-subtle mb-4">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>E-Mail</th>
+                    <th>Dabei seit</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in staff %}
+                <tr>
+                    <td>
+                        {% if member.first_name or member.last_name %}
+                        {{ member.first_name }} {{ member.last_name }}
+                        {% else %}
+                        <span class="text-secondary">—</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ member.user.email }}</td>
 
-                <td>{{ member.created_at|date:"d.m.Y" }}</td>
-                <td class="text-center">
-                    <form method="POST">
-                        {% csrf_token %}
-                        <button type="submit" class="button btn btn-outline-danger remove-user"
-                            data-remove-url="{% url 'remove_employee' member.pk %}">
-                            Entfernen
-                        </button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                    <td>{{ member.created_at|date:"d.m.Y" }}</td>
+                    <td class="text-center">
+                        <form method="POST">
+                            {% csrf_token %}
+                            <button type="submit" class="button btn btn-outline-danger remove-user"
+                                data-remove-url="{% url 'remove_employee' member.pk %}">
+                                Entfernen
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% else %}
     <p class="text-secondary mb-4">
         Noch keine Mitarbeiter eingeladen.
@@ -130,28 +134,30 @@
         zu aktivieren, geben Sie die E-Mail-Adresse oben erneut ein —
         alle bisherigen Daten werden automatisch wieder verknüpft.
     </p>
-    <table class="table table-bordered border-secondary-subtle mb-4">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>E-Mail</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for member in former_staff %}
-            <tr class="text-secondary">
-                <td>
-                    {% if member.first_name or member.last_name %}
-                    {{ member.first_name }} {{ member.last_name }}
-                    {% else %}
-                    —
-                    {% endif %}
-                </td>
-                <td>{{ member.user.email }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-responsive">
+        <table class="table table-bordered border-secondary-subtle mb-4">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>E-Mail</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in former_staff %}
+                <tr class="text-secondary">
+                    <td>
+                        {% if member.first_name or member.last_name %}
+                        {{ member.first_name }} {{ member.last_name }}
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                    <td>{{ member.user.email }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% endif %}
 
     <div class="col-12 text-end my-3">
