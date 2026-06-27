@@ -23,7 +23,11 @@
 
                 {{ form|crispy }}
                 {% csrf_token %}
-                <div class="d-flex flex-row justify-content-end my-3">
+                <small id="no"><strong>Nein</strong> = Wochenenden werden automatisch von Urlaubsanträgen
+                    ausgeschlossen. (Mo - So = 5 Tage Urlaub)</small>
+                <small id="yes"><strong>Ja</strong> = Wochenenden werden bei Urlaubsanträgen nicht ausgeschlossen. (Mo -
+                    So = 7 Tage Urlaub)</small>
+                <div class="d-flex flex-row justify-content-end mt-4 mb-3">
                     <a href="{% url 'dashboard' %}" class="button button-cancel">Abbrechen</a>
                     <button type="submit" class="button button-primary mx-3">Speichern</button>
                 </div>
@@ -39,12 +43,43 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <script>
-    flatpickr(".timepicker", {
-        enableTime: true,
-        noCalendar: true,
-        dateFormat: "H:i",
-        time_24hr: true,
-        minuteIncrement: 15
+    document.addEventListener("DOMContentLoaded", function () {
+
+        flatpickr(".timepicker", {
+            enableTime: true,
+            noCalendar: true,
+            dateFormat: "H:i",
+            time_24hr: true,
+            minuteIncrement: 15
+        });
+
+        const radios = document.querySelectorAll(
+            'input[name="work_weekends"]'
+        );
+
+        const yesText = document.getElementById("yes");
+        const noText = document.getElementById("no");
+
+        function updateVisibility() {
+            const selected = document.querySelector(
+                'input[name="work_weekends"]:checked'
+            );
+
+            if (!selected) return;
+
+            yesText.style.display =
+                selected.value === "True" ? "block" : "none";
+
+            noText.style.display =
+                selected.value === "False" ? "block" : "none";
+        }
+
+        radios.forEach(radio => {
+            radio.addEventListener("change", updateVisibility);
+        });
+
+        // Show correct message on page load
+        updateVisibility();
     });
 </script>
 {% endblock %}
