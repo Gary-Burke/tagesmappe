@@ -26,9 +26,9 @@ document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("[data-id='remaining-days']").forEach(element => {
         let remainingDays = Number(element.innerHTML);
         if (remainingDays < 0) {
-            element.classList.add("text-danger", "fw-semibold")
+            element.classList.add("text-danger", "fw-semibold");
         } else if (remainingDays > 0) {
-            element.classList.add("text-success", "fw-semibold")
+            element.classList.add("text-success", "fw-semibold");
         }
     });
 

@@ -59,7 +59,7 @@
                             </td>
                             <td>
                                 <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}"
-                                    value="{{ day.record.lunch_duration_minutes }}" min="0" step="15" class="w-75">
+                                    value="{{ day.record.lunch_duration_minutes }}" min="0" step="15" class="w-50">
                             </td>
                             <td class="total-hours" data-minutes="{{ day.record.total_minutes }}">
                                 {% if day.record %}

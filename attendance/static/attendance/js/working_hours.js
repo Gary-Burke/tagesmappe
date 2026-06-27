@@ -20,8 +20,6 @@ document.addEventListener("DOMContentLoaded", function () {
         const departedMins = timeToMinutes(departedInput.value);
         const lunch = parseInt(lunchInput.value) || 0;
 
-        const weekTotalDisplay = document.getElementById("week-total");
-
         if (arrivedMins !== null && departedMins !== null) {
             let total;
             // Nightshift: departure is on the next calendar day
@@ -61,6 +59,12 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("week-total").textContent =
             `${hours}h ${String(minutes).padStart(2, '0')}m`;
     }
+
+    document.querySelectorAll('.total-hours').forEach(cell => {
+        if (cell.dataset.minutes === "0") {
+            cell.textContent = "---";
+        }
+    });
 
     flatpickr(".timepicker", {
         enableTime: true,

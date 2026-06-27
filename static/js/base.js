@@ -8,8 +8,6 @@ document.addEventListener("DOMContentLoaded", function () {
             e.preventDefault();
             const userprofileId = document.getElementById("userprofile-link").dataset.userId;
             window.location.href = `/profiles/userprofile/${userprofileId}`;
-        })
+        });
     }
-
-
 });
