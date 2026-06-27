@@ -47,13 +47,11 @@ class UserProfile(models.Model):
         related_name="user_profiles")
     first_name = models.CharField(max_length=255, null=True)
     last_name = models.CharField(max_length=255, null=True)
+    work_weekends = models.BooleanField(default=False)
     role = models.CharField(
         max_length=30, choices=Role.choices, default=Role.OWNER)
     has_consented = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)
-    default_start_time = models.TimeField(null=True, blank=True)
-    default_end_time = models.TimeField(null=True, blank=True)
-    lunch_duration_minutes = models.PositiveIntegerField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)    
     initial_leave_days = models.DecimalField(
         max_digits=5, decimal_places=2, default=0, blank=True)
     annual_leave_days = models.DecimalField(

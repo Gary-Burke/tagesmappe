@@ -6,7 +6,7 @@ from business.forms import BusinessDetailsOnboardingForm
 from legal.forms import ConsentForm
 from legal.models import LegalDocument, ConsentRecord
 from billing.models import SubscriptionPlan
-from .forms import UserProfileForm, UserProfileOnboardingForm
+from .forms import UserProfileForm
 from .models import UserProfile, Account, Invitation
 
 
@@ -79,7 +79,7 @@ def onboarding(request):
         # profile already fetched above — no second get_object_or_404 needed
         consent_form = ConsentForm(request.POST)
         business_details_form = BusinessDetailsOnboardingForm(request.POST)
-        profile_form = UserProfileOnboardingForm(request.POST)
+        profile_form = UserProfileForm(request.POST)
 
         if consent_form.is_valid() and business_details_form.is_valid() and profile_form.is_valid():  # noqa
             with transaction.atomic():
@@ -123,7 +123,7 @@ def onboarding(request):
     else:
         consent_form = ConsentForm()
         business_details_form = BusinessDetailsOnboardingForm()
-        profile_form = UserProfileOnboardingForm()
+        profile_form = UserProfileForm()
 
     template = "profiles/onboarding.html"
     context = {
