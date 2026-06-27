@@ -22,7 +22,7 @@ def existing_leave_check(profile, date_start, date_end, exclude_pk=None):
     return qs.exists()
 
 
-def leave_days_in_period(leave, period_start, period_end):
+def leave_days_in_period(profile, leave, period_start, period_end):
     start = max(leave.date_start, period_start)
     end = min(leave.date_end, period_end)
 
@@ -30,6 +30,17 @@ def leave_days_in_period(leave, period_start, period_end):
         return 0
 
     days = (end - start).days + 1
+
+    # If user does not work on weekends then exclude weekends
+    # from the leave calculations.
+    if not profile.work_weekends:
+        days_list = []
+        for i in range(days):
+            days_list.append(start + timedelta(days=i))
+
+        for day in days_list:
+            if day.weekday() > 4:
+                days -= 1
 
     if leave.leave_type == Leave.LeaveType.HALF_DAY:
         return days * 0.5

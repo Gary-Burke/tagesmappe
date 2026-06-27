@@ -17,7 +17,7 @@
                 <a href="?week={{ prev_week }}" id="prev" class="me-2 me-sm-4"><i
                         class="fa-solid fa-circle-chevron-left"></i></a>
                 <h1 class="text-center m-0">
-                    {{ monday|date:"d.m" }} - {{ sunday|date:"d.m.Y" }}
+                    {{ monday|date:"d.m" }} - {{ end_of_week|date:"d.m.Y" }}
                 </h1>
                 <a href="?week={{ next_week }}" id="next" class="ms-2 ms-sm-4"><i
                         class="fa-solid fa-circle-chevron-right"></i></a>

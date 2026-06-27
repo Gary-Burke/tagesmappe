@@ -63,7 +63,7 @@ def annual_leave_days(profile, year, period_start, period_end):
     total = ZERO
     for leave in leaves:
         total += decimal_days(
-            leave_days_in_period(leave, period_start, period_end)
+            leave_days_in_period(profile, leave, period_start, period_end)
         )
 
     return total

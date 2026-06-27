@@ -51,7 +51,7 @@ class UserProfile(models.Model):
     role = models.CharField(
         max_length=30, choices=Role.choices, default=Role.OWNER)
     has_consented = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)    
+    is_active = models.BooleanField(default=True)
     initial_leave_days = models.DecimalField(
         max_digits=5, decimal_places=2, default=0, blank=True)
     annual_leave_days = models.DecimalField(

@@ -66,7 +66,10 @@ def working_hours(request):
     else:
         monday = today - timedelta(days=today.weekday())
 
-    week_days = [monday + timedelta(days=i) for i in range(7)]  # Mon–Sun
+    # if user works weekends then display 7 days else 5 days
+    day_count = 7 if profile.work_weekends else 5
+
+    week_days = [monday + timedelta(days=i) for i in range(day_count)]
 
     # Return exisitng instances matching selected week (date range)
     existing = WorkingHours.objects.filter(
@@ -161,7 +164,7 @@ def working_hours(request):
         'today': today,
         'this_monday': this_monday,
         'monday': monday,
-        'sunday': monday + timedelta(days=6),
+        'end_of_week': monday + timedelta(days=(day_count-1)),
         'prev_week': (monday - timedelta(days=7)).strftime('%Y-%m-%d'),
         'next_week': (monday + timedelta(days=7)).strftime('%Y-%m-%d'),
         'total_hours': total_hours,
@@ -257,14 +260,27 @@ def team_hours_overview(request):
         day_end = min(leave.date_end, latest_end)
 
         while day_cursor <= day_end:
-            week_start = workday_to_week_start.get(day_cursor)
-            if week_start:
-                leave_mins = (
-                    HALF_DAY_MINUTES
-                    if leave.leave_type == Leave.LeaveType.HALF_DAY
-                    else FULL_DAY_MINUTES
-                )
-                user_week_leave_minutes[leave.user_profile_id][week_start] += leave_mins  # noqa
+            # Weekend check based on user profile
+            if not leave.user_profile.work_weekends:
+                if day_cursor.weekday() < 5:
+                    week_start = workday_to_week_start.get(day_cursor)
+                    if week_start:
+                        leave_mins = (
+                            HALF_DAY_MINUTES
+                            if leave.leave_type == Leave.LeaveType.HALF_DAY
+                            else FULL_DAY_MINUTES
+                        )
+                        user_week_leave_minutes[leave.user_profile_id][week_start] += leave_mins  # noqa
+            else:
+                week_start = workday_to_week_start.get(day_cursor)
+                if week_start:
+                    leave_mins = (
+                        HALF_DAY_MINUTES
+                        if leave.leave_type == Leave.LeaveType.HALF_DAY
+                        else FULL_DAY_MINUTES
+                    )
+                    user_week_leave_minutes[leave.user_profile_id][week_start] += leave_mins  # noqa
+
             day_cursor += timedelta(days=1)
 
     # --- 4. Build rows for ALL employees (including those with no hours) ---
@@ -465,7 +481,7 @@ class LeaveList(LoginRequiredMixin, ListView):
             employee, year)
 
         for leave in this_year_leaves:
-            days = leave_days_in_period(leave, year_start, year_end)
+            days = leave_days_in_period(employee, leave, year_start, year_end)
             if leave.category == Leave.Category.ANNUAL:
                 context["annual_leave_taken"] += days
             elif leave.category == Leave.Category.SPECIAL:
@@ -557,7 +573,8 @@ class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
                 employee, year)
 
             for leave in employee.selected_year_leaves:
-                days = leave_days_in_period(leave, year_start, year_end)
+                days = leave_days_in_period(
+                    employee, leave, year_start, year_end)
 
                 if leave.category == Leave.Category.ANNUAL:
                     employee.annual_leave_taken += days
