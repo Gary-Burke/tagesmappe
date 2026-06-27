@@ -41,6 +41,7 @@ def working_hours(request):
     template = 'attendance/working_hours.html'
     profile = request.user.userprofile
     today = date.today()
+    this_monday = today - timedelta(days=today.weekday())
 
     # Changes leave status from approved to completed
     # if the leave end date is in the past
@@ -119,12 +120,15 @@ def working_hours(request):
     total_hours, total_minutes = divmod(total_minutes, 60)
 
     # Calculate total amount of leave during selected week
-    week_leave_total = sum(
+    leave_total = sum(
         4 if day["leave"] and day["leave"].leave_type == Leave.LeaveType.HALF_DAY  # noqa
         else 8 if day["leave"]
         else 0
         for day in week
         )
+
+    if leave_total:
+        total_hours += leave_total
 
     if request.method == "POST":
         for day in week_days:
@@ -155,13 +159,14 @@ def working_hours(request):
         'week': week,
         'profile': profile,
         'today': today,
+        'this_monday': this_monday,
         'monday': monday,
         'sunday': monday + timedelta(days=6),
         'prev_week': (monday - timedelta(days=7)).strftime('%Y-%m-%d'),
         'next_week': (monday + timedelta(days=7)).strftime('%Y-%m-%d'),
         'total_hours': total_hours,
         'total_minutes': total_minutes,
-        'week_leave_total': week_leave_total,
+        'leave_total': leave_total,
     }
     return render(request, template, context)
 

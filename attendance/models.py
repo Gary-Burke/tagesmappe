@@ -138,7 +138,7 @@ class WorkingHours(models.Model):
             return '---'
         total_minutes = int(total.total_seconds() // 60)
         hours, minutes = divmod(total_minutes, 60)
-        return f"{hours}h {minutes:02d}m"
+        return f"{hours}h {minutes:02d}min"
 
     class Meta:
         unique_together = ('user_profile', 'workday')

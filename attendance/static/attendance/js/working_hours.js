@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (total > 0) {
                 const hours = Math.floor(total / 60);
                 const mins = total % 60;
-                totalCell.textContent = `${hours}h ${String(mins).padStart(2, '0')}m`;
+                totalCell.textContent = `${hours}h ${String(mins).padStart(2, '0')}min`;
                 totalCell.dataset.minutes = total;
             } else {
                 // Lunch duration meets or exceeds working time
@@ -53,18 +53,16 @@ document.addEventListener("DOMContentLoaded", function () {
             weekMinutes += parseInt(cell.dataset.minutes || 0);
         });
 
-        const hours = Math.floor(weekMinutes / 60);
+        // Get total leave hours from data set in template passed by view
+        // Add to hours since leave will always be full hours (4 or 8 per day)
+        weekLeave = parseInt(document.getElementById("leave_total").dataset.leaveTotal);
+
+        const hours = (Math.floor(weekMinutes / 60)) + weekLeave;
         const minutes = weekMinutes % 60;
 
         document.getElementById("week-total").textContent =
-            `${hours}h ${String(minutes).padStart(2, '0')}m`;
+            `${hours}h ${String(minutes).padStart(2, '0')}min`;
     }
-
-    document.querySelectorAll('.total-hours').forEach(cell => {
-        if (cell.dataset.minutes === "0") {
-            cell.textContent = "---";
-        }
-    });
 
     flatpickr(".timepicker", {
         enableTime: true,

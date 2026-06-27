@@ -21,10 +21,10 @@
                 </h1>
                 <a href="?week={{ next_week }}" id="next" class="ms-2 ms-sm-4"><i
                         class="fa-solid fa-circle-chevron-right"></i></a>
-
+                                    
                 <!-- Heute Button -->
                 <div class="col-12 text-center">
-                    <a href="?week={{ monday }}" class="button button-primary py-1 px-3 my-2">Heute</a>
+                    <a href="?week={{ monday }}" class="button button-primary py-1 px-3 my-2 {% if monday == this_monday %}invisible{% endif %}">Heute</a>
                 </div>
 
             </div>
@@ -61,14 +61,16 @@
                                 <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}"
                                     value="{{ day.record.lunch_duration_minutes }}" min="0" step="15" class="w-50">
                             </td>
+
                             <td class="total-hours" data-minutes="{{ day.record.total_minutes }}">
-                                {% if day.record %}
+                                {% if day.record and day.record.total_minutes %}
                                 {{ day.record.total_hours_display }}
                                 {% else %}
                                 ---
                                 {% endif %}
                             </td>
-                            <td>
+                            
+                            <td data-leave-type="{% if day.leave %}{{ day.leave.leave_type }}{% else %}None{% endif %}">
                                 {% if day.leave %}
                                 {{ day.leave.get_category_display }} {{ day.leave.get_leave_type_display }}
                                 {% else %}
@@ -85,7 +87,7 @@
                             <td class="fw-bold text-end">Gesamtwochenstunden</td>
                             <td class="fw-bold" id="week-total">{{ total_hours }}h
                                 {{ total_minutes|stringformat:"02d" }}min</td>
-                            <td class="fw-bold" id="week-total">{{ week_leave_total }}h</td>
+                            <td id="leave_total" data-leave-total="{{ leave_total }}"></td>
                         </tr>
                     </tbody>
                 </table>
