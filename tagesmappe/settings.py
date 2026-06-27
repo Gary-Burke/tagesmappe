@@ -235,22 +235,23 @@ MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", False)
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-
     "handlers": {
         "console": {
-            "class": "logging.StreamHandler",  # prints to terminal Deployment platform , i.e Render  # noqa
-            },
+            "class": "logging.StreamHandler",
+        },
         "file": {
             "class": "logging.FileHandler",
-            "filename": "debug.log",  # created at project root
+            "filename": os.path.join(BASE_DIR, "debug.log"),
         },
     },
-
     "loggers": {
-        # "" means "catch everything"
         "": {
             "handlers": ["console", "file"],
-            "level": "WARNING",  # only WARNING and above in production / DEBUG for development  # noqa
-        }
+            "level": "WARNING",
+        },
+        "django.utils.autoreload": {
+            "level": "WARNING",
+            "propagate": False,
+        },
     }
 }
