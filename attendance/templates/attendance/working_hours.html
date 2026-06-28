@@ -41,7 +41,7 @@
                             <th>Abfahrt</th>
                             <th>Mittagspause (min)</th>
                             <th>Arbeitszeit</th>
-                            <th>Abwesenheit</th>                            
+                            <th>Abwesenheit</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -71,12 +71,13 @@
                                 {% endif %}
                             </td>
 
-                            <td data-leave-type="{% if day.leave %}{{ day.leave.leave_type }}{% else %}None{% endif %}">
-                                {% if day.leave %}
-                                {{ day.leave.get_category_display }}: {{ day.leave.get_leave_type_display }}
-
-                                {% elif day.public_holidays %}
+                            <td>
+                                <!-- Order of if/elif is important because leave gets ignored on public holidays -->
+                                {% if day.public_holidays %}
                                 Feiertag: {{ day.public_holidays }}
+
+                                {% elif day.leave %}
+                                {{ day.leave.get_category_display }}: {{ day.leave.get_leave_type_display }}
 
                                 {% else %}
                                 ---
@@ -93,7 +94,8 @@
                             <td class="fw-bold text-end">Gesamtwochenstunden</td>
                             <td class="fw-bold" id="week-total">{{ total_hours }}h
                                 {{ total_minutes|stringformat:"02d" }}min</td>
-                            <td id="absence_total" data-leave-total="{{ leave_total }}" data-public-holidays-total="{{public_holidays_total}}"></td>
+                            <td id="absence_total" data-leave-total="{{ leave_total }}"
+                                data-public-holidays-total="{{public_holidays_total}}"></td>
                         </tr>
                     </tbody>
                 </table>

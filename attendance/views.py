@@ -125,16 +125,17 @@ def working_hours(request):
     total_minutes = int(week_total.total_seconds() // 60)
     total_hours, total_minutes = divmod(total_minutes, 60)
 
+    # Calculate total amount of public holidays during selected week
+    public_holidays_total = sum(
+        8 if day["public_holidays"] else 0 for day in week)
+
     # Calculate total amount of leave during selected week
     leave_total = sum(
-        4 if day["leave"] and day["leave"].leave_type == Leave.LeaveType.HALF_DAY  # noqa
-        else 8 if day["leave"]
+        4 if day["leave"] and not day["public_holidays"] and day["leave"].leave_type == Leave.LeaveType.HALF_DAY  # noqa
+        else 8 if day["leave"] and not day["public_holidays"]
         else 0
         for day in week
         )
-    
-    # Calculate total amount of public holidays during selected week
-    public_holidays_total = sum(8 if day["public_holidays"] else 0 for day in week)
 
     total_hours += leave_total
     total_hours += public_holidays_total
