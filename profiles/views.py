@@ -1,3 +1,9 @@
+import holidays
+import logging
+import pycountry
+
+from functools import lru_cache
+
 from allauth.account.forms import ResetPasswordForm
 from attendance.models import Leave
 
@@ -24,7 +30,6 @@ from django.template.loader import render_to_string
 from django.core.mail import send_mail
 from django.urls import reverse
 
-import logging
 logger = logging.getLogger(__name__)
 
 
@@ -45,6 +50,33 @@ class PricingListView(ListView):
         else:
             logger.error("Subscription Plans are missing from DB / not active")
             return queryset.order_by("price_eur")
+
+
+@lru_cache(maxsize=None)
+def _get_subdivision_name(country_code: str, subdiv_code: str) -> str:
+    """
+    Returns the human-readable name for a subdivision code.
+    @lru_cache means pycountry is only queried once per unique pair
+    for the lifetime of the server process.
+    """
+    full_code = f"{country_code}-{subdiv_code}"
+    subdiv = pycountry.subdivisions.get(code=full_code)
+    return subdiv.name if subdiv else subdiv_code
+
+
+def _build_subdivisions_data() -> dict:
+    supported = holidays.list_supported_countries()
+    rich = {}
+    for country_code, codes in supported.items():
+        if codes:
+            rich[country_code] = [
+                {'code': c, 'name': _get_subdivision_name(country_code, c)}
+                for c in codes
+            ]
+    return rich  # ← returns the dict — json_script handles serialization
+
+
+_SUBDIVISIONS_DATA = _build_subdivisions_data()
 
 
 @login_required
@@ -92,6 +124,8 @@ def onboarding(request):
 
                 profile.first_name = profile_form.cleaned_data["first_name"]
                 profile.last_name = profile_form.cleaned_data["last_name"]
+                profile.country = profile_form.cleaned_data["country"]
+                profile.subdivision = profile_form.cleaned_data["subdivision"]
 
                 for document in documents.values():
                     ConsentRecord.objects.create(
@@ -131,6 +165,7 @@ def onboarding(request):
         "business_details_form": business_details_form,
         "documents": documents,
         'profile_form': profile_form,
+        'subdivisions_json': _SUBDIVISIONS_DATA,
     }
 
     return render(request, template, context)
@@ -163,6 +198,12 @@ class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
             account=self.request.user.userprofile.account,
             is_active=True,
         )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # same dict used in onboarding
+        context['subdivisions_json'] = _SUBDIVISIONS_DATA
+        return context
 
     def form_valid(self, form):
         messages.success(self.request,

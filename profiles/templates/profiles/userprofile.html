@@ -5,13 +5,9 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'profiles/css/profile.css' %}">
 
-<!-- Flatpicker for time selection -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 {% endblock %}
 
-
 {% block content %}
-
 <section class="container">
     <div class="row justify-content-center">
 
@@ -39,47 +35,11 @@
 {% endblock %}
 
 {% block extras %}
-<!-- Flatpicker for time selection -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
+<!-- Custom JS -->
+ {# json_script is XSS-safe. Never use |safe inside a JS string literal. #}
+{{ subdivisions_json|json_script:"subdivisions-data" }}
 
-        flatpickr(".timepicker", {
-            enableTime: true,
-            noCalendar: true,
-            dateFormat: "H:i",
-            time_24hr: true,
-            minuteIncrement: 15
-        });
+<script src="{% static 'profiles/js/userprofile.js' %}"></script>
 
-        const radios = document.querySelectorAll(
-            'input[name="work_weekends"]'
-        );
-
-        const yesText = document.getElementById("yes");
-        const noText = document.getElementById("no");
-
-        function updateVisibility() {
-            const selected = document.querySelector(
-                'input[name="work_weekends"]:checked'
-            );
-
-            if (!selected) return;
-
-            yesText.style.display =
-                selected.value === "True" ? "block" : "none";
-
-            noText.style.display =
-                selected.value === "False" ? "block" : "none";
-        }
-
-        radios.forEach(radio => {
-            radio.addEventListener("change", updateVisibility);
-        });
-
-        // Show correct message on page load
-        updateVisibility();
-    });
-</script>
 {% endblock %}

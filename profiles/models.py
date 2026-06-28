@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 
 from django.utils import timezone
 from datetime import timedelta
+from django_countries.fields import CountryField
 
 from billing.models import SubscriptionPlan
 
@@ -48,6 +49,8 @@ class UserProfile(models.Model):
     first_name = models.CharField(max_length=255, null=True)
     last_name = models.CharField(max_length=255, null=True)
     work_weekends = models.BooleanField(default=False)
+    country = CountryField(default="DE")
+    subdivision = models.CharField(max_length=30, blank=True, default='')
     role = models.CharField(
         max_length=30, choices=Role.choices, default=Role.OWNER)
     has_consented = models.BooleanField(default=False)
@@ -57,6 +60,17 @@ class UserProfile(models.Model):
     annual_leave_days = models.DecimalField(
         max_digits=5, decimal_places=2, default=0, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def get_holidays(self, year):
+        """Use the stored country + subdivision to fetch holidays."""
+        import holidays
+        if self.subdivision:
+            return holidays.country_holidays(
+                self.country.code,
+                subdiv=self.subdivision,
+                years=year
+            )
+        return holidays.country_holidays(self.country.code, years=year)
 
     def __str__(self):
         return f"{self.user.username} | {self.user.email} | {self.created_at}"
