@@ -66,24 +66,35 @@ def working_hours(request):
     else:
         monday = today - timedelta(days=today.weekday())
 
-    # if user works weekends then display 7 days else 5 days
+    # If user works weekends then display 7 days else 5 days
     day_count = 7 if profile.work_weekends else 5
-
     week_days = [monday + timedelta(days=i) for i in range(day_count)]
+    end_of_week = week_days[-1]
 
-    # Return exisitng instances matching selected week (date range)
+    # Return existing instances matching selected week (date range)
     existing = WorkingHours.objects.filter(
         user_profile=profile,
         workday__in=week_days
     )
 
-    # Store all leave from user that is completed
+    # Fetch only leave records that overlap with the visible week
+    # (avoids loading entire leave history as the app grows)
     leaves = Leave.objects.filter(
         user_profile__user=request.user,
         status=Leave.Status.COMPLETED,
+        date_start__lte=end_of_week,
+        date_end__gte=monday,
     )
 
-    public_holidays = profile.get_holidays(monday.year)
+    # Handle weeks spanning New Year — Jan 1 would be missed if only
+    # fetching holidays for monday.year
+    if end_of_week.year != monday.year:
+        public_holidays = {
+            **profile.get_holidays(monday.year),
+            **profile.get_holidays(end_of_week.year),
+        }
+    else:
+        public_holidays = profile.get_holidays(monday.year)
 
     # Store all leave as individual days
     # Used by adding to list week and passing to template
@@ -92,7 +103,6 @@ def working_hours(request):
         start = leave.date_start
         end = leave.date_end
         duration = (end - start).days + 1
-
         for i in range(duration):
             leave_days[start + timedelta(days=i)] = leave
 
@@ -127,7 +137,8 @@ def working_hours(request):
 
     # Calculate total amount of public holidays during selected week
     public_holidays_total = sum(
-        8 if day["public_holidays"] else 0 for day in week)
+        8 if day["public_holidays"] else 0 for day in week
+    )
 
     # Calculate total amount of leave during selected week
     leave_total = sum(
@@ -135,7 +146,7 @@ def working_hours(request):
         else 8 if day["leave"] and not day["public_holidays"]
         else 0
         for day in week
-        )
+    )
 
     total_hours += leave_total
     total_hours += public_holidays_total
@@ -171,7 +182,7 @@ def working_hours(request):
         'today': today,
         'this_monday': this_monday,
         'monday': monday,
-        'end_of_week': monday + timedelta(days=(day_count-1)),
+        'end_of_week': end_of_week,
         'prev_week': (monday - timedelta(days=7)).strftime('%Y-%m-%d'),
         'next_week': (monday + timedelta(days=7)).strftime('%Y-%m-%d'),
         'total_hours': total_hours,
@@ -192,11 +203,11 @@ def team_hours_overview(request):
 
     # --- Parse anchor from GET param ---
     anchor_str = request.GET.get('anchor')
-
     if anchor_str:
         try:
             anchor = date.fromisoformat(anchor_str)
-            anchor = anchor - timedelta(days=anchor.weekday())  # normalise to Monday  # noqa
+            # normalise to Monday
+            anchor = anchor - timedelta(days=anchor.weekday())
         except ValueError:
             anchor = current_monday
     else:
@@ -242,6 +253,14 @@ def team_hours_overview(request):
         .select_related('user_profile__user')
     )
 
+    # --- All profiles (moved up — needed by steps 3.5 and 3.6) ---
+    all_profiles = (
+        UserProfile.objects
+        .filter(account=request.user.userprofile.account)
+        .select_related('user')
+        .order_by('user__last_name', 'user__first_name')
+    )
+
     # --- 2. Build workday → week_start lookup ---
     workday_to_week_start = {}
     for week in display_weeks:
@@ -249,6 +268,18 @@ def team_hours_overview(request):
         while current_day <= week['end']:
             workday_to_week_start[current_day] = week['start']
             current_day += timedelta(days=1)
+
+    # --- Holiday cache ---
+    # Avoids calling get_holidays() repeatedly for the same
+    # country/subdivision/year combination inside loops.
+    # Key: (country_code, subdivision, year) → holidays object
+    _holiday_cache = {}
+
+    def get_cached_holidays(profile, year):
+        key = (profile.country.code, profile.subdivision, year)
+        if key not in _holiday_cache:
+            _holiday_cache[key] = profile.get_holidays(year)
+        return _holiday_cache[key]
 
     # --- 3. Aggregate minutes per user per week ---
     user_week_minutes = defaultdict(lambda: defaultdict(int))
@@ -258,8 +289,8 @@ def team_hours_overview(request):
             user_week_minutes[record.user_profile_id][week_start] += record.total_minutes()  # noqa
 
     # --- 3.5. Aggregate leave minutes per user per week ---
-    HALF_DAY_MINUTES = 240  # 4 hours
-    FULL_DAY_MINUTES = 480  # 8 hours
+    HALF_DAY_MINUTES = 240   # 4 hours
+    FULL_DAY_MINUTES = 480   # 8 hours
 
     user_week_leave_minutes = defaultdict(lambda: defaultdict(int))
 
@@ -268,44 +299,62 @@ def team_hours_overview(request):
         day_end = min(leave.date_end, latest_end)
 
         while day_cursor <= day_end:
-            # Weekend check based on user profile
-            if not leave.user_profile.work_weekends:
-                if day_cursor.weekday() < 5:
-                    week_start = workday_to_week_start.get(day_cursor)
-                    if week_start:
-                        leave_mins = (
-                            HALF_DAY_MINUTES
-                            if leave.leave_type == Leave.LeaveType.HALF_DAY
-                            else FULL_DAY_MINUTES
-                        )
-                        user_week_leave_minutes[leave.user_profile_id][week_start] += leave_mins  # noqa
-            else:
-                week_start = workday_to_week_start.get(day_cursor)
-                if week_start:
-                    leave_mins = (
-                        HALF_DAY_MINUTES
-                        if leave.leave_type == Leave.LeaveType.HALF_DAY
-                        else FULL_DAY_MINUTES
-                    )
-                    user_week_leave_minutes[leave.user_profile_id][week_start] += leave_mins  # noqa
+            # Cache call —
+            # same object returned if already fetched for this year
+            year_holidays = get_cached_holidays(
+                leave.user_profile, day_cursor.year)
+
+            if not leave.user_profile.work_weekends and day_cursor.weekday() >= 5:  # noqa
+                day_cursor += timedelta(days=1)
+                continue  # skip weekends for non-weekend workers
+
+            if day_cursor in year_holidays:
+                day_cursor += timedelta(days=1)
+                continue  # skip public holidays (guard)
+
+            week_start = workday_to_week_start.get(day_cursor)
+            if week_start:
+                leave_mins = (
+                    HALF_DAY_MINUTES
+                    if leave.leave_type == Leave.LeaveType.HALF_DAY
+                    else FULL_DAY_MINUTES
+                )
+                user_week_leave_minutes[leave.user_profile_id][week_start] += leave_mins  # noqa
 
             day_cursor += timedelta(days=1)
 
-    # --- 4. Build rows for ALL employees (including those with no hours) ---
-    all_profiles = (
-        UserProfile.objects
-        .filter(account=request.user.userprofile.account)
-        .select_related('user')
-        .order_by('user__last_name', 'user__first_name')
-    )
+    # --- 3.6. Aggregate public holiday minutes per user per week ---
+    # Counts public holidays that fall on a working day for each employee.
+    # Uses each employee's country/subdivision to determine their holidays.
+    # Only counts past/present days up to today — no future holidays.
+    user_week_holiday_minutes = defaultdict(lambda: defaultdict(int))
 
+    for profile in all_profiles:
+        day_cursor = earliest_start
+        while day_cursor <= min(latest_end, today):
+            # Respect weekend setting per employee
+            if not profile.work_weekends and day_cursor.weekday() >= 5:
+                day_cursor += timedelta(days=1)
+                continue
+
+            year_holidays = get_cached_holidays(profile, day_cursor.year)
+            if day_cursor in year_holidays:
+                week_start = workday_to_week_start.get(day_cursor)
+                if week_start:
+                    user_week_holiday_minutes[profile.pk][week_start] += FULL_DAY_MINUTES  # noqa
+
+            day_cursor += timedelta(days=1)
+
+    # --- 4. Build rows for ALL employees ---
     week_starts = [w['start'] for w in display_weeks]
     employee_rows = []
     combined_rows = []
+    holiday_rows = []
 
     for profile in all_profiles:
         weekly_totals = []
         weekly_combined_totals = []
+        weekly_holiday_totals = []
 
         for week_start in week_starts:
             # Working hours
@@ -314,26 +363,41 @@ def team_hours_overview(request):
                 'value': minutes_to_display(mins),
                 'this_week': week_start == current_monday,
             })
-            # Combined: working hours + leave hours
+
+            # Public holidays
+            holiday_mins = user_week_holiday_minutes[profile.pk].get(
+                week_start, 0)
+            weekly_holiday_totals.append({
+                'value': minutes_to_display(holiday_mins),
+                'this_week': week_start == current_monday,
+            })
+
+            # Combined: working hours + leave hours + public holidays
             leave_mins = user_week_leave_minutes[profile.pk].get(week_start, 0)
-            combined_mins = mins + leave_mins
+            combined_mins = mins + leave_mins + holiday_mins
             weekly_combined_totals.append({
                 'value': minutes_to_display(combined_mins),
                 'this_week': week_start == current_monday,
             })
 
+        name = profile.user.get_full_name() or profile.user.username
         employee_rows.append({
-            'name': profile.user.get_full_name() or profile.user.username,
+            'name': name,
             'weekly_totals': weekly_totals,
         })
+        holiday_rows.append({
+            'name': name,
+            'weekly_holiday_totals': weekly_holiday_totals,
+        })
         combined_rows.append({
-            'name': profile.user.get_full_name() or profile.user.username,
+            'name': name,
             'weekly_combined_totals': weekly_combined_totals,
         })
 
     context = {
         'display_weeks': display_weeks,
         'employee_rows': employee_rows,
+        'holiday_rows': holiday_rows,
         'combined_rows': combined_rows,
         'anchor': anchor,
         'prev_anchor': prev_anchor,

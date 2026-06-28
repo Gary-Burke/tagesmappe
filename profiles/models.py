@@ -71,7 +71,7 @@ class UserProfile(models.Model):
                 language="de",
                 years=year,
             )
-        return holidays.country_holidays(self.country.code, language="de", years=year)
+        return holidays.country_holidays(self.country.code, language="de", years=year)  # noqa
 
     def __str__(self):
         return f"{self.user.username} | {self.user.email} | {self.created_at}"
