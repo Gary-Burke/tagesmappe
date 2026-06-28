@@ -41,7 +41,7 @@ class BusinessDetailsForm(forms.ModelForm):
     class Meta:
         model = BusinessDetails
         fields = ("name", "street_address", "house_number", "postal_code",
-                  "city", "state", "country", "email", "phone", "tax_number",)
+                  "city", "email", "phone",)
 
         labels = {
             "name": "Name der Organisation",
@@ -49,11 +49,8 @@ class BusinessDetailsForm(forms.ModelForm):
             "house_number": "Hausnummer",
             "postal_code": "Postleitzahl",
             "city": "Stadt",
-            "state": "Bundesland",
-            "country": "Land",
             "email": "Email",
-            "phone": "Telefonnummer",
-            "tax_number": "Steuernummer",
+            "phone": "Telefonnummer",            
         }
 
 
