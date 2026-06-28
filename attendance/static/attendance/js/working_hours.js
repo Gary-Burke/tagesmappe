@@ -53,11 +53,12 @@ document.addEventListener("DOMContentLoaded", function () {
             weekMinutes += parseInt(cell.dataset.minutes || 0);
         });
 
-        // Get total leave hours from data set in template passed by view
+        // Get total leave hours from data-set in template passed by view
         // Add to hours since leave will always be full hours (4 or 8 per day)
-        weekLeave = parseInt(document.getElementById("leave_total").dataset.leaveTotal);
+        weekLeave = parseInt(document.getElementById("absence_total").dataset.leaveTotal);
+        weekPH = parseInt(document.getElementById("absence_total").dataset.publicHolidaysTotal);
 
-        const hours = (Math.floor(weekMinutes / 60)) + weekLeave;
+        const hours = (Math.floor(weekMinutes / 60)) + weekLeave + weekPH;
         const minutes = weekMinutes % 60;
 
         document.getElementById("week-total").textContent =

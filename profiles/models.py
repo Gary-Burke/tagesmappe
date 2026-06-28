@@ -68,9 +68,10 @@ class UserProfile(models.Model):
             return holidays.country_holidays(
                 self.country.code,
                 subdiv=self.subdivision,
-                years=year
+                language="de",
+                years=year,
             )
-        return holidays.country_holidays(self.country.code, years=year)
+        return holidays.country_holidays(self.country.code, language="de", years=year)
 
     def __str__(self):
         return f"{self.user.username} | {self.user.email} | {self.created_at}"

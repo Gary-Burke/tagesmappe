@@ -83,6 +83,8 @@ def working_hours(request):
         status=Leave.Status.COMPLETED,
     )
 
+    public_holidays = profile.get_holidays(monday.year)
+
     # Store all leave as individual days
     # Used by adding to list week and passing to template
     leave_days = {}
@@ -107,6 +109,7 @@ def working_hours(request):
             'record': records.get(day),
             'leave': leave_days.get(day),
             'is_weekend': day.weekday() >= 5,
+            'public_holidays': public_holidays.get(day),
         })
 
     # Calculate total amount of time worked during selected week
@@ -129,9 +132,12 @@ def working_hours(request):
         else 0
         for day in week
         )
+    
+    # Calculate total amount of public holidays during selected week
+    public_holidays_total = sum(8 if day["public_holidays"] else 0 for day in week)
 
-    if leave_total:
-        total_hours += leave_total
+    total_hours += leave_total
+    total_hours += public_holidays_total
 
     if request.method == "POST":
         for day in week_days:
@@ -170,6 +176,7 @@ def working_hours(request):
         'total_hours': total_hours,
         'total_minutes': total_minutes,
         'leave_total': leave_total,
+        'public_holidays_total': public_holidays_total,
     }
     return render(request, template, context)
 
