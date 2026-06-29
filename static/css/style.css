@@ -115,6 +115,31 @@ nav a {
     margin: auto;
 }
 
+.alert-success {
+    background-color: #198754;
+    color: var(--light-color);
+    border-color: #198754;
+}
+
+.alert-danger {
+    background-color: #DC3545;
+    color: var(--light-color);
+    border-color: #DC3545;
+}
+
+.alert-warning {
+    background-color: #FFCD39;
+    color: var(--dark-color);
+    border-color: #FFCD39;
+}
+
+.alert-info {
+    background-color: #3DD5F3;
+    color: var(--dark-color);
+    border-color: #3DD5F3;
+}
+
+
 /* ----- Crispy Forms ----- */
 
 .form-label {
@@ -123,7 +148,7 @@ nav a {
 
 .form-control,
 .form-select {
-    padding: 2px 10px;
+    padding: 0.2rem 0.7rem;
 }
 
 /* ----- Footer ----- */
