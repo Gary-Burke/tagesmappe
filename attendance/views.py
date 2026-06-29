@@ -234,7 +234,7 @@ def team_hours_overview(request):
     records = (
         WorkingHours.objects
         .filter(
-            user_profile__account=request.user.userprofile.account,
+            user_profile__account=request.user.userprofile.account,            
             workday__range=(earliest_start, latest_end),
             time_departed__isnull=False,
         )
@@ -256,7 +256,10 @@ def team_hours_overview(request):
     # --- All profiles (moved up — needed by steps 3.5 and 3.6) ---
     all_profiles = (
         UserProfile.objects
-        .filter(account=request.user.userprofile.account)
+        .filter(
+            account=request.user.userprofile.account,
+            is_active=True,  # Exclude removed employees
+            )
         .select_related('user')
         .order_by('user__last_name', 'user__first_name')
     )
@@ -619,7 +622,10 @@ class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
 
         return (
             UserProfile.objects
-            .filter(account=self.request.user.userprofile.account)
+            .filter(
+                account=self.request.user.userprofile.account,
+                is_active=True,  # Exclude removed employees
+                )
             .prefetch_related(
                 Prefetch(
                     "leaves",
