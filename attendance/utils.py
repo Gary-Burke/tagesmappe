@@ -31,13 +31,20 @@ def leave_days_in_period(profile, leave, period_start, period_end):
 
     days = (end - start).days + 1
 
+    days_list = []
+
+    for i in range(days):
+        days_list.append(start + timedelta(days=i))
+
+    # exclude public holidays from the leave calculations.
+    public_holidays = profile.get_holidays(start.year)
+    for day in days_list:
+        if day in public_holidays:
+            days -= 1
+
     # If user does not work on weekends then exclude weekends
     # from the leave calculations.
     if not profile.work_weekends:
-        days_list = []
-        for i in range(days):
-            days_list.append(start + timedelta(days=i))
-
         for day in days_list:
             if day.weekday() > 4:
                 days -= 1
