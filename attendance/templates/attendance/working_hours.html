@@ -14,6 +14,7 @@
 
             <!-- Week navigation -->
             <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-3">
+
                 <a href="?week={{ prev_week }}" id="prev" class="me-2 me-sm-4"><i
                         class="fa-solid fa-circle-chevron-left"></i></a>
                 <h1 class="text-center m-0">
@@ -22,10 +23,19 @@
                 <a href="?week={{ next_week }}" id="next" class="ms-2 ms-sm-4"><i
                         class="fa-solid fa-circle-chevron-right"></i></a>
 
-                <!-- Heute Button -->
-                <div class="col-12 text-center">
+                        
+                <div class="col-12 d-flex justify-content-center align-items-center mt-3 mb-2">                    
+
+                    <!-- Calender Icon -->
+                    <a href="#" id="week-nav">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </a>
+
+                    <!-- Today Button  -->
                     <a href="?week={{ monday }}"
-                        class="button button-primary py-1 px-3 my-2 {% if monday == this_monday %}invisible{% endif %}">Heute</a>
+                        class="button button-primary small py-1 px-2 ms-3 {% if monday == this_monday %}d-none{% endif %}">
+                        Heute
+                    </a>
                 </div>
 
             </div>
@@ -47,7 +57,9 @@
                     <tbody>
                         {% for day in week %}
                         <tr {% if day.date == today %}class="table-info"
-                            {% elif day.is_weekend %}class="table-secondary" {% endif %}>
+                            {% elif day.public_holidays %}class="table-success"
+                            {% elif day.leave %}class="table-warning" {% elif day.is_weekend %}class="table-secondary"
+                            {% endif %}>
                             <td>{{ day.date|date:"D" }}</td>
                             <td>{{ day.date|date:"d.m.Y" }}</td>
                             <td>

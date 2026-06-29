@@ -55,8 +55,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Get total leave hours from data-set in template passed by view
         // Add to hours since leave will always be full hours (4 or 8 per day)
-        weekLeave = parseInt(document.getElementById("absence_total").dataset.leaveTotal);
-        weekPH = parseInt(document.getElementById("absence_total").dataset.publicHolidaysTotal);
+        let weekLeave = parseInt(document.getElementById("absence_total").dataset.leaveTotal);
+        let weekPH = parseInt(document.getElementById("absence_total").dataset.publicHolidaysTotal);
 
         const hours = (Math.floor(weekMinutes / 60)) + weekLeave + weekPH;
         const minutes = weekMinutes % 60;
@@ -65,6 +65,7 @@ document.addEventListener("DOMContentLoaded", function () {
             `${hours}h ${String(minutes).padStart(2, '0')}min`;
     }
 
+    // Time slot selector - input
     flatpickr(".timepicker", {
         enableTime: true,
         noCalendar: true,
@@ -83,4 +84,21 @@ document.addEventListener("DOMContentLoaded", function () {
             updateTotalHours(row);
         });
     });
+
+
+    // Date range selector - navigation
+    flatpickr("#week-nav", {
+        clickOpens: true,
+        allowInput: false,
+        dateFormat: "Y-m-d",
+
+        locale: {
+            firstDayOfWeek: 1
+        },
+
+        onChange: function (selectedDates, dateStr) {
+            window.location.href = `?week=${dateStr}`;
+        }
+    });
+
 });
