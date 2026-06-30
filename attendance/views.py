@@ -234,7 +234,7 @@ def team_hours_overview(request):
     records = (
         WorkingHours.objects
         .filter(
-            user_profile__account=request.user.userprofile.account,            
+            user_profile__account=request.user.userprofile.account,
             workday__range=(earliest_start, latest_end),
             time_departed__isnull=False,
         )
@@ -259,7 +259,7 @@ def team_hours_overview(request):
         .filter(
             account=request.user.userprofile.account,
             is_active=True,  # Exclude removed employees
-            )
+        )
         .select_related('user')
         .order_by('user__last_name', 'user__first_name')
     )
@@ -540,6 +540,15 @@ class LeaveList(LoginRequiredMixin, ListView):
         year_start = date(year, 1, 1)
         year_end = date(year, 12, 31)
 
+        if employee.country == "DE":
+            carryover_deadline = date(year, 3, 31)
+        else:
+            try:
+                deadline = employee.account.business_details.rest_leave_expire
+                carryover_deadline = date(year, deadline.month, deadline.day)
+            except ValueError:
+                carryover_deadline = None
+
         # Separate queryset for the summary — not affected by the list filters
         this_year_leaves = Leave.objects.filter(
             user_profile=employee,
@@ -548,6 +557,7 @@ class LeaveList(LoginRequiredMixin, ListView):
             date_end__gte=year_start,
         )
 
+        context["carryover_deadline"] = carryover_deadline
         context["year"] = year
         context["annual_leave_taken"] = 0
         context["special_leave_taken"] = 0
@@ -592,8 +602,6 @@ class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
 
         try:
             year_selected = int(self.request.GET.get("year", this_year))
-            if year_selected > this_year + 1:
-                year_selected = this_year + 1
             return year_selected
         except ValueError:
             return this_year
@@ -625,7 +633,7 @@ class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
             .filter(
                 account=self.request.user.userprofile.account,
                 is_active=True,  # Exclude removed employees
-                )
+            )
             .prefetch_related(
                 Prefetch(
                     "leaves",
@@ -661,10 +669,21 @@ class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
                 elif leave.category == Leave.Category.SICK:
                     employee.sick_leave_taken += days
 
+        if self.request.user.userprofile.country == "DE":
+            carryover_deadline = date(year, 3, 31)
+        else:
+            try:
+                deadline = self.request.user.userprofile.account.business_details.rest_leave_expire  # noqa
+                carryover_deadline = date(year, deadline.month, deadline.day)
+            except ValueError:
+                carryover_deadline = None
+
+        context["carryover_deadline"] = carryover_deadline
         context["this_year"] = this_year
         context["year"] = year
         context["prev_year"] = year - 1
         context["next_year"] = year + 1
+        context["max_year"] = this_year + 1
 
         return context
 

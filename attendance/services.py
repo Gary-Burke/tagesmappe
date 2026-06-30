@@ -81,7 +81,6 @@ def calculate_employee_leave_year(profile, year, previous_summary, as_of=None):
     as_of = as_of or date.today()
     year_start = date(year, 1, 1)
     year_end = date(year, 12, 31)
-    carryover_deadline = date(year, 3, 31)
 
     balance, _ = EmployeeLeaveYear.objects.get_or_create(
         user_profile=profile,
@@ -97,14 +96,28 @@ def calculate_employee_leave_year(profile, year, previous_summary, as_of=None):
         else ZERO
     )
     annual_taken = annual_leave_days(profile, year, year_start, year_end)
-    q1_annual_taken = annual_leave_days(
-        profile, year, year_start, carryover_deadline)
 
-    carryover_used = min(carried_over, q1_annual_taken)
+    if profile.country == "DE":
+        carryover_deadline = date(year, 3, 31)
+    else:
+        try:
+            deadline = profile.account.business_details.rest_leave_expire
+            carryover_deadline = date(year, deadline.month, deadline.day)
+        except ValueError:
+            carryover_deadline = None
+
     carryover_expired = ZERO
 
-    if carryover_expiry_reached(year, as_of):
-        carryover_expired = carried_over - carryover_used
+    if carryover_deadline:
+        carried_over_annual_taken = annual_leave_days(
+            profile, year, year_start, carryover_deadline)
+        carryover_used = min(carried_over, carried_over_annual_taken)
+        if carryover_expiry_reached(year, as_of):
+            carryover_expired = carried_over - carryover_used
+    else:
+        carried_over_annual_taken = 0
+        carryover_used = 0
+        carryover_expired = 0
 
     current_year_used = annual_taken - carryover_used
     remaining = (
