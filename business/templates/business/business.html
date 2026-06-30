@@ -53,5 +53,14 @@
 {% endblock %}
 
 {% block extras %}
-<script src="{% static 'business/js/business.js' %}" defer></script>
+<script src="{% static 'business/js/business.js' %}"></script>
+
+<script>
+    const expireDiv = document.getElementById("div_id_rest_leave_expire");
+    const country = document.getElementById("business-details-form").dataset.country;
+
+    if (expireDiv && country === "DE") {
+        expireDiv.classList.add("hidden");
+    }
+</script>
 {% endblock %}
