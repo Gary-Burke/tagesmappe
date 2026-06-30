@@ -35,36 +35,38 @@
 <body class="d-flex flex-column min-vh-100">
 
     <!-- Navbar section -->
-    <header class="mb-0">
-        <nav class="navbar navbar-expand-lg">
-            <div class="container">
+    <header class="">
+        <nav>
+            <div class="container d-flex align-items-center">
                 <!-- Logo -->
-                <a class="navbar-brand" href="{% url 'index' %}"><img src="{% static 'images/logo.webp' %}"
-                        alt="TM Logo" id="logo"></a>
+                <a class="me-auto" href="{% url 'index' %}"><img src="{% static 'images/logo.webp' %}" alt="TM Logo"
+                        id="logo"></a>
 
                 {% if user.is_authenticated %}
                 <!-- Burger Icon -->
-                <li class="list-inline-item text-center ms-auto dropdown order-lg-last">
-                    <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
+                <div class="btn-group">
+                    <a href="#" data-bs-toggle="dropdown" aria-expanded="false"
+                        class="d-flex align-items-baseline">
                         <i class="fa-solid fa-bars"></i>
                         {% if leave_to_approve %}
                         <div class="leave-notify position-relative" style="top: 0.35rem; right: 0.5rem;"></div>
                         {% endif %}
                     </a>
                     <!-- Dropdown Menu -->
-                    <ul class="dropdown-menu">
+                    <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" href="{% url 'dashboard' %}">Dashboard</a></li>
                         <li><a class="dropdown-item" href="{% url 'working_hours' %}">Arbeitszeit</a></li>
 
                         {% if leave_to_approve %}
                         <li class="d-flex align-items-center">
-                            <a class="dropdown-item" href="{% url 'leave_dashboard' %}" style="width: fit-content;">Abwesenheit</a>
+                            <a class="dropdown-item" href="{% url 'leave_dashboard' %}"
+                                style="width: fit-content;">Abwesenheit</a>
                             <div class="leave-notify"></div>
                         </li>
                         {% else %}
-                        <li><a class="dropdown-item" href="{% url 'leave_dashboard' %}">Abwesenheit</a></li> 
+                        <li><a class="dropdown-item" href="{% url 'leave_dashboard' %}">Abwesenheit</a></li>
                         {% endif %}
-                        
+
                         {% if user.userprofile.role == "owner" %}
                         <li><a class="dropdown-item" href="{% url 'business_details' %}">Organisation</a></li>
                         {% endif %}
@@ -72,34 +74,36 @@
                         <li><a class="dropdown-item" href="{% url 'pricing' %}">Preise</a></li>
                         <li><a class="dropdown-item" href="{% url 'help' %}">Hilfe</a></li>
                     </ul>
-                </li>
+                </div>
+
                 {% else %}
-                <ul class="list-inline ms-auto my-0 position-relative" style="top: 2px;">
+                <ul class="my-0 position-relative bg-transparent me-3" style="top: 2px;">
                     <li class="list-inline-item"><a href="{% url 'pricing' %}">Preise</a></li>
                     <li class="list-inline-item"><a href="#">Hilfe</a></li>
                 </ul>
+
                 {% endif %}
 
                 <!-- Account Icon -->
-                <li class="list-inline-item text-center ms-3 dropstart order-lg-last">
+                <div class="btn-group ms-2">
                     <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
                         <i class="fa-solid fa-user"></i>
-                        {% if user.is_authenticated and user.userprofile.first_name %}                        
-                        <p class="m-0 ms-2 position-relative" style="top: 2px;">{{ user.userprofile.first_name }}</p>                        
+                        {% if user.is_authenticated and user.userprofile.first_name %}
+                        <p class="m-0 ms-2 position-relative" style="top: 2px;">{{ user.userprofile.first_name }}</p>
                         {% else %}
                         <p class="m-0 ms-2 position-relative" style="top: 2px;">Konto</p>
                         {% endif %}
 
                     </a>
                     <!-- Dropdown Menu -->
-                    <ul class="dropdown-menu">
+                    <ul class="dropdown-menu dropdown-menu-end">
                         {% if user.is_authenticated  %}
                         <li><a class="dropdown-item" href="#" data-user-id="{{ user.userprofile.id }}"
                                 id="userprofile-link">Mein Profil</a></li>
                         {% endif %}
                         {% if user.is_authenticated and user.userprofile.role == "owner" %}
                         <li><a class="dropdown-item" href="{% url 'account_settings' %}">Mein Konto</a></li>
-                        {% endif %}                        
+                        {% endif %}
                         {% if user.is_authenticated  %}
                         <hr class="my-2">
                         <li><a class="dropdown-item" href="{% url 'account_logout' %}">Abmelden</a></li>
@@ -108,7 +112,8 @@
                         <li><a class="dropdown-item" href="{% url 'account_signup' %}">Registrieren</a></li>
                         {% endif %}
                     </ul>
-                </li>
+                </div>
+
             </div>
         </nav>
     </header>
@@ -132,7 +137,8 @@
             <i class="fa-solid fa-circle-info me-2 fs-5"></i> {{ message | safe }}
             {% endif %}
             {% endwith %}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" data-bs-theme="dark"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"
+                data-bs-theme="dark"></button>
         </div>
         {% endfor %}
     </div>
@@ -146,10 +152,16 @@
     <!-- Footer Section -->
     <footer class="mt-auto pb-2 text-center">
         <ul class="list-unstyled list-inline mb-0 mt-3">
-            <li class="list-inline-item border-black border-end pe-1 mx-0 pe-md-3"><a href="https://res.cloudinary.com/deiiq0jo2/image/upload/v1781944614/GDPR_hzhs55.pdf" target="_blank">Datenschutzerklärung</a>
+            <li class="list-inline-item border-black border-end pe-1 mx-0 pe-md-3"><a
+                    href="https://res.cloudinary.com/deiiq0jo2/image/upload/v1781944614/GDPR_hzhs55.pdf"
+                    target="_blank">Datenschutzerklärung</a>
             </li>
-            <li class="list-inline-item border-black border-end pe-1 mx-0 px-md-3"><a href="https://res.cloudinary.com/deiiq0jo2/image/upload/v1781944632/AGB_btoeks.pdf" target="_blank">AGB</a></li>
-            <li class="list-inline-item px-0 mx-0 ps-md-3"><a href="https://res.cloudinary.com/deiiq0jo2/image/upload/v1781945694/Impressum_emu9gv.pdf" target="_blank">Impressum</a></li>
+            <li class="list-inline-item border-black border-end pe-1 mx-0 px-md-3"><a
+                    href="https://res.cloudinary.com/deiiq0jo2/image/upload/v1781944632/AGB_btoeks.pdf"
+                    target="_blank">AGB</a></li>
+            <li class="list-inline-item px-0 mx-0 ps-md-3"><a
+                    href="https://res.cloudinary.com/deiiq0jo2/image/upload/v1781945694/Impressum_emu9gv.pdf"
+                    target="_blank">Impressum</a></li>
         </ul>
         <hr>
         <!-- Copyright -->
