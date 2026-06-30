@@ -11,10 +11,24 @@
 {% block content %}
 <section class="container">
     <div class="row justify-content-center">
-        <h2 class="mb-4 text-center">Abwesenheitsantrag</h2>
+        <h2 class="mb-3 text-center">Abwesenheitsantrag</h2>
+
+        <div class="col-12">
+            {% if request.user.userprofile.work_weekends %}
+            <p id="yes" class="small text-center mx-auto mb-3 col-10 col-sm-8 col-md-6 col-lg-4 col-xxl-3">Wochenenden
+                werden bei
+                Urlaubsanträgen nicht ausgeschlossen. (Mo -
+                So = 7 Tage Urlaub)</p>
+            {% else %}
+            <p id="no" class="small text-center mx-auto mb-3 col-10 col-sm-8 col-md-6 col-lg-4 col-xxl-3">Wochenenden
+                werden
+                automatisch von Urlaubsanträgen
+                ausgeschlossen. (Mo - So = 5 Tage Urlaub)</p>
+            {% endif %}
+        </div>
+
         <!-- Leave Request Form -->
         <form method="POST" class="col-10 col-sm-8 col-md-6 col-lg-4 col-xxl-3" id="leave-form">
-            
 
             {% csrf_token %}
             {{ leave_request_form|crispy }}

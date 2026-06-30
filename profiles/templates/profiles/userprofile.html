@@ -19,10 +19,7 @@
 
                 {{ form|crispy }}
                 {% csrf_token %}
-                <small id="no"><strong>Nein</strong> = Wochenenden werden automatisch von Urlaubsanträgen
-                    ausgeschlossen. (Mo - So = 5 Tage Urlaub)</small>
-                <small id="yes"><strong>Ja</strong> = Wochenenden werden bei Urlaubsanträgen nicht ausgeschlossen. (Mo -
-                    So = 7 Tage Urlaub)</small>
+
                 <div class="d-flex flex-row justify-content-end mt-4 mb-3">
                     <a href="{% url 'dashboard' %}" class="button button-cancel">Abbrechen</a>
                     <button type="submit" class="button button-primary mx-3">Speichern</button>

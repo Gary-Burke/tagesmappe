@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // seat_management includes
     const cancelModal = new bootstrap.Modal(document.getElementById("cancel-modal"));
-    const cancelForm = document.getElementById("cancel-form");
+    const cancelForm = document.getElementById("cancel-form");    
 
     if (cancelModal && cancelForm) {
         document.querySelectorAll(".remove-user").forEach(button => {

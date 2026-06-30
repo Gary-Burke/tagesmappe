@@ -1,37 +1,6 @@
 /* jshint esversion: 11 */
 document.addEventListener("DOMContentLoaded", function () {
 
-    const radios = document.querySelectorAll(
-        'input[name="work_weekends"]'
-    );
-
-    const yesText = document.getElementById("yes");
-    const noText = document.getElementById("no");
-
-    /**
-     * Handle the work on weekends description
-     */
-    function updateVisibility() {
-        const selected = document.querySelector(
-            'input[name="work_weekends"]:checked'
-        );
-
-        if (!selected) return;
-
-        yesText.style.display =
-            selected.value === "True" ? "block" : "none";
-
-        noText.style.display =
-            selected.value === "False" ? "block" : "none";
-    }
-
-    radios.forEach(radio => {
-        radio.addEventListener("change", updateVisibility);
-    });
-
-    // Show correct message on page load
-    updateVisibility();
-
     const dataElement = document.getElementById('subdivisions-data');
     const countrySelect = document.getElementById('id_country');
     const subdivSelect = document.getElementById('id_subdivision');
