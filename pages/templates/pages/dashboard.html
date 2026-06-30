@@ -31,7 +31,11 @@
 
     <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="{% url 'leave_dashboard' %}"><i class="fa-solid fa-calendar-days">
         <p>Abwesenheit</p>
-      </i></a>
+      </i>
+      {% if leave_to_approve %}
+      <div class="leave-notify position-relative" style="bottom: 3.1rem; left: 3.9rem; width: 1.2rem;"></div>
+      {% endif %}
+    </a>
 
     {% if user.userprofile.role == "owner" %}
     <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="{% url 'business_details' %}"><i class="fa-solid fa-sitemap">

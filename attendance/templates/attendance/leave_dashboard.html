@@ -22,9 +22,12 @@
             </i></a>
 
         {% if user.userprofile.role == "owner" %}
-        <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'team_leave_requests' %}"><i class="fa-solid fa-list-check">
-                <p>Anträge</p>
-            </i></a>
+        <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'team_leave_requests' %}">
+            <i class="fa-solid fa-list-check"><p>Anträge</p></i>
+            {% if leave_to_approve %}
+            <div class="leave-notify position-relative" style="bottom: 3.5rem; right: 0rem; width: 1rem;"></div>
+            {% endif %}
+        </a>
 
         <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'employee_overview' %}"><i class="fa-solid fa-users">
                 <p>Team Überblick</p>

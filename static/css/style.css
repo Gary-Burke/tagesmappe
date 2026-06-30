@@ -105,6 +105,14 @@ nav a {
     width: auto;
 }
 
+.leave-notify {
+    width: 0.9rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: #DC3545;
+    border: 1px solid var(--primary-color);    
+}
+
 /* ----- Django Messages ----- */
 
 #messages {

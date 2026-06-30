@@ -36,7 +36,7 @@
 
     <!-- Navbar section -->
     <header class="mb-0">
-        <nav class="navbar navbar-expand-lg" data-bs-theme="dark">
+        <nav class="navbar navbar-expand-lg">
             <div class="container">
                 <!-- Logo -->
                 <a class="navbar-brand" href="{% url 'index' %}"><img src="{% static 'images/logo.webp' %}"
@@ -47,12 +47,24 @@
                 <li class="list-inline-item text-center ms-auto dropdown order-lg-last">
                     <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
                         <i class="fa-solid fa-bars"></i>
+                        {% if leave_to_approve %}
+                        <div class="leave-notify position-relative" style="top: 0.35rem; right: 0.5rem;"></div>
+                        {% endif %}
                     </a>
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="{% url 'dashboard' %}">Dashboard</a></li>
                         <li><a class="dropdown-item" href="{% url 'working_hours' %}">Arbeitszeit</a></li>
-                        <li><a class="dropdown-item" href="{% url 'leave_dashboard' %}">Abwesenheit</a></li>                                                
+
+                        {% if leave_to_approve %}
+                        <li class="d-flex align-items-center">
+                            <a class="dropdown-item" href="{% url 'leave_dashboard' %}" style="width: fit-content;">Abwesenheit</a>
+                            <div class="leave-notify"></div>
+                        </li>
+                        {% else %}
+                        <li><a class="dropdown-item" href="{% url 'leave_dashboard' %}">Abwesenheit</a></li> 
+                        {% endif %}
+                        
                         {% if user.userprofile.role == "owner" %}
                         <li><a class="dropdown-item" href="{% url 'business_details' %}">Organisation</a></li>
                         {% endif %}
@@ -120,7 +132,7 @@
             <i class="fa-solid fa-circle-info me-2 fs-5"></i> {{ message | safe }}
             {% endif %}
             {% endwith %}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" data-bs-theme="dark"></button>
         </div>
         {% endfor %}
     </div>
