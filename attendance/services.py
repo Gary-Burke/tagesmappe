@@ -1,6 +1,6 @@
 # services.py
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.utils import timezone
@@ -8,6 +8,10 @@ from django.utils import timezone
 from .models import EmployeeLeaveYear, Leave
 from .utils import leave_days_in_period
 
+
+LEAVE_EXPIRE_DEADLINE = {
+    "DE": date(date.today().year, 3, 31),
+}
 
 APPROVED_LEAVE_STATUSES = [
     Leave.Status.APPROVED,
@@ -69,8 +73,26 @@ def annual_leave_days(profile, year, period_start, period_end):
     return total
 
 
-def carryover_expiry_reached(year, as_of):
-    return year < as_of.year or as_of >= date(year, 4, 1)
+def deadline(profile, year):
+    try:
+        deadline = LEAVE_EXPIRE_DEADLINE.get(profile.country)
+        deadline = date(year, deadline.month, deadline.day)
+        return deadline
+    except KeyError:
+        deadline = None
+
+    if not deadline:
+        try:
+            deadline = profile.account.business_details.rest_leave_expire
+            deadline = date(year, deadline.month, deadline.day)
+            return deadline
+        except ValueError:
+            return None
+
+
+def carryover_expiry_reached(year, as_of, carryover_deadline):
+    return year < as_of.year or as_of >= (
+        carryover_deadline + timedelta(days=1))
 
 
 def empty_leave_year_summary(year):
@@ -97,14 +119,7 @@ def calculate_employee_leave_year(profile, year, previous_summary, as_of=None):
     )
     annual_taken = annual_leave_days(profile, year, year_start, year_end)
 
-    if profile.country == "DE":
-        carryover_deadline = date(year, 3, 31)
-    else:
-        try:
-            deadline = profile.account.business_details.rest_leave_expire
-            carryover_deadline = date(year, deadline.month, deadline.day)
-        except ValueError:
-            carryover_deadline = None
+    carryover_deadline = deadline(profile, year)
 
     carryover_expired = ZERO
 
@@ -112,7 +127,7 @@ def calculate_employee_leave_year(profile, year, previous_summary, as_of=None):
         carried_over_annual_taken = annual_leave_days(
             profile, year, year_start, carryover_deadline)
         carryover_used = min(carried_over, carried_over_annual_taken)
-        if carryover_expiry_reached(year, as_of):
+        if carryover_expiry_reached(year, as_of, carryover_deadline):
             carryover_expired = carried_over - carryover_used
     else:
         carried_over_annual_taken = 0

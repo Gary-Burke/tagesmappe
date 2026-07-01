@@ -30,13 +30,14 @@ class UserProfileForm(forms.ModelForm):
         widget=forms.RadioSelect
     )
     country = CountryField().formfield(
-        widget=CountrySelectWidget()
+        widget=CountrySelectWidget(),
+        label="Land",
     )
     # FIX 3: ChoiceField instead of CharField — enables server-side validation
     # and lets Django pre-render the correct options on re-render after errors
     subdivision = forms.ChoiceField(
         required=False,
-        label="Bundesland / Region",
+        label="Bundesland / Region (wichtig für Feiertage)",
         choices=[('', '— Land zuerst auswählen —')],
     )
 
@@ -47,8 +48,6 @@ class UserProfileForm(forms.ModelForm):
         labels = {
             "first_name": "Vorname",
             "last_name": "Nachname",
-            "country": "Land",
-            "subdivision": "Bundesland / Region",  # FIX 2: was "state"
         }
 
     def __init__(self, *args, **kwargs):

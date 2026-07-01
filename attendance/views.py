@@ -11,7 +11,7 @@ from datetime import date, timedelta, datetime
 from django.urls import reverse, reverse_lazy
 from collections import defaultdict
 
-from .services import get_employee_leave_year_summary
+from .services import get_employee_leave_year_summary, deadline
 from .utils import leave_days_in_period, get_week_ranges, minutes_to_display
 from business.utils import owner_required
 
@@ -540,14 +540,7 @@ class LeaveList(LoginRequiredMixin, ListView):
         year_start = date(year, 1, 1)
         year_end = date(year, 12, 31)
 
-        if employee.country == "DE":
-            carryover_deadline = date(year, 3, 31)
-        else:
-            try:
-                deadline = employee.account.business_details.rest_leave_expire
-                carryover_deadline = date(year, deadline.month, deadline.day)
-            except ValueError:
-                carryover_deadline = None
+        carryover_deadline = deadline(self.request.user.userprofile, year)
 
         # Separate queryset for the summary — not affected by the list filters
         this_year_leaves = Leave.objects.filter(
@@ -669,15 +662,8 @@ class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
                 elif leave.category == Leave.Category.SICK:
                     employee.sick_leave_taken += days
 
-        if self.request.user.userprofile.country == "DE":
-            carryover_deadline = date(year, 3, 31)
-        else:
-            try:
-                deadline = self.request.user.userprofile.account.business_details.rest_leave_expire  # noqa
-                carryover_deadline = date(year, deadline.month, deadline.day)
-            except ValueError:
-                carryover_deadline = None
-
+        carryover_deadline = deadline(self.request.user.userprofile, year)
+        
         context["carryover_deadline"] = carryover_deadline
         context["this_year"] = this_year
         context["year"] = year
