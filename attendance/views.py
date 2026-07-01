@@ -663,7 +663,7 @@ class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
                     employee.sick_leave_taken += days
 
         carryover_deadline = deadline(self.request.user.userprofile, year)
-        
+
         context["carryover_deadline"] = carryover_deadline
         context["this_year"] = this_year
         context["year"] = year

@@ -98,23 +98,29 @@
                             <th class="bg-body-secondary">Jahresurlaub Anspruch</th>
                             <th>Resturlaub Anfang</th>
                             <th>Resturlaub Genommen</th>
+                            {% if carryover_deadline %}
                             <th>Resturlaub Verfallen nach ({{ carryover_deadline|date:"d.m.Y" }})</th>
+                            {% endif %}
                             <th class="bg-body-secondary">Jahresurlaub Genommen</th>
                             <th>Jahresurlaub Übrig</th>
                         </tr>
                     </thead>
-                    <tbody>                        
+                    <tbody>
                         <tr>
                             <td>{{ year }}</td>
                             <td>{{ special_leave_taken|floatformat:"-1" }}</td>
                             <td>{{ sick_leave_taken|floatformat:"-1" }}</td>
-                            <td class="bg-body-secondary">{{ leave_year_summary.entitlement_days|floatformat:"-1" }}</td>
+                            <td class="bg-body-secondary">{{ leave_year_summary.entitlement_days|floatformat:"-1" }}
+                            </td>
                             <td>{{ leave_year_summary.carried_over_days|floatformat:"-1" }}</td>
                             <td>{{ leave_year_summary.carryover_used_days|floatformat:"-1" }}</td>
+                            {% if carryover_deadline %}
                             <td>{{ leave_year_summary.carryover_expired_days|floatformat:"-1" }}</td>
-                            <td class="bg-body-secondary">{{ leave_year_summary.annual_leave_taken_days|floatformat:"-1" }}</td>
+                            {% endif %}
+                            <td class="bg-body-secondary">
+                                {{ leave_year_summary.annual_leave_taken_days|floatformat:"-1" }}</td>
                             <td data-id="remaining-days">{{ leave_year_summary.remaining_days|floatformat:"-1" }}</td>
-                        </tr>                        
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -125,9 +131,9 @@
             <a href="{% url 'dashboard' %}" class="button button-primary mx-2">Dashboard</a>
         </div>
 
-    <div class="d-flex flex-row justify-content-center mt-5 mb-3">
-        
-    </div>
+        <div class="d-flex flex-row justify-content-center mt-5 mb-3">
+
+        </div>
 
     </div>
 

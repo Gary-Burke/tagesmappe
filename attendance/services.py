@@ -77,17 +77,17 @@ def deadline(profile, year):
     try:
         deadline = LEAVE_EXPIRE_DEADLINE.get(profile.country)
         deadline = date(year, deadline.month, deadline.day)
-        return deadline
-    except KeyError:
+    except AttributeError:
         deadline = None
 
     if not deadline:
         try:
             deadline = profile.account.business_details.rest_leave_expire
             deadline = date(year, deadline.month, deadline.day)
-            return deadline
-        except ValueError:
-            return None
+        except AttributeError:
+            deadline = None
+
+    return deadline
 
 
 def carryover_expiry_reached(year, as_of, carryover_deadline):
