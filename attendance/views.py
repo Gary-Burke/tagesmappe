@@ -279,7 +279,7 @@ def team_hours_overview(request):
     _holiday_cache = {}
 
     def get_cached_holidays(profile, year):
-        key = (profile.country.code, profile.subdivision, year)
+        key = (profile.account.business_details.country.code, profile.subdivision, year)
         if key not in _holiday_cache:
             _holiday_cache[key] = profile.get_holidays(year)
         return _holiday_cache[key]

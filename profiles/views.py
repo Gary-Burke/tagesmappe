@@ -111,7 +111,10 @@ def onboarding(request):
         # profile already fetched above — no second get_object_or_404 needed
         consent_form = ConsentForm(request.POST)
         business_details_form = BusinessDetailsOnboardingForm(request.POST)
-        profile_form = UserProfileForm(request.POST)
+        # Read the country the employer chose so the subdivision choices
+        # are validated against the right country
+        country_code = request.POST.get('country', 'DE')
+        profile_form = UserProfileForm(request.POST, country_code=country_code)        
 
         if consent_form.is_valid() and business_details_form.is_valid() and profile_form.is_valid():  # noqa
             with transaction.atomic():
@@ -123,8 +126,7 @@ def onboarding(request):
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
 
                 profile.first_name = profile_form.cleaned_data["first_name"]
-                profile.last_name = profile_form.cleaned_data["last_name"]
-                profile.country = profile_form.cleaned_data["country"]
+                profile.last_name = profile_form.cleaned_data["last_name"]                
                 profile.subdivision = profile_form.cleaned_data["subdivision"]
 
                 for document in documents.values():
@@ -157,7 +159,7 @@ def onboarding(request):
     else:
         consent_form = ConsentForm()
         business_details_form = BusinessDetailsOnboardingForm()
-        profile_form = UserProfileForm()
+        profile_form = UserProfileForm(country_code='DE')  # default on first load
 
     template = "profiles/onboarding.html"
     context = {
@@ -187,7 +189,6 @@ def account_settings(request):
 
 
 class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
-
     model = UserProfile
     form_class = UserProfileForm
     template_name = "profiles/userprofile.html"
@@ -199,15 +200,21 @@ class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
             is_active=True,
         )
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        # same dict used in onboarding
-        context['subdivisions_json'] = _SUBDIVISIONS_DATA
-        return context
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        try:
+            country_code = str(self.object.account.business_details.country)
+        except AttributeError:
+            country_code = 'DE'
+        kwargs['country_code'] = country_code
+        return kwargs
+
+    # No get_context_data needed — subdivision choices are server-rendered
+    # correctly by __init__, and there's no country select on this page
+    # for the JS to react to.
 
     def form_valid(self, form):
-        messages.success(self.request,
-                         "Ihre Daten wurden aktualisiert.")
+        messages.success(self.request, "Ihre Daten wurden aktualisiert.")
         return super().form_valid(form)
 
 

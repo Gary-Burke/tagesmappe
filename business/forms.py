@@ -3,6 +3,9 @@ from .models import BusinessDetails
 from profiles.models import UserProfile
 from decimal import Decimal, InvalidOperation
 
+from django_countries.fields import CountryField
+from django_countries.widgets import CountrySelectWidget
+
 
 class CompactDecimalField(forms.DecimalField):
     def prepare_value(self, value):
@@ -24,9 +27,14 @@ class BusinessDetailsOnboardingForm(forms.ModelForm):
     Form used during onbaording
     Profiles app
     """
+    country = CountryField(default='DE').formfield(
+        widget=CountrySelectWidget(),
+        label="Land",
+    )
+
     class Meta:
         model = BusinessDetails
-        fields = ("name", )
+        fields = ("name", 'country',)
 
         labels = {
             "name": "Name der Organisation",

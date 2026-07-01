@@ -48,8 +48,7 @@ class UserProfile(models.Model):
         related_name="user_profiles")
     first_name = models.CharField(max_length=255, null=True)
     last_name = models.CharField(max_length=255, null=True)
-    work_weekends = models.BooleanField(default=False)
-    country = CountryField(default="DE")
+    work_weekends = models.BooleanField(default=False)    
     subdivision = models.CharField(max_length=30, blank=True, default='')
     role = models.CharField(
         max_length=30, choices=Role.choices, default=Role.OWNER)
@@ -62,16 +61,29 @@ class UserProfile(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def get_holidays(self, year):
-        """Use the stored country + subdivision to fetch holidays."""
+        """
+        Country comes from the linked business; subdivision from this profile.
+        Returns an empty dict if the account or business details are not set up yet.
+        """
         import holidays
+        try:
+            country_code = str(self.account.business_details.country)
+        except AttributeError:
+            # Account not linked yet, or business details not created yet
+            return {}
+
+        # Note: language="de" only works for countries that have German
+        # translations in the holidays package. It may fall back silently
+        # or raise an error for unsupported countries — worth testing if
+        # you expand beyond DE/AT/CH.
         if self.subdivision:
             return holidays.country_holidays(
-                self.country.code,
+                country_code,
                 subdiv=self.subdivision,
                 language="de",
                 years=year,
             )
-        return holidays.country_holidays(self.country.code, language="de", years=year)  # noqa
+        return holidays.country_holidays(country_code, language="de", years=year)
 
     def __str__(self):
         return f"{self.user.username} | {self.user.email} | {self.created_at}"

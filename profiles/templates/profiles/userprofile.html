@@ -34,8 +34,6 @@
 {% block extras %}
 
 <!-- Custom JS -->
- {# json_script is XSS-safe. Never use |safe inside a JS string literal. #}
-{{ subdivisions_json|json_script:"subdivisions-data" }}
 
 <script src="{% static 'profiles/js/userprofile.js' %}"></script>
 

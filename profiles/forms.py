@@ -29,56 +29,35 @@ class UserProfileForm(forms.ModelForm):
         label="Arbeiten Sie am Wochenende",
         widget=forms.RadioSelect
     )
-    country = CountryField().formfield(
-        widget=CountrySelectWidget(),
-        label="Land",
-    )
-    # FIX 3: ChoiceField instead of CharField — enables server-side validation
-    # and lets Django pre-render the correct options on re-render after errors
+    # country removed — no longer on UserProfile
     subdivision = forms.ChoiceField(
         required=False,
-        label="Bundesland / Region (wichtig für Feiertage)",
+        label="Bundesland / Region",
         choices=[('', '— Land zuerst auswählen —')],
     )
 
     class Meta:
         model = UserProfile
-        fields = ["first_name", "last_name",
-                  "work_weekends", "country", "subdivision"]
+        fields = ["first_name", "last_name", "work_weekends", "subdivision"]
         labels = {
             "first_name": "Vorname",
             "last_name": "Nachname",
+            "subdivision": "Bundesland / Region",
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, country_code='DE', **kwargs):
         super().__init__(*args, **kwargs)
-        # Determine the right country to pre-populate subdivision choices.
-        # Priority: submitted POST data > saved instance value > default 'DE'
-        country_code = (
-            self.data.get('country')
-            or (
-                str(self.instance.country)
-                if self.instance and self.instance.pk and self.instance.country
-                else ''
-            )
-            or 'DE'
-        )
-        self.fields['subdivision'].choices = get_subdivision_choices(
-            country_code)
+        # country_code is always passed explicitly by the view now —
+        # either the business's saved country (update) or the onboarding selection
+        self.fields['subdivision'].choices = get_subdivision_choices(country_code)
 
-    # FIX 1: clean() is now at the form class level, NOT inside Meta
     def clean(self):
         cleaned_data = super().clean()
-        country = cleaned_data.get('country')
         subdivision = cleaned_data.get('subdivision')
-
-        if country and subdivision:
-            supported = holidays.list_supported_countries()
-            country_code = str(country)
-            valid_subdivisions = supported.get(country_code, [])
-            if subdivision not in valid_subdivisions:
-                raise forms.ValidationError(
-                    f"'{subdivision}' ist kein gültiges Bundesland / "
-                    f"keine gültige Region für {country_code}."
-                )
+        # country_code was used to build choices, so we validate against those
+        valid_codes = [code for code, _ in self.fields['subdivision'].choices if code]
+        if subdivision and subdivision not in valid_codes:
+            raise forms.ValidationError(
+                f"'{subdivision}' ist kein gültiges Bundesland / keine gültige Region."
+            )
         return cleaned_data

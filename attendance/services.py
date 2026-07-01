@@ -75,7 +75,7 @@ def annual_leave_days(profile, year, period_start, period_end):
 
 def deadline(profile, year):
     try:
-        deadline = LEAVE_EXPIRE_DEADLINE.get(profile.country)
+        deadline = LEAVE_EXPIRE_DEADLINE.get(profile.account.business_details.country)        
         deadline = date(year, deadline.month, deadline.day)
     except AttributeError:
         deadline = None
