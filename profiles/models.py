@@ -5,7 +5,6 @@ from django.contrib.auth.models import User
 
 from django.utils import timezone
 from datetime import timedelta
-from django_countries.fields import CountryField
 
 from billing.models import SubscriptionPlan
 
@@ -48,7 +47,7 @@ class UserProfile(models.Model):
         related_name="user_profiles")
     first_name = models.CharField(max_length=255, null=True)
     last_name = models.CharField(max_length=255, null=True)
-    work_weekends = models.BooleanField(default=False)    
+    work_weekends = models.BooleanField(default=False)
     subdivision = models.CharField(max_length=30, blank=True, default='')
     role = models.CharField(
         max_length=30, choices=Role.choices, default=Role.OWNER)
@@ -75,7 +74,8 @@ class UserProfile(models.Model):
     def get_holidays(self, year):
         """
         Country comes from the linked business; subdivision from this profile.
-        Returns an empty dict if the account or business details are not set up yet.
+        Returns an empty dict if the account or business details
+        are not set up yet.
         """
         import holidays
         try:
@@ -95,7 +95,8 @@ class UserProfile(models.Model):
                 language="de",
                 years=year,
             )
-        return holidays.country_holidays(country_code, language="de", years=year)
+        return holidays.country_holidays(
+            country_code, language="de", years=year)
 
     def __str__(self):
         return f"{self.user.username} | {self.user.email} | {self.created_at}"

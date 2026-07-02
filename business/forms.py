@@ -50,7 +50,7 @@ class BusinessDetailsForm(forms.ModelForm):
         widget=CountrySelectWidget(),
         label="Land",
     )
-    
+
     class Meta:
         model = BusinessDetails
         fields = ("name", "street_address", "house_number", "postal_code",
