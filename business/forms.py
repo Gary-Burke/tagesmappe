@@ -46,10 +46,15 @@ class BusinessDetailsForm(forms.ModelForm):
     Form used to edit and update existing or missing details
     Business app
     """
+    country = CountryField(default='DE').formfield(
+        widget=CountrySelectWidget(),
+        label="Land",
+    )
+    
     class Meta:
         model = BusinessDetails
         fields = ("name", "street_address", "house_number", "postal_code",
-                  "city", "email", "phone", "rest_leave_expire")
+                  "city", "email", "phone", "country", "rest_leave_expire",)
 
         labels = {
             "name": "Name der Organisation",

@@ -60,6 +60,18 @@ class UserProfile(models.Model):
         max_digits=5, decimal_places=2, default=0, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    @property
+    def country(self):
+        """
+        Convenience property so that existing code using profile.country
+        or profile.country.code does not need to change anywhere.
+        Delegates to the linked business details.
+        """
+        try:
+            return self.account.business_details.country
+        except AttributeError:
+            return None
+
     def get_holidays(self, year):
         """
         Country comes from the linked business; subdivision from this profile.
