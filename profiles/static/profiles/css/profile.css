@@ -26,6 +26,12 @@
     font-weight: bold;
 }
 
+.flags {
+    position: relative; 
+    left: 3.2rem; 
+    bottom:4.19rem;
+}
+
 /* ----- Media Queries ----- */
 
 /* Medium screen sizes - 576px up*/

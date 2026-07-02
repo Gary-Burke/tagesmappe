@@ -53,4 +53,12 @@ document.addEventListener("DOMContentLoaded", function () {
         const preselected = subdivSelect.value; // capture BEFORE we replace options
         updateSubdivisions(countrySelect.value, preselected);
     }
+
+    const flags = document.getElementById("flag_id_country");
+    if (flags) {
+        if (!flags.classList.contains("flags")) {
+            flags.classList.add("flags");
+        }
+    }
+
 });

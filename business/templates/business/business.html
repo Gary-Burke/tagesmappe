@@ -56,6 +56,7 @@
 <script src="{% static 'business/js/business.js' %}"></script>
 
 <script>
+    /* jshint esversion: 11 */
     const expireDiv = document.getElementById("div_id_rest_leave_expire");
     let country = document.getElementById("business-details-form");
 
@@ -79,6 +80,13 @@
             }
 
         });
+    }
+
+    const flags = document.getElementById("flag_id_country");
+    if (flags) {
+        if (!flags.classList.contains("flags")) {
+            flags.classList.add("flags");
+        }
     }
 </script>
 {% endblock %}
