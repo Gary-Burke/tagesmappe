@@ -1,3 +1,4 @@
+# business/forms.py
 from django import forms
 from .models import BusinessDetails
 from profiles.models import UserProfile
