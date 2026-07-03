@@ -88,13 +88,16 @@ def working_hours(request):
 
     # Handle weeks spanning New Year — Jan 1 would be missed if only
     # fetching holidays for monday.year
+    week_subdivision = profile.get_subdivision_on(monday)
     if end_of_week.year != monday.year:
         public_holidays = {
-            **profile.get_holidays(monday.year),
-            **profile.get_holidays(end_of_week.year),
+            **profile.get_holidays(monday.year, subdivision=week_subdivision),
+            **profile.get_holidays
+            (end_of_week.year, subdivision=week_subdivision),
         }
     else:
-        public_holidays = profile.get_holidays(monday.year)
+        public_holidays = profile.get_holidays(
+            monday.year, subdivision=week_subdivision)
 
     # Store all leave as individual days
     # Used by adding to list week and passing to template
@@ -278,10 +281,14 @@ def team_hours_overview(request):
     # Key: (country_code, subdivision, year) → holidays object
     _holiday_cache = {}
 
-    def get_cached_holidays(profile, year):
-        key = (profile.account.business_details.country.code, profile.subdivision, year)
+    def get_cached_holidays(profile, day):
+        subdivision = profile.get_subdivision_on(day)
+        key = (
+            profile.account.business_details.country.code,
+            subdivision, day.year)
         if key not in _holiday_cache:
-            _holiday_cache[key] = profile.get_holidays(year)
+            _holiday_cache[key] = profile.get_holidays(
+                day.year, subdivision=subdivision)
         return _holiday_cache[key]
 
     # --- 3. Aggregate minutes per user per week ---
@@ -305,7 +312,7 @@ def team_hours_overview(request):
             # Cache call —
             # same object returned if already fetched for this year
             year_holidays = get_cached_holidays(
-                leave.user_profile, day_cursor.year)
+                leave.user_profile, day_cursor)
 
             if not leave.user_profile.work_weekends and day_cursor.weekday() >= 5:  # noqa
                 day_cursor += timedelta(days=1)
@@ -340,7 +347,7 @@ def team_hours_overview(request):
                 day_cursor += timedelta(days=1)
                 continue
 
-            year_holidays = get_cached_holidays(profile, day_cursor.year)
+            year_holidays = get_cached_holidays(profile, day_cursor)
             if day_cursor in year_holidays:
                 week_start = workday_to_week_start.get(day_cursor)
                 if week_start:

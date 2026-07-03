@@ -71,35 +71,97 @@ class UserProfile(models.Model):
         except AttributeError:
             return None
 
-    def get_holidays(self, year):
+    def get_holidays(self, year, subdivision=None):
         """
-        Country comes from the linked business; subdivision from this profile.
-        Returns an empty dict if the account or business details
-        are not set up yet.
+        Country comes from the linked business; subdivision defaults to
+        this profile's current value, but can be overridden — used when
+        calculating holidays for a past date where the employee may have
+        been in a different subdivision at the time.
         """
         import holidays
         try:
             country_code = str(self.account.business_details.country)
         except AttributeError:
-            # Account not linked yet, or business details not created yet
             return {}
 
-        # Note: language="de" only works for countries that have German
-        # translations in the holidays package. It may fall back silently
-        # or raise an error for unsupported countries — worth testing if
-        # you expand beyond DE/AT/CH.
-        if self.subdivision:
+        subdivision = subdivision if subdivision is not None else self.subdivision  # noqa
+
+        if subdivision:
             return holidays.country_holidays(
                 country_code,
-                subdiv=self.subdivision,
+                subdiv=subdivision,
                 language="de",
                 years=year,
             )
         return holidays.country_holidays(
             country_code, language="de", years=year)
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._original_subdivision = self.subdivision
+
+    def save(self, *args, **kwargs):
+        is_new = self.pk is None
+        subdivision_changed = (
+            not is_new and self.subdivision != self._original_subdivision
+        )
+        super().save(*args, **kwargs)
+
+        # Log a history row the first time a subdivision is set, and every
+        # time it changes afterwards. Skipped while subdivision is still
+        # blank (e.g. the moment a bare UserProfile row is auto-created by
+        # the signal, before onboarding has run).
+        if self.subdivision and (is_new or subdivision_changed):
+            SubdivisionHistory.objects.create(
+                user_profile=self,
+                subdivision=self.subdivision,
+                effective_from=timezone.localdate(),
+            )
+
+        self._original_subdivision = self.subdivision
+
+    def get_subdivision_on(self, as_of_date):
+        """
+        Returns the subdivision in effect for this profile on the given
+        date. Falls back to the current subdivision if no history row
+        exists for that date yet.
+        """
+        record = (
+            self.subdivision_history
+            .filter(effective_from__lte=as_of_date)
+            .order_by('-effective_from')
+            .first()
+        )
+        return record.subdivision if record else self.subdivision
+
     def __str__(self):
         return f"{self.user.username} | {self.user.email} | {self.created_at}"
+
+
+class SubdivisionHistory(models.Model):
+    """
+    Tracks when a profile's subdivision changed, so historical
+    calculations (leave days, holiday counts) can look up which
+    subdivision was actually in effect on a given date, instead of
+    always using the profile's current value.
+    """
+    user_profile = models.ForeignKey(
+        UserProfile, on_delete=models.CASCADE,
+        related_name="subdivision_history")
+    subdivision = models.CharField(max_length=30, blank=True, default='')
+    effective_from = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-effective_from"]
+        indexes = [
+            models.Index(fields=["user_profile", "-effective_from"]),
+        ]
+        verbose_name = "Subdivision history"
+        verbose_name_plural = "Subdivision history"
+
+    def __str__(self):
+        return f"{self.user_profile} | {self.subdivision or '—'} | from {self.effective_from}"  # noqa
 
 
 class Invitation(models.Model):

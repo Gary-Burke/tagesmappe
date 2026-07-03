@@ -25,21 +25,23 @@ def existing_leave_check(profile, date_start, date_end, exclude_pk=None):
 def leave_days_in_period(profile, leave, period_start, period_end):
     start = max(leave.date_start, period_start)
     end = min(leave.date_end, period_end)
-
     if start > end:
         return 0
-
     days = (end - start).days + 1
+    days_list = [start + timedelta(days=i) for i in range(days)]
 
-    days_list = []
-
-    for i in range(days):
-        days_list.append(start + timedelta(days=i))
-
-    # exclude public holidays from the leave calculations.
-    public_holidays = profile.get_holidays(start.year)
+    # Exclude public holidays. The employee's subdivision may have
+    # changed during or after this leave, so resolve the subdivision
+    # that was actually in effect on each day rather than using the
+    # profile's current subdivision.
+    holiday_cache = {}
     for day in days_list:
-        if day in public_holidays:
+        subdivision = profile.get_subdivision_on(day)
+        cache_key = (subdivision, day.year)
+        if cache_key not in holiday_cache:
+            holiday_cache[cache_key] = profile.get_holidays(
+                day.year, subdivision=subdivision)
+        if day in holiday_cache[cache_key]:
             days -= 1
 
     # If user does not work on weekends then exclude weekends
@@ -51,7 +53,6 @@ def leave_days_in_period(profile, leave, period_start, period_end):
 
     if leave.leave_type == Leave.LeaveType.HALF_DAY:
         return days * 0.5
-
     return days
 
 
