@@ -1,4 +1,4 @@
-# services.py
+# attendance/services.py
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
@@ -75,7 +75,8 @@ def annual_leave_days(profile, year, period_start, period_end):
 
 def deadline(profile, year):
     try:
-        deadline = LEAVE_EXPIRE_DEADLINE.get(profile.account.business_details.country)        
+        deadline = LEAVE_EXPIRE_DEADLINE.get(
+            profile.account.business_details.country)
         deadline = date(year, deadline.month, deadline.day)
     except AttributeError:
         deadline = None

@@ -1,3 +1,4 @@
+# profiles/views.py
 import holidays
 import logging
 import pycountry
@@ -114,7 +115,7 @@ def onboarding(request):
         # Read the country the employer chose so the subdivision choices
         # are validated against the right country
         country_code = request.POST.get('country', 'DE')
-        profile_form = UserProfileForm(request.POST, country_code=country_code)        
+        profile_form = UserProfileForm(request.POST, country_code=country_code)
 
         if consent_form.is_valid() and business_details_form.is_valid() and profile_form.is_valid():  # noqa
             with transaction.atomic():
@@ -126,7 +127,7 @@ def onboarding(request):
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
 
                 profile.first_name = profile_form.cleaned_data["first_name"]
-                profile.last_name = profile_form.cleaned_data["last_name"]                
+                profile.last_name = profile_form.cleaned_data["last_name"]
                 profile.subdivision = profile_form.cleaned_data["subdivision"]
 
                 for document in documents.values():
@@ -159,7 +160,7 @@ def onboarding(request):
     else:
         consent_form = ConsentForm()
         business_details_form = BusinessDetailsOnboardingForm()
-        profile_form = UserProfileForm(country_code='DE')  # default on first load
+        profile_form = UserProfileForm(country_code='DE')  # default load
 
     template = "profiles/onboarding.html"
     context = {
