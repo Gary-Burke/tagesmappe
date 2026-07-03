@@ -48,7 +48,7 @@ class UserProfile(models.Model):
     first_name = models.CharField(max_length=255, null=True)
     last_name = models.CharField(max_length=255, null=True)
     work_weekends = models.BooleanField(default=False)
-    subdivision = models.CharField(max_length=30, blank=True, default='')
+    subdivision = models.CharField(max_length=30)
     role = models.CharField(
         max_length=30, choices=Role.choices, default=Role.OWNER)
     has_consented = models.BooleanField(default=False)
@@ -100,6 +100,20 @@ class UserProfile(models.Model):
         super().__init__(*args, **kwargs)
         self._original_subdivision = self.subdivision
 
+    def get_subdivision_on(self, as_of_date):
+        """
+        Returns the subdivision in effect for this profile on the given
+        date. Falls back to the current subdivision if no history row
+        exists for that date yet.
+        """
+        record = (
+            self.subdivision_history
+            .filter(effective_from__lte=as_of_date)
+            .order_by('-effective_from', '-created_at')
+            .first()
+        )
+        return record.subdivision if record else self.subdivision
+
     def save(self, *args, **kwargs):
         is_new = self.pk is None
         subdivision_changed = (
@@ -120,20 +134,6 @@ class UserProfile(models.Model):
 
         self._original_subdivision = self.subdivision
 
-    def get_subdivision_on(self, as_of_date):
-        """
-        Returns the subdivision in effect for this profile on the given
-        date. Falls back to the current subdivision if no history row
-        exists for that date yet.
-        """
-        record = (
-            self.subdivision_history
-            .filter(effective_from__lte=as_of_date)
-            .order_by('-effective_from')
-            .first()
-        )
-        return record.subdivision if record else self.subdivision
-
     def __str__(self):
         return f"{self.user.username} | {self.user.email} | {self.created_at}"
 
@@ -153,7 +153,7 @@ class SubdivisionHistory(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["-effective_from"]
+        ordering = ["-effective_from", "-created_at"]
         indexes = [
             models.Index(fields=["user_profile", "-effective_from"]),
         ]

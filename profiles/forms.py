@@ -31,7 +31,7 @@ class UserProfileForm(forms.ModelForm):
     )
     # country removed — no longer on UserProfile
     subdivision = forms.ChoiceField(
-        required=False,
+        required=True,
         label="Ihr Arbeitsort",
         choices=[('', '— Land zuerst auswählen —')],
     )

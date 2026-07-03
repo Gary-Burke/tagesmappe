@@ -529,7 +529,7 @@ def employee_consent(request):
                 )
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
 
-                profile.first_name = profile_form.cleaned_data["first_name"]                
+                profile.first_name = profile_form.cleaned_data["first_name"]
                 profile.last_name = profile_form.cleaned_data["last_name"]
                 profile.subdivision = profile_form.cleaned_data["subdivision"]
 
