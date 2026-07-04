@@ -26,9 +26,9 @@ class Account(models.Model):
     subscription_start_date = models.DateTimeField(null=True, blank=True)
     current_period_end = models.DateTimeField(null=True, blank=True)
     stripe_customer_id = models.CharField(
-        max_length=255, null=True, blank=True)
+        max_length=255, null=True, blank=True, unique=True)
     stripe_subscription_id = models.CharField(
-        max_length=255, null=True, blank=True)
+        max_length=255, null=True, blank=True, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
