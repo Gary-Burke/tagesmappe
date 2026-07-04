@@ -7,8 +7,10 @@ from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 from django.views.decorators.http import require_POST
+from django.db import transaction
 from profiles.models import Account
 
+from .models import SubscriptionPlan
 from .utils import get_plan_from_subscription, send_order_confirm_email
 
 logger = logging.getLogger(__name__)
@@ -34,6 +36,8 @@ def stripe_webhook(request):
 
     event_type = event['type']
     data = event['data']['object']
+    # Only present on *.updated events — tells us which fields changed
+    previous_attributes = getattr(event['data'], 'previous_attributes', {})
 
     try:
         if event_type == 'checkout.session.completed':
@@ -42,13 +46,17 @@ def stripe_webhook(request):
             handle_invoice_paid(data)
         elif event_type == 'invoice.payment_failed':
             handle_payment_failed(data)
+        elif event_type == 'customer.subscription.updated':
+            handle_subscription_updated(data, previous_attributes)
         elif event_type == 'customer.subscription.deleted':
             handle_subscription_deleted(data)
     except Exception as e:
         logger.error(f"Unhandled exception in webhook handler for {event_type}: {e}", exc_info=True)  # noqa
-        # Still return 200 — the error is ours, not Stripe's
-        # Remove this return 200 if you WANT Stripe to retry on errors
-        return HttpResponse(status=200)
+        # Return 500 so Stripe retries. The handlers below are written to
+        # be safe to re-run (select_for_update + idempotency checks), so a
+        # retry after a transient error (DB blip, network hiccup) is the
+        # correct behaviour instead of silently dropping the event.
+        return HttpResponse(status=500)
 
     return HttpResponse(status=200)
 
@@ -66,32 +74,40 @@ def handle_checkout_complete(session):
             "checkout.session.completed missing customer or subscription ID")
         return
 
-    try:
-        account = Account.objects.get(stripe_customer_id=stripe_customer_id)
-    except Account.DoesNotExist:
-        logger.error(
-            f"No account found for stripe_customer_id: {stripe_customer_id}")
-        return
+    with transaction.atomic():
+        try:
+            # select_for_update() locks this account row for the rest of
+            # the transaction. If views.complete() is processing the same
+            # checkout at (almost) the same time via the return_url, it
+            # will block here until we commit, then see ACTIVE and skip —
+            # closing the race that could otherwise send two confirmation
+            # emails or double-activate the account.
+            account = Account.objects.select_for_update().get(
+                stripe_customer_id=stripe_customer_id)
+        except Account.DoesNotExist:
+            logger.error(
+                f"No account found for stripe_customer_id: {stripe_customer_id}")
+            return
 
-    # Idempotency guard — don't reprocess if already active
-    if account.account_status == Account.Status.ACTIVE:
-        return
+        # Idempotency guard — don't reprocess if already active
+        if account.account_status == Account.Status.ACTIVE:
+            return
 
-    plan = get_plan_from_subscription(stripe_subscription_id)
-    if plan:
-        account.subscription_plan = plan
-    else:
-        logger.warning(
-            f"Could not resolve plan for subscription {stripe_subscription_id}"
-            f" on account {account.id}"
-        )
+        plan = get_plan_from_subscription(stripe_subscription_id)
+        if plan:
+            account.subscription_plan = plan
+        else:
+            logger.warning(
+                f"Could not resolve plan for subscription {stripe_subscription_id}"
+                f" on account {account.id}"
+            )
 
-    account.stripe_subscription_id = stripe_subscription_id
-    account.account_status = Account.Status.ACTIVE
-    account.subscription_start_date = datetime.datetime.fromtimestamp(
-        session.created, tz=datetime.timezone.utc
-    )  # Get timestamp directly from the Stripe session
-    account.save()
+        account.stripe_subscription_id = stripe_subscription_id
+        account.account_status = Account.Status.ACTIVE
+        account.subscription_start_date = datetime.datetime.fromtimestamp(
+            session.created, tz=datetime.timezone.utc
+        )  # Get timestamp directly from the Stripe session
+        account.save()
 
     logger.info(
         f"Account {account.id} activated via checkout.session.completed")
@@ -108,32 +124,40 @@ def handle_checkout_complete(session):
 def handle_invoice_paid(invoice):
     stripe_customer_id = invoice.customer
 
-    try:
-        account = Account.objects.get(stripe_customer_id=stripe_customer_id)
-    except Account.DoesNotExist:
-        logger.error(
-            f"No account found for stripe_customer_id: {stripe_customer_id}")
-        return
+    with transaction.atomic():
+        try:
+            account = Account.objects.select_for_update().get(
+                stripe_customer_id=stripe_customer_id)
+        except Account.DoesNotExist:
+            logger.error(
+                f"No account found for stripe_customer_id: {stripe_customer_id}")
+            return
 
-    # Update period end from the invoice's line item period
-    try:
-        period_end = invoice.lines.data[0].period.end
-    except (AttributeError, IndexError):
-        period_end = None
+        # Update period end from the invoice's line item period
+        try:
+            period_end = invoice.lines.data[0].period.end
+        except (AttributeError, IndexError):
+            period_end = None
 
-    if period_end:
-        account.current_period_end = datetime.datetime.fromtimestamp(
-            period_end, tz=datetime.timezone.utc
-        )
+        if period_end:
+            account.current_period_end = datetime.datetime.fromtimestamp(
+                period_end, tz=datetime.timezone.utc
+            )
 
-    if account.account_status == Account.Status.GRACE:
-        account.account_status = Account.Status.ACTIVE
+        if account.account_status == Account.Status.GRACE:
+            account.account_status = Account.Status.ACTIVE
 
-    plan = get_plan_from_subscription(account.stripe_subscription_id)
-    if plan:
-        account.subscription_plan = plan
+        # invoice.paid for the very first invoice can arrive before
+        # checkout.session.completed has been processed (Stripe doesn't
+        # guarantee delivery order), so stripe_subscription_id may still
+        # be empty here — skip the plan lookup rather than call the API
+        # with None.
+        if account.stripe_subscription_id:
+            plan = get_plan_from_subscription(account.stripe_subscription_id)
+            if plan:
+                account.subscription_plan = plan
 
-    account.save()
+        account.save()
 
     logger.info(
         f"Account {account.id} renewed via invoice.paid — "
@@ -149,21 +173,90 @@ def handle_payment_failed(invoice):
     """
     stripe_customer_id = invoice.customer
 
-    try:
-        account = Account.objects.get(stripe_customer_id=stripe_customer_id)
-    except Account.DoesNotExist:
-        logger.error(
-            f"No account found for stripe_customer_id: {stripe_customer_id}")
-        return
+    with transaction.atomic():
+        try:
+            account = Account.objects.select_for_update().get(
+                stripe_customer_id=stripe_customer_id)
+        except Account.DoesNotExist:
+            logger.error(
+                f"No account found for stripe_customer_id: {stripe_customer_id}")
+            return
 
-    if account.account_status == Account.Status.GRACE:
-        return  # already in grace — idempotency guard
+        if account.account_status == Account.Status.GRACE:
+            return  # already in grace — idempotency guard
 
-    account.account_status = Account.Status.GRACE
-    account.save()
+        account.account_status = Account.Status.GRACE
+        account.save()
+
     logger.warning(
         f"Account {account.id} moved to grace via invoice.payment_failed")
     # TODO: send payment failed email via Brevo
+
+
+def handle_subscription_updated(subscription, previous_attributes):
+    """
+    Fired on any change to a subscription: plan upgrade/downgrade,
+    cancel_at_period_end being toggled on (cancel) or off (resume) —
+    including changes made directly from the Stripe Dashboard rather
+    than through our own views — pauses, etc.
+
+    previous_attributes contains only the fields that changed, so we can
+    tell *what kind* of update this was instead of reacting to every
+    single one.
+    """
+    stripe_subscription_id = subscription.id
+
+    with transaction.atomic():
+        try:
+            account = Account.objects.select_for_update().get(
+                stripe_subscription_id=stripe_subscription_id)
+        except Account.DoesNotExist:
+            logger.error(
+                f"No account found for stripe_subscription_id: {stripe_subscription_id}")  # noqa
+            return
+
+        # --- Plan change (upgrade/downgrade) ---
+        try:
+            price_id = subscription.items.data[0].price.id
+        except (AttributeError, IndexError):
+            price_id = None
+
+        if price_id and (
+            not account.subscription_plan
+            or account.subscription_plan.stripe_price_id != price_id
+        ):
+            plan = SubscriptionPlan.objects.filter(
+                stripe_price_id=price_id).first()
+            if plan:
+                account.subscription_plan = plan
+            else:
+                logger.warning(
+                    f"Could not resolve plan for price {price_id} "
+                    f"on account {account.id}"
+                )
+
+        # --- Cancellation toggled (e.g. from the Stripe Dashboard) ---
+        if 'cancel_at_period_end' in previous_attributes:
+            if subscription.cancel_at_period_end:
+                account.account_status = Account.Status.CANCELLED
+            elif account.account_status == Account.Status.CANCELLED:
+                account.account_status = Account.Status.ACTIVE
+
+        # --- Keep the next billing date current ---
+        # current_period_end lives on the subscription item, not the
+        # subscription itself, since the Basil API version.
+        try:
+            period_end = subscription.items.data[0].current_period_end
+            account.current_period_end = datetime.datetime.fromtimestamp(
+                period_end, tz=datetime.timezone.utc
+            )
+        except (AttributeError, IndexError):
+            pass
+
+        account.save()
+
+    logger.info(
+        f"Account {account.id} updated via customer.subscription.updated")
 
 
 def handle_subscription_deleted(subscription):
@@ -174,19 +267,20 @@ def handle_subscription_deleted(subscription):
     """
     stripe_subscription_id = subscription.id
 
-    try:
-        account = Account.objects.get(
-            stripe_subscription_id=stripe_subscription_id)
-    except Account.DoesNotExist:
-        logger.error(
-            f"No account found for stripe_subscription_id: {stripe_subscription_id}")  # noqa
-        return
+    with transaction.atomic():
+        try:
+            account = Account.objects.select_for_update().get(
+                stripe_subscription_id=stripe_subscription_id)
+        except Account.DoesNotExist:
+            logger.error(
+                f"No account found for stripe_subscription_id: {stripe_subscription_id}")  # noqa
+            return
 
-    account.account_status = Account.Status.LOCKED
-    account.stripe_subscription_id = None
-    account.subscription_plan = None
-    account.current_period_end = None
-    account.save()
+        account.account_status = Account.Status.LOCKED
+        account.stripe_subscription_id = None
+        account.subscription_plan = None
+        account.current_period_end = None
+        account.save()
 
     logger.info(
         f"Account {account.id} locked via customer.subscription.deleted")
