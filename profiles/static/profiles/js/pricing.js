@@ -1,5 +1,5 @@
 /* jshint esversion: 11 */
-// profiles/profile.js
+// profiles/pricing.js
 document.addEventListener("DOMContentLoaded", function () {
 
     document.querySelectorAll(".card-body button").forEach(button => {

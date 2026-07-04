@@ -1,5 +1,5 @@
 /* jshint esversion: 11 */
-// checkout.js
+// billing/checkout.js
 function getCookie(name) {
     const value = `; ${document.cookie}`;
     const parts = value.split(`; ${name}=`);
