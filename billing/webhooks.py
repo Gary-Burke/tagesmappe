@@ -129,6 +129,10 @@ def handle_invoice_paid(invoice):
     if account.account_status == Account.Status.GRACE:
         account.account_status = Account.Status.ACTIVE
 
+    plan = get_plan_from_subscription(account.stripe_subscription_id)
+    if plan:
+        account.subscription_plan = plan
+
     account.save()
 
     logger.info(
