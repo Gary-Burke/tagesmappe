@@ -1,6 +1,11 @@
 # profiles/middleware.py
 from django.shortcuts import redirect, render
 from django.conf import settings
+from django.contrib import messages
+from django.db import transaction
+from django.utils import timezone
+
+from .models import Account
 
 
 class OnboardingMiddleware:
@@ -22,25 +27,105 @@ class OnboardingMiddleware:
     def __call__(self, request):
         if request.user.is_authenticated and not request.user.is_superuser:
             profile = getattr(request.user, 'userprofile', None)
-
             if profile:
                 is_allowed = any(
                     request.path.startswith(p) for p in self.ALLOWED_PATHS
                 )
-
                 # No account yet → owner needs to complete onboarding
                 if not profile.account_id and not is_allowed:
                     return redirect('onboarding')
-
                 # Has account but hasn't consented → staff needs to consent
                 if profile.account_id and not profile.has_consented and not is_allowed:  # noqa
                     return redirect('employee_consent')
+        return self.get_response(request)
+
+
+class AccountAccessMiddleware:
+    """
+    Enforces account_status-based access to the app:
+
+    - Status.TRIAL past trial_end_date: locks the account (transitions
+      it to LOCKED) and redirects to pricing.
+    - Status.LOCKED: already in its terminal no-access state (reached
+      either via the trial check above, or via
+      handle_subscription_deleted once a cancelled subscription's
+      period actually ends) — redirected, no write needed.
+
+    GRACE and ACTIVE are untouched: GRACE is an intentional grace
+    period (per handle_payment_failed), ACTIVE is fully paid. CANCELLED
+    is also untouched on purpose — cancel_subscription sets CANCELLED
+    immediately but access is meant to continue until the period ends;
+    only handle_subscription_deleted moves it to LOCKED at that point,
+    so blocking on CANCELLED here would cut access off early.
+
+    Runs after OnboardingMiddleware, so by the time this executes the
+    user is guaranteed to already have an account — accounts still mid
+    onboarding never reach this check.
+    """
+    ALLOWED_PATHS = [
+        '/billing/',
+        '/accounts/',   # covers AllAuth login, logout, signup, password reset
+        '/profiles/pricing/',
+        '/help/',
+    ]
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.user.is_authenticated and not request.user.is_superuser:
+            profile = getattr(request.user, 'userprofile', None)
+
+            if profile and profile.account_id:
+                is_allowed = any(
+                    request.path.startswith(p) for p in self.ALLOWED_PATHS
+                )
+
+                if not is_allowed:
+                    account = profile.account
+
+                    if account.account_status == Account.Status.LOCKED:
+                        messages.info(
+                            request,
+                            "Ihr Zugang wurde gesperrt. Bitte wählen Sie "
+                            "einen Plan, um Tagesmappe weiter zu nutzen."
+                        )
+                        return redirect('pricing')
+
+                    if (
+                        account.account_status == Account.Status.TRIAL
+                        and account.trial_end_date
+                        and account.trial_end_date < timezone.now()
+                    ):
+                        with transaction.atomic():
+                            # Lock and re-check inside the transaction —
+                            # a checkout webhook could activate this
+                            # account in the instant between the check
+                            # above and acquiring this lock. Re-checking
+                            # after select_for_update() avoids locking
+                            # out someone who just paid.
+                            locked_account = Account.objects.select_for_update().get(  # noqa
+                                pk=account.pk)
+
+                            if (
+                                locked_account.account_status == Account.Status.TRIAL  # noqa
+                                and locked_account.trial_end_date
+                                and locked_account.trial_end_date < timezone.now()  # noqa
+                            ):
+                                locked_account.account_status = Account.Status.LOCKED  # noqa
+                                locked_account.save()
+
+                        messages.info(
+                            request,
+                            "Ihre Testphase ist abgelaufen. Bitte wählen "
+                            "Sie einen Plan, um Tagesmappe weiter zu nutzen."
+                        )
+                        return redirect('pricing')
 
         return self.get_response(request)
 
 
 class MaintenanceModeMiddleware:
-
     def __init__(self, get_response):
         self.get_response = get_response
 
@@ -48,5 +133,4 @@ class MaintenanceModeMiddleware:
         if getattr(settings, 'MAINTENANCE_MODE', False):
             if not request.path.startswith('/admin'):
                 return render(request, 'pages/index.html', status=503)
-
         return self.get_response(request)

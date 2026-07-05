@@ -125,6 +125,7 @@ MIDDLEWARE = [
     'allauth.account.middleware.AccountMiddleware',
     'axes.middleware.AxesMiddleware',
     'profiles.middleware.OnboardingMiddleware',
+    'profiles.middleware.AccountAccessMiddleware',
     'profiles.middleware.MaintenanceModeMiddleware',
 ]
 
