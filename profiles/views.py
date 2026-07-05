@@ -214,7 +214,7 @@ def account_settings(request):
     template = "profiles/account_settings.html"
     context = {
         "account": account,
-        "free_days": settings.TRIAL_DAYS,
+        "free_seats": settings.TRIAL_MAX_SEATS,
     }
     return render(request, template, context)
 
