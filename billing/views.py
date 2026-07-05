@@ -463,4 +463,4 @@ def change_plan(request):
             f"Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten "
             f"Rechnung berücksichtigt."
         )
-    return redirect("account_settings")
+    return redirect("dashboard")

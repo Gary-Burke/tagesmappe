@@ -17,14 +17,16 @@
                         <p class="price">{{ plan.price_eur }} € <span class="fs-6 fw-normal">/ Monat</span></p>
                         {% if plan.plan_key == current_plan_key %}
                         {% if is_cancelled %}
-                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="change">Abo
+                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="change"
+                            data-action-url="{% url 'change_plan' %}">Abo
                             reaktivieren</button>
                         {% else %}
                         <button class="button button-secondary col-12 mb-2 mt-3 mt-md-4" disabled>Aktueller
                             Plan</button>
                         {% endif %}
                         {% elif has_active_subscription %}
-                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="change">Plan
+                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="change"
+                            data-action-url="{% url 'change_plan' %}">Plan
                             wechseln</button>
                         {% elif request.user.is_authenticated %}
                         <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="new">Jetzt
@@ -55,16 +57,31 @@
         {% endif %}
     </div>
 
-    {% if has_active_subscription %}
-    <!-- Hidden form used by pricing.js to switch an existing
-         subscription's plan. Kept as a real form (not fetch) so
-         change_plan can stay a plain Django view with redirect +
-         messages, same as cancel_subscription. -->
-    <form id="change-plan-form" method="post" action="{% url 'change_plan' %}" class="d-none">
-        {% csrf_token %}
-        <input type="hidden" name="plan_key" id="change-plan-key" value="">
-    </form>
-    {% endif %}
+    <!-- Change Plan Modal -->
+    <div class="modal" tabindex="-1" id="change-modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Plan Ändern?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Möchten Sie wirklick Ihr Plan ändern?</p>
+                    <p>Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten
+                        Rechnung berücksichtigt.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="button button-cancel" data-bs-dismiss="modal">Abbrechen</button>
+                    <form method="POST" id="change-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="plan_key" id="change-plan-key" value="">
+                        <button type="submit" class="button button-primary ms-2">Plan Ändern</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </section>
 
 {% endblock %}

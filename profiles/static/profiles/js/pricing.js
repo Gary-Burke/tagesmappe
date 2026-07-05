@@ -8,16 +8,21 @@ document.addEventListener("DOMContentLoaded", function () {
             const action = e.currentTarget.dataset.action;
 
             if (action === "change") {
+                // Change Plan Modal
+                const actionUrl = e.currentTarget.dataset.actionUrl;
+                const changeModal = new bootstrap.Modal(document.getElementById("change-modal"));
+                const changeForm = document.getElementById("change-form");
+
                 document.getElementById("change-plan-key").value = planKey;
-                document.getElementById("change-plan-form").submit();
-                return;
+                changeForm.action = actionUrl;
+                changeModal.show();
+            } else {
+                const params = new URLSearchParams({
+                    subscription_plan: planKey,
+                });
+                window.location.href = `/billing/?${params.toString()}`;
             }
 
-            // Unchanged: same redirect-to-checkout behaviour as before
-            const params = new URLSearchParams({
-                subscription_plan: planKey,
-            });
-            window.location.href = `/billing/?${params.toString()}`;
         });
     });
 });
