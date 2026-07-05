@@ -359,11 +359,15 @@ def change_plan(request):
         # Locks the row against a concurrent webhook or a second click.
         account = Account.objects.select_for_update().get(pk=account.pk)
 
-        # Same precondition as cancel_subscription — only accounts with
-        # a subscription still running on Stripe's side can change plans
-        # this way.
+        # Same precondition as cancel_subscription, plus CANCELLED:
+        # a CANCELLED account still has a live Stripe subscription
+        # (cancel_at_period_end=True, but not yet ended) — it should be
+        # modified/resumed here rather than sent through billing()'s
+        # new-Checkout-Session flow, which would create a second,
+        # independent subscription.
         if account.account_status not in (
-            Account.Status.ACTIVE, Account.Status.GRACE
+            Account.Status.ACTIVE, Account.Status.GRACE,
+            Account.Status.CANCELLED,
         ):
             messages.error(request, "Kein aktives Abonnement gefunden.")
             return redirect("account_settings")
@@ -372,9 +376,15 @@ def change_plan(request):
             messages.error(request, "Kein Stripe-Abonnement verknüpft.")
             return redirect("account_settings")
 
-        # No-op guard: already on this plan
+        is_resuming = account.account_status == Account.Status.CANCELLED
+
+        # No-op guard: already on this plan. Skipped for CANCELLED —
+        # picking the same plan there still needs to resume the
+        # subscription, so it must fall through to the Stripe call
+        # below rather than stopping here.
         if (
-            account.subscription_plan
+            not is_resuming
+            and account.subscription_plan
             and account.subscription_plan.stripe_price_id == price_id
         ):
             messages.info(request, "Sie nutzen diesen Plan bereits.")
@@ -410,6 +420,14 @@ def change_plan(request):
                         "price": price_id,
                     }],
                     "proration_behavior": "create_prorations",
+                    # Always sent, not just for CANCELLED: a no-op for
+                    # ACTIVE/GRACE (already False), but this is what
+                    # actually resumes a CANCELLED subscription. Keeping
+                    # it unconditional avoids a separate code path per
+                    # status. handle_subscription_updated already flips
+                    # account_status back to ACTIVE when it sees this
+                    # change — no new webhook code needed.
+                    "cancel_at_period_end": False,
                 },
             )
         except stripe.StripeError as e:
@@ -432,10 +450,18 @@ def change_plan(request):
             )
             return redirect("account_settings")
 
-    messages.success(
-        request,
-        f'Ihr Plan wurde auf "{new_plan.display_name}" geändert. Etwaige '
-        f"Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten "
-        f"Rechnung berücksichtigt."
-    )
+    if is_resuming:
+        messages.success(
+            request,
+            f'Ihr Abonnement wurde reaktiviert und auf "{new_plan.display_name}" '  # noqa
+            f"eingestellt. Etwaige Gutschriften oder zusätzliche Kosten "
+            f"werden auf Ihrer nächsten Rechnung berücksichtigt."
+        )
+    else:
+        messages.success(
+            request,
+            f'Ihr Plan wurde auf "{new_plan.display_name}" geändert. Etwaige '
+            f"Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten "
+            f"Rechnung berücksichtigt."
+        )
     return redirect("account_settings")

@@ -37,10 +37,6 @@ logger = logging.getLogger(__name__)
 # Create your views here.
 
 
-# This replaces ONLY the existing PricingListView class in profiles/views.py.
-# It assumes Account is already imported in that file (it must be, since
-# the onboarding view already uses Account.objects.create(...)).
-
 class PricingListView(ListView):
     model = SubscriptionPlan
     template_name = "profiles/pricing.html"
@@ -59,18 +55,29 @@ class PricingListView(ListView):
 
         current_plan_key = None
         has_active_subscription = False
+        is_cancelled = False
 
         if self.request.user.is_authenticated:
             profile = getattr(self.request.user, 'userprofile', None)
             if profile and profile.account_id:
                 account = profile.account
+                # CANCELLED is included here on purpose: it still has a
+                # live Stripe subscription (cancel_at_period_end=True,
+                # not yet ended), so it must route through change_plan
+                # to be modified/resumed, not through a new Checkout
+                # Session — which would create a second subscription.
                 has_active_subscription = account.account_status in (
-                    Account.Status.ACTIVE, Account.Status.GRACE
+                    Account.Status.ACTIVE, Account.Status.GRACE,
+                    Account.Status.CANCELLED,
+                )
+                is_cancelled = (
+                    account.account_status == Account.Status.CANCELLED
                 )
                 if account.subscription_plan:
                     current_plan_key = account.subscription_plan.plan_key
 
         context['has_active_subscription'] = has_active_subscription
+        context['is_cancelled'] = is_cancelled
         context['current_plan_key'] = current_plan_key
         return context
 

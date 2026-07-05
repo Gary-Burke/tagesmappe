@@ -16,21 +16,30 @@
                         <p class="card-text">{{ plan.description }}</p>
                         <p class="price">{{ plan.price_eur }} € <span class="fs-6 fw-normal">/ Monat</span></p>
                         {% if plan.plan_key == current_plan_key %}
-                        <button class="button button-secondary col-12 mb-2 mt-3 mt-md-4" disabled>Aktueller Plan</button>
-                        {% elif has_active_subscription %}
-                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="change">Plan wechseln</button>
-                        {% elif request.user.is_authenticated %}
-                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="new">Jetzt abonnieren</button>
+                        {% if is_cancelled %}
+                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="change">Abo
+                            reaktivieren</button>
                         {% else %}
-                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="new">Kostenlos Testen</button>
+                        <button class="button button-secondary col-12 mb-2 mt-3 mt-md-4" disabled>Aktueller
+                            Plan</button>
+                        {% endif %}
+                        {% elif has_active_subscription %}
+                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="change">Plan
+                            wechseln</button>
+                        {% elif request.user.is_authenticated %}
+                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="new">Jetzt
+                            abonnieren</button>
+                        {% else %}
+                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="new">Kostenlos
+                            Testen</button>
                         {% endif %}
                         <p class="error-msg"></p>
                         <p class="text-center">Abo monatlich kundbar</p>
                         <hr>
                         <ul>
-                            <li>Bis zum {{ plan.max_seats }} Mitarbeiter</li>                            
+                            <li>Bis zum {{ plan.max_seats }} Mitarbeiter</li>
                             <li>Arbeitszeiterfassung</li>
-                            <li>Urlaubsverwaltung</li>                            
+                            <li>Urlaubsverwaltung</li>
                             <li>Krankheitstageverwaltung</li>
                         </ul>
                 </div>
