@@ -119,7 +119,7 @@ def billing(request):
                 }],
                 'ui_mode': 'embedded_page',
                 'return_url':  request.build_absolute_uri("/billing/complete/") + "?session_id={CHECKOUT_SESSION_ID}",  # noqa
-                # success_url=Stripe-hosted Checkout / return_url=Embedded Checkout
+                # return_url needed for Stripe Embedded Checkout
                 },
             )
         except stripe.StripeError as e:
@@ -185,7 +185,7 @@ def complete(request):
                 # Guards against double processing/booking
                 if account.account_status != Account.Status.ACTIVE:
 
-                    # Verify this session belongs to the logged-in user's account
+                    # Verify this session belongs to the current user's account
                     if session.client_reference_id != str(account.id):
                         logger.warning(
                             f"Session/account mismatch: user {request.user.id}'s account "  # noqa
@@ -291,11 +291,12 @@ def cancel_subscription(request):
 
         except stripe.StripeError as e:
             logger.error(
-                f"Stripe error during cancellation for account {account.id}: {e}")
+                f"Stripe error during cancellation for account {account.id}: {e}")  # noqa
             messages.error(
                 request,
                 "Bei der Kündigung ist ein Fehler aufgetreten. "
-                "Bitte versuchen Sie es erneut oder kontaktieren Sie den Support."
+                "Bitte versuchen Sie es erneut oder kontaktieren "
+                "Sie den Support."
             )
         except (AttributeError, IndexError):
             # Cancellation succeeded on Stripe's side even if we couldn't

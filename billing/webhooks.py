@@ -86,7 +86,7 @@ def handle_checkout_complete(session):
                 stripe_customer_id=stripe_customer_id)
         except Account.DoesNotExist:
             logger.error(
-                f"No account found for stripe_customer_id: {stripe_customer_id}")
+                f"No account found for stripe_customer_id: {stripe_customer_id}")  # noqa
             return
 
         # Idempotency guard — don't reprocess if already active
@@ -98,7 +98,7 @@ def handle_checkout_complete(session):
             account.subscription_plan = plan
         else:
             logger.warning(
-                f"Could not resolve plan for subscription {stripe_subscription_id}"
+                f"Could not resolve plan for subscription {stripe_subscription_id}"  # noqa
                 f" on account {account.id}"
             )
 
@@ -130,7 +130,7 @@ def handle_invoice_paid(invoice):
                 stripe_customer_id=stripe_customer_id)
         except Account.DoesNotExist:
             logger.error(
-                f"No account found for stripe_customer_id: {stripe_customer_id}")
+                f"No account found for stripe_customer_id: {stripe_customer_id}")  # noqa
             return
 
         # Update period end from the invoice's line item period
@@ -179,7 +179,7 @@ def handle_payment_failed(invoice):
                 stripe_customer_id=stripe_customer_id)
         except Account.DoesNotExist:
             logger.error(
-                f"No account found for stripe_customer_id: {stripe_customer_id}")
+                f"No account found for stripe_customer_id: {stripe_customer_id}")  # noqa
             return
 
         if account.account_status == Account.Status.GRACE:
