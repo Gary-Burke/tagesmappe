@@ -7,24 +7,33 @@
 
 {% block content %}
 <section class="container">
-    <div class="row justify-content-center">
-        <div class="col-sm-8 col-md-6 col-lg-4">
-            <h2 class="col-12 text-start mb-4">Mein Konto</h2>
+    <div class="row">
+        <div class="col col-md-8 col-lg-6 mt-4 offset-md-2">
+
+            <h2 class="mb-4">Mein Konto</h2>
 
             {% if account.account_status == "active" %}
-            <dl class="row">
-                <dt class="col-8">Konto Plan:</dt>
-                <dd class="col-4">{{ account.subscription_plan.display_name }}</dd>
-                <dt class="col-8">Seats (max):</dt>
-                <dd class="col-4">{{ account.subscription_plan.max_seats }}</dd>
-                <dt class="col-8">Monatliche Beitrag:</dt>
-                <dd class="col-4">{{ account.subscription_plan.price_eur }} €</dd>
-                <dt class="col-8">Nächste Abrechnung:</dt>
-                <dd class="col-4">{{ account.current_period_end|date:"d.m.Y" }}</dd>
-            </dl>
+
+            <div class="d-flex flex-row flex-nowrap">
+                <div class="text-start w-auto">
+                    <p>Konto Plan:</p>
+                    <p>Seats (max):</p>
+                    <p>Monatliche Beitrag:</p>
+                    <p>Nächste Abrechnung:</p>
+                </div>
+
+                <div class="text-start w-auto ms-3">
+                    <p>{{ account.subscription_plan.display_name }} <a href="{% url 'pricing' %}" class="ms-3 edit-button">
+                                    <i class="fa-solid fa-pencil edit"></i></a></p>
+                    <p>{{ account.subscription_plan.max_seats }}</p>
+                    <p>{{ account.subscription_plan.price_eur }} €</p>
+                    <p>{{ account.current_period_end|date:"d.m.Y" }}</p>
+                </div>
+            </div>
 
             <a href="{% url 'dashboard' %}" class="button button-primary my-3">Dashboard</a>
-            <button type="button" class="button btn btn-outline-danger border-2 ms-2 ms-sm-3" id="cancel-account-button">Abo
+            <button type="button" class="button btn btn-outline-danger border-2 ms-2 ms-sm-3"
+                id="cancel-account-button">Abo
                 kündigen</button>
 
             {% elif account.account_status == 'cancelled' %}
@@ -36,15 +45,21 @@
             </div>
 
             {% elif account.account_status == 'trial' %}
-            <dl class="row">
-                <dt class="col-8">Konto Plan:</dt>
-                <dd class="col-4">Kostenlose Testversion</dd>
-                <dt class="col-8">Seats (max):</dt>
-                <dd class="col-4">10</dd>
-                <dt class="col-8">Gültig bis zum:</dt>
-                <dd class="col-4">{{ account.trial_end_date|date:"D d.m.y" }}</dd>
-            </dl>
-            
+
+            <div class="d-flex flex-row flex-nowrap">
+                <div class="text-start w-auto">
+                    <p>Konto Plan:</p>
+                    <p>Seats (max):</p>
+                    <p>Gültig bis zum:</p>
+                </div>
+
+                <div class="text-start w-auto ms-3">
+                    <p>Kostenlose Testversion</p>
+                    <p>{{ free_days }}</p>
+                    <p>{{ account.trial_end_date|date:"D d.m.y" }}</p>
+                </div>
+            </div>
+
             <a href="{% url 'dashboard' %}" class="button button-cancel my-3">Dashboard</a>
             <a href="{% url 'pricing' %}" class="button button-primary ms-2 ms-sm-3">Plan ändern</a>
             {% endif %}
@@ -70,6 +85,7 @@
                     </div>
                 </div>
             </div>
+
         </div>
     </div>
 </section>

@@ -1,16 +1,12 @@
 <!-- profiles/pricing.html -->
 {% extends "base.html" %}
 {% load static %}
-
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'profiles/css/profile.css' %}">
 {% endblock %}
-
 {% block content %}
-
 <section class="container">
     <div class="row justify-content-center">
-
         {% if pricing_list %}
         {% for plan in pricing_list %}
         <div class="col-10 col-sm-6 col-lg-5 col-xl-4 col-xxl-3 mt-4">
@@ -19,13 +15,15 @@
                     <h3 class="card-title">{{ plan.display_name }}</h5>
                         <p class="card-text">{{ plan.description }}</p>
                         <p class="price">{{ plan.price_eur }} € <span class="fs-6 fw-normal">/ Monat</span></p>
-
-                        {% if request.user.is_authenticated %}
-                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4">Jetzt abonnieren</button>
+                        {% if plan.plan_key == current_plan_key %}
+                        <button class="button button-secondary col-12 mb-2 mt-3 mt-md-4" disabled>Aktueller Plan</button>
+                        {% elif has_active_subscription %}
+                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="change">Plan wechseln</button>
+                        {% elif request.user.is_authenticated %}
+                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="new">Jetzt abonnieren</button>
                         {% else %}
-                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4">Kostenlos Testen</button>
+                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="new">Kostenlos Testen</button>
                         {% endif %}
-
                         <p class="error-msg"></p>
                         <p class="text-center">Abo monatlich kundbar</p>
                         <hr>
@@ -47,14 +45,20 @@
         </p>
         {% endif %}
     </div>
+
+    {% if has_active_subscription %}
+    <!-- Hidden form used by pricing.js to switch an existing
+         subscription's plan. Kept as a real form (not fetch) so
+         change_plan can stay a plain Django view with redirect +
+         messages, same as cancel_subscription. -->
+    <form id="change-plan-form" method="post" action="{% url 'change_plan' %}" class="d-none">
+        {% csrf_token %}
+        <input type="hidden" name="plan_key" id="change-plan-key" value="">
+    </form>
+    {% endif %}
 </section>
-
-
 {% endblock %}
-
 {% block extras %}
-
 <!-- Custom JS -->
 <script src="{% static 'profiles/js/pricing.js' %}"></script>
-
 {% endblock %}

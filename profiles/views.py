@@ -37,20 +37,42 @@ logger = logging.getLogger(__name__)
 # Create your views here.
 
 
-class PricingListView(ListView):
+# This replaces ONLY the existing PricingListView class in profiles/views.py.
+# It assumes Account is already imported in that file (it must be, since
+# the onboarding view already uses Account.objects.create(...)).
 
+class PricingListView(ListView):
     model = SubscriptionPlan
     template_name = "profiles/pricing.html"
     context_object_name = "pricing_list"
 
     def get_queryset(self):
         queryset = SubscriptionPlan.objects.filter(is_active=True)
-
         if queryset:
             return queryset.order_by("price_eur")
         else:
             logger.error("Subscription Plans are missing from DB / not active")
             return queryset.order_by("price_eur")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        current_plan_key = None
+        has_active_subscription = False
+
+        if self.request.user.is_authenticated:
+            profile = getattr(self.request.user, 'userprofile', None)
+            if profile and profile.account_id:
+                account = profile.account
+                has_active_subscription = account.account_status in (
+                    Account.Status.ACTIVE, Account.Status.GRACE
+                )
+                if account.subscription_plan:
+                    current_plan_key = account.subscription_plan.plan_key
+
+        context['has_active_subscription'] = has_active_subscription
+        context['current_plan_key'] = current_plan_key
+        return context
 
 
 @lru_cache(maxsize=None)
@@ -185,6 +207,7 @@ def account_settings(request):
     template = "profiles/account_settings.html"
     context = {
         "account": account,
+        "free_days": settings.TRIAL_DAYS,
     }
     return render(request, template, context)
 

@@ -32,6 +32,11 @@
     bottom:4.2rem;
 }
 
+.edit-button {
+    color: var(--primary-color);
+    font-size: 1rem;
+}
+
 /* ----- Media Queries ----- */
 
 /* Medium screen sizes - 576px up*/

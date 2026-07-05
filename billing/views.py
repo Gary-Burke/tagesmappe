@@ -13,7 +13,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
 from .models import SubscriptionPlan
-from profiles.models import Account
+from profiles.models import Account, UserProfile
 
 from .utils import get_plan_from_subscription, send_order_confirm_email
 
@@ -310,4 +310,132 @@ def cancel_subscription(request):
             account.save()
             messages.success(request, "Ihr Abonnement wurde gekündigt.")
 
+    return redirect("account_settings")
+
+
+@login_required
+def change_plan(request):
+    """
+    Switches an existing subscriber to a different plan (upgrade or
+    downgrade) by updating their existing Stripe subscription directly
+    — not by creating a new Checkout Session. Checkout always creates a
+    brand-new subscription, which is what caused the double-subscription
+    bug: an existing subscriber going through billing() again ended up
+    with two live subscriptions instead of one changed one.
+
+    Expects a POST with a `plan_key` field — resolved to a price_id
+    server-side, matching how billing()'s own GET already works. The
+    client never needs to know a Stripe price ID for this.
+
+    Note: this view intentionally does NOT write account.subscription_
+    plan or account.current_period_end itself. The
+    customer.subscription.updated webhook (handle_subscription_updated
+    in webhooks.py) already does that when Stripe confirms the price
+    change, so there's a short delay (typically a second or two) before
+    the account row reflects the new plan. Writing it here too would
+    reintroduce the same kind of duplicate-write race that was removed
+    from the checkout flow.
+    """
+    if request.method != "POST":
+        return redirect("account_settings")
+
+    plan_key = request.POST.get("plan_key")
+    if not plan_key:
+        messages.error(request, "Kein Plan ausgewählt.")
+        return redirect("account_settings")
+
+    new_plan = SubscriptionPlan.objects.filter(
+        plan_key=plan_key, is_active=True).first()
+
+    if not new_plan:
+        messages.error(request, "Ungültiger Plan.")
+        return redirect("account_settings")
+
+    price_id = new_plan.stripe_price_id
+
+    account = request.user.userprofile.account
+
+    with transaction.atomic():
+        # Locks the row against a concurrent webhook or a second click.
+        account = Account.objects.select_for_update().get(pk=account.pk)
+
+        # Same precondition as cancel_subscription — only accounts with
+        # a subscription still running on Stripe's side can change plans
+        # this way.
+        if account.account_status not in (
+            Account.Status.ACTIVE, Account.Status.GRACE
+        ):
+            messages.error(request, "Kein aktives Abonnement gefunden.")
+            return redirect("account_settings")
+
+        if not account.stripe_subscription_id:
+            messages.error(request, "Kein Stripe-Abonnement verknüpft.")
+            return redirect("account_settings")
+
+        # No-op guard: already on this plan
+        if (
+            account.subscription_plan
+            and account.subscription_plan.stripe_price_id == price_id
+        ):
+            messages.info(request, "Sie nutzen diesen Plan bereits.")
+            return redirect("account_settings")
+
+        # Seat check — blocks the switch if there are more active staff
+        # than the target plan allows. Applies uniformly to upgrades and
+        # downgrades; it just never fires in practice on a genuine
+        # upgrade, so no separate "is this a downgrade" branch is needed.
+        active_seat_count = UserProfile.objects.filter(
+            account=account, is_active=True).count()
+
+        if active_seat_count > new_plan.max_seats:
+            messages.error(
+                request,
+                f'Der Plan "{new_plan.display_name}" unterstützt maximal '
+                f"{new_plan.max_seats} Nutzer, Sie haben aktuell "
+                f"{active_seat_count} aktive Nutzer. Bitte deaktivieren "
+                f"Sie zunächst Nutzer, bevor Sie herabstufen."
+            )
+            return redirect("account_settings")
+
+        try:
+            subscription = client.v1.subscriptions.retrieve(
+                account.stripe_subscription_id)
+            subscription_item_id = subscription.items.data[0].id
+
+            client.v1.subscriptions.update(
+                account.stripe_subscription_id,
+                params={
+                    "items": [{
+                        "id": subscription_item_id,
+                        "price": price_id,
+                    }],
+                    "proration_behavior": "create_prorations",
+                },
+            )
+        except stripe.StripeError as e:
+            logger.error(
+                f"Stripe error changing plan for account {account.id}: {e}")
+            messages.error(
+                request,
+                "Bei der Planänderung ist ein Fehler aufgetreten. "
+                "Bitte versuchen Sie es erneut oder kontaktieren Sie den Support."  # noqa
+            )
+            return redirect("account_settings")
+        except (AttributeError, IndexError):
+            logger.error(
+                f"Could not read subscription item for account {account.id} "
+                f"during plan change")
+            messages.error(
+                request,
+                "Bei der Planänderung ist ein Fehler aufgetreten. "
+                "Bitte kontaktieren Sie den Support."
+            )
+            return redirect("account_settings")
+
+    messages.success(
+        request,
+        f'Ihr Plan wurde auf "{new_plan.display_name}" geändert. Etwaige '
+        f"Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten "
+        f"Rechnung berücksichtigt."
+    )
     return redirect("account_settings")
