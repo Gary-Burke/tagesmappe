@@ -220,6 +220,12 @@ else:
         'BREVO_API_KEY': os.environ.get('BREVO_API_KEY'),
     }
 
+# SITE URL Setup
+if 'DEVELOPMENT' in os.environ:
+    SITE_URL = 'http://localhost:8000'
+else:
+    SITE_URL = 'https://tagesmappe.de'
+
 # Stripe
 STRIPE_CURRENCY = 'eur'
 STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY', '')
