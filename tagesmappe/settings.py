@@ -212,7 +212,7 @@ STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 # Email setup
 if 'DEVELOPMENT' in os.environ:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-    DEFAULT_FROM_EMAIL = 'noreply@tagesmappe.de'
+    DEFAULT_FROM_EMAIL = 'no-reply@tagesmappe.de'
 else:
     EMAIL_BACKEND = 'anymail.backends.brevo.EmailBackend'
     DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL')

@@ -25,24 +25,18 @@ def get_plan_from_subscription(stripe_subscription_id):
 
 def send_order_confirm_email(account):
     profile = account.user_profiles.filter(role=UserProfile.Role.OWNER).first()
+    customer_email = profile.user.email
+
     if not profile:
         logger.error(f"No owner profile found for account {account.id} — confirmation email not sent")  # noqa
         return
-    customer_email = profile.user.email
-    name = profile.first_name
-    plan = account.subscription_plan.display_name
-    price = account.subscription_plan.price_eur
-    seats = account.subscription_plan.max_seats
+
     business_details = getattr(account, 'business_details', None)
-    business_name = business_details.name if business_details else ""
 
     context = {
-        "customer_email": customer_email,
-        "plan": plan,
-        "price": price,
-        "seats": seats,
-        "name": name,
-        "business_name": business_name,
+        "profile": profile,
+        "account": account,
+        "business_details": business_details,
         "site_url": settings.SITE_URL,  # see note below
     }
 
