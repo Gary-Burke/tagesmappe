@@ -126,30 +126,6 @@ nav a {
     z-index: 999;
 }
 
-.alert-success {
-    background-color: #198754;
-    color: var(--light-color);
-    border-color: #198754;
-}
-
-.alert-danger {
-    background-color: #DC3545;
-    color: var(--light-color);
-    border-color: #DC3545;
-}
-
-.alert-warning {
-    background-color: #FFCD39;
-    color: var(--dark-color);
-    border-color: #FFCD39;
-}
-
-.alert-info {
-    background-color: #3DD5F3;
-    color: var(--dark-color);
-    border-color: #3DD5F3;
-}
-
 
 /* ----- Crispy Forms ----- */
 
