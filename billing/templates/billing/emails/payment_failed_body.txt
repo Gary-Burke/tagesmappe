@@ -1,0 +1,10 @@
+Hallo {{ profile.first_name }},
+
+leider konnte die Zahlung für Ihr Abonnement bei Tagesmappe nicht verarbeitet werden.
+
+Ihr Konto befindet sich nun in der Kulanzfrist und bleibt vorübergehend aktiv, bis das Problem behoben ist.
+Bitte überprüfen Sie Ihre Zahlungsdaten oder Ihren Tarif über unsere Preisseite: {{ site_url }}{% url 'pricing' %}
+Bei Fragen erreichen Sie uns jederzeit unter support@tagesmappe.de
+
+Mit freundlichen Grüßen
+Ihr Tagesmappe-Team

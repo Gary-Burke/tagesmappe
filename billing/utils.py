@@ -54,3 +54,75 @@ def send_order_confirm_email(account):
     email.send()
 
     logger.info(f"Order confirmation email sent to {customer_email}")
+
+
+def send_payment_failed_email(account):
+    profile = account.user_profiles.filter(role=UserProfile.Role.OWNER).first()
+    if not profile:
+        logger.error(f"No owner profile found for account {account.id} — payment failed email not sent")  # noqa
+        return
+    customer_email = profile.user.email
+    context = {
+        "profile": profile,
+        "account": account,
+        "site_url": settings.SITE_URL,
+    }
+    subject = render_to_string(
+        "billing/emails/payment_failed_subject.txt", context).strip()
+    text_body = render_to_string(
+        "billing/emails/payment_failed_body.txt", context)
+    html_body = render_to_string(
+        "billing/emails/payment_failed_body.html", context)
+    email = EmailMultiAlternatives(
+        subject, text_body, settings.DEFAULT_FROM_EMAIL, [customer_email])
+    email.attach_alternative(html_body, "text/html")
+    email.send()
+    logger.info(f"Payment failed email sent to {customer_email}")
+
+
+def send_subscription_updated_email(account):
+    profile = account.user_profiles.filter(role=UserProfile.Role.OWNER).first()
+    if not profile:
+        logger.error(f"No owner profile found for account {account.id} — subscription updated email not sent")  # noqa
+        return
+    customer_email = profile.user.email
+    context = {
+        "profile": profile,
+        "account": account,
+        "site_url": settings.SITE_URL,
+    }
+    subject = render_to_string(
+        "billing/emails/subscription_updated_subject.txt", context).strip()
+    text_body = render_to_string(
+        "billing/emails/subscription_updated_body.txt", context)
+    html_body = render_to_string(
+        "billing/emails/subscription_updated_body.html", context)
+    email = EmailMultiAlternatives(
+        subject, text_body, settings.DEFAULT_FROM_EMAIL, [customer_email])
+    email.attach_alternative(html_body, "text/html")
+    email.send()
+    logger.info(f"Subscription updated email sent to {customer_email}")
+
+
+def send_access_ended_email(account):
+    profile = account.user_profiles.filter(role=UserProfile.Role.OWNER).first()
+    if not profile:
+        logger.error(f"No owner profile found for account {account.id} — access ended email not sent")  # noqa
+        return
+    customer_email = profile.user.email
+    context = {
+        "profile": profile,
+        "account": account,
+        "site_url": settings.SITE_URL,
+    }
+    subject = render_to_string(
+        "billing/emails/access_ended_subject.txt", context).strip()
+    text_body = render_to_string(
+        "billing/emails/access_ended_body.txt", context)
+    html_body = render_to_string(
+        "billing/emails/access_ended_body.html", context)
+    email = EmailMultiAlternatives(
+        subject, text_body, settings.DEFAULT_FROM_EMAIL, [customer_email])
+    email.attach_alternative(html_body, "text/html")
+    email.send()
+    logger.info(f"Access ended email sent to {customer_email}")

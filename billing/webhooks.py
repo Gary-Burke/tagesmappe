@@ -11,7 +11,13 @@ from django.db import transaction
 from profiles.models import Account
 
 from .models import SubscriptionPlan
-from .utils import get_plan_from_subscription, send_order_confirm_email
+from .utils import (
+    get_plan_from_subscription,
+    send_order_confirm_email,
+    send_payment_failed_email,
+    send_subscription_updated_email,
+    send_access_ended_email,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +42,7 @@ def stripe_webhook(request):
 
     event_type = event['type']
     data = event['data']['object']
+
     # Only present on *.updated events — tells us which fields changed
     previous_attributes = getattr(event['data'], 'previous_attributes', {})
 
@@ -190,7 +197,14 @@ def handle_payment_failed(invoice):
 
     logger.warning(
         f"Account {account.id} moved to grace via invoice.payment_failed")
-    # TODO: send payment failed email via Brevo
+
+    try:
+        send_payment_failed_email(account)
+    except Exception as e:
+        logger.error(
+            f"Failed to send payment failed email for account {account.id}: {e}",  # noqa
+            exc_info=True
+        )
 
 
 def handle_subscription_updated(subscription, previous_attributes):
@@ -205,6 +219,8 @@ def handle_subscription_updated(subscription, previous_attributes):
     single one.
     """
     stripe_subscription_id = subscription.id
+    plan_changed = False
+    cancellation_changed = False
 
     with transaction.atomic():
         try:
@@ -229,6 +245,7 @@ def handle_subscription_updated(subscription, previous_attributes):
                 stripe_price_id=price_id).first()
             if plan:
                 account.subscription_plan = plan
+                plan_changed = True
             else:
                 logger.warning(
                     f"Could not resolve plan for price {price_id} "
@@ -237,14 +254,13 @@ def handle_subscription_updated(subscription, previous_attributes):
 
         # --- Cancellation toggled (e.g. from the Stripe Dashboard) ---
         if 'cancel_at_period_end' in previous_attributes:
+            cancellation_changed = True
             if subscription.cancel_at_period_end:
                 account.account_status = Account.Status.CANCELLED
             elif account.account_status == Account.Status.CANCELLED:
                 account.account_status = Account.Status.ACTIVE
 
         # --- Keep the next billing date current ---
-        # current_period_end lives on the subscription item, not the
-        # subscription itself, since the Basil API version.
         try:
             period_end = subscription.items.data[0].current_period_end
             account.current_period_end = datetime.datetime.fromtimestamp(
@@ -257,6 +273,15 @@ def handle_subscription_updated(subscription, previous_attributes):
 
     logger.info(
         f"Account {account.id} updated via customer.subscription.updated")
+
+    if plan_changed or cancellation_changed:
+        try:
+            send_subscription_updated_email(account)
+        except Exception as e:
+            logger.error(
+                f"Failed to send subscription updated email for account {account.id}: {e}",  # noqa
+                exc_info=True
+            )
 
 
 def handle_subscription_deleted(subscription):
@@ -284,4 +309,11 @@ def handle_subscription_deleted(subscription):
 
     logger.info(
         f"Account {account.id} locked via customer.subscription.deleted")
-    # TODO: send access ended email via Brevo
+
+    try:
+        send_access_ended_email(account)
+    except Exception as e:
+        logger.error(
+            f"Failed to send access ended email for account {account.id}: {e}",
+            exc_info=True
+        )
