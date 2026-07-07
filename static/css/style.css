@@ -83,6 +83,12 @@ h3 {
     color: var(--grey-color);
 }
 
+.cta {
+    font-size: 1rem;            
+    width: fit-content;
+    padding: 0.2rem 0.6rem;
+}
+
 /* ----- Navbar ----- */
 
 nav {

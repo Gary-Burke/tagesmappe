@@ -45,8 +45,7 @@
                 {% if user.is_authenticated %}
                 <!-- Burger Icon -->
                 <div class="btn-group">
-                    <a href="#" data-bs-toggle="dropdown" aria-expanded="false"
-                        class="d-flex align-items-baseline">
+                    <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
                         <i class="fa-solid fa-bars"></i>
                         {% if leave_to_approve %}
                         <div class="leave-notify position-relative" style="top: 0.35rem; right: 0.5rem;"></div>
@@ -116,6 +115,14 @@
 
             </div>
         </nav>
+
+        {% if request.user.userprofile.account.account_status == "trial" %}
+        <div class="container">
+            <div class="row">
+                <a href="{% url 'pricing' %}" class="button button-save cta ms-auto mt-2">Jetzt abonnieren</a>
+            </div>            
+        </div>        
+        {% endif %}
     </header>
 
     <!-- Alert Messages -->
