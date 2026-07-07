@@ -263,28 +263,23 @@ def cancel_subscription(request):
 
         try:
             # Tell Stripe to cancel at period end — not immediately
-            subscription = client.v1.subscriptions.update(
+            client.v1.subscriptions.update(
                 account.stripe_subscription_id,
                 params={"cancel_at_period_end": True}
             )
 
-            # current_period_end no longer lives on the subscription
-            # itself (removed in the Basil API version) — it's on the
-            # subscription item now.
-            period_end_ts = subscription.items.data[0].current_period_end
-            period_end = datetime.datetime.fromtimestamp(
-                period_end_ts, tz=datetime.timezone.utc
-            )
-
-            # Update account status immediately in our DB
+            # current_period_end is NOT re-read from this response:
+            # cancel_at_period_end=True doesn't move the period end, it
+            # only stops renewal, so the value already on `account`
+            # (set by invoice.paid) is still accurate and unaffected by
+            # this call.
             account.account_status = Account.Status.CANCELLED
-            account.current_period_end = period_end
             account.save()
 
             messages.success(
                 request,
                 f"Ihr Abonnement wurde gekündigt. "
-                f"Sie haben bis zum {period_end.strftime('%d.%m.%Y')} "
+                f"Sie haben bis zum {account.current_period_end.strftime('%d.%m.%Y')} "  # noqa
                 f"weiterhin Zugang zu Tagesmappe."
             )
 
@@ -297,17 +292,6 @@ def cancel_subscription(request):
                 "Bitte versuchen Sie es erneut oder kontaktieren "
                 "Sie den Support."
             )
-        except (AttributeError, IndexError):
-            # Cancellation succeeded on Stripe's side even if we couldn't
-            # read back the period end — don't leave the account stuck
-            # in ACTIVE, and don't block the user's cancellation on a
-            # display-only field.
-            logger.error(
-                f"Could not read current_period_end from subscription "
-                f"{account.stripe_subscription_id} after cancellation")
-            account.account_status = Account.Status.CANCELLED
-            account.save()
-            messages.success(request, "Ihr Abonnement wurde gekündigt.")
 
     return redirect("account_settings")
 

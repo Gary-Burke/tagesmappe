@@ -222,6 +222,10 @@ def handle_subscription_updated(subscription, previous_attributes):
     """
     stripe_subscription_id = subscription.id
 
+    should_send_plan_updated_email = False
+    should_send_cancelled_email = False
+    should_send_reactivated_email = False
+
     with transaction.atomic():
         try:
             account = Account.objects.select_for_update().get(
@@ -247,13 +251,7 @@ def handle_subscription_updated(subscription, previous_attributes):
             # Change account plan
             if plan:
                 account.subscription_plan = plan
-                try:
-                    send_subscription_updated_email(account)
-                except Exception as e:
-                    logger.error(
-                        f"Failed to send subscription updated email for account {account.id}: {e}",  # noqa
-                        exc_info=True
-                    )
+                should_send_plan_updated_email = True
             else:
                 logger.warning(
                     f"Could not resolve plan for price {price_id} "
@@ -263,27 +261,22 @@ def handle_subscription_updated(subscription, previous_attributes):
         # --- Cancellation toggled (e.g. from the Stripe Dashboard) ---
         if 'cancel_at_period_end' in previous_attributes:
 
-            # Cancel the account
-            if subscription.cancel_at_period_end:
+            # Cancel the account — guarded so a retried/duplicate webhook
+            # delivery for the same event can't send the email twice.
+            if (
+                subscription.cancel_at_period_end
+                and account.account_status != Account.Status.CANCELLED
+            ):
                 account.account_status = Account.Status.CANCELLED
-                try:
-                    send_subscription_cancelled_email(account)
-                except Exception as e:
-                    logger.error(
-                        f"Failed to send subscription updated email for account {account.id}: {e}",  # noqa
-                        exc_info=True
-                    )
+                should_send_cancelled_email = True
 
             # Reactivate account
-            elif account.account_status == Account.Status.CANCELLED:
+            elif (
+                not subscription.cancel_at_period_end
+                and account.account_status == Account.Status.CANCELLED
+            ):
                 account.account_status = Account.Status.ACTIVE
-                try:
-                    send_subscription_reactivated_email(account)
-                except Exception as e:
-                    logger.error(
-                        f"Failed to send subscription updated email for account {account.id}: {e}",  # noqa
-                        exc_info=True
-                    )
+                should_send_reactivated_email = True
 
         # --- Keep the next billing date current ---
         try:
@@ -298,6 +291,33 @@ def handle_subscription_updated(subscription, previous_attributes):
 
     logger.info(
         f"Account {account.id} updated via customer.subscription.updated")
+
+    if should_send_plan_updated_email:
+        try:
+            send_subscription_updated_email(account)
+        except Exception as e:
+            logger.error(
+                f"Failed to send subscription updated email for account {account.id}: {e}",  # noqa
+                exc_info=True
+            )
+
+    if should_send_cancelled_email:
+        try:
+            send_subscription_cancelled_email(account)
+        except Exception as e:
+            logger.error(
+                f"Failed to send subscription cancelled email for account {account.id}: {e}",  # noqa
+                exc_info=True
+            )
+
+    if should_send_reactivated_email:
+        try:
+            send_subscription_reactivated_email(account)
+        except Exception as e:
+            logger.error(
+                f"Failed to send subscription reactivated email for account {account.id}: {e}",  # noqa
+                exc_info=True
+            )
 
 
 def handle_subscription_deleted(subscription):
