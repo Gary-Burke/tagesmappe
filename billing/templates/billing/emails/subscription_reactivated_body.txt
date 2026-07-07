@@ -1,0 +1,14 @@
+Hallo {{ profile.first_name }},
+
+Ihr Kontoplan bei Tagesmappe wurde reaktiviert.
+
+Plan: {{ account.subscription_plan.display_name }}
+Preis pro Monat: {{ account.subscription_plan.price_eur }} €
+Maximale Anzahl an Plätzen: {{ account.subscription_plan.max_seats }}
+Nächste Abrechnung: {{ account.current_period_end }}
+Weitere Informationen zu unseren Tarifen finden Sie hier: {{ site_url }}{% url 'pricing' %}
+
+Bei Fragen erreichen Sie uns jederzeit unter support@tagesmappe.de
+
+Mit freundlichen Grüßen
+Ihr Tagesmappe-Team

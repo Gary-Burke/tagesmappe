@@ -126,3 +126,51 @@ def send_access_ended_email(account):
     email.attach_alternative(html_body, "text/html")
     email.send()
     logger.info(f"Access ended email sent to {customer_email}")
+
+
+def send_subscription_reactivated_email(account):
+    profile = account.user_profiles.filter(role=UserProfile.Role.OWNER).first()
+    if not profile:
+        logger.error(f"No owner profile found for account {account.id} — subscription reactivated email not sent")  # noqa
+        return
+    customer_email = profile.user.email
+    context = {
+        "profile": profile,
+        "account": account,
+        "site_url": settings.SITE_URL,
+    }
+    subject = render_to_string(
+        "billing/emails/subscription_reactivated_subject.txt", context).strip()
+    text_body = render_to_string(
+        "billing/emails/subscription_reactivated_body.txt", context)
+    html_body = render_to_string(
+        "billing/emails/subscription_reactivated_body.html", context)
+    email = EmailMultiAlternatives(
+        subject, text_body, settings.DEFAULT_FROM_EMAIL, [customer_email])
+    email.attach_alternative(html_body, "text/html")
+    email.send()
+    logger.info(f"Subscription updated email sent to {customer_email}")
+
+
+def send_subscription_cancelled_email(account):
+    profile = account.user_profiles.filter(role=UserProfile.Role.OWNER).first()
+    if not profile:
+        logger.error(f"No owner profile found for account {account.id} — subscription cancelled email not sent")  # noqa
+        return
+    customer_email = profile.user.email
+    context = {
+        "profile": profile,
+        "account": account,
+        "site_url": settings.SITE_URL,
+    }
+    subject = render_to_string(
+        "billing/emails/subscription_cancelled_subject.txt", context).strip()
+    text_body = render_to_string(
+        "billing/emails/subscription_cancelled_body.txt", context)
+    html_body = render_to_string(
+        "billing/emails/subscription_cancelled_body.html", context)
+    email = EmailMultiAlternatives(
+        subject, text_body, settings.DEFAULT_FROM_EMAIL, [customer_email])
+    email.attach_alternative(html_body, "text/html")
+    email.send()
+    logger.info(f"Subscription updated email sent to {customer_email}")

@@ -17,6 +17,8 @@ from .utils import (
     send_payment_failed_email,
     send_subscription_updated_email,
     send_access_ended_email,
+    send_subscription_reactivated_email,
+    send_subscription_cancelled_email,
 )
 
 logger = logging.getLogger(__name__)
@@ -207,7 +209,7 @@ def handle_payment_failed(invoice):
         )
 
 
-def handle_subscription_updated(subscription, previous_attributes):    
+def handle_subscription_updated(subscription, previous_attributes):
     """
     Fired on any change to a subscription: plan upgrade/downgrade,
     cancel_at_period_end being toggled on (cancel) or off (resume) —
@@ -219,8 +221,6 @@ def handle_subscription_updated(subscription, previous_attributes):
     single one.
     """
     stripe_subscription_id = subscription.id
-    plan_changed = False
-    cancellation_changed = False
 
     with transaction.atomic():
         try:
@@ -243,10 +243,17 @@ def handle_subscription_updated(subscription, previous_attributes):
         ):
             plan = SubscriptionPlan.objects.filter(
                 stripe_price_id=price_id).first()
+
+            # Change account plan
             if plan:
                 account.subscription_plan = plan
-                plan_changed = True
-                # TODO: Send Plan changed Email
+                try:
+                    send_subscription_updated_email(account)
+                except Exception as e:
+                    logger.error(
+                        f"Failed to send subscription updated email for account {account.id}: {e}",  # noqa
+                        exc_info=True
+                    )
             else:
                 logger.warning(
                     f"Could not resolve plan for price {price_id} "
@@ -255,13 +262,28 @@ def handle_subscription_updated(subscription, previous_attributes):
 
         # --- Cancellation toggled (e.g. from the Stripe Dashboard) ---
         if 'cancel_at_period_end' in previous_attributes:
-            cancellation_changed = True
+
+            # Cancel the account
             if subscription.cancel_at_period_end:
                 account.account_status = Account.Status.CANCELLED
-                # TODO: Send Cancel Email
+                try:
+                    send_subscription_cancelled_email(account)
+                except Exception as e:
+                    logger.error(
+                        f"Failed to send subscription updated email for account {account.id}: {e}",  # noqa
+                        exc_info=True
+                    )
+
+            # Reactivate account
             elif account.account_status == Account.Status.CANCELLED:
                 account.account_status = Account.Status.ACTIVE
-                # TODO: Send Reactivated Email
+                try:
+                    send_subscription_reactivated_email(account)
+                except Exception as e:
+                    logger.error(
+                        f"Failed to send subscription updated email for account {account.id}: {e}",  # noqa
+                        exc_info=True
+                    )
 
         # --- Keep the next billing date current ---
         try:
@@ -276,15 +298,6 @@ def handle_subscription_updated(subscription, previous_attributes):
 
     logger.info(
         f"Account {account.id} updated via customer.subscription.updated")
-
-    if plan_changed or cancellation_changed:
-        try:
-            send_subscription_updated_email(account)
-        except Exception as e:
-            logger.error(
-                f"Failed to send subscription updated email for account {account.id}: {e}",  # noqa
-                exc_info=True
-            )
 
 
 def handle_subscription_deleted(subscription):

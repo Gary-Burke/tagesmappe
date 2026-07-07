@@ -1,0 +1,10 @@
+Hallo {{ profile.first_name }},
+
+Ihr Abonnement wurde gekündigt.
+
+Sie haben bis zum {period_end.strftime('%d.%m.%Y')} weiterhin Zugang zu Tagesmappe.
+
+Bei Fragen erreichen Sie uns jederzeit unter support@tagesmappe.de
+
+Mit freundlichen Grüßen
+Ihr Tagesmappe-Team
