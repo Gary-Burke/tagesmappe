@@ -22,7 +22,7 @@
                         <td style="padding: 2rem 2.5rem; color:#222222; font-size:1rem; line-height:1.5;">
                             <p>Hallo {{ profile.first_name }},</p>
                             <p>Ihr Abonnement wurde gekündigt.</p>
-                            <p>Sie haben bis zum {period_end.strftime('%d.%m.%Y')} weiterhin Zugang zu Tagesmappe.</p>
+                            <p>Sie haben bis zum {{ account.current_period_end|date:"d.m.y" }} weiterhin Zugang zu Tagesmappe.</p>
                             
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 1.5rem 0;">
                                 <tr>
