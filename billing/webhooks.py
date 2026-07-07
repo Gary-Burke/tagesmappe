@@ -207,7 +207,7 @@ def handle_payment_failed(invoice):
         )
 
 
-def handle_subscription_updated(subscription, previous_attributes):
+def handle_subscription_updated(subscription, previous_attributes):    
     """
     Fired on any change to a subscription: plan upgrade/downgrade,
     cancel_at_period_end being toggled on (cancel) or off (resume) —
@@ -246,6 +246,7 @@ def handle_subscription_updated(subscription, previous_attributes):
             if plan:
                 account.subscription_plan = plan
                 plan_changed = True
+                # TODO: Send Plan changed Email
             else:
                 logger.warning(
                     f"Could not resolve plan for price {price_id} "
@@ -257,8 +258,10 @@ def handle_subscription_updated(subscription, previous_attributes):
             cancellation_changed = True
             if subscription.cancel_at_period_end:
                 account.account_status = Account.Status.CANCELLED
+                # TODO: Send Cancel Email
             elif account.account_status == Account.Status.CANCELLED:
                 account.account_status = Account.Status.ACTIVE
+                # TODO: Send Reactivated Email
 
         # --- Keep the next billing date current ---
         try:

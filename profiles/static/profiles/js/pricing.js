@@ -12,6 +12,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 const actionUrl = e.currentTarget.dataset.actionUrl;
                 const changeModal = new bootstrap.Modal(document.getElementById("change-modal"));
                 const changeForm = document.getElementById("change-form");
+                const account = e.currentTarget.dataset.account;
+
+                if (account === "cancelled") {
+                    document.querySelector("#change-modal .modal-title").textContent = "Abo reaktivieren";
+                    document.getElementById("modal-subheading").textContent = "Möchten Sie Ihre Abo reaktivieren?";
+                    document.getElementById("modal-text").textContent = "Ihr Abonnement wird wieder aktiviert und Ihr Konto entsprechend belastet."
+                    document.querySelector("#change-form button").textContent = "Abo reaktivieren";
+                } else {
+                    document.querySelector("#change-modal .modal-title").textContent = "Plan wechseln?";
+                    document.getElementById("modal-subheading").textContent = "Möchten Sie wirklick Ihr Plan wechseln?";
+                    document.getElementById("modal-text").textContent = "Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten Rechnung berücksichtigt."
+                    document.querySelector("#change-form button").textContent = "Plan wechseln";
+                }
 
                 document.getElementById("change-plan-key").value = planKey;
                 changeForm.action = actionUrl;

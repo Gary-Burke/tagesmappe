@@ -23,8 +23,9 @@
                 </div>
 
                 <div class="text-start w-auto ms-3">
-                    <p>{{ account.subscription_plan.display_name }} <a href="{% url 'pricing' %}" class="ms-3 edit-button">
-                                    <i class="fa-solid fa-pencil edit"></i></a></p>
+                    <p>{{ account.subscription_plan.display_name }} <a href="{% url 'pricing' %}"
+                            class="ms-3 edit-button">
+                            <i class="fa-solid fa-pencil edit"></i></a></p>
                     <p>{{ account.subscription_plan.max_seats }}</p>
                     <p>{{ account.subscription_plan.price_eur }} €</p>
                     <p>{{ account.current_period_end|date:"d.m.Y" }}</p>
@@ -38,10 +39,12 @@
 
             {% elif account.account_status == 'cancelled' %}
             <div class="mt-4">
-                <p>
+                <p class="lead">
                     Ihr Abonnement wurde gekündigt.
-                    Sie haben bis zum Ende des Abrechnungszeitraums weiterhin Zugang.
                 </p>
+                <p>Sie haben bis zum Ende des Abrechnungszeitraums weiterhin Zugang:
+                    {{ account.current_period_end|date:"d.m.Y" }}</p>
+                    <a  href="{% url 'pricing' %}" class="button button-primary my-2">Abo reaktivieren</a>
             </div>
 
             {% elif account.account_status == 'trial' %}

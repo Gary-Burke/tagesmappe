@@ -16,25 +16,31 @@
                         <p class="card-text">{{ plan.description }}</p>
                         <p class="price">{{ plan.price_eur }} € <span class="fs-6 fw-normal">/ Monat</span></p>
                         {% if plan.plan_key == current_plan_key %}
+
                         {% if is_cancelled %}
                         <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="change"
-                            data-action-url="{% url 'change_plan' %}">Abo
+                            data-action-url="{% url 'change_plan' %}" data-account="cancelled">Abo
                             reaktivieren</button>
+
                         {% else %}
                         <button class="button button-secondary col-12 mb-2 mt-3 mt-md-4" disabled>Aktueller
                             Plan</button>
                         {% endif %}
+
                         {% elif has_active_subscription %}
                         <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="change"
                             data-action-url="{% url 'change_plan' %}">Plan
                             wechseln</button>
+
                         {% elif request.user.is_authenticated %}
                         <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="new">Jetzt
                             abonnieren</button>
+
                         {% else %}
                         <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="new">Kostenlos
                             Testen</button>
                         {% endif %}
+
                         <p class="error-msg"></p>
                         <p class="text-center">Abo monatlich kundbar</p>
                         <hr>
@@ -62,12 +68,12 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Plan Ändern?</h5>
+                    <h5 class="modal-title">Plan wechseln?</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
-                    <p>Möchten Sie wirklick Ihr Plan ändern?</p>
-                    <p>Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten
+                <div class="modal-body">                    
+                    <p id="modal-subheading">Möchten Sie wirklick Ihr Plan wechseln?</p>
+                    <p id="modal-text">Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten
                         Rechnung berücksichtigt.</p>
                 </div>
                 <div class="modal-footer">
@@ -75,7 +81,7 @@
                     <form method="POST" id="change-form">
                         {% csrf_token %}
                         <input type="hidden" name="plan_key" id="change-plan-key" value="">
-                        <button type="submit" class="button button-primary ms-2">Plan Ändern</button>
+                        <button type="submit" class="button button-primary ms-2">Plan wechseln</button>
                     </form>
                 </div>
             </div>
