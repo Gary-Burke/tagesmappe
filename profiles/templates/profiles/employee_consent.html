@@ -1,87 +1,68 @@
-<!-- profiles/employee_consent.html -->
 {% extends "base.html" %}
 {% load static %}
 {% load crispy_forms_tags %}
-
+{% load i18n %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'profiles/css/profile.css' %}">
 {% endblock %}
-
 {% block content %}
 <section class="container">
     <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6 mt-4">
-            <h1 class="h3 mb-2">Willkommen bei Tagesmappe</h1>
-
+            <h1 class="h3 mb-2">{% trans "Willkommen bei Tagesmappe" %}</h1>
             {% if documents_unavailable %}
             <p class="text-secondary">
-                Die Zustimmung ist im Moment nicht möglich. Bitte versuchen Sie
+                {% blocktrans %}Die Zustimmung ist im Moment nicht möglich. Bitte versuchen Sie
                 es später erneut oder kontaktieren Sie unseren
-                <a href="/help/">Support</a>.
+                <a href="/help/">Support</a>.{% endblocktrans %}
             </p>
             {% else %}
-
-            <!-- User Profile and Consent Form -->
-            <form method="post">                
+            <form method="post">
                 {% csrf_token %}
-
                 {{ profile_form|crispy }}
-
                 <!-- AGB -->
                 <div class="my-2">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="agb" id="id_agb"
                             {% if consent_form.agb.value %}checked{% endif %}>
                         <label class="form-check-label" for="id_agb">
-                            Ich habe die <a href="{{ documents.agb.s3_path }}" target="_blank">
-                                AGB
-                            </a> gelesen und akzeptiere sie.*
+                            {% blocktrans with agb_url=documents.agb.s3_path %}Ich habe die <a href="{{ agb_url }}" target="_blank">AGB</a> gelesen und akzeptiere sie.*{% endblocktrans %}
                         </label>
                     </div>
                     {% if consent_form.agb.errors %}
                     <div class="text-danger small">{{ consent_form.agb.errors }}</div>
                     {% endif %}
                 </div>
-
                 <!-- AV-Vertrag -->
                 <div class="my-2">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="av_vertrag" id="id_av_vertrag"
                             {% if consent_form.av_vertrag.value %}checked{% endif %}>
                         <label class="form-check-label" for="id_av_vertrag">
-                            Ich habe den <a href="{{ documents.av_vertrag.s3_path }}" target="_blank">
-                                AV-Vertrag
-                            </a> gelesen und akzeptiere ihn.*
+                            {% blocktrans with av_url=documents.av_vertrag.s3_path %}Ich habe den <a href="{{ av_url }}" target="_blank">AV-Vertrag</a> gelesen und akzeptiere ihn.*{% endblocktrans %}
                         </label>
                     </div>
                     {% if consent_form.av_vertrag.errors %}
                     <div class="text-danger small">{{ consent_form.av_vertrag.errors }}</div>
                     {% endif %}
                 </div>
-
                 <!-- Datenschutzerklärung -->
                 <div class="my-2">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="datenschutz" id="id_datenschutz"
                             {% if consent_form.datenschutz.value %}checked{% endif %}>
                         <label class="form-check-label" for="id_datenschutz">
-                            Ich habe die <a href="{{ documents.datenschutz.s3_path }}" target="_blank">
-                                Datenschutzerklärung
-                            </a> gelesen und akzeptiere sie.*
+                            {% blocktrans with ds_url=documents.datenschutz.s3_path %}Ich habe die <a href="{{ ds_url }}" target="_blank">Datenschutzerklärung</a> gelesen und akzeptiere sie.*{% endblocktrans %}
                         </label>
                     </div>
                     {% if consent_form.datenschutz.errors %}
                     <div class="text-danger small">{{ consent_form.datenschutz.errors }}</div>
                     {% endif %}
                 </div>
-
-                <p class="ms-4 small">* Pflichtfeld</p>
-
-                <button type="submit" class="button button-primary mt-2">Akzeptieren</button>
+                <p class="ms-4 small">{% trans "* Pflichtfeld" %}</p>
+                <button type="submit" class="button button-primary mt-2">{% trans "Akzeptieren" %}</button>
             </form>
-
             {% endif %}
-
         </div>
     </div>
 </section>

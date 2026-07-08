@@ -1,6 +1,6 @@
-<!-- profiles/pricing.html -->
 {% extends "base.html" %}
 {% load static %}
+{% load i18n %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'profiles/css/profile.css' %}">
 {% endblock %}
@@ -14,51 +14,46 @@
                 <div class="card-body">
                     <h3 class="card-title">{{ plan.display_name }}</h5>
                         <p class="card-text">{{ plan.description }}</p>
-                        <p class="price">{{ plan.price_eur }} € <span class="fs-6 fw-normal">/ Monat</span></p>
+                        <p class="price">{{ plan.price_eur }} € <span class="fs-6 fw-normal">{% trans "/ Monat" %}</span></p>
                         {% if plan.plan_key == current_plan_key %}
 
                         {% if is_cancelled %}
                         <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="change"
-                            data-action-url="{% url 'change_plan' %}" data-account="cancelled">Abo
-                            reaktivieren</button>
+                            data-action-url="{% url 'change_plan' %}" data-account="cancelled">{% trans "Abo reaktivieren" %}</button>
 
                         {% else %}
-                        <button class="button button-secondary col-12 mb-2 mt-3 mt-md-4" disabled>Aktueller
-                            Plan</button>
+                        <button class="button button-secondary col-12 mb-2 mt-3 mt-md-4" disabled>{% trans "Aktueller Plan" %}</button>
                         {% endif %}
 
                         {% elif has_active_subscription %}
                         <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="change"
-                            data-action-url="{% url 'change_plan' %}">Plan
-                            wechseln</button>
+                            data-action-url="{% url 'change_plan' %}">{% trans "Plan wechseln" %}</button>
 
                         {% elif request.user.is_authenticated %}
-                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="new">Jetzt
-                            abonnieren</button>
+                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="new">{% trans "Jetzt abonnieren" %}</button>
 
                         {% else %}
-                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="new">Kostenlos
-                            Testen</button>
+                        <button class="button button-primary col-12 mb-2 mt-3 mt-md-4" data-action="new">{% trans "Kostenlos Testen" %}</button>
                         {% endif %}
 
                         <p class="error-msg"></p>
-                        <p class="text-center">Abo monatlich kundbar</p>
+                        <p class="text-center">{% trans "Abo monatlich kundbar" %}</p>
                         <hr>
                         <ul>
-                            <li>Bis zum {{ plan.max_seats }} Mitarbeiter</li>
-                            <li>Arbeitszeiterfassung</li>
-                            <li>Urlaubsverwaltung</li>
-                            <li>Krankheitstageverwaltung</li>
+                            <li>{% blocktrans with seats=plan.max_seats %}Bis zum {{ seats }} Mitarbeiter{% endblocktrans %}</li>
+                            <li>{% trans "Arbeitszeiterfassung" %}</li>
+                            <li>{% trans "Urlaubsverwaltung" %}</li>
+                            <li>{% trans "Krankheitstageverwaltung" %}</li>
                         </ul>
                 </div>
             </div>
         </div>
         {% endfor %}
         {% else %}
-        <h3 class="h4 mt-4">Preise und Pläne sind im Moment nicht verfügbar</h3>
+        <h3 class="h4 mt-4">{% trans "Preise und Pläne sind im Moment nicht verfügbar" %}</h3>
         <p class="my-3">
-            Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren
-            <a href="/help/">Support</a>.
+            {% blocktrans %}Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren
+            <a href="/help/">Support</a>.{% endblocktrans %}
         </p>
         {% endif %}
     </div>
@@ -68,20 +63,19 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Plan wechseln?</h5>
+                    <h5 class="modal-title">{% trans "Plan wechseln?" %}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">                    
-                    <p id="modal-subheading">Möchten Sie wirklick Ihr Plan wechseln?</p>
-                    <p id="modal-text">Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten
-                        Rechnung berücksichtigt.</p>
+                <div class="modal-body">
+                    <p id="modal-subheading">{% trans "Möchten Sie wirklich Ihr Plan wechseln?" %}</p>
+                    <p id="modal-text">{% trans "Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten Rechnung berücksichtigt." %}</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="button button-cancel" data-bs-dismiss="modal">Abbrechen</button>
+                    <button type="button" class="button button-cancel" data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
                     <form method="POST" id="change-form">
                         {% csrf_token %}
                         <input type="hidden" name="plan_key" id="change-plan-key" value="">
-                        <button type="submit" class="button button-primary ms-2">Plan wechseln</button>
+                        <button type="submit" class="button button-primary ms-2">{% trans "Plan wechseln" %}</button>
                     </form>
                 </div>
             </div>
@@ -93,6 +87,5 @@
 {% endblock %}
 
 {% block extras %}
-<!-- Custom JS -->
 <script src="{% static 'profiles/js/pricing.js' %}"></script>
 {% endblock %}

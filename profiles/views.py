@@ -1,4 +1,3 @@
-# profiles/views.py
 import holidays
 import logging
 import pycountry
@@ -19,6 +18,7 @@ from .models import UserProfile, Account, Invitation
 
 from django.db import transaction
 from django.utils import timezone, translation
+from django.utils.translation import gettext as _
 from django.conf import settings
 from django.http import HttpResponseRedirect
 
@@ -92,11 +92,6 @@ class PricingListView(ListView):
             profile = getattr(self.request.user, 'userprofile', None)
             if profile and profile.account_id:
                 account = profile.account
-                # CANCELLED is included here on purpose: it still has a
-                # live Stripe subscription (cancel_at_period_end=True,
-                # not yet ended), so it must route through change_plan
-                # to be modified/resumed, not through a new Checkout
-                # Session — which would create a second subscription.
                 has_active_subscription = account.account_status in (
                     Account.Status.ACTIVE, Account.Status.GRACE,
                     Account.Status.CANCELLED,
@@ -115,11 +110,6 @@ class PricingListView(ListView):
 
 @lru_cache(maxsize=None)
 def _get_subdivision_name(country_code: str, subdiv_code: str) -> str:
-    """
-    Returns the human-readable name for a subdivision code.
-    @lru_cache means pycountry is only queried once per unique pair
-    for the lifetime of the server process.
-    """
     full_code = f"{country_code}-{subdiv_code}"
     subdiv = pycountry.subdivisions.get(code=full_code)
     return subdiv.name if subdiv else subdiv_code
@@ -134,7 +124,7 @@ def _build_subdivisions_data() -> dict:
                 {'code': c, 'name': _get_subdivision_name(country_code, c)}
                 for c in codes
             ]
-    return rich  # ← returns the dict — json_script handles serialization
+    return rich
 
 
 _SUBDIVISIONS_DATA = _build_subdivisions_data()
@@ -144,11 +134,9 @@ _SUBDIVISIONS_DATA = _build_subdivisions_data()
 def onboarding(request):
     profile = get_object_or_404(UserProfile, user=request.user)
 
-    # Guard: invited employees already have an account linked via signal
     if profile.account:
         return redirect('dashboard')
 
-    # Fetch current version of each legal document
     documents = {
         'agb': LegalDocument.get_current('agb'),
         'datenschutz': LegalDocument.get_current('datenschutz'),
@@ -169,11 +157,8 @@ def onboarding(request):
         })
 
     if request.method == "POST":
-        # profile already fetched above — no second get_object_or_404 needed
         consent_form = ConsentForm(request.POST)
         business_details_form = BusinessDetailsOnboardingForm(request.POST)
-        # Read the country the employer chose so the subdivision choices
-        # are validated against the right country
         country_code = request.POST.get('country', 'DE')
         profile_form = UserProfileForm(request.POST, country_code=country_code)
 
@@ -220,7 +205,7 @@ def onboarding(request):
     else:
         consent_form = ConsentForm()
         business_details_form = BusinessDetailsOnboardingForm()
-        profile_form = UserProfileForm(country_code='DE')  # default load
+        profile_form = UserProfileForm(country_code='DE')
 
     template = "profiles/onboarding.html"
     context = {
@@ -271,27 +256,17 @@ class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
         kwargs['country_code'] = country_code
         return kwargs
 
-    # No get_context_data needed — subdivision choices are server-rendered
-    # correctly by __init__, and there's no country select on this page
-    # for the JS to react to.
-
     def form_valid(self, form):
-        messages.success(self.request, "Ihre Daten wurden aktualisiert.")
+        messages.success(self.request, _("Ihre Daten wurden aktualisiert."))
         return super().form_valid(form)
 
 
-# No @login_required — this is a public link clicked from an email
 def accept_invite(request, token):
-    """
-    Validates the invite token, stores it in the session,
-    and redirects the employee to AllAuth signup.
-    """
-    # If already logged in they cannot accept an invite
     if request.user.is_authenticated:
         messages.warning(
             request,
-            "Sie sind bereits angemeldet. Bitte melden Sie sich ab, "
-            "um eine Einladung anzunehmen."
+            _("Sie sind bereits angemeldet. Bitte melden Sie sich ab, "
+              "um eine Einladung anzunehmen.")
         )
         return redirect('dashboard')
 
@@ -299,27 +274,26 @@ def accept_invite(request, token):
 
     if not invitation.is_valid():
         if invitation.status == Invitation.Status.ACCEPTED:
-            error = "Diese Einladung wurde bereits angenommen."
+            error = _("Diese Einladung wurde bereits angenommen.")
         elif invitation.status == Invitation.Status.REVOKED:
-            error = "Diese Einladung wurde widerrufen. Bitte wenden Sie sich an Ihren Arbeitgeber."  # noqa
+            error = _("Diese Einladung wurde widerrufen. Bitte wenden Sie "
+                      "sich an Ihren Arbeitgeber.")
         else:
-            error = "Diese Einladung ist abgelaufen. Bitte wenden Sie sich an Ihren Arbeitgeber."  # noqa
+            error = _("Diese Einladung ist abgelaufen. Bitte wenden Sie "
+                      "sich an Ihren Arbeitgeber.")
 
         return render(
             request, 'profiles/invite_invalid.html', {'error': error})
 
-    # Store token and email in session — picked up by user_signed_up signal
     request.session['invite_token'] = str(invitation.token)
     request.session['invite_email'] = invitation.email
 
-    # Pre-fill the email on the AllAuth signup form
     return redirect(f"/accounts/signup/?email={invitation.email}")
 
 
 @login_required
 @owner_required
 def seat_management(request):
-    """Owner-only view to manage employee seats and invitations."""
     profile = request.user.userprofile
 
     account = profile.account
@@ -355,19 +329,17 @@ def seat_management(request):
         email = request.POST.get('email', '').strip().lower()
 
         if not email:
-            messages.error(request, "Bitte geben Sie eine E-Mail-Adresse ein.")
+            messages.error(request, _(
+                "Bitte geben Sie eine E-Mail-Adresse ein."))
             return redirect('seat_management')
 
         if not seats_available:
             messages.error(
                 request,
-                "Sie haben die maximale Anzahl an Mitarbeiterplätzen erreicht."
+                _("Sie haben die maximale Anzahl an Mitarbeiterplätzen erreicht.")  # noqa
             )
             return redirect('seat_management')
 
-        # Rehire check: a previously removed employee on THIS account.
-        # Must run before the "already linked" guard below, since their
-        # UserProfile.account was never cleared on removal.
         removed_employee = UserProfile.objects.filter(
             account=account,
             user__email__iexact=email,
@@ -378,31 +350,25 @@ def seat_management(request):
         if removed_employee:
             return _reactivate_employee(request, removed_employee)
 
-        # Guard: email already belongs to an active member of this account
         if UserProfile.objects.filter(
             account=account, user__email__iexact=email, is_active=True
         ).exists():
             messages.error(
                 request,
-                "Diese E-Mail-Adresse ist bereits mit Ihrem Konto verknüpft."
+                _("Diese E-Mail-Adresse ist bereits mit Ihrem Konto verknüpft.")  # noqa
             )
             return redirect('seat_management')
 
-        # Guard: email belongs to a UserProfile on a DIFFERENT account.
-        # Without this, the invite below would be created and emailed,
-        # but AllAuth signup would reject it on the duplicate-email check —
-        # a dead end for the invited person.
         if UserProfile.objects.filter(
             user__email__iexact=email
         ).exclude(account=account).exclude(account__isnull=True).exists():
             messages.error(
                 request,
-                "Diese E-Mail-Adresse ist bereits einem anderen Konto "
-                "zugeordnet. Bitte kontaktieren Sie unseren Support."
+                _("Diese E-Mail-Adresse ist bereits einem anderen Konto "
+                  "zugeordnet. Bitte kontaktieren Sie unseren Support.")
             )
             return redirect('seat_management')
 
-        # Guard: a pending invite for this email already exists on this account
         already_invited = Invitation.objects.filter(
             account=account,
             email__iexact=email,
@@ -411,7 +377,8 @@ def seat_management(request):
         if already_invited:
             messages.warning(
                 request,
-                f"An {email} wurde bereits eine Einladung gesendet."
+                _("An {email} wurde bereits eine Einladung gesendet.").format(
+                    email=email)
             )
             return redirect('seat_management')
 
@@ -441,7 +408,6 @@ def seat_management(request):
             'expires_days': 7,
         }
 
-        # HERE
         subject = render_to_string(
             "profiles/emails/invite_email_subject.txt",
             context,
@@ -469,12 +435,15 @@ def seat_management(request):
             logger.exception("Failed to send invite email to %s", email)
             messages.error(
                 request,
-                "Die Einladung konnte nicht gesendet werden. "
-                "Bitte versuchen Sie es erneut."
+                _("Die Einladung konnte nicht gesendet werden. "
+                  "Bitte versuchen Sie es erneut.")
             )
             return redirect('seat_management')
 
-        messages.success(request, f"Einladung an {email} wurde gesendet.")
+        messages.success(
+            request,
+            _("Einladung an {email} wurde gesendet.").format(email=email)
+        )
         return redirect('seat_management')
 
     context = {
@@ -491,18 +460,6 @@ def seat_management(request):
 
 
 def _reactivate_employee(request, employee_profile):
-    """
-    Reactivates a previously removed employee on the same account.
-
-    The employee's User and UserProfile rows were never deleted on
-    removal, only deactivated — so reactivating them in place restores
-    login and re-links them to ALL their existing WorkingHours and Leave
-    records automatically, since those FKs were never disturbed.
-
-    has_consented is reset to False so the middleware routes them through
-    employee_consent again on next login (legal documents may have
-    changed since they left).
-    """
     user = employee_profile.user
 
     with transaction.atomic():
@@ -521,26 +478,26 @@ def _reactivate_employee(request, employee_profile):
             logger.exception("Password reset email failed for %s", user.email)
             messages.warning(
                 request,
-                f"{user.email} wurde reaktiviert, aber die E-Mail zum "
-                f"Zurücksetzen des Passworts konnte nicht gesendet werden. "
-                f"Bitte informieren Sie die Person, sich über "
-                f"'Passwort vergessen' anzumelden."
+                _("{email} wurde reaktiviert, aber die E-Mail zum "
+                  "Zurücksetzen des Passworts konnte nicht gesendet werden. "
+                  "Bitte informieren Sie die Person, sich über "
+                  "'Passwort vergessen' anzumelden.").format(email=user.email)
             )
         else:
             messages.success(
                 request,
-                f"{user.email} wurde reaktiviert und erhält eine E-Mail "
-                f"zum Zurücksetzen des Passworts."
+                _("{email} wurde reaktiviert und erhält eine E-Mail "
+                  "zum Zurücksetzen des Passworts.").format(email=user.email)
             )
     else:
         logger.error("ResetPasswordForm invalid for %s: %s",
                      user.email, reset_form.errors)
         messages.warning(
             request,
-            f"{user.email} wurde reaktiviert, aber die E-Mail zum "
-            f"Zurücksetzen des Passworts konnte nicht gesendet werden. "
-            f"Bitte informieren Sie die Person, sich über "
-            f"'Passwort vergessen' anzumelden."
+            _("{email} wurde reaktiviert, aber die E-Mail zum "
+              "Zurücksetzen des Passworts konnte nicht gesendet werden. "
+              "Bitte informieren Sie die Person, sich über "
+              "'Passwort vergessen' anzumelden.").format(email=user.email)
         )
 
     return redirect('seat_management')
@@ -549,7 +506,6 @@ def _reactivate_employee(request, employee_profile):
 @login_required
 @owner_required
 def revoke_invite(request, token):
-    """Revokes a pending invitation. POST only."""
     if request.method != "POST":
         return redirect('seat_management')
 
@@ -563,10 +519,13 @@ def revoke_invite(request, token):
         invitation.status = Invitation.Status.REVOKED
         invitation.save()
         messages.success(
-            request, f"Einladung für {invitation.email} wurde widerrufen.")
+            request,
+            _("Einladung für {email} wurde widerrufen.").format(
+                email=invitation.email)
+        )
     else:
         messages.warning(
-            request, "Diese Einladung kann nicht widerrufen werden.")
+            request, _("Diese Einladung kann nicht widerrufen werden."))
 
     return redirect('seat_management')
 
@@ -575,7 +534,6 @@ def revoke_invite(request, token):
 def employee_consent(request):
     profile = request.user.userprofile
 
-    # Only staff who haven't consented yet should be here
     if profile.role != UserProfile.Role.STAFF:
         return redirect('dashboard')
     if profile.has_consented:
@@ -641,14 +599,6 @@ def employee_consent(request):
 @login_required
 @owner_required
 def remove_employee(request, profile_id):
-    """
-    Permanently revokes an employee's access. POST only.
-
-    The UserProfile and all historical records (WorkingHours, Leave)
-    remain intact for reporting. The Django User account is deactivated,
-    which blocks login entirely — including invalidating any existing
-    session on the employee's next request.
-    """
     if request.method != "POST":
         return redirect('seat_management')
 
@@ -666,7 +616,10 @@ def remove_employee(request, profile_id):
 
     if not employee.is_active:
         messages.warning(
-            request, f"{employee.user.email} wurde bereits entfernt.")
+            request,
+            _("{email} wurde bereits entfernt.").format(
+                email=employee.user.email)
+        )
         return redirect('seat_management')
 
     with transaction.atomic():
@@ -687,7 +640,7 @@ def remove_employee(request, profile_id):
 
     messages.success(
         request,
-        f"{employee.user.email} wurde entfernt. Arbeitszeit- und Urlaubsdaten "
-        f"bleiben für Berichte erhalten."
+        _("{email} wurde entfernt. Arbeitszeit- und Urlaubsdaten "
+          "bleiben für Berichte erhalten.").format(email=employee.user.email)
     )
     return redirect('seat_management')

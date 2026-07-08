@@ -1,6 +1,6 @@
-<!-- invite_email_body.html -->
+{% load i18n %}
 <!DOCTYPE html>
-<html lang="de">
+<html lang="{% get_current_language as LANGUAGE_CODE %}{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,17 +21,16 @@
                     </tr>
                     <tr>
                         <td style="padding: 2rem 2.5rem; color:#222222; font-size:1rem; line-height:1.5;">
-                            <p>Guten Tag,</p>
-                            <p>{{ inviter_name }} hat Sie eingeladen, Tagesmappe für {{ business_name }} zu nutzen.</p>
-                            <p>Tagesmappe ist ein Arbeitszeiterfassungs- und Urlaubsverwaltungssystem für Ihr Team.</p>
-                            <p>Klicken Sie auf den folgenden Link, um Ihr Konto zu erstellen:</p>
+                            <p>{% trans "Guten Tag," %}</p>
+                            <p>{% blocktrans %}{{ inviter_name }} hat Sie eingeladen, Tagesmappe für {{ business_name }} zu nutzen.{% endblocktrans %}</p>
+                            <p>{% trans "Tagesmappe ist ein Arbeitszeiterfassungs- und Urlaubsverwaltungssystem für Ihr Team." %}</p>
+                            <p>{% trans "Klicken Sie auf den folgenden Link, um Ihr Konto zu erstellen:" %}</p>
                             <p>{{ invite_url }}</p>
-                            <p>Dieser Link ist 7 Tage gültig.</p>
-                            <p>Falls Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren.</p>
-                            
-                            <p>Bei Fragen erreichen Sie uns jederzeit unter <a href="mailto:support@tagesmappe.de"
-                                    style="color: #133453;">support@tagesmappe.de</a>.</p>
-                            <p>Mit freundlichen Grüßen<br>Ihr Tagesmappe-Team</p>
+                            <p>{% blocktrans count days=expires_days %}Dieser Link ist {{ days }} Tag gültig.{% plural %}Dieser Link ist {{ days }} Tage gültig.{% endblocktrans %}</p>
+                            <p>{% trans "Falls Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren." %}</p>
+
+                            <p>{% blocktrans %}Bei Fragen erreichen Sie uns jederzeit unter <a href="mailto:support@tagesmappe.de" style="color: #133453;">support@tagesmappe.de</a>.{% endblocktrans %}</p>
+                            <p>{% trans "Mit freundlichen Grüßen" %}<br>{% trans "Ihr Tagesmappe-Team" %}</p>
                         </td>
                     </tr>
                     <tr>

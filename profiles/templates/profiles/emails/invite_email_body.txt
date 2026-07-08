@@ -1,18 +1,9 @@
-# invite_email_body.txt
-
-Guten Tag,
-
-{{ inviter_name }} hat Sie eingeladen, Tagesmappe für {{ business_name }} zu nutzen.
-
-Tagesmappe ist ein Arbeitszeiterfassungs- und Urlaubsverwaltungssystem für Ihr Team.
-
-Klicken Sie auf den folgenden Link, um Ihr Konto zu erstellen:
-
+{% load i18n %}{% trans "Guten Tag," %}
+{% blocktrans %}{{ inviter_name }} hat Sie eingeladen, Tagesmappe für {{ business_name }} zu nutzen.{% endblocktrans %}
+{% trans "Tagesmappe ist ein Arbeitszeiterfassungs- und Urlaubsverwaltungssystem für Ihr Team." %}
+{% trans "Klicken Sie auf den folgenden Link, um Ihr Konto zu erstellen:" %}
 {{ invite_url }}
-
-Dieser Link ist 7 Tage gültig.
-
-Falls Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren.
-
-Mit freundlichen Grüßen
-Ihr Tagesmappe-Team
+{% blocktrans count days=expires_days %}Dieser Link ist {{ days }} Tag gültig.{% plural %}Dieser Link ist {{ days }} Tage gültig.{% endblocktrans %}
+{% trans "Falls Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren." %}
+{% trans "Mit freundlichen Grüßen" %}
+{% trans "Ihr Tagesmappe-Team" %}
