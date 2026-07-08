@@ -1,0 +1,48 @@
+<!-- invite_email_body.html -->
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tagesmappe</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f4f4f4; font-family: Arial, Helvetica, sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+        style="background-color:#f4f4f4; padding: 1.25rem 0;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0"
+                    style="background-color:#ffffff; border-radius: 6px; overflow:hidden;">
+                    <tr>
+                        <td style="background-color: #133453; padding: 1.5rem; text-align:center;">
+                            <img src="{{ site_url }}/static/images/logo-email.png" alt="Tagesmappe" width="160"
+                                style="display:block; margin:0 auto;">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 2rem 2.5rem; color:#222222; font-size:1rem; line-height:1.5;">
+                            <p>Guten Tag,</p>
+                            <p>{{ inviter_name }} hat Sie eingeladen, Tagesmappe für {{ business_name }} zu nutzen.</p>
+                            <p>Tagesmappe ist ein Arbeitszeiterfassungs- und Urlaubsverwaltungssystem für Ihr Team.</p>
+                            <p>Klicken Sie auf den folgenden Link, um Ihr Konto zu erstellen:</p>
+                            <p>{{ invite_url }}</p>
+                            <p>Dieser Link ist 7 Tage gültig.</p>
+                            <p>Falls Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren.</p>
+                            
+                            <p>Bei Fragen erreichen Sie uns jederzeit unter <a href="mailto:support@tagesmappe.de"
+                                    style="color: #133453;">support@tagesmappe.de</a>.</p>
+                            <p>Mit freundlichen Grüßen<br>Ihr Tagesmappe-Team</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td
+                            style="background-color:#f4f4f4; padding: 1rem; text-align:center; font-size:0.75rem; color:#999999;">
+                            Tagesmappe · {{ site_url }}
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

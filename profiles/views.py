@@ -31,8 +31,8 @@ from django.views.generic.list import ListView
 
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
-from django.core.mail import send_mail
 from django.urls import reverse
 
 logger = logging.getLogger(__name__)
@@ -434,16 +434,36 @@ def seat_management(request):
             or request.user.email
         )
 
-        subject = f"Einladung zu Tagesmappe - {business_name}"
-        message = render_to_string('profiles/emails/invite_email.txt', {
+        context = {
             'invite_url': invite_url,
             'business_name': business_name,
             'inviter_name': inviter_name,
             'expires_days': 7,
-        })
+        }
+
+        # HERE
+        subject = render_to_string(
+            "profiles/emails/invite_email_subject.txt",
+            context,
+        ).strip()
+        text_body = render_to_string(
+            "profiles/emails/invite_email_body.txt",
+            context,
+        )
+        html_body = render_to_string(
+            "profiles/emails/invite_email_body.html",
+            context,
+        )
 
         try:
-            send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email])
+            email_to_send = EmailMultiAlternatives(
+                subject=subject,
+                body=text_body,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=[email],
+            )
+            email_to_send.attach_alternative(html_body, "text/html")
+            email_to_send.send()
         except Exception:
             invitation.delete()
             logger.exception("Failed to send invite email to %s", email)

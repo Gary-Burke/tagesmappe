@@ -1,4 +1,6 @@
-Hallo,
+# invite_email_body.txt
+
+Guten Tag,
 
 {{ inviter_name }} hat Sie eingeladen, Tagesmappe für {{ business_name }} zu nutzen.
 
