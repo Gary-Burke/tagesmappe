@@ -3,7 +3,7 @@ from django.shortcuts import redirect, render
 from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from .models import Account
 
@@ -123,6 +123,38 @@ class AccountAccessMiddleware:
                         return redirect('pricing')
 
         return self.get_response(request)
+
+
+class LanguagePreferenceMiddleware:
+    """
+    Restores a returning authenticated user's saved language preference
+    when no language cookie is present yet (e.g. a new browser/device).
+    Activates it for the current request and sets the cookie so later
+    requests are handled directly by LocaleMiddleware on their own.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        preferred_language = None
+        if (
+            request.user.is_authenticated
+            and settings.LANGUAGE_COOKIE_NAME not in request.COOKIES
+        ):
+            profile = getattr(request.user, 'userprofile', None)
+            if profile and profile.preferred_language:
+                preferred_language = profile.preferred_language
+                translation.activate(preferred_language)
+                request.LANGUAGE_CODE = translation.get_language()
+
+        response = self.get_response(request)
+
+        if preferred_language:
+            response.set_cookie(
+                settings.LANGUAGE_COOKIE_NAME, preferred_language)
+
+        return response
 
 
 class MaintenanceModeMiddleware:

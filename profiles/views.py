@@ -18,10 +18,14 @@ from .models import UserProfile, Account, Invitation
 
 
 from django.db import transaction
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.conf import settings
+from django.http import HttpResponseRedirect
+
+from django.views.decorators.http import require_POST
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.decorators import login_required
+
 from django.views.generic.edit import UpdateView
 from django.views.generic.list import ListView
 
@@ -35,6 +39,33 @@ logger = logging.getLogger(__name__)
 
 
 # Create your views here.
+
+
+@require_POST
+def set_language(request):
+    """
+    Switches the UI language. Sets the language cookie for everyone,
+    and additionally persists the choice to the user's profile when
+    authenticated, so it can be used outside a request/response cycle
+    (e.g. billing webhook emails in billing/utils.py).
+    """
+    language = request.POST.get('language')
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or '/'  # noqa
+
+    if language not in dict(settings.LANGUAGES):
+        return HttpResponseRedirect(next_url)
+
+    translation.activate(language)
+
+    if request.user.is_authenticated:
+        profile = getattr(request.user, 'userprofile', None)
+        if profile and profile.preferred_language != language:
+            profile.preferred_language = language
+            profile.save(update_fields=['preferred_language'])
+
+    response = HttpResponseRedirect(next_url)
+    response.set_cookie(settings.LANGUAGE_COOKIE_NAME, language)
+    return response
 
 
 class PricingListView(ListView):

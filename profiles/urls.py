@@ -8,10 +8,15 @@ urlpatterns = [
     path('employee-consent/', views.employee_consent, name='employee_consent'),
     path("account-settings/", views.account_settings, name="account_settings"),
     path('seats/', views.seat_management, name='seat_management'),
+    path('set-language/', views.set_language, name='set_language'),
 
-    path("userprofile/<int:pk>/", views.UserProfileUpdateView.as_view(), name="userprofile"),
-    path('seats/remove/<int:profile_id>/', views.remove_employee, name='remove_employee'),
-    
-    path('seats/revoke/<uuid:token>/', views.revoke_invite, name='revoke_invite'),
-    path('accept-invite/<uuid:token>/', views.accept_invite, name='accept_invite'),
+    path("userprofile/<int:pk>/",
+         views.UserProfileUpdateView.as_view(), name="userprofile"),
+    path('seats/remove/<int:profile_id>/',
+         views.remove_employee, name='remove_employee'),
+
+    path('seats/revoke/<uuid:token>/', views.revoke_invite,
+         name='revoke_invite'),
+    path('accept-invite/<uuid:token>/',
+         views.accept_invite, name='accept_invite'),
 ]

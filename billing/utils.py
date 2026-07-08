@@ -4,6 +4,8 @@ import logging
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
+from django.utils import translation
+
 from .models import SubscriptionPlan
 from profiles.models import UserProfile
 
@@ -41,7 +43,6 @@ def _send_account_email(account, template_name, log_label, **extra_context):
     profile = _get_owner_profile(account)
     if profile is None:
         return
-
     context = {
         "profile": profile,
         "account": account,
@@ -49,20 +50,22 @@ def _send_account_email(account, template_name, log_label, **extra_context):
         **extra_context,
     }
 
-    subject = render_to_string(
-        f"billing/emails/{template_name}_subject.txt",
-        context,
-    ).strip()
-
-    text_body = render_to_string(
-        f"billing/emails/{template_name}_body.txt",
-        context,
-    )
-
-    html_body = render_to_string(
-        f"billing/emails/{template_name}_body.html",
-        context,
-    )
+    translation.activate(profile.preferred_language)
+    try:
+        subject = render_to_string(
+            f"billing/emails/{template_name}_subject.txt",
+            context,
+        ).strip()
+        text_body = render_to_string(
+            f"billing/emails/{template_name}_body.txt",
+            context,
+        )
+        html_body = render_to_string(
+            f"billing/emails/{template_name}_body.html",
+            context,
+        )
+    finally:
+        translation.deactivate()
 
     email = EmailMultiAlternatives(
         subject=subject,
@@ -70,10 +73,8 @@ def _send_account_email(account, template_name, log_label, **extra_context):
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[profile.user.email],
     )
-
     email.attach_alternative(html_body, "text/html")
     email.send()
-
     logger.info("%s email sent to %s", log_label, profile.user.email)
 
 

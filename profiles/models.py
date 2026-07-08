@@ -51,6 +51,11 @@ class UserProfile(models.Model):
     subdivision = models.CharField(max_length=30)
     role = models.CharField(
         max_length=30, choices=Role.choices, default=Role.OWNER)
+    preferred_language = models.CharField(
+        max_length=10,
+        choices=[('de', 'Deutsch'), ('en', 'English')],
+        default='de',
+    )
     has_consented = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     initial_leave_days = models.DecimalField(
