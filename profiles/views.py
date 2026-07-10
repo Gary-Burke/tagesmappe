@@ -110,6 +110,11 @@ class PricingListView(ListView):
 
 @lru_cache(maxsize=None)
 def _get_subdivision_name(country_code: str, subdiv_code: str) -> str:
+    """
+    Returns the human-readable name for a subdivision code.
+    @lru_cache means pycountry is only queried once per unique pair
+    for the lifetime of the server process.
+    """
     full_code = f"{country_code}-{subdiv_code}"
     subdiv = pycountry.subdivisions.get(code=full_code)
     return subdiv.name if subdiv else subdiv_code
@@ -460,6 +465,18 @@ def seat_management(request):
 
 
 def _reactivate_employee(request, employee_profile):
+    """
+    Reactivates a previously removed employee on the same account.
+
+    The employee's User and UserProfile rows were never deleted on
+    removal, only deactivated — so reactivating them in place restores
+    login and re-links them to ALL their existing WorkingHours and Leave
+    records automatically, since those FKs were never disturbed.
+
+    has_consented is reset to False so the middleware routes them through
+    employee_consent again on next login (legal documents may have
+    changed since they left).
+    """
     user = employee_profile.user
 
     with transaction.atomic():
@@ -599,6 +616,14 @@ def employee_consent(request):
 @login_required
 @owner_required
 def remove_employee(request, profile_id):
+    """
+    Permanently revokes an employee's access. POST only.
+
+    The UserProfile and all historical records (WorkingHours, Leave)
+    remain intact for reporting. The Django User account is deactivated,
+    which blocks login entirely — including invalidating any existing
+    session on the employee's next request.
+    """
     if request.method != "POST":
         return redirect('seat_management')
 
