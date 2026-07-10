@@ -1,10 +1,10 @@
-Hallo {{ profile.first_name }},
+{% load i18n %}{% blocktrans with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
 
-Ihr Abonnement wurde gekündigt.
+{% trans "Ihr Abonnement wurde gekündigt." %}
 
-Sie haben bis zum {{ account.current_period_end|date:"d.m.y" }} weiterhin Zugang zu Tagesmappe.
+{% blocktrans with due_date=account.current_period_end|date:"d.m.y" %}Sie haben bis zum {{ due_date }} weiterhin Zugang zu Tagesmappe.{% endblocktrans %}
 
-Bei Fragen erreichen Sie uns jederzeit unter support@tagesmappe.de
+{% trans "Bei Fragen erreichen Sie uns jederzeit unter support@tagesmappe.de" %}
 
-Mit freundlichen Grüßen
-Ihr Tagesmappe-Team
+{% trans "Mit freundlichen Grüßen" %}
+{% trans "Ihr Tagesmappe-Team" %}

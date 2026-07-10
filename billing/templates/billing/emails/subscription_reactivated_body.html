@@ -1,3 +1,4 @@
+{% load i18n %}
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -20,24 +21,24 @@
                     </tr>
                     <tr>
                         <td style="padding: 2rem 2.5rem; color:#222222; font-size:1rem; line-height:1.5;">
-                            <p>Hallo {{ profile.first_name }},</p>
-                            <p>Ihr Kontoplan bei Tagesmappe wurde reaktiviert.</p>
+                            <p>{% blocktrans with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}</p>
+                            <p>{% trans "Ihr Kontoplan bei Tagesmappe wurde reaktiviert." %}</p>
                             <table role="presentation" width="100%" cellpadding="8" cellspacing="0"
                                 style="margin: 1.25rem 0; border: 1px solid #eeeeee; border-radius: 4px;">
                                 <tr>
-                                    <td style="color:#666666;">Plan</td>
+                                    <td style="color:#666666;">{% trans "Plan" %}</td>
                                     <td style="text-align:right; font-weight:bold;">{{ account.subscription_plan.display_name }}</td>
                                 </tr>
                                 <tr>
-                                    <td style="color:#666666;">Preis pro Monat</td>
+                                    <td style="color:#666666;">{% trans "Preis pro Monat" %}</td>
                                     <td style="text-align:right; font-weight:bold;">{{ account.subscription_plan.price_eur }} €</td>
                                 </tr>
                                 <tr>
-                                    <td style="color:#666666;">Maximale Anzahl an Plätzen</td>
+                                    <td style="color:#666666;">{% trans "Maximale Anzahl an Plätzen" %}</td>
                                     <td style="text-align:right; font-weight:bold;">{{ account.subscription_plan.max_seats }}</td>
                                 </tr>
                                 <tr>
-                                    <td style="color:#666666;">Nächste Abrechnung</td>
+                                    <td style="color:#666666;">{% trans "Nächste Abrechnung" %}</td>
                                     <td style="text-align:right; font-weight:bold;">{{ account.current_period_end|date:"d.m.y" }}</td>
                                 </tr>
                             </table>
@@ -45,14 +46,13 @@
                                 <tr>
                                     <td align="center">
                                         <a href="{{ site_url }}{% url 'pricing' %}"
-                                            style="display:inline-block; background-color:#133453; color:#ffffff; padding: 0.75rem 1.5rem; border-radius:4px; text-decoration:none; font-weight:bold;">Tarife
-                                            ansehen</a>
+                                            style="display:inline-block; background-color:#133453; color:#ffffff; padding: 0.75rem 1.5rem; border-radius:4px; text-decoration:none; font-weight:bold;">{% trans "Tarife ansehen" %}</a>
                                     </td>
                                 </tr>
                             </table>
-                            <p>Bei Fragen erreichen Sie uns jederzeit unter <a href="mailto:support@tagesmappe.de"
+                            <p>{% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} <a href="mailto:support@tagesmappe.de"
                                     style="color: #133453;">support@tagesmappe.de</a>.</p>
-                            <p>Mit freundlichen Grüßen<br>Ihr Tagesmappe-Team</p>
+                            <p>{% trans "Mit freundlichen Grüßen" %}<br>{% trans "Ihr Tagesmappe-Team" %}</p>
                         </td>
                     </tr>
                     <tr>

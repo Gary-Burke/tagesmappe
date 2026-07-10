@@ -1,1 +1,1 @@
-Your plan has been updated | Tagesmappe
+{% load i18n %}{% trans "Your plan has been updated" %} | Tagesmappe

@@ -1,14 +1,14 @@
-Hallo {{ profile.first_name }},
+{% load i18n %}{% blocktrans with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
 
-Ihr Kontoplan bei Tagesmappe wurde aktualisiert.
+{% trans "Ihr Kontoplan bei Tagesmappe wurde aktualisiert." %}
 
-Plan: {{ account.subscription_plan.display_name }}
-Preis pro Monat: {{ account.subscription_plan.price_eur }} €
-Maximale Anzahl an Plätzen: {{ account.subscription_plan.max_seats }}
-Nächste Abrechnung: {{ account.current_period_end|date:"d.m.y" }}
-Weitere Informationen zu unseren Tarifen finden Sie hier: {{ site_url }}{% url 'pricing' %}
+{% trans "Plan:" %} {{ account.subscription_plan.display_name }}
+{% trans "Preis pro Monat:" %} {{ account.subscription_plan.price_eur }} €
+{% trans "Maximale Anzahl an Plätzen:" %} {{ account.subscription_plan.max_seats }}
+{% trans "Nächste Abrechnung:" %} {{ account.current_period_end|date:"d.m.y" }}
+{% trans "Weitere Informationen zu unseren Tarifen finden Sie hier:" %} {{ site_url }}{% url 'pricing' %}
 
-Bei Fragen erreichen Sie uns jederzeit unter support@tagesmappe.de
+{% trans "Bei Fragen erreichen Sie uns jederzeit unter support@tagesmappe.de" %}
 
-Mit freundlichen Grüßen
-Ihr Tagesmappe-Team
+{% trans "Mit freundlichen Grüßen" %}
+{% trans "Ihr Tagesmappe-Team" %}

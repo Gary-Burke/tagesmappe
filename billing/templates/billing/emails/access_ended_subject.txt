@@ -1,1 +1,1 @@
-Your subscription has ended | Tagesmappe
+{% load i18n %}{% trans "Your subscription has ended" %} | Tagesmappe

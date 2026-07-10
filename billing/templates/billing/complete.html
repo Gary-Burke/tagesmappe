@@ -1,21 +1,22 @@
 {% extends "base.html" %}
 {% load static %}
+{% load i18n %}
 
 {% block content %}
 <section class="container">
     <div class="row">
         <div class="col-md-8 mt-4 offset-md-1">
             {% if status == 'complete' %}
-            <h2>Vielen Dank für Ihr Abonnement!</h2>
-            <p>Eine Bestätigung wurde an <strong>{{ customer_email }}</strong> gesendet.</p>
+            <h2>{% trans "Vielen Dank für Ihr Abonnement!" %}</h2>
+            <p>{% blocktrans with email=customer_email %}Eine Bestätigung wurde an <strong>{{ email }}</strong> gesendet.{% endblocktrans %}</p>
             <a href="{% url 'dashboard' %}" class="button button-primary mt-3">
-                Dashboard
+                {% trans "Dashboard" %}
             </a>
             {% else %}
-            <h2>Zahlung nicht abgeschlossen</h2>
-            <p>Ihre Zahlung wurde nicht verarbeitet. Bitte versuchen Sie es erneut.</p>
+            <h2>{% trans "Zahlung nicht abgeschlossen" %}</h2>
+            <p>{% trans "Ihre Zahlung wurde nicht verarbeitet. Bitte versuchen Sie es erneut." %}</p>
             <a href="{% url 'pricing' %}" class="button button-primary mt-3">
-                Zurück zur Preisübersicht
+                {% trans "Zurück zur Preisübersicht" %}
             </a>
             {% endif %}
         </div>

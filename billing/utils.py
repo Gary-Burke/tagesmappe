@@ -50,8 +50,13 @@ def _send_account_email(account, template_name, log_label, **extra_context):
         **extra_context,
     }
 
-    translation.activate(profile.preferred_language)
-    try:
+    # translation.override() restores whatever language was active
+    # before this call on exit (including "none active"), unlike
+    # activate()/deactivate() — deactivate() resets to LANGUAGE_CODE,
+    # which would clobber the requesting user's own active language if
+    # this is called mid-request (e.g. complete() sends this email
+    # before rendering its own template in the customer's language).
+    with translation.override(profile.preferred_language):
         subject = render_to_string(
             f"billing/emails/{template_name}_subject.txt",
             context,
@@ -64,8 +69,6 @@ def _send_account_email(account, template_name, log_label, **extra_context):
             f"billing/emails/{template_name}_body.html",
             context,
         )
-    finally:
-        translation.deactivate()
 
     email = EmailMultiAlternatives(
         subject=subject,

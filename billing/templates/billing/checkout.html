@@ -1,6 +1,7 @@
 <!-- billing/checkout.html -->
 {% extends "base.html" %}
 {% load static %}
+{% load i18n %}
 
 {% block content %}
 <section class="container">
@@ -9,7 +10,7 @@
         <!-- Checkout will insert the payment form here -->
     </div>
     <div class="d-flex flex-row justify-content-center my-3">
-        <a href="{% url 'dashboard' %}" class="button button-cancel">Abbrechen</a>
+        <a href="{% url 'dashboard' %}" class="button button-cancel">{% trans "Abbrechen" %}</a>
     </div>
 </section>
 

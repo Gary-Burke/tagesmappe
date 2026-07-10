@@ -1,1 +1,1 @@
-Order confirmation: {{ business_details.name }} | Tagesmappe
+{% load i18n %}{% blocktrans with business_name=business_details.name %}Order confirmation: {{ business_name }}{% endblocktrans %} | Tagesmappe
