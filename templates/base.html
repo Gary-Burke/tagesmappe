@@ -1,8 +1,10 @@
+<!-- Base.html -->
 {% load static %}
 {% load i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 
 <!DOCTYPE html>
-<html lang="de">
+<html lang="{{ LANGUAGE_CODE }}">
 
 <head>
     <meta charset="UTF-8">
@@ -54,32 +56,32 @@
                     </a>
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="{% url 'dashboard' %}">Dashboard</a></li>
-                        <li><a class="dropdown-item" href="{% url 'working_hours' %}">Arbeitszeit</a></li>
+                        <li><a class="dropdown-item" href="{% url 'dashboard' %}">{% trans "Dashboard" %}</a></li>
+                        <li><a class="dropdown-item" href="{% url 'working_hours' %}">{% trans "Arbeitszeit" %}</a></li>
 
                         {% if leave_to_approve %}
                         <li class="d-flex align-items-center">
                             <a class="dropdown-item" href="{% url 'leave_dashboard' %}"
-                                style="width: fit-content;">Abwesenheit</a>
+                                style="width: fit-content;">{% trans "Abwesenheit" %}</a>
                             <div class="leave-notify"></div>
                         </li>
                         {% else %}
-                        <li><a class="dropdown-item" href="{% url 'leave_dashboard' %}">Abwesenheit</a></li>
+                        <li><a class="dropdown-item" href="{% url 'leave_dashboard' %}">{% trans "Abwesenheit" %}</a></li>
                         {% endif %}
 
                         {% if user.userprofile.role == "owner" %}
-                        <li><a class="dropdown-item" href="{% url 'business_details' %}">Organisation</a></li>
+                        <li><a class="dropdown-item" href="{% url 'business_details' %}">{% trans "Organisation" %}</a></li>
                         {% endif %}
                         <hr class="my-2">
-                        <li><a class="dropdown-item" href="{% url 'pricing' %}">Preise</a></li>
-                        <li><a class="dropdown-item" href="{% url 'help' %}">Hilfe</a></li>
+                        <li><a class="dropdown-item" href="{% url 'pricing' %}">{% trans "Preise" %}</a></li>
+                        <li><a class="dropdown-item" href="{% url 'help' %}">{% trans "Hilfe" %}</a></li>
                     </ul>
                 </div>
 
                 {% else %}
                 <ul class="my-0 position-relative bg-transparent me-3" style="top: 2px;">
-                    <li class="list-inline-item"><a href="{% url 'pricing' %}">Preise</a></li>
-                    <li class="list-inline-item"><a href="#">Hilfe</a></li>
+                    <li class="list-inline-item"><a href="{% url 'pricing' %}">{% trans "Preise" %}</a></li>
+                    <li class="list-inline-item"><a href="#">{% trans "Hilfe" %}</a></li>
                 </ul>
                 {% endif %}
 
@@ -90,7 +92,7 @@
                         {% if user.is_authenticated and user.userprofile.first_name %}
                         <p class="m-0 ms-2 position-relative" style="top: 2px;">{{ user.userprofile.first_name }}</p>
                         {% else %}
-                        <p class="m-0 ms-2 position-relative" style="top: 2px;">Konto</p>
+                        <p class="m-0 ms-2 position-relative" style="top: 2px;">{% trans "Konto" %}</p>
                         {% endif %}
 
                     </a>
@@ -98,17 +100,17 @@
                     <ul class="dropdown-menu dropdown-menu-end">
                         {% if user.is_authenticated  %}
                         <li><a class="dropdown-item" href="#" data-user-id="{{ user.userprofile.id }}"
-                                id="userprofile-link">Mein Profil</a></li>
+                                id="userprofile-link">{% trans "Mein Profil" %}</a></li>
                         {% endif %}
                         {% if user.is_authenticated and user.userprofile.role == "owner" %}
-                        <li><a class="dropdown-item" href="{% url 'account_settings' %}">Mein Konto</a></li>
+                        <li><a class="dropdown-item" href="{% url 'account_settings' %}">{% trans "Mein Konto" %}</a></li>
                         {% endif %}
                         {% if user.is_authenticated  %}
                         <hr class="my-2">
-                        <li><a class="dropdown-item" href="{% url 'account_logout' %}">Abmelden</a></li>
+                        <li><a class="dropdown-item" href="{% url 'account_logout' %}">{% trans "Abmelden" %}</a></li>
                         {% else %}
-                        <li><a class="dropdown-item" href="{% url 'account_login' %}">Anmelden</a></li>
-                        <li><a class="dropdown-item" href="{% url 'account_signup' %}">Registrieren</a></li>
+                        <li><a class="dropdown-item" href="{% url 'account_login' %}">{% trans "Anmelden" %}</a></li>
+                        <li><a class="dropdown-item" href="{% url 'account_signup' %}">{% trans "Registrieren" %}</a></li>
                         {% endif %}
                     </ul>
                 </div>
@@ -119,10 +121,9 @@
         <div class="container mt-2">
             <div class="row justify-content-end">
                 {% if request.user.userprofile.account.account_status == "trial" %}
-                <a href="{% url 'pricing' %}" class="button button-save cta">Jetzt abonnieren</a>
+                <a href="{% url 'pricing' %}" class="button button-save cta">{% trans "Jetzt abonnieren" %}</a>
                 {% endif %}
 
-                {% get_current_language as LANGUAGE_CODE %}
                 <form id="language-form" method="post" action="{% url 'set_language' %}" class="w-auto">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ request.path }}">
@@ -138,6 +139,7 @@
                             {% endif %}
                         </button>
 
+                        <!-- Language names stay in their native form (not translated) -->
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>
                                 <button type="button" class="dropdown-item" onclick="setLanguage('de')">Deutsch</button>
@@ -188,14 +190,14 @@
         <ul class="list-unstyled list-inline mb-0 mt-3">
             <li class="list-inline-item border-black border-end pe-1 mx-0 pe-md-3"><a
                     href="https://res.cloudinary.com/deiiq0jo2/image/upload/v1781944614/GDPR_hzhs55.pdf"
-                    target="_blank">Datenschutzerklärung</a>
+                    target="_blank">{% trans "Datenschutzerklärung" %}</a>
             </li>
             <li class="list-inline-item border-black border-end pe-1 mx-0 px-md-3"><a
                     href="https://res.cloudinary.com/deiiq0jo2/image/upload/v1781944632/AGB_btoeks.pdf"
-                    target="_blank">AGB</a></li>
+                    target="_blank">{% trans "AGB" %}</a></li>
             <li class="list-inline-item px-0 mx-0 ps-md-3"><a
                     href="https://res.cloudinary.com/deiiq0jo2/image/upload/v1781945694/Impressum_emu9gv.pdf"
-                    target="_blank">Impressum</a></li>
+                    target="_blank">{% trans "Impressum" %}</a></li>
         </ul>
         <hr>
         <!-- Copyright -->
