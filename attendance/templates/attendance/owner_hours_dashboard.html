@@ -1,35 +1,25 @@
-<!-- attendance/leave_summary.html -->
+<!-- attendance/owner_hours_dashboard.html -->
 {% extends "base.html" %}
 {% load static %}
-
+{% load i18n %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
 {% endblock %}
-
 {% block content %}
-
 <section class="container text-center leave-dashboard">
-    <h2>Arbeitszeit</h2>
-
+    <h2>{% trans "Arbeitszeit" %}</h2>
     <div class="d-flex flex-row justify-content-center flex-wrap mt-4">
-
         <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="{% url 'working_hours' %}"><i class="fa-solid fa-clock">
-                <p>Arbeitszeit</p>
+                <p>{% trans "Arbeitszeit" %}</p>
             </i></a>
-
         <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'team_hours_overview' %}"><i class="fa-solid fa-users">
-                <p>Team Überblick</p>
+                <p>{% trans "Team Überblick" %}</p>
             </i></a>
-
     </div>
     <div class="d-flex flex-row justify-content-center mt-5 mb-3">
-        <a href="{% url 'dashboard' %}" class="button button-primary">Dashboard</a>
+        <a href="{% url 'dashboard' %}" class="button button-primary">{% trans "Dashboard" %}</a>
     </div>
-
 </section>
-
 {% endblock %}
-
 {% block extras %}
-
 {% endblock %}

@@ -1,50 +1,36 @@
-<!-- attendance/leave_summary.html -->
+<!-- attendance/leave_dashboard.html -->
 {% extends "base.html" %}
 {% load static %}
-
+{% load i18n %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
 {% endblock %}
-
 {% block content %}
-
 <section class="container text-center leave-dashboard">
-    <h2>Abwesenheit</h2>
-
+    <h2>{% trans "Abwesenheit" %}</h2>
     <div class="d-flex flex-row justify-content-center flex-wrap mt-4">
-
         <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'leave_request' %}"><i class="fa-solid fa-calendar-plus">
-                <p>Beantragen</p>
+                <p>{% trans "Beantragen" %}</p>
             </i></a>
-
         <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'leave_summary' %}"><i class="fa-solid fa-calendar-check">
-                <p>Verlauf</p>
+                <p>{% trans "Verlauf" %}</p>
             </i></a>
-
         {% if user.userprofile.role == "owner" %}
         <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'team_leave_requests' %}">
-            <i class="fa-solid fa-list-check"><p>Anträge</p></i>
+            <i class="fa-solid fa-list-check"><p>{% trans "Anträge" %}</p></i>
             {% if leave_to_approve %}
             <div class="leave-notify position-relative" style="bottom: 3.5rem; right: 0rem; width: 1rem;"></div>
             {% endif %}
         </a>
-
         <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'employee_overview' %}"><i class="fa-solid fa-users">
-                <p>Team Überblick</p>
+                <p>{% trans "Team Überblick" %}</p>
             </i></a>
-
-
         {% endif %}
-
     </div>
     <div class="d-flex flex-row justify-content-center mt-5 mb-3">
-        <a href="{% url 'dashboard' %}" class="button button-primary">Dashboard</a>
+        <a href="{% url 'dashboard' %}" class="button button-primary">{% trans "Dashboard" %}</a>
     </div>
-
 </section>
-
 {% endblock %}
-
 {% block extras %}
-
 {% endblock %}

@@ -1,6 +1,7 @@
 # attendance/models.py
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from datetime import timedelta
 from profiles.models import UserProfile
 
@@ -8,20 +9,20 @@ from profiles.models import UserProfile
 class Leave(models.Model):
 
     class Status(models.TextChoices):
-        PENDING = 'pending',   'Ausstehend'
-        APPROVED = 'approved',  'Genehmigt'
-        DENIED = 'denied',    'Abgelehnt'
-        COMPLETED = 'completed', 'Abgeschlossen'
-        WITHDRAWN = 'withdrawn', 'Abgesagt'
+        PENDING = 'pending',   _('Ausstehend')
+        APPROVED = 'approved',  _('Genehmigt')
+        DENIED = 'denied',    _('Abgelehnt')
+        COMPLETED = 'completed', _('Abgeschlossen')
+        WITHDRAWN = 'withdrawn', _('Abgesagt')
 
     class Category(models.TextChoices):
-        ANNUAL = 'annual',  'Jahresurlaub'
-        SPECIAL = 'special', 'Sonderurlaub'
-        SICK = 'sick',    'Krankenstand'
+        ANNUAL = 'annual',  _('Jahresurlaub')
+        SPECIAL = 'special', _('Sonderurlaub')
+        SICK = 'sick',    _('Krankenstand')
 
     class LeaveType(models.TextChoices):
-        FULL_DAY = 'full_day', 'Ganztägig'
-        HALF_DAY = 'half_day', 'Halbtägig'
+        FULL_DAY = 'full_day', _('Ganztägig')
+        HALF_DAY = 'half_day', _('Halbtägig')
 
     user_profile = models.ForeignKey(
         UserProfile, on_delete=models.CASCADE, related_name="leaves")
@@ -42,7 +43,7 @@ class Leave(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name_plural = 'Leave'
+        verbose_name_plural = _('Leave')
         ordering = ["status", "-date_start"]
 
     def __str__(self):
@@ -77,8 +78,8 @@ class EmployeeLeaveYear(models.Model):
         unique_together = ("user_profile", "year")
         ordering = ["-year", "user_profile__first_name",
                     "user_profile__last_name"]
-        verbose_name = "Employee leave year"
-        verbose_name_plural = "Employee leave years"
+        verbose_name = _("Employee leave year")
+        verbose_name_plural = _("Employee leave years")
 
     @property
     def available_days(self):
@@ -142,7 +143,7 @@ class WorkingHours(models.Model):
 
     class Meta:
         unique_together = ('user_profile', 'workday')
-        verbose_name_plural = 'Working hours'
+        verbose_name_plural = _('Working hours')
 
     def __str__(self):
         return (

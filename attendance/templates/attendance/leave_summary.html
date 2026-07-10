@@ -1,6 +1,7 @@
 <!-- attendance/leave_summary.html -->
 {% extends "base.html" %}
 {% load static %}
+{% load i18n %}
 {% load crispy_forms_tags %}
 
 {% block extra_css %}
@@ -15,7 +16,7 @@
 
         <div class="overlay fade-element"></div>
 
-        <h2 class="col-12 text-center mb-2">Meine Abwesenheitsverlauf</h2>
+        <h2 class="col-12 text-center mb-2">{% trans "Meine Abwesenheitsverlauf" %}</h2>
 
         <!-- Filter Section -->
         <div class="" id="filter-section" style="width: fit-content;">
@@ -27,8 +28,8 @@
             <form method="get" class="p-3 fade-element" id="filter-leave-form">
                 {{ summary_form|crispy }}
                 <div class="d-flex flex-row justify-content-end my-4">
-                    <a href="{% url 'leave_summary' %}" class="button button-cancel px-3">Zurücksetzen</a>
-                    <button type="submit" class="button button-save px-3 ms-2">Anwenden</button>
+                    <a href="{% url 'leave_summary' %}" class="button button-cancel px-3">{% trans "Zurücksetzen" %}</a>
+                    <button type="submit" class="button button-save px-3 ms-2">{% trans "Anwenden" %}</button>
                 </div>
             </form>
         </div>
@@ -41,11 +42,11 @@
                 <table class="table table-bordered">
                     <thead>
                         <tr>
-                            <th>Kategorie</th>
-                            <th>Ab</th>
-                            <th>Bis</th>
-                            <th>Art</th>
-                            <th>Status</th>
+                            <th>{% trans "Kategorie" %}</th>
+                            <th>{% trans "Ab" %}</th>
+                            <th>{% trans "Bis" %}</th>
+                            <th>{% trans "Art" %}</th>
+                            <th>{% trans "Status" %}</th>
                             <th></th>
                             <th></th>
                         </tr>
@@ -78,13 +79,13 @@
                 <!-- Pagination Load More Line -->
                 {% if page_obj.has_next %}
                 <a href="?{{ query_string }}&limit={{ page_obj.paginator.per_page|add:10 }}" class="my-4 text-primary">
-                    Mehr anzeigen ({{ leave_list|length }} vom {{ page_obj.paginator.count }})
+                    {% blocktrans with shown=leave_list|length total=page_obj.paginator.count %}Mehr anzeigen ({{ shown }} vom {{ total }}){% endblocktrans %}
                 </a>
                 {% endif %}
             </div>
 
             {% else %}
-            <p class="text-primary-emphasis my-2">Es gibt keine Suchergebnisse, die diesem Filter entsprechen.</p>
+            <p class="text-primary-emphasis my-2">{% trans "Es gibt keine Suchergebnisse, die diesem Filter entsprechen." %}</p>
             {% endif %}
 
             <!-- Table Employee Overview -->
@@ -92,17 +93,19 @@
                 <table class="table table-bordered">
                     <thead>
                         <tr>
-                            <th>Zeitraum</th>
-                            <th>Sonderurlaub</th>
-                            <th>Krankheitstage</th>
-                            <th class="bg-body-secondary">Jahresurlaub Anspruch</th>
-                            <th>Resturlaub Anfang</th>
-                            <th>Resturlaub Genommen</th>
+                            <th>{% trans "Zeitraum" %}</th>
+                            <th>{% trans "Sonderurlaub" %}</th>
+                            <th>{% trans "Krankheitstage" %}</th>
+                            <th class="bg-body-secondary">{% trans "Jahresurlaub Anspruch" %}</th>
+                            <th>{% trans "Resturlaub Anfang" %}</th>
+                            <th>{% trans "Resturlaub Genommen" %}</th>
                             {% if carryover_deadline %}
-                            <th>Resturlaub Verfallen nach ({{ carryover_deadline|date:"d.m.Y" }})</th>
+                            <th>
+                                {% blocktrans with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Verfallen nach ({{ deadline_date }}){% endblocktrans %}
+                            </th>
                             {% endif %}
-                            <th class="bg-body-secondary">Jahresurlaub Genommen</th>
-                            <th>Jahresurlaub Übrig</th>
+                            <th class="bg-body-secondary">{% trans "Jahresurlaub Genommen" %}</th>
+                            <th>{% trans "Jahresurlaub Übrig" %}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -127,8 +130,8 @@
         </div>
 
         <div class="col-12 text-center mt-4">
-            <a href="{% url 'leave_dashboard' %}" class="button button-cancel mx-2">Zurück</a>
-            <a href="{% url 'dashboard' %}" class="button button-primary mx-2">Dashboard</a>
+            <a href="{% url 'leave_dashboard' %}" class="button button-cancel mx-2">{% trans "Zurück" %}</a>
+            <a href="{% url 'dashboard' %}" class="button button-primary mx-2">{% trans "Dashboard" %}</a>
         </div>
 
         <div class="d-flex flex-row justify-content-center mt-5 mb-3">
@@ -142,17 +145,17 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Antrag Absagen</h5>
+                    <h5 class="modal-title">{% trans "Antrag Absagen" %}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p>Möchten Sie Ihr Antrag wirklich absagen?</p>
+                    <p>{% trans "Möchten Sie Ihr Antrag wirklich absagen?" %}</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
                     <form method="POST" action="#" id="cancel-form">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-danger">Absagen</button>
+                        <button type="submit" class="btn btn-danger">{% trans "Absagen" %}</button>
                     </form>
                 </div>
             </div>

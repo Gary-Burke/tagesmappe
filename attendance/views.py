@@ -7,6 +7,7 @@ from django.views.decorators.http import require_POST
 from django.db.models import Prefetch
 
 from django.contrib import messages
+from django.utils.translation import gettext as _
 from datetime import date, timedelta, datetime
 from django.urls import reverse, reverse_lazy
 from collections import defaultdict
@@ -173,7 +174,7 @@ def working_hours(request):
                     }
                 )
 
-        messages.success(request, "Ihre Arbeitszeit wurden gespeichert.")
+        messages.success(request, _("Ihre Arbeitszeit wurden gespeichert."))
         # Return to the same week after saving, not the dashboard
         return redirect(
             f"{reverse('working_hours')}?week={monday.strftime('%Y-%m-%d')}"
@@ -439,7 +440,7 @@ def leave_request(request):
             if not date_validation(date_start, date_end):
                 messages.warning(
                     request,
-                    "Das Enddatum muss nach dem Startdatum liegen"
+                    _("Das Enddatum muss nach dem Startdatum liegen")
                 )
                 # Re-render the form with the user's input intact
                 return render(request, template, {
@@ -449,8 +450,10 @@ def leave_request(request):
             if existing_leave_check(profile, date_start, date_end):
                 messages.warning(
                     request,
-                    "Ihr Antrag überschneidet sich mit einem bestehenden "
-                    "Urlaubsantrag. Bitte wählen Sie einen anderen Zeitraum."
+                    _(
+                        "Ihr Antrag überschneidet sich mit einem bestehenden "
+                        "Urlaubsantrag. Bitte wählen Sie einen anderen Zeitraum."
+                    )
                 )
                 # Re-render the form with the user's input intact
                 return render(request, template, {
@@ -460,7 +463,7 @@ def leave_request(request):
             leave = leave_request_form.save(commit=False)
             leave.user_profile = profile
             leave.save()
-            messages.success(request, "Ihr Urlaubsantrag wurde abgesendet.")
+            messages.success(request, _("Ihr Urlaubsantrag wurde abgesendet."))
             return redirect('leave_summary')
     else:
         leave_request_form = LeaveRequestForm()
@@ -721,8 +724,7 @@ class EmployeeLeaveRequestUpdate(OwnerRequiredMixin, UpdateView):
         return context
 
     def form_valid(self, form):
-        messages.success(self.request,
-                         "Der Antrag wurde aktualisiert.")
+        messages.success(self.request, _("Der Antrag wurde aktualisiert."))
         return super().form_valid(form)
 
 
@@ -749,13 +751,13 @@ def leave_withdraw(request, pk):
     if leave.status not in [Leave.Status.PENDING, Leave.Status.APPROVED]:
         messages.warning(
             request,
-            "Dieser Antrag kann nicht mehr abgesagt werden."
+            _("Dieser Antrag kann nicht mehr abgesagt werden.")
         )
         return redirect("leave_summary")
 
     leave.status = Leave.Status.WITHDRAWN
     leave.save()
-    messages.success(request, "Ihr Antrag wurde abgesagt.")
+    messages.success(request, _("Ihr Antrag wurde abgesagt."))
     return redirect("leave_summary")
 
 
@@ -781,7 +783,7 @@ def leave_edit(request, pk):
     ]:
         messages.warning(
             request,
-            "Dieser Antrag kann nicht mehr geändert werden."
+            _("Dieser Antrag kann nicht mehr geändert werden.")
         )
         return redirect("leave_summary")
 
@@ -795,7 +797,7 @@ def leave_edit(request, pk):
             if not date_validation(date_start, date_end):
                 messages.warning(
                     request,
-                    "Das Enddatum muss nach dem Startdatum liegen"
+                    _("Das Enddatum muss nach dem Startdatum liegen")
                 )
                 # Re-render the form with the user's input intact
                 return render(request, template, {
@@ -806,8 +808,10 @@ def leave_edit(request, pk):
                     profile, date_start, date_end, exclude_pk=leave.pk):
                 messages.warning(
                     request,
-                    "Ihr Antrag überschneidet sich mit einem bestehenden "
-                    "Urlaubsantrag. Bitte wählen Sie einen anderen Zeitraum."
+                    _(
+                        "Ihr Antrag überschneidet sich mit einem bestehenden "
+                        "Urlaubsantrag. Bitte wählen Sie einen anderen Zeitraum."
+                    )
                 )
                 # Re-render the form with the user's input intact
                 return render(request, template, {
@@ -818,7 +822,7 @@ def leave_edit(request, pk):
             leave.user_profile = profile
             leave.status = Leave.Status.PENDING
             leave.save()
-            messages.success(request, "Ihr Antrag wurde aktualisiert.")
+            messages.success(request, _("Ihr Antrag wurde aktualisiert."))
             return redirect("leave_summary")
     else:
         leave_request_form = LeaveRequestForm(instance=leave)

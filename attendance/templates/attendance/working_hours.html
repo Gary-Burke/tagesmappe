@@ -1,5 +1,7 @@
+<!-- attendance/working_hours.html -->
 {% extends "base.html" %}
 {% load static %}
+{% load i18n %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
@@ -34,7 +36,7 @@
                     <!-- Today Button  -->
                     <a href="?week={{ monday }}"
                         class="button button-primary small py-1 px-2 ms-3 {% if monday == this_monday %}d-none{% endif %}">
-                        Heute
+                        {% trans "Heute" %}
                     </a>
                 </div>
 
@@ -45,13 +47,13 @@
                 <table class="table table-bordered border-secondary-subtle">
                     <thead>
                         <tr>
-                            <th>Tag</th>
-                            <th>Datum</th>
-                            <th>Ankunft</th>
-                            <th>Abfahrt</th>
-                            <th>Mittagspause (min)</th>
-                            <th>Arbeitszeit</th>
-                            <th>Abwesenheit</th>
+                            <th>{% trans "Tag" %}</th>
+                            <th>{% trans "Datum" %}</th>
+                            <th>{% trans "Ankunft" %}</th>
+                            <th>{% trans "Abfahrt" %}</th>
+                            <th>{% trans "Mittagspause (min)" %}</th>
+                            <th>{% trans "Arbeitszeit" %}</th>
+                            <th>{% trans "Abwesenheit" %}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -86,7 +88,7 @@
                             <td>
                                 <!-- Order of if/elif is important because leave gets ignored on public holidays -->
                                 {% if day.public_holidays %}
-                                Feiertag: {{ day.public_holidays }}
+                                {% blocktrans with holiday_name=day.public_holidays %}Feiertag: {{ holiday_name }}{% endblocktrans %}
 
                                 {% elif day.leave %}
                                 {{ day.leave.get_category_display }}: {{ day.leave.get_leave_type_display }}
@@ -103,7 +105,7 @@
                             <td></td>
                             <td></td>
                             <td></td>
-                            <td class="fw-bold text-end">Gesamtwochenstunden</td>
+                            <td class="fw-bold text-end">{% trans "Gesamtwochenstunden" %}</td>
                             <td class="fw-bold" id="week-total">{{ total_hours }}h
                                 {{ total_minutes|stringformat:"02d" }}min</td>
                             <td id="absence_total" data-leave-total="{{ leave_total }}"
@@ -117,12 +119,12 @@
             </div>
             <div class="d-flex flex-row justify-content-end my-2">
                 {% if user.userprofile.role == "owner" %}
-                <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel">Zurück</a>
+                <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
                 {% else %}
-                <a href="{% url 'dashboard' %}" class="button button-cancel">Zurück</a>
+                <a href="{% url 'dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
                 {% endif %}
 
-                <button type="submit" class="button button-save mx-3">Speichern</button>
+                <button type="submit" class="button button-save mx-3">{% trans "Speichern" %}</button>
             </div>
 
 

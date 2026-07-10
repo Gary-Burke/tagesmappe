@@ -1,5 +1,7 @@
+<!-- attendance/team_leave_overview.html -->
 {% extends "base.html" %}
 {% load static %}
+{% load i18n %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
@@ -38,17 +40,19 @@
             <table class="table table-bordered table-striped">
                 <thead>
                     <tr>
-                        <th>Name</th>
-                        <th>Sonderurlaub</th>
-                        <th>Krankheitstage</th>
-                        <th class="bg-body-secondary">Jahresurlaub Anspruch</th>
-                        <th>Resturlaub Anfang</th>
-                        <th>Resturlaub Genommen</th>
+                        <th>{% trans "Name" %}</th>
+                        <th>{% trans "Sonderurlaub" %}</th>
+                        <th>{% trans "Krankheitstage" %}</th>
+                        <th class="bg-body-secondary">{% trans "Jahresurlaub Anspruch" %}</th>
+                        <th>{% trans "Resturlaub Anfang" %}</th>
+                        <th>{% trans "Resturlaub Genommen" %}</th>
                         {% if carryover_deadline %}
-                        <th>Resturlaub Verfallen nach ({{ carryover_deadline|date:"d.m.Y" }})</th>
+                        <th>
+                            {% blocktrans with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Verfallen nach ({{ deadline_date }}){% endblocktrans %}
+                        </th>
                         {% endif %}
-                        <th class="bg-body-secondary">Jahresurlaub Genommen</th>
-                        <th>Jahresurlaub Übrig</th>
+                        <th class="bg-body-secondary">{% trans "Jahresurlaub Genommen" %}</th>
+                        <th>{% trans "Jahresurlaub Übrig" %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -76,8 +80,8 @@
         </div>
 
         <div class="col-12 text-center mt-4">
-            <a href="{% url 'leave_dashboard' %}" class="button button-cancel mx-2">Zurück</a>
-            <a href="{% url 'dashboard' %}" class="button button-primary mx-2">Dashboard</a>
+            <a href="{% url 'leave_dashboard' %}" class="button button-cancel mx-2">{% trans "Zurück" %}</a>
+            <a href="{% url 'dashboard' %}" class="button button-primary mx-2">{% trans "Dashboard" %}</a>
         </div>
 
     </div>

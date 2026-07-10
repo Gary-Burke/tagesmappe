@@ -1,4 +1,5 @@
 # attendance/utils.py
+from django.utils.translation import gettext as _
 from .models import Leave
 from datetime import date, timedelta
 
@@ -29,7 +30,6 @@ def leave_days_in_period(profile, leave, period_start, period_end):
         return 0
     days = (end - start).days + 1
     days_list = [start + timedelta(days=i) for i in range(days)]
-
     # Exclude public holidays. The employee's subdivision may have
     # changed during or after this leave, so resolve the subdivision
     # that was actually in effect on each day rather than using the
@@ -43,21 +43,18 @@ def leave_days_in_period(profile, leave, period_start, period_end):
                 day.year, subdivision=subdivision)
         if day in holiday_cache[cache_key]:
             days -= 1
-
     # If user does not work on weekends then exclude weekends
     # from the leave calculations.
     if not profile.work_weekends:
         for day in days_list:
             if day.weekday() > 4:
                 days -= 1
-
     if leave.leave_type == Leave.LeaveType.HALF_DAY:
         return days * 0.5
     return days
 
 
 def date_validation(start, end):
-
     if end < start:
         return False
     else:
@@ -68,25 +65,24 @@ def get_week_ranges(anchor=None, num_weeks=5):
     """
     Returns weeks as a list, newest first (index 0 = anchor week).
     anchor: a date within the most recent week to show. Defaults to today.
-
     Note: never use date.today() as a default argument directly —
     it gets evaluated once at import time, not each call.
     """
     if anchor is None:
         anchor = date.today()
-
     today = date.today()
     current_monday = today - timedelta(days=today.weekday())
     monday = anchor - timedelta(days=anchor.weekday())
-
     weeks = []
-
     for i in range(num_weeks):
         week_start = monday - timedelta(weeks=i)
         week_end = week_start + timedelta(days=6)
         week_number = week_start.isocalendar().week
-        label = 'Diese Woche' if week_start == current_monday else f'KW {week_number}'  # noqa
         this_week = True if week_start == current_monday else False
+        label = (
+            _('Diese Woche') if this_week
+            else _('KW %(week_number)s') % {'week_number': week_number}
+        )
         weeks.append({
             'label': label,
             'start': week_start,

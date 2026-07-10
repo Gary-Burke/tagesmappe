@@ -1,48 +1,35 @@
 <!-- attendance/leave_request.html -->
 {% extends "base.html" %}
 {% load static %}
+{% load i18n %}
 {% load crispy_forms_tags %}
-
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 {% endblock %}
-
 {% block content %}
 <section class="container">
     <div class="row justify-content-center">
-        <h2 class="mb-3 text-center">Abwesenheitsantrag</h2>
-
+        <h2 class="mb-3 text-center">{% trans "Abwesenheitsantrag" %}</h2>
         <div class="col-12">
             {% if request.user.userprofile.work_weekends %}
-            <p id="yes" class="small text-center mx-auto mb-3 col-10 col-sm-8 col-md-6 col-lg-4 col-xxl-3">Wochenenden
-                werden bei
-                Urlaubsanträgen nicht ausgeschlossen. (Mo -
-                So = 7 Tage Urlaub)</p>
+            <p id="yes" class="small text-center mx-auto mb-3 col-10 col-sm-8 col-md-6 col-lg-4 col-xxl-3">{% trans "Wochenenden werden bei Urlaubsanträgen nicht ausgeschlossen. (Mo - So = 7 Tage Urlaub)" %}</p>
             {% else %}
-            <p id="no" class="small text-center mx-auto mb-3 col-10 col-sm-8 col-md-6 col-lg-4 col-xxl-3">Wochenenden
-                werden
-                automatisch von Urlaubsanträgen
-                ausgeschlossen. (Mo - So = 5 Tage Urlaub)</p>
+            <p id="no" class="small text-center mx-auto mb-3 col-10 col-sm-8 col-md-6 col-lg-4 col-xxl-3">{% trans "Wochenenden werden automatisch von Urlaubsanträgen ausgeschlossen. (Mo - So = 5 Tage Urlaub)" %}</p>
             {% endif %}
         </div>
-
         <!-- Leave Request Form -->
         <form method="POST" class="col-10 col-sm-8 col-md-6 col-lg-4 col-xxl-3" id="leave-form">
-
             {% csrf_token %}
             {{ leave_request_form|crispy }}
             <div class="d-flex flex-row justify-content-evenly my-3">
-                <a href="{% url 'leave_dashboard' %}" class="button button-cancel">Zurück</a>
-                <button type="submit" class="button button-save">Absenden</button>
+                <a href="{% url 'leave_dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
+                <button type="submit" class="button button-save">{% trans "Absenden" %}</button>
             </div>
         </form>
-
-
     </div>
 </section>
 {% endblock %}
-
 {% block extras %}
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 {% endblock %}

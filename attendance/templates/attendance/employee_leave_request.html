@@ -1,15 +1,15 @@
+<!-- attendance/employee_leave_request.html -->
 {% extends "base.html" %}
 {% load static %}
+{% load i18n %}
 {% load crispy_forms_tags %}
-
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
 {% endblock %}
-
 {% block content %}
 <section class="container">
     <div class="row justify-content-center">
-        <h2 class="mb-4 text-center">Abwesenheitsantrag</h2>
+        <h2 class="mb-4 text-center">{% trans "Abwesenheitsantrag" %}</h2>
         <!-- Leave Request Form -->
         <form method="POST" style="width: fit-content;">
             <h3 class="mb-3">{{ userprofile.first_name }} {{ userprofile.last_name }}</h3>
@@ -18,16 +18,13 @@
             
             {% csrf_token %}
             {{ leave_request_form|crispy }}
-
             <div class="d-flex flex-row justify-content-evenly my-4">
-                <a href="{% url 'team_leave_requests' %}" class="button button-cancel">Zurück</a>
-                <button type="submit" class="button button-save">Speichern</button>
+                <a href="{% url 'team_leave_requests' %}" class="button button-cancel">{% trans "Zurück" %}</a>
+                <button type="submit" class="button button-save">{% trans "Speichern" %}</button>
             </div>
         </form>
     </div>
 </section>
 {% endblock %}
-
 {% block extras %}
-
 {% endblock %}

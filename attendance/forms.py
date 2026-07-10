@@ -1,10 +1,10 @@
 # attendance/forms.py
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from .models import Leave
 
 
 class LeaveRequestForm(forms.ModelForm):
-
     class Meta:
         model = Leave
         fields = [
@@ -14,15 +14,13 @@ class LeaveRequestForm(forms.ModelForm):
             "leave_type",
             "notes",
         ]
-
         labels = {
-            "category": "Kategorie",
-            "date_start": "Startdatum",
-            "date_end": "Enddatum",
-            "leave_type": "Art",
-            "notes": "Anmerkungen",
+            "category": _("Kategorie"),
+            "date_start": _("Startdatum"),
+            "date_end": _("Enddatum"),
+            "leave_type": _("Art"),
+            "notes": _("Anmerkungen"),
         }
-
         widgets = {
             "date_start": forms.DateInput(
                 attrs={"type": "date", "class": "datepicker"}
@@ -46,29 +44,29 @@ class LeaveSummaryForm(forms.Form):
     category = forms.ChoiceField(
         choices=[('', '---------')] + Leave.Category.choices,
         required=False,
-        label="Kategorie",
+        label=_("Kategorie"),
         widget=forms.Select(attrs={"class": "category"})
     )
     leave_type = forms.ChoiceField(
         choices=[('', '---------')] + Leave.LeaveType.choices,
         required=False,
-        label="Art",
+        label=_("Art"),
         widget=forms.Select(attrs={"class": "leave_type"})
     )
     status = forms.ChoiceField(
         choices=[('', '---------')] + Leave.Status.choices,
         required=False,
-        label="Status",
+        label=_("Status"),
         widget=forms.Select(attrs={"class": "status"})
     )
     date_start = forms.DateField(
         required=False,
-        label="Startdatum",
+        label=_("Startdatum"),
         widget=forms.DateInput(attrs={"type": "date"})
     )
     date_end = forms.DateField(
         required=False,
-        label="Enddatum",
+        label=_("Enddatum"),
         widget=forms.DateInput(attrs={"type": "date"})
     )
 
@@ -84,6 +82,6 @@ class EmployeeLeaveRequestUpdateForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["status"].choices = [
-            (Leave.Status.APPROVED, "Genehmigt"),
-            (Leave.Status.DENIED, "Abgelehnt"),
+            (Leave.Status.APPROVED, _("Genehmigt")),
+            (Leave.Status.DENIED, _("Abgelehnt")),
         ]
