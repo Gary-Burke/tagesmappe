@@ -1,5 +1,6 @@
 # business/forms.py
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from .models import BusinessDetails
 from profiles.models import UserProfile
 from decimal import Decimal, InvalidOperation
@@ -30,7 +31,7 @@ class BusinessDetailsOnboardingForm(forms.ModelForm):
     """
     country = CountryField(default='DE').formfield(
         widget=CountrySelectWidget(),
-        label="Land",
+        label=_("Land"),
     )
 
     class Meta:
@@ -38,7 +39,7 @@ class BusinessDetailsOnboardingForm(forms.ModelForm):
         fields = ("name", 'country',)
 
         labels = {
-            "name": "Name der Organisation",
+            "name": _("Name der Organisation"),
         }
 
 
@@ -49,7 +50,7 @@ class BusinessDetailsForm(forms.ModelForm):
     """
     country = CountryField(default='DE').formfield(
         widget=CountrySelectWidget(),
-        label="Land",
+        label=_("Land"),
     )
 
     class Meta:
@@ -58,14 +59,14 @@ class BusinessDetailsForm(forms.ModelForm):
                   "city", "email", "phone", "country", "rest_leave_expire",)
 
         labels = {
-            "name": "Name der Organisation",
-            "street_address": "Anschrift",
-            "house_number": "Hausnummer",
-            "postal_code": "Postleitzahl",
-            "city": "Stadt",
-            "email": "Email",
-            "phone": "Telefonnummer",
-            "rest_leave_expire": "Lezten Tag vor Ablauf des Resturlaubs ggf.",
+            "name": _("Name der Organisation"),
+            "street_address": _("Anschrift"),
+            "house_number": _("Hausnummer"),
+            "postal_code": _("Postleitzahl"),
+            "city": _("Stadt"),
+            "email": _("Email"),
+            "phone": _("Telefonnummer"),
+            "rest_leave_expire": _("Lezten Tag vor Ablauf des Resturlaubs ggf."),
         }
 
         widgets = {
@@ -79,12 +80,12 @@ class EmployeeLeaveAgreementForm(forms.ModelForm):
     initial_leave_days = CompactDecimalField(
         max_digits=5,
         decimal_places=2,
-        label="Urlaubsansatz*",
+        label=_("Urlaubsansatz*"),
     )
     annual_leave_days = CompactDecimalField(
         max_digits=5,
         decimal_places=2,
-        label="Jährliche Urlaub",
+        label=_("Jährliche Urlaub"),
     )
 
     class Meta:
@@ -92,8 +93,8 @@ class EmployeeLeaveAgreementForm(forms.ModelForm):
         fields = ("initial_leave_days", "annual_leave_days",)
 
         labels = {
-            "initial_leave_days": "Urlaubsansatz*",
-            "annual_leave_days": "Jährliche Urlaub",
+            "initial_leave_days": _("Urlaubsansatz*"),
+            "annual_leave_days": _("Jährliche Urlaub"),
         }
 
     def __init__(self, *args, **kwargs):

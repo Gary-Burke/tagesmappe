@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load i18n %}
 {% load crispy_forms_tags %}
 
 {% url 'business_details' as business_details_url %}
@@ -20,15 +21,15 @@
             <ul class="list-unstyled" id="profile-tabs">
                 <li class="mb-1"><a href="{% url 'business_details' %}"
                         class="{% if path == 'business_details' %}selected{% endif %}"
-                        {% if path == 'business_details' %} aria-current="page" {% endif %}>Unternehmensdetails
+                        {% if path == 'business_details' %} aria-current="page" {% endif %}>{% trans "Unternehmensdetails" %}
                     </a></li>
                 <li class="mb-1"><a href="{% url 'seat_management' %}"
                         class="{% if path == 'seat_management' %}selected{% endif %}" {% if path == 'seat_management' %}
-                        aria-current="page" {% endif %}>Mitarbeiterverwaltung
+                        aria-current="page" {% endif %}>{% trans "Mitarbeiterverwaltung" %}
                     </a></li>
                 <li class="mb-1"><a href="{% url 'leave_agreements' %}"
                         class="{% if path == 'leave_agreements' %}selected{% endif %}"
-                        {% if path == 'leave_agreements' %} aria-current="page" {% endif %}>Urlaubsvereinbarungen
+                        {% if path == 'leave_agreements' %} aria-current="page" {% endif %}>{% trans "Urlaubsvereinbarungen" %}
                     </a></li>
             </ul>
             <hr class="d-md-none">

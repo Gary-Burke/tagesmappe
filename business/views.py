@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.urls import reverse_lazy
+from django.utils.translation import gettext as _
 
 from django.utils import timezone
 
@@ -30,7 +31,7 @@ def business_details(request):
     """
 
     account = request.user.userprofile.account
-    business, _ = BusinessDetails.objects.get_or_create(account=account)
+    business, _created = BusinessDetails.objects.get_or_create(account=account)
     """
     'get_or_create' always returns a tuple of two values,
     so you need two variables to unpack it, e.g.:
@@ -38,6 +39,9 @@ def business_details(request):
     created — a boolean, True if it was just created, False if it existed
     In this view 'created' is never actually used, so the standard convention
     is to use an underscore instead, e.g.  'business, _'
+    NOTE: renamed to '_created' here because '_' is now imported as the
+    gettext translation function in this file — reusing '_' as a throwaway
+    variable would shadow it and break translation calls below.
     """
 
     if request.method == "POST":
@@ -46,10 +50,10 @@ def business_details(request):
         if business_form.is_valid():
             business_form.save()
             messages.success(request,
-                             "Ihre Daten wurden erfolgreich aktualisiert!")
+                             _("Ihre Daten wurden erfolgreich aktualisiert!"))
             return redirect("dashboard")
         else:
-            messages.error(request, "Es ist ein Fehler aufgetreten")
+            messages.error(request, _("Es ist ein Fehler aufgetreten"))
 
     else:
         business_form = BusinessDetailsForm(instance=business)
@@ -126,5 +130,5 @@ class EmployeeLeaveAgreementUpdate(OwnerRequiredMixin, UpdateView):
                 leave_year.entitlement_days = profile.annual_leave_days
             leave_year.save(update_fields=["entitlement_days"])
 
-        messages.success(self.request, "Die Daten wurden aktualisiert.")
+        messages.success(self.request, _("Die Daten wurden aktualisiert."))
         return response

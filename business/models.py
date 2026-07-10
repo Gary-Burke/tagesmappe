@@ -1,5 +1,6 @@
 # business/models.py
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 from django_countries.fields import CountryField
 from profiles.models import Account
 
@@ -21,7 +22,7 @@ class BusinessDetails(models.Model):
     rest_leave_expire = models.DateField(blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = 'Business details'
+        verbose_name_plural = _('Business details')
         ordering = ["name"]
 
     def __str__(self):

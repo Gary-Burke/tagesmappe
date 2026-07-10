@@ -1,26 +1,27 @@
+{% load i18n %}
 <!-- Seat Management -->
 <div class="col-md-9 col-xl-8 ms-md-4 ms-lg-5" id="seat_management">
 
     <!-- Header -->
     <h2 class="h6 text-light rounded p-2 seats">
         {% if max_seats %}
-        {{ staff_count }} / {{ max_seats }} Plätze belegt
+        {% blocktrans %}{{ staff_count }} / {{ max_seats }} Plätze belegt{% endblocktrans %}
         {% else %}
-        {{ staff_count }} Mitarbeiter
+        {% blocktrans %}{{ staff_count }} Mitarbeiter{% endblocktrans %}
         {% endif %}
     </h2>
 
     <p class="text-secondary mb-4">
-        Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen
+        {% blocktrans %}Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen
         Registrierungslink. Wurde eine E-Mail-Adresse zuvor bereits für Ihr
         Unternehmen genutzt, wird der Zugang automatisch wiederhergestellt —
-        inklusive aller bisherigen Arbeitszeit- und Urlaubsdaten.
+        inklusive aller bisherigen Arbeitszeit- und Urlaubsdaten.{% endblocktrans %}
     </p>
 
     <!-- Invite Form -->
     <div class="card border-secondary-subtle mb-4">
         <div class="card-body">
-            <h2 class="h6 card-title mb-3">Mitarbeiter einladen</h2>
+            <h2 class="h6 card-title mb-3">{% trans "Mitarbeiter einladen" %}</h2>
             {% if seats_available %}
             <form method="POST">
                 {% csrf_token %}
@@ -28,16 +29,16 @@
                     <input type="email" name="email" class="form-control" placeholder="mitarbeiter@beispiel.de" required
                         autofocus>
                     <button type="submit" class="button button-primary text-nowrap">
-                        Einladung senden
+                        {% trans "Einladung senden" %}
                     </button>
                 </div>
             </form>
             {% else %}
             <p class="text-secondary mb-0">
-                Sie haben die maximale Anzahl an Mitarbeiterplätzen
-                ({{ max_seats }}) erreicht.
-                <a href="{% url 'account_settings' %}">Upgrade durchführen</a>,
-                um weitere Plätze freizuschalten.
+                {% blocktrans %}Sie haben die maximale Anzahl an Mitarbeiterplätzen
+                ({{ max_seats }}) erreicht.{% endblocktrans %}
+                <a href="{% url 'account_settings' %}">{% trans "Upgrade durchführen" %}</a>,
+                {% blocktrans %}um weitere Plätze freizuschalten.{% endblocktrans %}
             </p>
             {% endif %}
         </div>
@@ -45,14 +46,14 @@
 
     <!-- Pending Invitations -->
     {% if pending_invites %}
-    <h2 class="h6 mb-2 mt-5 rounded p-2 bg-warning text-black">Ausstehende Einladungen</h2>
+    <h2 class="h6 mb-2 mt-5 rounded p-2 bg-warning text-black">{% trans "Ausstehende Einladungen" %}</h2>
     <div class="table-responsive">
         <table class="table table-bordered border-secondary-subtle mb-4">
             <thead>
                 <tr>
-                    <th>E-Mail</th>
-                    <th>Gesendet am</th>
-                    <th>Läuft ab am</th>
+                    <th>{% trans "E-Mail" %}</th>
+                    <th>{% trans "Gesendet am" %}</th>
+                    <th>{% trans "Läuft ab am" %}</th>
                     <th></th>
                 </tr>
             </thead>
@@ -64,10 +65,10 @@
                     <td>{{ invite.expires_at|date:"d.m.Y" }}</td>
                     <td class="text-center">
                         <form method="POST" action="{% url 'revoke_invite' invite.token %}"
-                            onsubmit="return confirm('Einladung für {{ invite.email }} wirklich widerrufen?')">
+                            onsubmit="return confirm('{% blocktrans with email=invite.email %}Einladung für {{ email }} wirklich widerrufen?{% endblocktrans %}')">
                             {% csrf_token %}
                             <button type="submit" class="button btn btn-outline-danger">
-                                Widerrufen
+                                {% trans "Widerrufen" %}
                             </button>
                         </form>
                     </td>
@@ -79,15 +80,15 @@
     {% endif %}
 
     <!-- Active Staff -->
-    <h2 class="h6 mb-2 mt-5 bg-success text-light rounded p-2">Aktive Mitarbeiter</h2>
+    <h2 class="h6 mb-2 mt-5 bg-success text-light rounded p-2">{% trans "Aktive Mitarbeiter" %}</h2>
     {% if staff %}
     <div class="table-responsive">
         <table class="table table-bordered border-secondary-subtle mb-4">
             <thead>
                 <tr>
-                    <th>Name</th>
-                    <th>E-Mail</th>
-                    <th>Dabei seit</th>
+                    <th>{% trans "Name" %}</th>
+                    <th>{% trans "E-Mail" %}</th>
+                    <th>{% trans "Dabei seit" %}</th>
                     <th></th>
                 </tr>
             </thead>
@@ -109,7 +110,7 @@
                             {% csrf_token %}
                             <button type="submit" class="button btn btn-outline-danger remove-user"
                                 data-remove-url="{% url 'remove_employee' member.pk %}">
-                                Entfernen
+                                {% trans "Entfernen" %}
                             </button>
                         </form>
                     </td>
@@ -120,26 +121,26 @@
     </div>
     {% else %}
     <p class="text-secondary mb-4">
-        Noch keine Mitarbeiter eingeladen.
-        Verwenden Sie das Formular oben, um Ihr erstes Teammitglied einzuladen.
+        {% blocktrans %}Noch keine Mitarbeiter eingeladen.
+        Verwenden Sie das Formular oben, um Ihr erstes Teammitglied einzuladen.{% endblocktrans %}
     </p>
     {% endif %}
 
     <!-- Former Staff -->
     {% if former_staff %}
-    <h2 class="h6 mb-2 mt-5 bg-secondary text-light rounded p-2">Ehemalige Mitarbeiter</h2>
+    <h2 class="h6 mb-2 mt-5 bg-secondary text-light rounded p-2">{% trans "Ehemalige Mitarbeiter" %}</h2>
     <p class="text-secondary small mb-2">
-        Diese Personen haben keinen Zugang mehr. Ihre Arbeitszeit- und
+        {% blocktrans %}Diese Personen haben keinen Zugang mehr. Ihre Arbeitszeit- und
         Urlaubsdaten bleiben für Berichte erhalten. Um den Zugang wieder
         zu aktivieren, geben Sie die E-Mail-Adresse oben erneut ein —
-        alle bisherigen Daten werden automatisch wieder verknüpft.
+        alle bisherigen Daten werden automatisch wieder verknüpft.{% endblocktrans %}
     </p>
     <div class="table-responsive">
         <table class="table table-bordered border-secondary-subtle mb-4">
             <thead>
                 <tr>
-                    <th>Name</th>
-                    <th>E-Mail</th>
+                    <th>{% trans "Name" %}</th>
+                    <th>{% trans "E-Mail" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -161,7 +162,7 @@
     {% endif %}
 
     <div class="col-12 text-end my-3">
-        <a href="{% url 'dashboard' %}" class="button button-primary">Dashboard</a>
+        <a href="{% url 'dashboard' %}" class="button button-primary">{% trans "Dashboard" %}</a>
     </div>
 
 </div>
@@ -171,17 +172,17 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Mitarbeiter entfernen?</h5>
+                <h5 class="modal-title">{% trans "Mitarbeiter entfernen?" %}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p>Möchten Sie wirklick dieser Mitarbeiter dauerhaft entfernen? Der Zugang wird sofort gesperrt.</p>
+                <p>{% blocktrans %}Möchten Sie wirklick dieser Mitarbeiter dauerhaft entfernen? Der Zugang wird sofort gesperrt.{% endblocktrans %}</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
                 <form method="POST" id="cancel-form">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-danger">Entfernen</button>
+                    <button type="submit" class="btn btn-danger">{% trans "Entfernen" %}</button>
                 </form>
             </div>
         </div>

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load i18n %}
 {% load crispy_forms_tags %}
 
 {% block extra_css %}
@@ -16,10 +17,10 @@
         {{ form|crispy }}
 
         
-        <a href="{% url 'leave_agreements' %}" class="button button-cancel me-2">Zurück</a>
-        <button type="submit" class="button button-primary mt-2">Speichern</button>
+        <a href="{% url 'leave_agreements' %}" class="button button-cancel me-2">{% trans "Zurück" %}</a>
+        <button type="submit" class="button button-primary mt-2">{% trans "Speichern" %}</button>
 
-        <p class="fs-6 my-4">*Urlaubsansatz: Die Anzahl der Tage, über die der Mitarbeiter zu Beginn der Nutzung von Tagesmappe verfügt.</p>
+        <p class="fs-6 my-4">{% blocktrans %}*Urlaubsansatz: Die Anzahl der Tage, über die der Mitarbeiter zu Beginn der Nutzung von Tagesmappe verfügt.{% endblocktrans %}</p>
     </form>
 </div>    
 </div>
