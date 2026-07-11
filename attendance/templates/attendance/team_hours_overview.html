@@ -14,7 +14,7 @@
             {% csrf_token %}
 
             <!-- Week navigation -->
-            <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-3">
+            <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-2">
 
                 <!-- Prev button -->
                 <a href="?anchor={{ prev_anchor|date:'Y-m-d' }}" id="prev" class="me-2 me-sm-4">
@@ -34,7 +34,7 @@
                 <!-- Today button -->
                 <div class="col-12 text-center">
                     <a href="?anchor={{ current_monday|date:'Y-m-d' }}"
-                        class="button button-primary py-1 px-3 my-2 {% if anchor == current_monday %}invisible{% endif %}">{% trans "Heute" %}</a>
+                        class="button button-primary px-2 small my-2 {% if anchor == current_monday %}invisible{% endif %}">{% trans "Heute" %}</a>
                 </div>
             </div>
             
@@ -69,7 +69,7 @@
             </div>
 
             <!-- Working Hours Table -->
-            <h5 class="my-2 mt-2">{% trans "Gesamtzahl der aktiv gearbeiteten Stunden (ohne Urlaub und Krankheitstage)" %}</h5>
+            <h5 class="my-2 mt-4">{% trans "Gesamtzahl der aktiv gearbeiteten Stunden (ohne Urlaub und Krankheitstage)" %}</h5>
             <div class=" table-responsive">
                 <table class="table table-bordered border-secondary-subtle table-striped">
                     <thead>

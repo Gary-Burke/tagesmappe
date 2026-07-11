@@ -35,7 +35,7 @@
 
                     <!-- Today Button  -->
                     <a href="?week={{ monday }}"
-                        class="button button-primary small py-1 px-2 ms-3 {% if monday == this_monday %}d-none{% endif %}">
+                        class="button button-primary px-2 small ms-3 {% if monday == this_monday %}d-none{% endif %}">
                         {% trans "Heute" %}
                     </a>
                 </div>
@@ -51,7 +51,7 @@
                             <th>{% trans "Datum" %}</th>
                             <th>{% trans "Ankunft" %}</th>
                             <th>{% trans "Abfahrt" %}</th>
-                            <th>{% trans "Mittagspause (min)" %}</th>
+                            <th>{% trans "Mittagspause (Minuten)" %}</th>
                             <th>{% trans "Arbeitszeit" %}</th>
                             <th>{% trans "Abwesenheit" %}</th>
                         </tr>

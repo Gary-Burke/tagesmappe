@@ -5,14 +5,15 @@
     --body-font: "Roboto", sans-serif;
 
     --primary-color: #133453;
-    --primary-offset-color: #2c659b;
+    --primary-offset-color: #407bb3;
     --secondary-color: #DEF5FF;
-    --highlight-color: #198754;
+    --highlight-color: #13633e;
     --highlight-offset-color: #3fb67e;
 
     --light-color: #FAFAFA;
     --dark-color: #070707;
-    --grey-color: #717c85;
+
+    --grey-color: #5f676e;
     --grey-offset-color: #a8b2b9;
 }
 
@@ -39,7 +40,7 @@ h3 {
 
 .button {
     display: inline-block;
-    padding: 0.4rem 1.2rem;
+    padding: 0.2rem 1rem;
     text-decoration: none;    
     box-sizing: border-box;
     margin: 0;
@@ -48,7 +49,7 @@ h3 {
 
 .button-primary {
     background-image: linear-gradient(to top, var(--primary-color), var(--primary-offset-color));
-    border: 0.15rem solid var(--primary-color);
+    border: 0.15rem groove var(--primary-color);
     color: var(--light-color);
 }
 
@@ -60,7 +61,7 @@ h3 {
 
 .button-save {
     background-image: linear-gradient(to top, var(--highlight-color), var(--highlight-offset-color));
-    border: 0.15rem solid var(--highlight-color);
+    border: 0.15rem groove var(--highlight-color);
     color: var(--light-color);
 }
 
@@ -72,7 +73,7 @@ h3 {
 
 .button-cancel {
     background-image: linear-gradient(to top, var(--grey-color), var(--grey-offset-color));
-    border: 0.15rem solid var(--grey-color);
+    border: 0.15rem groove var(--grey-color);
     color: var(--light-color);
 }
 
