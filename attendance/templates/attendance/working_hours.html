@@ -44,7 +44,7 @@
 
             <!-- Working Hours Time Table -->
             <div class="table-responsive">
-                <table class="table table-bordered border-secondary-subtle">
+                <table class="table table-hover table-bordered border-secondary-subtle">
                     <thead>
                         <tr>
                             <th>{% trans "Tag" %}</th>
@@ -58,9 +58,11 @@
                     </thead>
                     <tbody>
                         {% for day in week %}
-                        <tr {% if day.date == today %}class="table-info"
-                            {% elif day.public_holidays %}class="table-success"
-                            {% elif day.leave %}class="table-warning" {% elif day.is_weekend %}class="table-secondary"
+                        <tr data-type="{{ day.leave.category }}" {% if day.date == today %}class="table-info"
+                            {% elif day.public_holidays %}class="table-primary"
+                            {% elif day.leave and day.leave.category == "sick" %}class="table-warning"
+                            {% elif day.leave %}class="table-success"
+                            {% elif day.is_weekend %}class="table-secondary"
                             {% endif %}>
                             <td>{{ day.date|date:"D" }}</td>
                             <td>{{ day.date|date:"d.m.Y" }}</td>
@@ -135,5 +137,5 @@
 
 {% block extras %}
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="{% static 'attendance/js/working_hours.js' %}" defer></script>
+<script src="{% static 'attendance/js/working_hours.js' %}"></script>
 {% endblock %}

@@ -11,7 +11,7 @@
 <div class="container employee-leave-agreement">
     <div class="row justify-content-center my-2">
 
-    <form method="post" class="col-10 col-sm-8 col-md-6 col-lg-4 col-xxl-3">
+    <form method="post" class="col-10 col-md-8 col-lg-6 col-xxl-4">
         <h2 class="h4 mb-4">{{ userprofile.first_name }} {{ userprofile.last_name }}</h2>
         {% csrf_token %}
         {{ form|crispy }}

@@ -452,7 +452,8 @@ def leave_request(request):
                     request,
                     _(
                         "Ihr Antrag überschneidet sich mit einem bestehenden "
-                        "Urlaubsantrag. Bitte wählen Sie einen anderen Zeitraum."
+                        "Urlaubsantrag. Bitte wählen Sie "
+                        "einen anderen Zeitraum."
                     )
                 )
                 # Re-render the form with the user's input intact
@@ -810,7 +811,8 @@ def leave_edit(request, pk):
                     request,
                     _(
                         "Ihr Antrag überschneidet sich mit einem bestehenden "
-                        "Urlaubsantrag. Bitte wählen Sie einen anderen Zeitraum."
+                        "Urlaubsantrag. Bitte wählen Sie "
+                        "einen anderen Zeitraum."
                     )
                 )
                 # Re-render the form with the user's input intact

@@ -12,14 +12,30 @@
     width: 3rem !important;
 }
 
-/* Leave dashboard */
+
+/* ----- Tables ----- */
+
+/* Custom color override for Bootstrap 5+ tables - Rows */
+.table-hover tbody tr:hover td, 
+.table-hover tbody tr:hover th {
+  background-color: rgba(var(--bs-primary-rgb), 0.2) !important;
+}
+
+/* Table colums Hover colour */
+.table td.column-hover,
+.table th.column-hover {
+    box-shadow: inset 0 0 0 9999px rgba(var(--bs-primary-rgb), 0.1);
+    transition: box-shadow 0.1s ease;
+}
+
+/* ----- Leave dashboard ----- */
 
 .leave-dashboard i {
     font-size: 4rem;
 }
 
 .leave-dashboard i p {
-    font-size: 1rem;
+    font-size: 1.1rem;
     font-family: var(--body-font);
     color: var(--dark-color);
     font-weight: 400;
@@ -27,7 +43,7 @@
     margin-bottom: 0;
 }
 
-/* Leave Summary */
+/* ----- Leave Summary ----- */
 
 .status-pending {
     color: #332701 !important;
@@ -41,7 +57,7 @@
 
 .status-denied {
     color: #2C0B0E !important;
-    background-color: #F8D7DA !important;
+    background-color: #F8D7DA !important; 
 }
 
 .status-withdrawn {
@@ -51,6 +67,11 @@
 
 .status-completed {
     color: var(--dark-color) !important;
+}
+
+.status-public {
+    color: #140330 !important;
+    background-color: #E0CFFC !important;
 }
 
 .edit {

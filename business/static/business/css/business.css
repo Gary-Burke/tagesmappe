@@ -32,3 +32,9 @@
     left: 3.2rem; 
     bottom:4.3rem;
 }
+
+/* Custom color override for Bootstrap 5+ tables - Rows */
+.table-hover tbody tr:hover td, 
+.table-hover tbody tr:hover th {
+  background-color: rgba(var(--bs-primary-rgb), 0.2) !important;
+}

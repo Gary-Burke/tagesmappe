@@ -37,7 +37,7 @@
 
         <!-- Table Employee Overview -->
         <div class="table-responsive">
-            <table class="table table-bordered table-striped">
+            <table class="table table-hover table-bordered table-striped">
                 <thead>
                     <tr>
                         <th>{% trans "Name" %}</th>
@@ -89,6 +89,7 @@
 {% endblock %}
 
 {% block extras %}
+<script src="{% static 'attendance/js/team_hours_overview.js' %}"></script>
 <script>
     // Change colour of Leave Remaining based on values
     document.querySelectorAll("[data-id='remaining-days']").forEach(element => {

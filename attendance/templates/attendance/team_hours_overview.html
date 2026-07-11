@@ -37,16 +37,16 @@
                         class="button button-primary px-2 small my-2 {% if anchor == current_monday %}invisible{% endif %}">{% trans "Heute" %}</a>
                 </div>
             </div>
-            
+
             <!-- Combined Hours Table (worked + leave) -->
             <h5 class="my-2">{% trans "Gesamtzahl der Arbeitsstunden (mit Urlaub und Krankheitstage)" %}</h5>
             <div class="table-responsive">
-                <table class="table table-bordered border-secondary-subtle table-striped">
+                <table class="table table-hover table-bordered border-secondary-subtle table-striped">
                     <thead>
                         <tr>
                             <th>{% trans "Employee" %}</th>
                             {% for week in display_weeks %}
-                            <th {% if week.this_week %}class="table-info" {% endif %}>
+                            <th {% if week.this_week %}class="table-success" {% endif %}>
                                 {{ week.label }}<br>
                                 <small>{{ week.start|date:"d M" }} - {{ week.end|date:"d M" }}</small>
                             </th>
@@ -58,7 +58,7 @@
                         <tr>
                             <td>{{ row.name }}</td>
                             {% for total in row.weekly_combined_totals %}
-                            <td {% if total.this_week %}class="table-info" {% endif %}>
+                            <td {% if total.this_week %}class="table-success" {% endif %}>
                                 {{ total.value }}
                             </td>
                             {% endfor %}
@@ -69,14 +69,15 @@
             </div>
 
             <!-- Working Hours Table -->
-            <h5 class="my-2 mt-4">{% trans "Gesamtzahl der aktiv gearbeiteten Stunden (ohne Urlaub und Krankheitstage)" %}</h5>
+            <h5 class="my-2 mt-4">
+                {% trans "Gesamtzahl der aktiv gearbeiteten Stunden (ohne Urlaub und Krankheitstage)" %}</h5>
             <div class=" table-responsive">
-                <table class="table table-bordered border-secondary-subtle table-striped">
+                <table class="table table-hover table-bordered border-secondary-subtle table-striped">
                     <thead>
                         <tr>
                             <th>{% trans "Employee" %}</th>
                             {% for week in display_weeks %}
-                            <th {% if week.this_week %}class="table-info" {% endif %}>
+                            <th {% if week.this_week %}class="table-success" {% endif %}>
                                 {{ week.label }}<br>
                                 <small>{{ week.start|date:"d M" }} - {{ week.end|date:"d M" }}</small>
                             </th>
@@ -89,7 +90,7 @@
                         <tr>
                             <td>{{ row.name }}</td>
                             {% for total in row.weekly_totals %}
-                            <td {% if total.this_week %}class="table-info" {% endif %}>
+                            <td {% if total.this_week %}class="table-success" {% endif %}>
                                 {{ total.value }}
                             </td>
                             {% endfor %}
@@ -111,5 +112,5 @@
 {% endblock %}
 
 {% block extras %}
-
+<script src="{% static 'attendance/js/team_hours_overview.js' %}"></script>
 {% endblock %}
