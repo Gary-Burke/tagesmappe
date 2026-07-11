@@ -15,7 +15,7 @@
             {% csrf_token %}
 
             <!-- Week navigation -->
-            <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-3">
+            <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-4">
 
                 <a href="?week={{ prev_week }}" id="prev" class="me-2 me-sm-4"><i
                         class="fa-solid fa-circle-chevron-left"></i></a>
@@ -58,7 +58,7 @@
                     </thead>
                     <tbody>
                         {% for day in week %}
-                        <tr data-type="{{ day.leave.category }}" {% if day.date == today %}class="table-info"
+                        <tr {% if day.date == today %}class="table-info"
                             {% elif day.public_holidays %}class="table-primary"
                             {% elif day.leave and day.leave.category == "sick" %}class="table-warning"
                             {% elif day.leave %}class="table-success"
@@ -119,7 +119,7 @@
             <div>
 
             </div>
-            <div class="d-flex flex-row justify-content-end my-2">
+            <div class="d-flex flex-row justify-content-end my-3">
                 {% if user.userprofile.role == "owner" %}
                 <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
                 {% else %}

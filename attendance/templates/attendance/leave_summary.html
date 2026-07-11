@@ -78,18 +78,18 @@
 
                 <!-- Pagination Load More Line -->
                 {% if page_obj.has_next %}
-                <a href="?{{ query_string }}&limit={{ page_obj.paginator.per_page|add:10 }}" class="my-4 text-primary">
+                <a href="?{{ query_string }}&limit={{ page_obj.paginator.per_page|add:10 }}" class="my-3 text-primary">
                     {% blocktrans with shown=leave_list|length total=page_obj.paginator.count %}Mehr anzeigen ({{ shown }} vom {{ total }}){% endblocktrans %}
                 </a>
                 {% endif %}
             </div>
 
             {% else %}
-            <p class="text-primary-emphasis my-2">{% trans "Es gibt keine Suchergebnisse, die diesem Filter entsprechen." %}</p>
+            <p class="text-primary-emphasis my-3">{% trans "Es gibt keine Suchergebnisse, die diesem Filter entsprechen." %}</p>
             {% endif %}
 
             <!-- Table Employee Overview -->
-            <div class="table-responsive mt-4">
+            <div class="table-responsive mt-5">
                 <table class="table table-bordered">
                     <thead>
                         <tr>
@@ -129,7 +129,7 @@
             </div>
         </div>
 
-        <div class="col-12 text-center mt-4">
+        <div class="col-12 text-center my-3">
             <a href="{% url 'leave_dashboard' %}" class="button button-cancel mx-2">{% trans "Zurück" %}</a>
             <a href="{% url 'dashboard' %}" class="button button-primary mx-2">{% trans "Dashboard" %}</a>
         </div>
