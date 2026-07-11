@@ -12,6 +12,7 @@ from business.forms import BusinessDetailsOnboardingForm
 from legal.forms import ConsentForm
 from legal.models import LegalDocument, ConsentRecord
 from billing.models import SubscriptionPlan
+
 from .forms import UserProfileForm
 from .models import UserProfile, Account, Invitation
 

@@ -13,15 +13,22 @@ from django.urls import reverse, reverse_lazy
 from collections import defaultdict
 
 from .services import get_employee_leave_year_summary, deadline
-from .utils import leave_days_in_period, get_week_ranges, minutes_to_display
-from business.utils import owner_required
-
+from .utils import (
+    leave_days_in_period,
+    get_week_ranges,
+    minutes_to_display,
+    existing_leave_check,
+    date_validation,
+)
 from .models import WorkingHours, Leave
-from .forms import LeaveRequestForm, LeaveSummaryForm, EmployeeLeaveRequestUpdateForm  # noqa
-from .utils import existing_leave_check, date_validation
+from .forms import (
+    LeaveRequestForm,
+    LeaveSummaryForm,
+    EmployeeLeaveRequestUpdateForm
+    )
 
 from profiles.models import UserProfile
-from business.utils import OwnerRequiredMixin
+from business.utils import OwnerRequiredMixin, owner_required
 
 
 @login_required

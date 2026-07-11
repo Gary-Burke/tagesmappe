@@ -8,7 +8,6 @@ from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 from django.views.decorators.http import require_POST
 from django.db import transaction
-from profiles.models import Account
 
 from .models import SubscriptionPlan
 from .utils import (
@@ -20,6 +19,8 @@ from .utils import (
     send_subscription_reactivated_email,
     send_subscription_cancelled_email,
 )
+
+from profiles.models import Account
 
 logger = logging.getLogger(__name__)
 
