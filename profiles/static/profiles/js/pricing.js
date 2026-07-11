@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     document.querySelector("#change-form button").textContent = "Abo reaktivieren";
                 } else {
                     document.querySelector("#change-modal .modal-title").textContent = "Plan wechseln?";
-                    document.getElementById("modal-subheading").textContent = "Möchten Sie wirklick Ihr Plan wechseln?";
+                    document.getElementById("modal-subheading").textContent = "Möchten Sie wirklich Ihr Plan wechseln?";
                     document.getElementById("modal-text").textContent = "Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten Rechnung berücksichtigt."
                     document.querySelector("#change-form button").textContent = "Plan wechseln";
                 }

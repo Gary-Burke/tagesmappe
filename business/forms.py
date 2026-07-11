@@ -66,7 +66,7 @@ class BusinessDetailsForm(forms.ModelForm):
             "city": _("Stadt"),
             "email": _("Email"),
             "phone": _("Telefonnummer"),
-            "rest_leave_expire": _("Lezten Tag vor Ablauf des Resturlaubs ggf."),
+            "rest_leave_expire": _("Lezten Tag vor Ablauf des Resturlaubs ggf."),  # noqa
         }
 
         widgets = {
@@ -85,17 +85,12 @@ class EmployeeLeaveAgreementForm(forms.ModelForm):
     annual_leave_days = CompactDecimalField(
         max_digits=5,
         decimal_places=2,
-        label=_("Jährliche Urlaub"),
+        label=_("Jahresurlaub Anspruch"),
     )
 
     class Meta:
         model = UserProfile
         fields = ("initial_leave_days", "annual_leave_days",)
-
-        labels = {
-            "initial_leave_days": _("Urlaubsansatz*"),
-            "annual_leave_days": _("Jährliche Urlaub"),
-        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

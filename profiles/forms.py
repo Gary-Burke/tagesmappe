@@ -25,7 +25,7 @@ class UserProfileForm(forms.ModelForm):
     work_weekends = forms.TypedChoiceField(
         choices=((True, _("Ja")), (False, _("Nein"))),
         coerce=lambda x: x == "True",
-        label=_("Arbeiten Sie am Wochenende"),
+        label=_("Arbeiten Sie am Wochenende?"),
         widget=forms.RadioSelect
     )
     # country removed — no longer on UserProfile

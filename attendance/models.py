@@ -13,12 +13,12 @@ class Leave(models.Model):
         APPROVED = 'approved',  _('Genehmigt')
         DENIED = 'denied',    _('Abgelehnt')
         COMPLETED = 'completed', _('Abgeschlossen')
-        WITHDRAWN = 'withdrawn', _('Abgesagt')
+        WITHDRAWN = 'withdrawn', _('Zurückgezogen')
 
     class Category(models.TextChoices):
         ANNUAL = 'annual',  _('Jahresurlaub')
         SPECIAL = 'special', _('Sonderurlaub')
-        SICK = 'sick',    _('Krankenstand')
+        SICK = 'sick',    _('Krankmeldung')
 
     class LeaveType(models.TextChoices):
         FULL_DAY = 'full_day', _('Ganztägig')
