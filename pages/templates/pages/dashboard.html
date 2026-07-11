@@ -14,32 +14,35 @@
   <h2 class="text-start ms-3 ms-lg-5 my-4">{% blocktrans %}Hallo {{ user }}{% endblocktrans %}</h2>
   {% endif %}
 
-  <div class="d-flex flex-row justify-content-center flex-wrap mt-5">
+  <div class="d-flex flex-row justify-content-center flex-wrap mt-4">
     {% if user.userprofile.role == "owner" %}
-    <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="{% url 'owner_hours_dashboard' %}"><i class="fa-solid fa-clock">
+    <a class="p-3 m-3 mx-lg-4 d-block" href="{% url 'owner_hours_dashboard' %}"><i class="fa-solid fa-clock">
         <p>{% trans "Arbeitszeit" %}</p>
       </i></a>
     {% else %}
-    <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="{% url 'working_hours' %}"><i class="fa-solid fa-clock">
+    <a class="p-3 m-3 mx-lg-4 d-block" href="{% url 'working_hours' %}"><i class="fa-solid fa-clock">
         <p>{% trans "Arbeitszeit" %}</p>
       </i></a>
     {% endif %}
-    <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="{% url 'leave_dashboard' %}"><i class="fa-solid fa-calendar-days">
+    <a class="p-3 m-3 mx-lg-4 d-block" href="{% url 'leave_dashboard' %}"><i class="fa-solid fa-calendar-days">
         <p>{% trans "Abwesenheit" %}</p>
       </i>
       {% if leave_to_approve %}
       <div class="leave-notify position-relative" style="bottom: 3.1rem; left: 3.9rem; width: 1.2rem;"></div>
       {% endif %}
     </a>
-    {% if user.userprofile.role == "owner" %}
-    <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="{% url 'business_details' %}"><i class="fa-solid fa-sitemap">
-        <p>{% trans "Organisation" %}</p>
-      </i></a>
-    {% endif %}
-    <a class="p-2 m-3 mx-lg-4 mx-xl-5 d-block" href="#" id="userprofile-link-dash"
+    <a class="p-3 m-3 mx-lg-4 d-block" href="#" id="userprofile-link-dash"
       data-user-id="{{ user.userprofile.id }}"><i class="fa-solid fa-user-tie">
         <p>{% trans "Mein Profil" %}</p>
       </i></a>
+    {% if user.userprofile.role == "owner" %}
+    <a class="p-3 m-3 mx-lg-4 d-block" href="{% url 'business_details' %}"><i class="fa-solid fa-sitemap">
+        <p>{% trans "Organisation" %}</p>
+      </i></a>
+    <a class="p-3 m-3 mx-lg-4 d-block" href="{% url 'account_settings' %}"><i class="fa-solid fa-user-gear">
+        <p>{% trans "Konto" %}</p>
+      </i></a>
+    {% endif %}
   </div>
 </div>
 {% endblock %}
