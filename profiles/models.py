@@ -110,14 +110,22 @@ class UserProfile(models.Model):
         Returns the subdivision in effect for this profile on the given
         date. Falls back to the current subdivision if no history row
         exists for that date yet.
+
+        The full history is loaded once per instance and cached, since
+        this is frequently called once per day inside date-range loops
+        (leave calculations, holiday aggregation) — querying per call
+        would mean one DB hit per day instead of one per profile.
         """
-        record = (
-            self.subdivision_history
-            .filter(effective_from__lte=as_of_date)
-            .order_by('-effective_from', '-created_at')
-            .first()
-        )
-        return record.subdivision if record else self.subdivision
+        if not hasattr(self, '_subdivision_history_cache'):
+            self._subdivision_history_cache = list(
+                self.subdivision_history.order_by(
+                    '-effective_from', '-created_at')
+            )
+
+        for record in self._subdivision_history_cache:
+            if record.effective_from <= as_of_date:
+                return record.subdivision
+        return self.subdivision
 
     def save(self, *args, **kwargs):
         is_new = self.pk is None
@@ -136,6 +144,11 @@ class UserProfile(models.Model):
                 subdivision=self.subdivision,
                 effective_from=timezone.localdate(),
             )
+            # Invalidate the cache above: if get_subdivision_on() was
+            # already called earlier in this same request, a stale
+            # history list would otherwise linger for the rest of it.
+            if hasattr(self, '_subdivision_history_cache'):
+                del self._subdivision_history_cache
 
         self._original_subdivision = self.subdivision
 

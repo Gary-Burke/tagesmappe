@@ -55,14 +55,23 @@ def entitlement_for_year(profile, year):
     return profile.annual_leave_days or ZERO
 
 
-def annual_leave_days(profile, year, period_start, period_end):
-    leaves = Leave.objects.filter(
-        user_profile=profile,
-        category=Leave.Category.ANNUAL,
-        status__in=APPROVED_LEAVE_STATUSES,
-        date_start__lte=period_end,
-        date_end__gte=period_start,
-    )
+def annual_leave_days(profile, year, period_start, period_end, leaves=None):
+    """
+    leaves: optionally pass a pre-fetched iterable of the year's ANNUAL
+    leaves to avoid querying again. leave_days_in_period() clips each
+    leave to period_start/period_end and returns 0 for leaves outside
+    that range, so a full-year list works correctly even when this is
+    called for a narrower sub-period (e.g. the carryover-deadline
+    window in calculate_employee_leave_year).
+    """
+    if leaves is None:
+        leaves = Leave.objects.filter(
+            user_profile=profile,
+            category=Leave.Category.ANNUAL,
+            status__in=APPROVED_LEAVE_STATUSES,
+            date_start__lte=period_end,
+            date_end__gte=period_start,
+        )
 
     total = ZERO
     for leave in leaves:
@@ -100,7 +109,8 @@ def empty_leave_year_summary(year):
     return LeaveYearSummary(year=year)
 
 
-def calculate_employee_leave_year(profile, year, previous_summary, as_of=None):
+def calculate_employee_leave_year(
+        profile, year, previous_summary, as_of=None, leaves_for_year=None):
     as_of = as_of or date.today()
     year_start = date(year, 1, 1)
     year_end = date(year, 12, 31)
@@ -118,7 +128,29 @@ def calculate_employee_leave_year(profile, year, previous_summary, as_of=None):
         if previous_summary
         else ZERO
     )
-    annual_taken = annual_leave_days(profile, year, year_start, year_end)
+
+    # leaves_for_year: pass the caller's own already-fetched leaves for
+    # this exact year (e.g. EmployeeLeaveOverviewList's prefetch already
+    # covers every category for the year being viewed) to skip this
+    # query entirely — filtering to ANNUAL happens in Python instead.
+    # Falls back to querying when nothing was passed in, unchanged from
+    # before.
+    if leaves_for_year is not None:
+        year_leaves = [
+            leave for leave in leaves_for_year
+            if leave.category == Leave.Category.ANNUAL
+        ]
+    else:
+        year_leaves = list(Leave.objects.filter(
+            user_profile=profile,
+            category=Leave.Category.ANNUAL,
+            status__in=APPROVED_LEAVE_STATUSES,
+            date_start__lte=year_end,
+            date_end__gte=year_start,
+        ))
+
+    annual_taken = annual_leave_days(
+        profile, year, year_start, year_end, leaves=year_leaves)
 
     carryover_deadline = deadline(profile, year)
 
@@ -126,7 +158,7 @@ def calculate_employee_leave_year(profile, year, previous_summary, as_of=None):
 
     if carryover_deadline:
         carried_over_annual_taken = annual_leave_days(
-            profile, year, year_start, carryover_deadline)
+            profile, year, year_start, carryover_deadline, leaves=year_leaves)
         carryover_used = min(carried_over, carried_over_annual_taken)
         if carryover_expiry_reached(year, as_of, carryover_deadline):
             carryover_expired = carried_over - carryover_used
@@ -173,7 +205,8 @@ def calculate_employee_leave_year(profile, year, previous_summary, as_of=None):
     )
 
 
-def get_employee_leave_year_summary(profile, year, as_of=None):
+def get_employee_leave_year_summary(profile, year, as_of=None,
+                                    leaves_for_year=None):
     start_year = first_leave_year(profile)
 
     if year < start_year:
@@ -188,6 +221,12 @@ def get_employee_leave_year_summary(profile, year, as_of=None):
             year=leave_year,
             previous_summary=previous_summary,
             as_of=as_of,
+            # Only relevant for the final iteration (== year) — earlier
+            # years aren't covered by the caller's pre-fetched leaves,
+            # so they still query for themselves as before.
+            leaves_for_year=(
+                leaves_for_year if leave_year == year else None
+            ),
         )
         previous_summary = summary
 

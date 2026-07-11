@@ -25,7 +25,7 @@ from .forms import (
     LeaveRequestForm,
     LeaveSummaryForm,
     EmployeeLeaveRequestUpdateForm
-    )
+)
 
 from profiles.models import UserProfile
 from business.utils import OwnerRequiredMixin, owner_required
@@ -271,9 +271,21 @@ def team_hours_overview(request):
             account=request.user.userprofile.account,
             is_active=True,  # Exclude removed employees
         )
-        .select_related('user')
+        # business_details is read inside get_cached_holidays() below for
+        # every profile — without this join that's 1-2 extra queries per
+        # employee instead of one JOIN for all.
+        .select_related('user', 'account__business_details')
         .order_by('user__last_name', 'user__first_name')
     )
+
+    # One canonical profile instance per employee, reused for step 3.5
+    # below instead of the separate `leave.user_profile` object each Leave
+    # row would otherwise carry. Without this, an employee with several
+    # leave records in the window gets a fresh, separately-fetched
+    # UserProfile object per leave row — each paying its own subdivision
+    # history + account/business_details lookup instead of sharing the
+    # one already loaded here.
+    profiles_by_id = {profile.pk: profile for profile in all_profiles}
 
     # --- 2. Build workday → week_start lookup ---
     workday_to_week_start = {}
@@ -313,16 +325,23 @@ def team_hours_overview(request):
     user_week_leave_minutes = defaultdict(lambda: defaultdict(int))
 
     for leave in leave_records:
+        # Reuse the same profile instance as all_profiles/step 3.6 rather
+        # than leave.user_profile (a separate object per Leave row) — falls
+        # back to leave.user_profile only for the edge case of a leave
+        # belonging to a since-deactivated employee, who won't be in
+        # profiles_by_id since all_profiles filters is_active=True.
+        profile = profiles_by_id.get(
+            leave.user_profile_id, leave.user_profile)
+
         day_cursor = max(leave.date_start, earliest_start)
         day_end = min(leave.date_end, latest_end)
 
         while day_cursor <= day_end:
             # Cache call —
             # same object returned if already fetched for this year
-            year_holidays = get_cached_holidays(
-                leave.user_profile, day_cursor)
+            year_holidays = get_cached_holidays(profile, day_cursor)
 
-            if not leave.user_profile.work_weekends and day_cursor.weekday() >= 5:  # noqa
+            if not profile.work_weekends and day_cursor.weekday() >= 5:  # noqa
                 day_cursor += timedelta(days=1)
                 continue  # skip weekends for non-weekend workers
 
@@ -645,6 +664,10 @@ class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
                 account=self.request.user.userprofile.account,
                 is_active=True,  # Exclude removed employees
             )
+            # get_context_data below calls deadline(), which reads
+            # employee.account.business_details — without this join that's
+            # 1-2 extra queries per employee instead of one JOIN for all.
+            .select_related("account__business_details")
             .prefetch_related(
                 Prefetch(
                     "leaves",
@@ -667,7 +690,7 @@ class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
             employee.special_leave_taken = 0
             employee.sick_leave_taken = 0
             employee.leave_year_summary = get_employee_leave_year_summary(
-                employee, year)
+                employee, year, leaves_for_year=employee.selected_year_leaves)
 
             for leave in employee.selected_year_leaves:
                 days = leave_days_in_period(
