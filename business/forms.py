@@ -66,7 +66,7 @@ class BusinessDetailsForm(forms.ModelForm):
             "city": _("Stadt"),
             "email": _("Email"),
             "phone": _("Telefonnummer"),
-            "rest_leave_expire": _("Lezten Tag vor Ablauf des Resturlaubs ggf."),  # noqa
+            "rest_leave_expire": _("Letzten Tag vor Ablauf des Resturlaubs ggf."),  # noqa
         }
 
         widgets = {

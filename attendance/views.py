@@ -181,7 +181,7 @@ def working_hours(request):
                     }
                 )
 
-        messages.success(request, _("Ihre Arbeitszeit wurden gespeichert."))
+        messages.success(request, _("Ihre Arbeitszeit wurde gespeichert."))
         # Return to the same week after saving, not the dashboard
         return redirect(
             f"{reverse('working_hours')}?week={monday.strftime('%Y-%m-%d')}"
