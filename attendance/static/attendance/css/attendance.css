@@ -18,13 +18,13 @@
 /* Custom color override for Bootstrap 5+ tables - Rows */
 .table-hover tbody tr:hover td, 
 .table-hover tbody tr:hover th {
-  background-color: rgba(var(--bs-primary-rgb), 0.2) !important;
+  background-color: rgba(26, 113, 243, 0.25) !important;
 }
 
 /* Table colums Hover colour */
 .table td.column-hover,
 .table th.column-hover {
-    box-shadow: inset 0 0 0 9999px rgba(var(--bs-primary-rgb), 0.1);
+    box-shadow: inset 0 0 0 9999px rgba(26, 113, 243, 0.15);
 }
 
 /* ----- Leave dashboard ----- */
