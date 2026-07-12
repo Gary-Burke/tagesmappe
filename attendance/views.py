@@ -417,7 +417,8 @@ def team_hours_overview(request):
                 'this_week': week_start == current_monday,
             })
 
-        name = profile.user.get_full_name() or profile.user.username
+        name = (profile.first_name + " " +
+                profile.last_name) or profile.user.username
         employee_rows.append({
             'name': name,
             'weekly_totals': weekly_totals,
