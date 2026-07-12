@@ -3,11 +3,14 @@
 {% load static %}
 {% load i18n %}
 {% load crispy_forms_tags %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 {% endblock %}
+
 {% block content %}
+
 <section class="container">
     <div class="row justify-content-center">
         <h2 class="mb-3 text-center">{% trans "Abwesenheitsantrag" %}</h2>
@@ -18,6 +21,7 @@
             <p id="no" class="small text-center mx-auto mb-3 col-10 col-sm-8 col-md-6 col-lg-4 col-xxl-3">{% trans "Wochenenden werden automatisch von Urlaubsanträgen ausgeschlossen. (Mo - So = 5 Tage Urlaub)" %}</p>
             {% endif %}
         </div>
+        
         <!-- Leave Request Form -->
         <form method="POST" class="col-10 col-sm-8 col-md-6 col-lg-4 col-xxl-3" id="leave-form">
             {% csrf_token %}
@@ -29,7 +33,9 @@
         </form>
     </div>
 </section>
+
 {% endblock %}
+
 {% block extras %}
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 {% endblock %}

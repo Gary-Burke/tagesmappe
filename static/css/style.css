@@ -1,16 +1,16 @@
 /* ----- CSS Variables ----- */
 
 :root {
-    --heading-font: "Montserrat", sans-serif;
+    --heading-font: "Manrope", sans-serif;
     --body-font: "Roboto", sans-serif;
 
-    --primary-color: #133453;
+    --primary-color: #082841;
     --primary-offset-color: #407bb3;
 
     --secondary-color: #DEF5FF;
 
-    --alt-color: #1F6CF9;
-    
+    --alt-color: #1a71f3;
+
     --highlight-color: #13633e;
     --highlight-offset-color: #3fb67e;
 
@@ -26,26 +26,29 @@
 body {
     font-size: 1rem;
     font-family: var(--body-font);
-    color: var(--dark-color);
+    color: var(--dark-color);    
 }
 
 h1,
 h2,
-h3 {
+h3,
+h4,
+h5 {
     font-family: var(--heading-font);
 }
+
+
 
 .hidden {
     display: none;
 }
-
 
 /* ----- General Buttons ----- */
 
 .button {
     display: inline-block;
     padding: 0.2rem 1rem;
-    text-decoration: none;    
+    text-decoration: none;
     box-sizing: border-box;
     margin: 0;
     border-radius: 1.2rem;
@@ -88,7 +91,7 @@ h3 {
 }
 
 .cta {
-    font-size: 1rem;            
+    font-size: 1rem;
     width: fit-content;
     padding: 0.2rem 0.6rem;
 }
@@ -98,7 +101,7 @@ h3 {
 nav {
     background-color: var(--primary-color);
     color: white;
-    font-size: 1rem;    
+    font-size: 1rem;
     padding-bottom: 0.75rem;
     padding-top: 0.75rem;
 }
@@ -123,7 +126,7 @@ nav a {
     border-radius: 50%;
     background-color: #DC3545;
     border: 1px solid var(--primary-color);
-    z-index: 99; 
+    z-index: 99;
 }
 
 /* ----- Django Messages ----- */

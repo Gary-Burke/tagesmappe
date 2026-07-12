@@ -8,7 +8,7 @@
 
 {% block content %}
 
-<div class="container text-center">
+<div class="container text-center dashboard">
   <h1 class="text-start">{{ account.business_details }}</h1>
   {% if user.userprofile.first_name %}
   <h2 class="text-start ms-3 ms-lg-5 my-4">{% blocktrans with first_name=user.userprofile.first_name %}Hallo
