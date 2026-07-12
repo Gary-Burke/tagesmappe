@@ -1,12 +1,42 @@
-i {
-    font-size: 4rem;    
+/* dashboard */
+
+.dashboard i {
+    font-size: 4rem;
 }
 
-i p {
-    font-size: 1.1rem;    
+.dashboard i p {
+    font-size: 1.1rem;
     font-family: var(--body-font);
     color: var(--dark-color);
     font-weight: 400;
     margin-top: 1rem;
     margin-bottom: 0;
 }
+
+/* Home Page */
+
+.home {
+    color: var(--primary-color);
+}
+
+.home img {
+    height: 2rem;
+    width: auto;
+    position: relative;
+    bottom: 0.2vw;
+}
+
+.home h1 span {
+    color: var(--alt-color);
+}
+
+.home h1,
+.home h2 {
+    font-weight: 800;
+}
+
+
+/* ----- Media Queries ----- */
+
+/* Medium screen sizes - 768px up*/
+@media screen and (min-width: 768px) {}

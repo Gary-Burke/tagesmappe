@@ -1,9 +1,35 @@
 {% extends "base.html" %}
+{% load i18n %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'pages/css/dashboard.css' %}">
+{% endblock %}
 
 {% block content %}
-<section class="container text-center">
- <h1 class="my-4">Website is under construction.</h1>
- <h2>Coming Soon!</h2>
+
+<section class="container home">
+
+    <div class="d-flex flex-wrap mb-3">
+        <h1><img class="me-3 me-sm-4 me-lg-5" src="{% static 'images/logo-hero.webp' %}" alt="Tagesmappe Logo">Tages<span>mappe</span></h1>
+    </div>
+
+    <div class="mb-3 mt-4">
+        <h2>{% trans "Arbeitszeit erfassen." %}</h2>
+        <h2 style="color: var(--alt-color);">{% trans "Urlaub verwalten." %}</h2>
+        <h2 style="color: var(--alt-color);">{% trans "Arbeit vereinfachen." %}</h2>
+    </div>
+
+    <div class="col-lg-5 my-4">
+        <p class="fs-5">Tagesmappe hilft Teams, Arbeitszeit zu erfassen und Urlaub zu verwalten - einfach,
+            transparent und zuverlässig.</p>
+        <p class="mt-4">Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU
+            gespeichert.</p>
+    </div>
+
+    <div class="col-lg-5 text-center mt-5 mb-3">
+        <a href="{% url 'pricing' %}" class="button button-primary fs-5 px-4">{% trans "Kostenlos testen" %}</a>
+    </div>
 
 </section>
 {% endblock %}
