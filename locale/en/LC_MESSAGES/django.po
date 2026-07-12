@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-12 13:56+0200\n"
+"POT-Creation-Date: 2026-07-13 00:47+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -103,16 +103,16 @@ msgid "Working hours"
 msgstr "Working hours"
 
 #: .\attendance\templates\attendance\employee_leave_request.html:12
-#: .\attendance\templates\attendance\leave_request.html:13
+#: .\attendance\templates\attendance\leave_request.html:16
 msgid "Abwesenheitsantrag"
 msgstr "Leave request"
 
 #: .\attendance\templates\attendance\employee_leave_request.html:22
-#: .\attendance\templates\attendance\leave_request.html:26
+#: .\attendance\templates\attendance\leave_request.html:30
 #: .\attendance\templates\attendance\leave_summary.html:133
 #: .\attendance\templates\attendance\team_hours_overview.html:105
 #: .\attendance\templates\attendance\team_leave_overview.html:83
-#: .\attendance\templates\attendance\team_leave_requests.html:30
+#: .\attendance\templates\attendance\team_leave_requests.html:34
 #: .\attendance\templates\attendance\working_hours.html:124
 #: .\attendance\templates\attendance\working_hours.html:126
 #: .\business\templates\business\employee_leave_agreement.html:20
@@ -142,7 +142,7 @@ msgstr "Request"
 msgid "Verlauf"
 msgstr "History"
 
-#: .\attendance\templates\attendance\leave_dashboard.html:31
+#: .\attendance\templates\attendance\leave_dashboard.html:32
 msgid "Anträge"
 msgstr "Requests"
 
@@ -151,12 +151,12 @@ msgstr "Requests"
 msgid "Team-Überblick"
 msgstr "Team overview"
 
-#: .\attendance\templates\attendance\leave_dashboard.html:43
+#: .\attendance\templates\attendance\leave_dashboard.html:44
 #: .\attendance\templates\attendance\leave_summary.html:134
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:27
 #: .\attendance\templates\attendance\team_hours_overview.html:106
 #: .\attendance\templates\attendance\team_leave_overview.html:84
-#: .\attendance\templates\attendance\team_leave_requests.html:31
+#: .\attendance\templates\attendance\team_leave_requests.html:35
 #: .\billing\templates\billing\complete.html:13
 #: .\business\templates\business\includes\leave_agreements.html:31
 #: .\business\templates\business\includes\seat_management.html:165
@@ -166,14 +166,14 @@ msgstr "Team overview"
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: .\attendance\templates\attendance\leave_request.html:16
+#: .\attendance\templates\attendance\leave_request.html:19
 msgid ""
 "Wochenenden werden bei Urlaubsanträgen nicht ausgeschlossen. (Mo - So = 7 "
 "Tage Urlaub)"
 msgstr ""
 "Weekends are not excluded from leave requests. (Mon - Sun = 7 days of leave)"
 
-#: .\attendance\templates\attendance\leave_request.html:18
+#: .\attendance\templates\attendance\leave_request.html:21
 msgid ""
 "Wochenenden werden automatisch von Urlaubsanträgen ausgeschlossen. (Mo - So "
 "= 5 Tage Urlaub)"
@@ -181,7 +181,7 @@ msgstr ""
 "Weekends are automatically excluded from leave requests. (Mon - Sun = 5 days "
 "of leave)"
 
-#: .\attendance\templates\attendance\leave_request.html:27
+#: .\attendance\templates\attendance\leave_request.html:31
 #: .\profiles\templates\profiles\onboarding.html:79
 msgid "Absenden"
 msgstr "Submit"
@@ -243,8 +243,9 @@ msgstr "Carryover leave taken"
 
 #: .\attendance\templates\attendance\leave_summary.html:104
 #: .\attendance\templates\attendance\team_leave_overview.html:51
-#, python-format
-msgid "Resturlaub Verfallen nach (%(deadline_date)s)"
+#, fuzzy, python-format
+#| msgid "Resturlaub Verfallen nach (%(deadline_date)s)"
+msgid "Resturlaub Abgelaufen (nach dem %(deadline_date)s)"
 msgstr "Carryover leave expires after (%(deadline_date)s)"
 
 #: .\attendance\templates\attendance\leave_summary.html:107
@@ -312,11 +313,12 @@ msgstr "Total working hours (excluding leave and sick days)"
 msgid "Name"
 msgstr "Name"
 
-#: .\attendance\templates\attendance\team_leave_requests.html:11
+#: .\attendance\templates\attendance\team_leave_requests.html:13
+#: .\pages\templates\pages\index.html:93
 msgid "Abwesenheitsanträge"
 msgstr "Leave requests"
 
-#: .\attendance\templates\attendance\team_leave_requests.html:26
+#: .\attendance\templates\attendance\team_leave_requests.html:29
 msgid "Es liegt aktuell keine Abwesenheitsanträge vor"
 msgstr "There are currently no leave requests"
 
@@ -362,11 +364,11 @@ msgstr "Week %(week_number)s"
 msgid "Ihre Arbeitszeit wurde gespeichert."
 msgstr "Your working hours have been saved."
 
-#: .\attendance\views.py:469 .\attendance\views.py:831
+#: .\attendance\views.py:470 .\attendance\views.py:832
 msgid "Das Enddatum muss nach dem Startdatum liegen"
 msgstr "The end date must be after the start date"
 
-#: .\attendance\views.py:480 .\attendance\views.py:843
+#: .\attendance\views.py:481 .\attendance\views.py:844
 msgid ""
 "Ihr Antrag überschneidet sich mit einem bestehenden Urlaubsantrag. Bitte "
 "wählen Sie einen anderen Zeitraum."
@@ -374,27 +376,27 @@ msgstr ""
 "Your request overlaps with an existing leave request. Please choose a "
 "different period."
 
-#: .\attendance\views.py:493
+#: .\attendance\views.py:494
 msgid "Ihr Urlaubsantrag wurde abgesendet."
 msgstr "Your leave request has been submitted."
 
-#: .\attendance\views.py:758
+#: .\attendance\views.py:759
 msgid "Der Antrag wurde aktualisiert."
 msgstr "The request has been updated."
 
-#: .\attendance\views.py:785
+#: .\attendance\views.py:786
 msgid "Dieser Antrag kann nicht mehr abgesagt werden."
 msgstr "This request can no longer be cancelled."
 
-#: .\attendance\views.py:791
+#: .\attendance\views.py:792
 msgid "Ihr Antrag wurde abgesagt."
 msgstr "Your request has been cancelled."
 
-#: .\attendance\views.py:817
+#: .\attendance\views.py:818
 msgid "Dieser Antrag kann nicht mehr geändert werden."
 msgstr "This request can no longer be changed."
 
-#: .\attendance\views.py:857
+#: .\attendance\views.py:858
 msgid "Ihr Antrag wurde aktualisiert."
 msgstr "Your request has been updated."
 
@@ -983,6 +985,55 @@ msgstr "Organization"
 msgid "Konto"
 msgstr "Account"
 
+#: .\pages\templates\pages\index.html:26
+msgid "Arbeitszeit erfassen."
+msgstr "Track time."
+
+#: .\pages\templates\pages\index.html:27
+msgid "Urlaub verwalten."
+msgstr "Manage leave."
+
+#: .\pages\templates\pages\index.html:28
+msgid "Arbeit vereinfachen."
+msgstr "Simplify work."
+
+#: .\pages\templates\pages\index.html:34
+msgid ""
+"Tagesmappe hilft Teams, Arbeitszeit zu erfassen und Urlaub zu verwalten - "
+"einfach, transparent und zuverlässig."
+msgstr ""
+"Tagesmappe helps teams record workinghours and manage leave - easy, "
+"transparent and reliable."
+
+#: .\pages\templates\pages\index.html:37
+msgid ""
+"Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb "
+"der EU gespeichert."
+msgstr ""
+"All of your data remains in Europe and is securely stored on servers within "
+"the EU."
+
+#: .\pages\templates\pages\index.html:43
+msgid "Kostenlos testen"
+msgstr "Try for free"
+
+#: .\pages\templates\pages\index.html:72
+#: .\profiles\templates\profiles\pricing.html:44
+msgid "Arbeitszeiterfassung"
+msgstr "Time tracking"
+
+#: .\pages\templates\pages\index.html:79
+msgid "Abwesenheitsverlauf"
+msgstr "My leave history"
+
+#: .\pages\templates\pages\index.html:86
+msgid "Abwesenheit Team-Überlick"
+msgstr "Team leave overview"
+
+#: .\pages\templates\pages\index.html:100
+msgid "Arbeitszeiterfassung Überlick"
+msgstr "Time tracking overview"
+
 #: .\profiles\forms.py:15
 msgid "— Bundesland / Region auswählen —"
 msgstr "— Select state / region —"
@@ -1242,10 +1293,6 @@ msgstr "Subscription cancellable monthly"
 #, python-format
 msgid "Bis zu %(seats)s Mitarbeiter"
 msgstr "Up to %(seats)s employees"
-
-#: .\profiles\templates\profiles\pricing.html:44
-msgid "Arbeitszeiterfassung"
-msgstr "Time tracking"
 
 #: .\profiles\templates\profiles\pricing.html:45
 msgid "Urlaubsverwaltung"

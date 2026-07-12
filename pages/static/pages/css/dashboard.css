@@ -20,18 +20,19 @@
 }
 
 .home img {
-    height: 2rem;
+    height: 2.5rem;
     width: auto;
     position: relative;
-    bottom: 0.2vw;
+    bottom: 0.25vw;
 }
 
-.home h1 span {
+.home h2 span {
     color: var(--alt-color);
 }
 
 .home h1,
-.home h2 {
+.home h2,
+.home h3 {
     font-weight: 800;
     
 }
