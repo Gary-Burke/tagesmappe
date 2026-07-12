@@ -25,7 +25,6 @@
 .table td.column-hover,
 .table th.column-hover {
     box-shadow: inset 0 0 0 9999px rgba(var(--bs-primary-rgb), 0.1);
-    transition: box-shadow 0.1s ease;
 }
 
 /* ----- Leave dashboard ----- */
@@ -34,13 +33,15 @@
     font-size: 4rem;
 }
 
-.leave-dashboard i p {
+.leave-dashboard a p {
     font-size: 1.1rem;
     font-family: var(--body-font);
     color: var(--dark-color);
     font-weight: 400;
-    margin-top: 1rem;
-    margin-bottom: 0;
+}
+
+.leave-dashboard a {
+    text-decoration: none;
 }
 
 /* ----- Leave Summary ----- */

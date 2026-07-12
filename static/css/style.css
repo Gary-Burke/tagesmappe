@@ -8,6 +8,8 @@
     --primary-offset-color: #407bb3;
 
     --secondary-color: #DEF5FF;
+
+    --alt-color: #1F6CF9;
     
     --highlight-color: #13633e;
     --highlight-offset-color: #3fb67e;
@@ -120,7 +122,8 @@ nav a {
     aspect-ratio: 1;
     border-radius: 50%;
     background-color: #DC3545;
-    border: 1px solid var(--primary-color);    
+    border: 1px solid var(--primary-color);
+    z-index: 99; 
 }
 
 /* ----- Django Messages ----- */
