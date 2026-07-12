@@ -48,7 +48,7 @@
                         <th>{% trans "Resturlaub Genommen" %}</th>
                         {% if carryover_deadline %}
                         <th>
-                            {% blocktrans with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Verfallen nach ({{ deadline_date }}){% endblocktrans %}
+                            {% blocktrans with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen (nach dem {{ deadline_date }}){% endblocktrans %}
                         </th>
                         {% endif %}
                         <th class="bg-body-secondary">{% trans "Jahresurlaub Genommen" %}</th>
@@ -93,12 +93,16 @@
 <script>
     // Change colour of Leave Remaining based on values
     document.querySelectorAll("[data-id='remaining-days']").forEach(element => {
-        let remainingDays = Number(element.innerHTML);
+        let remainingDays = element.innerHTML;
+        remainingDays = remainingDays.replace(",", ".");
+        remainingDays = Number(remainingDays)
+        
         if (remainingDays < 0) {
             element.classList.add("text-danger", "fw-semibold")
         } else if (remainingDays > 0) {
             element.classList.add("text-success", "fw-semibold")
         }
+        
     });
 </script>
 {% endblock %}

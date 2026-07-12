@@ -27,9 +27,9 @@
             <i class="fa-solid fa-list-check">
                 {% if leave_to_approve %}
                 <div class="leave-notify position-relative" style="bottom: 1.2rem; left: 0; width: 1rem;"></div>
+                {% endif %}
             </i>
-            <p>{% trans "Anträge" %}</p>
-            {% endif %}
+            <p{% if not leave_to_approve %} style="margin-top: 1rem;" {% endif %}>{% trans "Anträge" %}</p>
         </a>
 
         <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'employee_overview' %}">
@@ -39,9 +39,11 @@
         {% endif %}
 
     </div>
+
     <div class="d-flex flex-row justify-content-center mt-5 mb-3">
         <a href="{% url 'dashboard' %}" class="button button-primary">{% trans "Dashboard" %}</a>
     </div>
+
 </section>
 {% endblock %}
 

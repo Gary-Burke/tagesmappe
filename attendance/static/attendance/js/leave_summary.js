@@ -24,12 +24,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Change colour of Leave Remaining based on values
     document.querySelectorAll("[data-id='remaining-days']").forEach(element => {
-        let remainingDays = Number(element.innerHTML);
+        let remainingDays = element.innerHTML;
+        remainingDays = remainingDays.replace(",", ".");
+        remainingDays = Number(remainingDays)
+
         if (remainingDays < 0) {
             element.classList.add("text-danger", "fw-semibold");
         } else if (remainingDays > 0) {
             element.classList.add("text-success", "fw-semibold");
         }
+        
     });
 
 });

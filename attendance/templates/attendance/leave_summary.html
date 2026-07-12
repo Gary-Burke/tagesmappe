@@ -101,7 +101,7 @@
                             <th>{% trans "Resturlaub Genommen" %}</th>
                             {% if carryover_deadline %}
                             <th>
-                                {% blocktrans with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Verfallen nach ({{ deadline_date }}){% endblocktrans %}
+                                {% blocktrans with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen (nach dem {{ deadline_date }}){% endblocktrans %}
                             </th>
                             {% endif %}
                             <th class="bg-body-secondary">{% trans "Jahresurlaub Genommen" %}</th>
@@ -164,5 +164,6 @@
 
 {% block extras %}
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
 <script src="{% static 'attendance/js/leave_summary.js' %}" defer></script>
 {% endblock %}
