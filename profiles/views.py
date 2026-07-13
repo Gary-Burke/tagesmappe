@@ -10,7 +10,7 @@ from attendance.models import Leave
 from business.utils import owner_required
 from business.forms import BusinessDetailsOnboardingForm
 from legal.forms import ConsentForm
-from legal.models import LegalDocument, ConsentRecord
+from legal.models import ConsentRecord
 from billing.models import SubscriptionPlan
 
 from .forms import UserProfileForm
@@ -135,6 +135,12 @@ def _build_subdivisions_data() -> dict:
 
 _SUBDIVISIONS_DATA = _build_subdivisions_data()
 
+DOCUMENT_URLS = {
+    'agb': 'agb',
+    'datenschutz': 'privacy_policy',
+    'av_vertrag': 'avv',
+}
+
 
 @login_required
 def onboarding(request):
@@ -144,23 +150,9 @@ def onboarding(request):
         return redirect('dashboard')
 
     documents = {
-        'agb': LegalDocument.get_current('agb'),
-        'datenschutz': LegalDocument.get_current('datenschutz'),
-        'av_vertrag': LegalDocument.get_current('av_vertrag'),
+        doc_type: reverse(url_name)
+        for doc_type, url_name in DOCUMENT_URLS.items()
     }
-
-    if not all(documents.values()):
-        missing = [key for key, doc in documents.items() if doc is None]
-        logger.error(
-            "Onboarding blocked: missing legal documents: %s",
-            missing
-        )
-        return render(request, 'profiles/onboarding.html', {
-            'documents_unavailable': True,
-            'consent_form': None,
-            'business_details_form': None,
-            'documents': documents,
-        })
 
     if request.method == "POST":
         consent_form = ConsentForm(request.POST)
@@ -181,10 +173,11 @@ def onboarding(request):
                 profile.last_name = profile_form.cleaned_data["last_name"]
                 profile.subdivision = profile_form.cleaned_data["subdivision"]
 
-                for document in documents.values():
+                for doc_type, doc_url in documents.items():
                     ConsentRecord.objects.create(
                         user_profile=profile,
-                        legal_document=document,
+                        document_type=doc_type,
+                        document_url=doc_url,
                         ip_address=ip_address,
                         user_agent=user_agent,
                     )
@@ -558,20 +551,9 @@ def employee_consent(request):
         return redirect('dashboard')
 
     documents = {
-        'agb': LegalDocument.get_current('agb'),
-        'datenschutz': LegalDocument.get_current('datenschutz'),
-        'av_vertrag': LegalDocument.get_current('av_vertrag'),
+        doc_type: reverse(url_name)
+        for doc_type, url_name in DOCUMENT_URLS.items()
     }
-
-    if not all(documents.values()):
-        missing = [key for key, doc in documents.items() if doc is None]
-        logger.error(
-            "Employee consent blocked: missing legal documents: %s", missing
-        )
-        return render(request, 'profiles/employee_consent.html', {
-            'documents_unavailable': True,
-            'documents': documents,
-        })
 
     if request.method == "POST":
         consent_form = ConsentForm(request.POST)
@@ -590,10 +572,11 @@ def employee_consent(request):
                 profile.last_name = profile_form.cleaned_data["last_name"]
                 profile.subdivision = profile_form.cleaned_data["subdivision"]
 
-                for document in documents.values():
+                for doc_type, doc_url in documents.items():
                     ConsentRecord.objects.create(
                         user_profile=profile,
-                        legal_document=document,
+                        document_type=doc_type,
+                        document_url=doc_url,
                         ip_address=ip_address,
                         user_agent=user_agent,
                     )
@@ -609,7 +592,6 @@ def employee_consent(request):
     return render(request, 'profiles/employee_consent.html', {
         'consent_form': consent_form,
         'documents': documents,
-        'documents_unavailable': False,
         'profile_form': profile_form,
     })
 

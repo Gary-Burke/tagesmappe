@@ -16,16 +16,6 @@
 
             <h3 class="h4 col-12 text-start mb-4">{% trans "Bitte geben Sie die folgenden Angaben ein" %}</h3>
 
-            {% if documents_unavailable %}
-            <h1 class="h4 mb-3">{% trans "Registrierung vorübergehend nicht verfügbar" %}</h1>
-            <p class="text-secondary mb-4">
-                {% blocktrans %}Die Registrierung kann im Moment nicht abgeschlossen werden.
-                Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren
-                <a href="/help/">Support</a>.{% endblocktrans %}
-            </p>
-
-            {% else %}
-
             <form method="post" id="onboarding-form" class="col-sm-10 col-md-8 col-lg-6 col-xl-4 mb-3">
                 {{ business_details_form|crispy }}
                 {{ profile_form|crispy }}
@@ -82,7 +72,6 @@
                 <button type="submit" class="button button-primary mt-2">{% trans "Absenden" %}</button>
             </form>
 
-            {% endif %}
         </div>
     </div>
 </section>

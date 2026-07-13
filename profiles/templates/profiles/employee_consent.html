@@ -13,14 +13,7 @@
     <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6 mt-4">
 
-            <h1 class="h3 mb-2">{% trans "Willkommen bei Tagesmappe" %}</h1>
-            {% if documents_unavailable %}
-            <p class="text-secondary">
-                {% blocktrans %}Die Zustimmung ist im Moment nicht möglich. Bitte versuchen Sie
-                es später erneut oder kontaktieren Sie unseren
-                <a href="/help/">Support</a>.{% endblocktrans %}
-            </p>
-            {% else %}
+            <h1 class="h3 mb-2">{% trans "Willkommen bei Tagesmappe" %}</h1>            
 
             <form method="post">
                 {% csrf_token %}
@@ -74,7 +67,7 @@
                 <p class="ms-4 small">{% trans "* Pflichtfeld" %}</p>
                 <button type="submit" class="button button-primary mt-2">{% trans "Akzeptieren" %}</button>
             </form>
-            {% endif %}
+            
         </div>
     </div>
 </section>
