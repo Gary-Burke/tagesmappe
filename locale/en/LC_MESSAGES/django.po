@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-13 00:47+0200\n"
+"POT-Creation-Date: 2026-07-13 16:54+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -182,7 +182,7 @@ msgstr ""
 "of leave)"
 
 #: .\attendance\templates\attendance\leave_request.html:31
-#: .\profiles\templates\profiles\onboarding.html:79
+#: .\profiles\templates\profiles\onboarding.html:82
 msgid "Absenden"
 msgstr "Submit"
 
@@ -1002,7 +1002,7 @@ msgid ""
 "Tagesmappe hilft Teams, Arbeitszeit zu erfassen und Urlaub zu verwalten - "
 "einfach, transparent und zuverlässig."
 msgstr ""
-"Tagesmappe helps teams record workinghours and manage leave - easy, "
+"Tagesmappe helps teams record working hours and manage leave - easy, "
 "transparent and reliable."
 
 #: .\pages\templates\pages\index.html:37
@@ -1181,11 +1181,11 @@ msgstr ""
 msgid "Einladung zu Tagesmappe - %(business_name)s"
 msgstr "Invitation to Tagesmappe - %(business_name)s"
 
-#: .\profiles\templates\profiles\employee_consent.html:12
+#: .\profiles\templates\profiles\employee_consent.html:16
 msgid "Willkommen bei Tagesmappe"
 msgstr "Welcome to Tagesmappe"
 
-#: .\profiles\templates\profiles\employee_consent.html:15
+#: .\profiles\templates\profiles\employee_consent.html:19
 msgid ""
 "Die Zustimmung ist im Moment nicht möglich. Bitte versuchen Sie\n"
 "                es später erneut oder kontaktieren Sie unseren\n"
@@ -1194,8 +1194,8 @@ msgstr ""
 "Consent is currently not possible. Please try again later or contact our <a "
 "href=\"/help/\">support</a>."
 
-#: .\profiles\templates\profiles\employee_consent.html:29
-#: .\profiles\templates\profiles\onboarding.html:41
+#: .\profiles\templates\profiles\employee_consent.html:36
+#: .\profiles\templates\profiles\onboarding.html:42
 #, python-format
 msgid ""
 "Ich habe die <a href=\"%(agb_url)s\" target=\"_blank\">AGB</a> gelesen und "
@@ -1204,32 +1204,30 @@ msgstr ""
 "I have read the <a href=\"%(agb_url)s\" target=\"_blank\">Terms and "
 "Conditions</a> and accept them.*"
 
-#: .\profiles\templates\profiles\employee_consent.html:42
-#: .\profiles\templates\profiles\onboarding.html:55
-#, python-format
+#: .\profiles\templates\profiles\employee_consent.html:51
+#: .\profiles\templates\profiles\onboarding.html:57
 msgid ""
-"Ich habe den <a href=\"%(av_url)s\" target=\"_blank\">AV-Vertrag</a> gelesen "
-"und akzeptiere ihn.*"
+"Ich habe den <a href=\"%(avv_url)s\" target=\"_blank\">AV-Vertrag</a> "
+"gelesen und akzeptiere ihn.*"
 msgstr ""
-"I have read the <a href=\"%(av_url)s\" target=\"_blank\">Data Processing "
+"I have read the <a href=\"%(avv_url)s\" target=\"_blank\">Data Processing "
 "Agreement</a> and accept it.*"
 
-#: .\profiles\templates\profiles\employee_consent.html:55
-#: .\profiles\templates\profiles\onboarding.html:69
-#, python-format
+#: .\profiles\templates\profiles\employee_consent.html:66
+#: .\profiles\templates\profiles\onboarding.html:72
 msgid ""
-"Ich habe die <a href=\"%(ds_url)s\" target=\"_blank\">Datenschutzerklärung</"
-"a> gelesen und akzeptiere sie.*"
+"Ich habe die <a href=\"%(privacy_url)s\" "
+"target=\"_blank\">Datenschutzerklärung</a> gelesen und akzeptiere sie.*"
 msgstr ""
-"I have read the <a href=\"%(ds_url)s\" target=\"_blank\">Privacy Policy</a> "
+"I have read the <a href=\"%(privacy_url)s\" target=\"_blank\">Privacy Policy</a> "
 "and accept it.*"
 
-#: .\profiles\templates\profiles\employee_consent.html:62
-#: .\profiles\templates\profiles\onboarding.html:77
+#: .\profiles\templates\profiles\employee_consent.html:74
+#: .\profiles\templates\profiles\onboarding.html:80
 msgid "* Pflichtfeld"
 msgstr "* Required field"
 
-#: .\profiles\templates\profiles\employee_consent.html:63
+#: .\profiles\templates\profiles\employee_consent.html:75
 msgid "Akzeptieren"
 msgstr "Accept"
 
@@ -1961,15 +1959,19 @@ msgstr "Log in"
 msgid "Registrieren"
 msgstr "Sign up"
 
-#: .\templates\base.html:193
+#: .\templates\base.html:195
 msgid "Datenschutzerklärung"
 msgstr "Privacy Policy"
 
-#: .\templates\base.html:197
-msgid "AGB"
-msgstr "Terms and Conditions"
-
 #: .\templates\base.html:200
+msgid "AGB"
+msgstr "Terms & Conditions"
+
+#: .\templates\base.html:205
+msgid "AVV"
+msgstr "DPA"
+
+#: .\templates\base.html:210
 msgid "Impressum"
 msgstr "Legal Notice"
 

@@ -19,6 +19,10 @@ class OnboardingMiddleware:
         '/billing/',
         '/accounts/',   # covers AllAuth login, logout, signup, password reset
         '/help/',
+        '/privacy-policy/',
+        '/agb/',
+        '/impressum/',
+        '/avv/',
     ]
 
     def __init__(self, get_response):
@@ -67,6 +71,10 @@ class AccountAccessMiddleware:
         '/accounts/',   # covers AllAuth login, logout, signup, password reset
         '/profiles/pricing/',
         '/help/',
+        '/privacy-policy/',
+        '/agb/',
+        '/impressum/',
+        '/avv/',
     ]
 
     def __init__(self, get_response):

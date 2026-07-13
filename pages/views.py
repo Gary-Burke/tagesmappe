@@ -23,3 +23,19 @@ def dashboard(request):
 
 def help(request):
     return render(request, "pages/help.html")
+
+
+def privacy_policy(request):
+    return render(request, "pages/privacy_policy.html")
+
+
+def agb(request):
+    return render(request, "pages/agb.html")
+
+
+def impressum(request):
+    return render(request, "pages/impressum.html")
+
+
+def avv(request):
+    return render(request, "pages/avv.html")

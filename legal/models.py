@@ -1,3 +1,4 @@
+# legal/models.py
 from django.db import models
 from profiles.models import UserProfile
 
