@@ -7,6 +7,7 @@ from django.views.decorators.http import require_POST
 from django.db.models import Prefetch
 
 from django.contrib import messages
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from datetime import date, timedelta, datetime
 from django.urls import reverse, reverse_lazy
@@ -756,6 +757,9 @@ class EmployeeLeaveRequestUpdate(OwnerRequiredMixin, UpdateView):
         return context
 
     def form_valid(self, form):
+        form.instance.approved_by = self.request.user.userprofile
+        form.instance.approved_at = timezone.now()
+
         messages.success(self.request, _("Der Antrag wurde aktualisiert."))
         return super().form_valid(form)
 
