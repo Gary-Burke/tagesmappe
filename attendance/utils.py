@@ -28,8 +28,10 @@ def leave_days_in_period(profile, leave, period_start, period_end):
     end = min(leave.date_end, period_end)
     if start > end:
         return 0
+
     days = (end - start).days + 1
     days_list = [start + timedelta(days=i) for i in range(days)]
+
     # Exclude public holidays. The employee's subdivision may have
     # changed during or after this leave, so resolve the subdivision
     # that was actually in effect on each day rather than using the
@@ -43,12 +45,14 @@ def leave_days_in_period(profile, leave, period_start, period_end):
                 day.year, subdivision=subdivision)
         if day in holiday_cache[cache_key]:
             days -= 1
-    # If user does not work on weekends then exclude weekends
-    # from the leave calculations.
-    if not profile.work_weekends:
-        for day in days_list:
-            if day.weekday() > 4:
-                days -= 1
+
+    # work_weekends may have changed during or after this leave, so
+    # resolve the setting in effect on each day rather than the
+    # profile's current value.
+    for day in days_list:
+        if day.weekday() > 4 and not profile.get_work_weekends_on(day):
+            days -= 1
+
     if leave.leave_type == Leave.LeaveType.HALF_DAY:
         return days * 0.5
     return days

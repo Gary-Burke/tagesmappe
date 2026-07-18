@@ -104,6 +104,7 @@ class UserProfile(models.Model):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._original_subdivision = self.subdivision
+        self._original_work_weekends = self.work_weekends
 
     def get_subdivision_on(self, as_of_date):
         """
@@ -127,33 +128,84 @@ class UserProfile(models.Model):
                 return record.subdivision
         return self.subdivision
 
+    def get_work_weekends_on(self, as_of_date):
+        """
+        Returns the work_weekends setting in effect for this profile on
+        the given date. Falls back to the current value if no history
+        row exists yet (e.g. not-yet-backfilled data).
+        """
+        if not hasattr(self, '_work_weekends_history_cache'):
+            self._work_weekends_history_cache = list(
+                self.work_weekends_history.order_by(
+                    '-effective_from', '-created_at')
+            )
+
+        for record in self._work_weekends_history_cache:
+            if record.effective_from <= as_of_date:
+                return record.work_weekends
+        return self.work_weekends
+
     def save(self, *args, **kwargs):
         is_new = self.pk is None
         subdivision_changed = (
             not is_new and self.subdivision != self._original_subdivision
         )
+        work_weekends_changed = (
+            not is_new and self.work_weekends != self._original_work_weekends
+        )
         super().save(*args, **kwargs)
 
-        # Log a history row the first time a subdivision is set, and every
-        # time it changes afterwards. Skipped while subdivision is still
-        # blank (e.g. the moment a bare UserProfile row is auto-created by
-        # the signal, before onboarding has run).
         if self.subdivision and (is_new or subdivision_changed):
             SubdivisionHistory.objects.create(
                 user_profile=self,
                 subdivision=self.subdivision,
                 effective_from=timezone.localdate(),
             )
-            # Invalidate the cache above: if get_subdivision_on() was
-            # already called earlier in this same request, a stale
-            # history list would otherwise linger for the rest of it.
             if hasattr(self, '_subdivision_history_cache'):
                 del self._subdivision_history_cache
 
+        # No blank/not-set state for a BooleanField (unlike subdivision's
+        # ''), so log unconditionally on creation, not just on change.
+        if is_new or work_weekends_changed:
+            WorkWeekendsHistory.objects.create(
+                user_profile=self,
+                work_weekends=self.work_weekends,
+                effective_from=timezone.localdate(),
+            )
+            if hasattr(self, '_work_weekends_history_cache'):
+                del self._work_weekends_history_cache
+
         self._original_subdivision = self.subdivision
+        self._original_work_weekends = self.work_weekends
 
     def __str__(self):
         return f"{self.user.username} | {self.user.email} | {self.created_at}"
+
+
+class WorkWeekendsHistory(models.Model):
+    """
+    Tracks when a profile's work_weekends setting changed, so historical
+    calculations (leave days, working hours) can look up which setting
+    was actually in effect on a given date, instead of always using the
+    profile's current value.
+    """
+    user_profile = models.ForeignKey(
+        UserProfile, on_delete=models.CASCADE,
+        related_name="work_weekends_history")
+    work_weekends = models.BooleanField()
+    effective_from = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-effective_from", "-created_at"]
+        indexes = [
+            models.Index(fields=["user_profile", "-effective_from"]),
+        ]
+        verbose_name = "Work weekends history"
+        verbose_name_plural = "Work weekends history"
+
+    def __str__(self):
+        return f"{self.user_profile} | {self.work_weekends} | from {self.effective_from}"  # noqa
 
 
 class SubdivisionHistory(models.Model):

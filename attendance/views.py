@@ -76,7 +76,9 @@ def working_hours(request):
         monday = today - timedelta(days=today.weekday())
 
     # If user works weekends then display 7 days else 5 days
-    day_count = 7 if profile.work_weekends else 5
+    week_work_weekends = profile.get_work_weekends_on(monday)
+
+    day_count = 7 if week_work_weekends else 5
     week_days = [monday + timedelta(days=i) for i in range(day_count)]
     end_of_week = week_days[-1]
 
@@ -98,6 +100,7 @@ def working_hours(request):
     # Handle weeks spanning New Year — Jan 1 would be missed if only
     # fetching holidays for monday.year
     week_subdivision = profile.get_subdivision_on(monday)
+
     if end_of_week.year != monday.year:
         public_holidays = {
             **profile.get_holidays(monday.year, subdivision=week_subdivision),
@@ -342,9 +345,10 @@ def team_hours_overview(request):
             # same object returned if already fetched for this year
             year_holidays = get_cached_holidays(profile, day_cursor)
 
-            if not profile.work_weekends and day_cursor.weekday() >= 5:  # noqa
+            if (not profile.get_work_weekends_on(day_cursor)
+                    and day_cursor.weekday() >= 5):
                 day_cursor += timedelta(days=1)
-                continue  # skip weekends for non-weekend workers
+                continue
 
             if day_cursor in year_holidays:
                 day_cursor += timedelta(days=1)
@@ -370,8 +374,8 @@ def team_hours_overview(request):
     for profile in all_profiles:
         day_cursor = earliest_start
         while day_cursor <= min(latest_end, today):
-            # Respect weekend setting per employee
-            if not profile.work_weekends and day_cursor.weekday() >= 5:
+            if (not profile.get_work_weekends_on(day_cursor)
+                    and day_cursor.weekday() >= 5):
                 day_cursor += timedelta(days=1)
                 continue
 
