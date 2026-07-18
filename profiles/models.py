@@ -30,6 +30,12 @@ class Account(models.Model):
     stripe_subscription_id = models.CharField(
         max_length=255, null=True, blank=True, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # New: when this account most recently became LOCKED. Used by the
+    # purge_locked_accounts command to measure the 60-day grace period.
+    locked_at = models.DateTimeField(null=True, blank=True)
+    # New: set once the purge job has run for this account, so it's
+    # never processed twice.
+    data_purged_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return f"Account {self.id} | {self.account_status}"

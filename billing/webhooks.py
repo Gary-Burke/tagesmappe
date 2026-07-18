@@ -2,6 +2,7 @@
 import stripe
 import logging
 import datetime
+from django.utils import timezone
 
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -342,6 +343,7 @@ def handle_subscription_deleted(subscription):
         account.stripe_subscription_id = None
         account.subscription_plan = None
         account.current_period_end = None
+        account.locked_at = timezone.now()
         account.save()
 
     logger.info(
