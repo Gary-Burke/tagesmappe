@@ -29,7 +29,7 @@ class OnboardingMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.user.is_authenticated and not request.user.is_superuser:
+        if request.user.is_authenticated:
             profile = getattr(request.user, 'userprofile', None)
             if profile:
                 is_allowed = any(
@@ -81,7 +81,7 @@ class AccountAccessMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.user.is_authenticated and not request.user.is_superuser:
+        if request.user.is_authenticated:
             profile = getattr(request.user, 'userprofile', None)
 
             if profile and profile.account_id:
