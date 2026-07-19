@@ -90,9 +90,10 @@ def working_hours(request):
 
     # Fetch only leave records that overlap with the visible week
     # (avoids loading entire leave history as the app grows)
+    status_list = [Leave.Status.COMPLETED, Leave.Status.APPROVED]
     leaves = Leave.objects.filter(
         user_profile__user=request.user,
-        status=Leave.Status.COMPLETED,
+        status__in=status_list,
         date_start__lte=end_of_week,
         date_end__gte=monday,
     )
@@ -257,11 +258,12 @@ def team_hours_overview(request):
     )
 
     # --- Leave Records ---
+    status_list = [Leave.Status.COMPLETED, Leave.Status.APPROVED]
     leave_records = (
         Leave.objects
         .filter(
             user_profile__account=request.user.userprofile.account,
-            status=Leave.Status.COMPLETED,
+            status__in=status_list,
             date_start__lte=latest_end,
             date_end__gte=earliest_start,
         )
