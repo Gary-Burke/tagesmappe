@@ -1,5 +1,10 @@
 from django.contrib import admin
-from .models import UserProfile, Account, SubdivisionHistory
+from .models import (
+    UserProfile,
+    Account,
+    SubdivisionHistory,
+    WorkWeekendsHistory
+)
 
 
 @admin.register(UserProfile)
@@ -13,3 +18,4 @@ class UserProfileAdmin(admin.ModelAdmin):
 
 admin.site.register(Account)
 admin.site.register(SubdivisionHistory)
+admin.site.register(WorkWeekendsHistory)

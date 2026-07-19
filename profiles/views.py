@@ -636,7 +636,7 @@ def remove_employee(request, profile_id):
 
         employee.is_active = False
         employee.save()
-
+        
         Leave.objects.filter(
             user_profile=employee,
             status=Leave.Status.PENDING,
