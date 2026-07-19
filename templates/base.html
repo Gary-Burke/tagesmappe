@@ -49,7 +49,7 @@
                 <!-- Burger Icon -->
                 <div class="btn-group">
                     <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
-                        <i class="fa-solid fa-bars"></i>
+                        <i class="fa-solid fa-bars burger-icon"></i>
                         {% if leave_to_approve %}
                         <div class="leave-notify position-relative" style="top: 0.35rem; right: 0.5rem;"></div>
                         {% endif %}
@@ -86,7 +86,7 @@
                 {% endif %}
 
                 <!-- Account Icon -->
-                <div class="btn-group ms-3">
+                <div class="btn-group {% if user.is_authenticated %}ms-4{% endif %}">
                     <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
                         <i class="fa-solid fa-user"></i>
                         {% if user.is_authenticated and user.userprofile.first_name %}

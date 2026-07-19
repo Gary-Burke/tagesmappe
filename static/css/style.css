@@ -117,6 +117,10 @@ nav i {
     font-size: 1.25rem;
 }
 
+nav .burger-icon {
+    font-size: 1.5rem;
+}
+
 nav a {
     text-decoration: none;
     color: white;
