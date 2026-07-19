@@ -121,6 +121,7 @@ class AccountAccessMiddleware:
                                 and locked_account.trial_end_date < timezone.now()  # noqa
                             ):
                                 locked_account.account_status = Account.Status.LOCKED  # noqa
+                                locked_account.locked_at = timezone.now()
                                 locked_account.save()
 
                         messages.info(
