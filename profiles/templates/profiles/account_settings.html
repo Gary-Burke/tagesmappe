@@ -51,14 +51,14 @@
             <div class="d-flex flex-row flex-nowrap">
                 <div class="text-start w-auto">
                     <p>{% trans "Abo-Plan:" %}</p>
-                    <p>{% trans "Lizenzen (max):" %}</p>
-                    <p>{% trans "Gültig bis zum:" %}</p>
+                    <p>{% trans "Mitarbeiter (max):" %}</p>
+                    <p>{% trans "Gültig bis:" %}</p>
                 </div>
 
                 <div class="text-start w-auto ms-3">
                     <p>{% trans "Kostenlose Testversion" %}</p>
                     <p>{{ free_seats }}</p>
-                    <p>{{ account.trial_end_date|date:"D d.m.y" }}</p>
+                    <p>{{ account.trial_end_date|date:"d.m.y" }}</p>
                 </div>
             </div>
 

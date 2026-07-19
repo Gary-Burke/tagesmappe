@@ -212,7 +212,7 @@ def working_hours(request):
 @owner_required
 def team_hours_overview(request):
     template = "attendance/team_hours_overview.html"
-    num_weeks = 10
+    num_weeks = 8
     today = date.today()
     current_monday = today - timedelta(days=today.weekday())
 
