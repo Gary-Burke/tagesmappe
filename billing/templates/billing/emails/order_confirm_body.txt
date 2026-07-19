@@ -3,7 +3,7 @@
 {% blocktrans with business_name=business_details.name %}this is a confirmation email from Tagesmappe, that you have successfully signed your business {{ business_name }} up for our subscription plan.{% endblocktrans %}
 
 {% trans "Plan:" %} {{ account.subscription_plan.display_name }}
-{% trans "Price per month:" %} {{ account.subscription_plan.price_eur }}
+{% trans "Price per month:" %} {{ account.subscription_plan.price_eur }} €
 {% trans "Maximum amount of seats:" %} {{ account.subscription_plan.max_seats }}
 {% trans "Nächste Abrechnung:" %} {{ account.current_period_end }}
 

@@ -26,7 +26,7 @@
 body {
     font-size: 1rem;
     font-family: var(--body-font);
-    color: var(--dark-color);    
+    color: var(--dark-color);
 }
 
 h1,
@@ -47,16 +47,19 @@ h5 {
 
 .button {
     display: inline-block;
-    padding: 0.2rem 1rem;
+    padding: 0.4rem 1.2rem;
     text-decoration: none;
     box-sizing: border-box;
     margin: 0;
-    border-radius: 1.2rem;
+    border-radius: 1.275rem;
+    
 }
 
 .button-primary {
-    background-image: linear-gradient(to top, var(--primary-color), var(--primary-offset-color));
-    border: 0.15rem groove var(--primary-color);
+    border: 0.15rem solid var(--primary-color);
+    background: linear-gradient(0deg,
+            var(--primary-color),
+            var(--primary-offset-color));
     color: var(--light-color);
 }
 
@@ -67,8 +70,10 @@ h5 {
 }
 
 .button-save {
-    background-image: linear-gradient(to top, var(--highlight-color), var(--highlight-offset-color));
-    border: 0.15rem groove var(--highlight-color);
+    border: 0.15rem solid var(--highlight-color);
+    background: linear-gradient(0deg,
+            var(--highlight-color),
+            var(--highlight-offset-color));
     color: var(--light-color);
 }
 
@@ -79,8 +84,10 @@ h5 {
 }
 
 .button-cancel {
-    background-image: linear-gradient(to top, var(--grey-color), var(--grey-offset-color));
-    border: 0.15rem groove var(--grey-color);
+    border: 0.15rem solid var(--grey-color);
+    background: linear-gradient(0deg,
+            var(--grey-color),
+            var(--grey-offset-color));
     color: var(--light-color);
 }
 
