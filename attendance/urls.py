@@ -19,7 +19,8 @@ urlpatterns = [
          name="owner_hours_dashboard"),
 
     # 2. SPECIFIC DYNAMIC PATHS
-    path("leave_withdraw/<int:pk>/", views.leave_withdraw, name="leave_withdraw"),
+    path("leave_withdraw/<int:pk>/", views.leave_withdraw,
+         name="leave_withdraw"),
     path("leave_edit/<int:pk>/", views.leave_edit, name="leave_edit"),
     path("employee-leave-request/<int:pk>/",
          EmployeeLeaveRequestUpdate.as_view(), name="employee_leave_request"),

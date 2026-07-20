@@ -140,6 +140,11 @@ nav a {
     z-index: 99;
 }
 
+.side-nav {
+    position: relative;
+    top: 9rem;
+}
+
 /* ----- Django Messages ----- */
 
 #messages {

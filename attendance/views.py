@@ -36,8 +36,11 @@ from business.utils import OwnerRequiredMixin, owner_required
 @owner_required
 def owner_hours_dashboard(request):
     template = "attendance/owner_hours_dashboard.html"
+    context = {
+        "show_owner_sidebar": True,
+    }
 
-    return render(request, template)
+    return render(request, template, context)
 
 
 @login_required
@@ -773,8 +776,11 @@ class EmployeeLeaveRequestUpdate(OwnerRequiredMixin, UpdateView):
 @login_required
 def leave_dashboard(request):
     template = 'attendance/leave_dashboard.html'
+    context = {
+        "show_owner_sidebar": True,
+    }
 
-    return render(request, template)
+    return render(request, template, context)
 
 
 @login_required

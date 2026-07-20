@@ -3,6 +3,13 @@
 {% load i18n %}
 {% get_current_language as LANGUAGE_CODE %}
 
+{% url 'dashboard' as dashboard_url %}
+{% url 'owner_hours_dashboard' as owner_hours_dashboard_url %}
+{% url 'leave_dashboard' as leave_dashboard_url %}
+{% url 'business_details' as business_details_url %}
+{% url 'account_settings' as account_settings_url %}
+
+
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 
@@ -66,11 +73,13 @@
                             <div class="leave-notify"></div>
                         </li>
                         {% else %}
-                        <li><a class="dropdown-item" href="{% url 'leave_dashboard' %}">{% trans "Abwesenheit" %}</a></li>
+                        <li><a class="dropdown-item" href="{% url 'leave_dashboard' %}">{% trans "Abwesenheit" %}</a>
+                        </li>
                         {% endif %}
 
                         {% if user.userprofile.role == "owner" %}
-                        <li><a class="dropdown-item" href="{% url 'business_details' %}">{% trans "Organisation" %}</a></li>
+                        <li><a class="dropdown-item" href="{% url 'business_details' %}">{% trans "Organisation" %}</a>
+                        </li>
                         {% endif %}
                         <hr class="my-2">
                         <li><a class="dropdown-item" href="{% url 'pricing' %}">{% trans "Preise" %}</a></li>
@@ -100,17 +109,19 @@
                     <ul class="dropdown-menu dropdown-menu-end">
                         {% if user.is_authenticated  %}
                         <li><a class="dropdown-item" href="#" data-user-id="{{ user.userprofile.id }}"
-                                id="userprofile-link">{% trans "Mein Profil" %}</a></li>
+                                >{% trans "Mein Profil" %}</a></li>
                         {% endif %}
                         {% if user.is_authenticated and user.userprofile.role == "owner" %}
-                        <li><a class="dropdown-item" href="{% url 'account_settings' %}">{% trans "Mein Konto" %}</a></li>
+                        <li><a class="dropdown-item" href="{% url 'account_settings' %}">{% trans "Mein Konto" %}</a>
+                        </li>
                         {% endif %}
                         {% if user.is_authenticated  %}
                         <hr class="my-2">
                         <li><a class="dropdown-item" href="{% url 'account_logout' %}">{% trans "Abmelden" %}</a></li>
                         {% else %}
                         <li><a class="dropdown-item" href="{% url 'account_login' %}">{% trans "Anmelden" %}</a></li>
-                        <li><a class="dropdown-item" href="{% url 'account_signup' %}">{% trans "Registrieren" %}</a></li>
+                        <li><a class="dropdown-item" href="{% url 'account_signup' %}">{% trans "Registrieren" %}</a>
+                        </li>
                         {% endif %}
                     </ul>
                 </div>
@@ -130,8 +141,8 @@
                     <input type="hidden" name="language" id="language-input">
 
                     <div class="dropdown">
-                        <button class="btn py-0 px-2 bg-dark-subtle rounded-3 dropdown-toggle"
-                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button class="btn py-0 px-2 bg-dark-subtle rounded-3 dropdown-toggle" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
                             {% if LANGUAGE_CODE == "de" %}
                             DE
                             {% else %}
@@ -180,9 +191,37 @@
     </div>
 
     <!-- Main section -->
-    <main class="pb-4 pt-2">
-        {% block content %}
-        {% endblock content %}
+    <main class="container pb-4 pt-2">
+        <div class="d-flex flex-row flex-nowrap justify-content-start align-items-start">
+
+            {% if user.userprofile.role == "owner" and show_owner_sidebar %}
+            <!-- Side Navbar -->
+            <div class="list-group d-none d-md-block text-start side-nav" style="width: fit-content;">
+
+                <a href="{% url 'dashboard' %}"
+                    class="list-group-item list-group-item-action {% if request.path == dashboard_url %}active" aria-current="true{% endif %}">{% trans "Dashboard" %}</a>
+
+                <a href="{% url 'owner_hours_dashboard' %}"
+                    class="list-group-item list-group-item-action {% if request.path == owner_hours_dashboard_url %}active" aria-current="true{% endif %}">{% trans "Arbeitszeit" %}</a>
+
+                <a href="{% url 'leave_dashboard' %}"
+                    class="list-group-item list-group-item-action {% if request.path == leave_dashboard_url %}active" aria-current="true{% endif %}">{% trans "Abwesenheit" %}</a>
+
+                <a href="#" data-user-id="{{ user.userprofile.id }}"
+                    class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'userprofile' %}active" aria-current="true{% endif %}">{% trans "Mein Profil" %}</a>
+
+                <a href="{% url 'business_details' %}"
+                    class="list-group-item list-group-item-action {% if request.path == business_details_url %}active" aria-current="true{% endif %}">{% trans "Organisation" %}</a>
+
+                <a href="{% url 'account_settings' %}"
+                    class="list-group-item list-group-item-action {% if request.path == account_settings_url %}active" aria-current="true{% endif %}">{% trans "Konto" %}</a>                    
+
+            </div>
+            {% endif %}
+
+            {% block content %}
+            {% endblock content %}
+        </div>
     </main>
 
     <!-- Footer Section -->
@@ -190,24 +229,19 @@
         <ul class="list-unstyled d-sm-inline-flex mb-0 mt-3">
 
             <!-- Privacy Policy -->
-            <li class=" border-black border-end pe-sm-3 mx-0"><a
-                    href="{% url 'privacy_policy' %}"
+            <li class=" border-black border-end pe-sm-3 mx-0"><a href="{% url 'privacy_policy' %}"
                     target="_blank">{% trans "Datenschutzerklärung" %}</a></li>
 
             <!-- AGB -->
-            <li class=" border-black border-end px-sm-3 mx-0"><a
-                    href="{% url 'agb' %}"
+            <li class=" border-black border-end px-sm-3 mx-0"><a href="{% url 'agb' %}"
                     target="_blank">{% trans "AGB" %}</a></li>
 
             <!-- AV-Vertrag -->
-            <li class=" border-black border-end px-sm-3 mx-0"><a
-                    href="{% url 'avv' %}"
+            <li class=" border-black border-end px-sm-3 mx-0"><a href="{% url 'avv' %}"
                     target="_blank">{% trans "AVV" %}</a></li>
-            
+
             <!-- Impressum -->
-            <li class=" ps-sm-3 mx-0"><a
-                    href="{% url 'impressum' %}"
-                    target="_blank">{% trans "Impressum" %}</a></li>
+            <li class=" ps-sm-3 mx-0"><a href="{% url 'impressum' %}" target="_blank">{% trans "Impressum" %}</a></li>
         </ul>
         <hr>
         <!-- Copyright -->

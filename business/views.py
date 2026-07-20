@@ -62,6 +62,7 @@ def business_details(request):
     context = {
         "business_form": business_form,
         "path": "business_details",
+        "show_owner_sidebar": True,
     }
 
     return render(request, template, context)

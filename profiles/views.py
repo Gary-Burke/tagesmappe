@@ -230,6 +230,7 @@ def account_settings(request):
     context = {
         "account": account,
         "free_seats": settings.TRIAL_MAX_SEATS,
+        "show_owner_sidebar": True,
     }
     return render(request, template, context)
 
@@ -254,6 +255,11 @@ class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
             country_code = 'DE'
         kwargs['country_code'] = country_code
         return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["show_owner_sidebar"] = True
+        return context
 
     def form_valid(self, form):
         messages.success(self.request, _("Ihre Daten wurden aktualisiert."))
@@ -636,7 +642,7 @@ def remove_employee(request, profile_id):
 
         employee.is_active = False
         employee.save()
-        
+
         Leave.objects.filter(
             user_profile=employee,
             status=Leave.Status.PENDING,

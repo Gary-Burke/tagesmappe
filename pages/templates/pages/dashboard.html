@@ -7,8 +7,8 @@
 {% endblock %}
 
 {% block content %}
-
-<div class="container dashboard">
+<!-- dashboard -->
+<div class="dashboard mx-auto">
   <h1 class="">{{ account.business_details }}</h1>
   {% if user.userprofile.first_name %}
   <h2 class="my-4">{% blocktrans with first_name=user.userprofile.first_name %}Hallo
@@ -19,36 +19,16 @@
 
   <div class="d-flex flex-row flex-nowrap justify-content-center mt-5 align-items-start">
 
-    {% if user.userprofile.role == "owner" %}
-    <!-- Nav Bar -->
-    <div class="list-group d-none d-md-block text-start pt-4" style="width: fit-content;">
-      <a href="{% url 'dashboard' %}" class="px-4 list-group-item list-group-item-action active"
-        aria-current="true">
-        {% trans "Dashboard" %}
-      </a>
-
-      <a href="{% url 'owner_hours_dashboard' %}" class="px-4 list-group-item list-group-item-action">
-        {% trans "Arbeitszeit" %}
-      </a>
-      <a href="{% url 'leave_dashboard' %}" class="px-4 list-group-item list-group-item-action">{% trans "Abwesenheit" %}</a>
-      <a href="#" data-id="userprofile-link-dash" class="px-4 list-group-item list-group-item-action">{% trans "Mein Profil" %}</a>
-      <a href="{% url 'business_details' %}" class="px-4 list-group-item list-group-item-action">{% trans "Organisation" %}</a>
-      <a href="{% url 'account_settings' %}" class="px-4 list-group-item list-group-item-action">{% trans "Konto" %}</a>
-    </div>
-    {% endif %}
-
-    <!-- dashboard -->
-    <div class="d-flex flex-wrap justify-content-center text-center mx-auto">
+    <!-- dashboard Icons -->
+    <div class="d-flex flex-wrap justify-content-center text-center">
       {% if user.userprofile.role == "owner" %}
-      <div class="p-3 m-3 mx-lg-4"><a href="{% url 'owner_hours_dashboard' %}"><i
-            class="fa-solid fa-clock">
+      <div class="p-3 m-3 mx-lg-4"><a href="{% url 'owner_hours_dashboard' %}"><i class="fa-solid fa-clock">
             <p>{% trans "Arbeitszeit" %}</p>
           </i></a></div>
 
       {% else %}
 
-      <div class="p-3 m-3 mx-lg-4"><a href="{% url 'working_hours' %}"><i
-            class="fa-solid fa-clock">
+      <div class="p-3 m-3 mx-lg-4"><a href="{% url 'working_hours' %}"><i class="fa-solid fa-clock">
             <p>{% trans "Arbeitszeit" %}</p>
           </i></a></div>
       {% endif %}
@@ -59,19 +39,17 @@
           </i>
         </a></div>
 
-      <div class="p-3 m-3 mx-lg-4"><a href="#" data-id="userprofile-link-dash"
-          data-user-id="{{ user.userprofile.id }}"><i class="fa-solid fa-user-tie">
+      <div class="p-3 m-3 mx-lg-4"><a href="#" data-user-id="{{ user.userprofile.id }}">
+        <i class="fa-solid fa-user-tie">
             <p>{% trans "Mein Profil" %}</p>
           </i></a></div>
 
       {% if user.userprofile.role == "owner" %}
-      <div class="p-3 m-3 mx-lg-4"><a href="{% url 'business_details' %}"><i
-            class="fa-solid fa-sitemap">
+      <div class="p-3 m-3 mx-lg-4"><a href="{% url 'business_details' %}"><i class="fa-solid fa-sitemap">
             <p>{% trans "Organisation" %}</p>
           </i></a></div>
 
-      <div class="p-3 m-3 mx-lg-4"><a href="{% url 'account_settings' %}"><i
-            class="fa-solid fa-user-gear">
+      <div class="p-3 m-3 mx-lg-4"><a href="{% url 'account_settings' %}"><i class="fa-solid fa-user-gear">
             <p>{% trans "Konto" %}</p>
           </i></a></div>
       {% endif %}
@@ -82,14 +60,4 @@
 {% endblock %}
 
 {% block extras %}
-<script>
-  // Load userprofile url dynamically bases on userprofile ID from template
-  document.querySelectorAll("[data-id='userprofile-link-dash']").forEach(element => {
-    element.addEventListener("click", function (e) {
-      e.preventDefault();
-      const userprofileId = document.getElementById("userprofile-link").dataset.userId;
-      window.location.href = `/profiles/userprofile/${userprofileId}`;
-    });
-  })
-</script>
 {% endblock %}

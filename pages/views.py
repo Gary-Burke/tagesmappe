@@ -17,6 +17,7 @@ def dashboard(request):
     template = "pages/dashboard.html"
     context = {
         "account": account,
+        "show_owner_sidebar": True,
     }
     return render(request, template, context)
 

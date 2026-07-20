@@ -3,12 +3,14 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     // Load userprofile url dynamically bases on userprofile ID from template
-    if (document.getElementById("userprofile-link")) {
-        document.getElementById("userprofile-link").addEventListener("click", function (e) {
-            e.preventDefault();
-            const userprofileId = document.getElementById("userprofile-link").dataset.userId;
-            window.location.href = `/profiles/userprofile/${userprofileId}`;
+    if (document.querySelector("[data-user-id]")) {
+
+        document.querySelectorAll("[data-user-id]").forEach(element => {
+            element.addEventListener("click", function (e) {
+                e.preventDefault();
+                const userprofileId = document.querySelector("[data-user-id]").dataset.userId;
+                window.location.href = `/profiles/userprofile/${userprofileId}`;
+            });
         });
     }
-
 });
