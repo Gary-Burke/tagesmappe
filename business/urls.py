@@ -3,6 +3,7 @@ from . import views
 from .views import LeaveAgreementsList, EmployeeLeaveAgreementUpdate
 
 urlpatterns = [
+    path("dashboard/", views.business_dashboard, name="business_dashboard"),
     path("details/", views.business_details, name="business_details"),
     path("leave-agreements/", LeaveAgreementsList.as_view(),
          name="leave_agreements"),

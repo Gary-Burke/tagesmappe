@@ -6,7 +6,7 @@
 {% url 'dashboard' as dashboard_url %}
 {% url 'owner_hours_dashboard' as owner_hours_dashboard_url %}
 {% url 'leave_dashboard' as leave_dashboard_url %}
-{% url 'business_details' as business_details_url %}
+{% url 'business_dashboard' as business_dashboard_url %}
 {% url 'account_settings' as account_settings_url %}
 
 
@@ -78,7 +78,7 @@
                         {% endif %}
 
                         {% if user.userprofile.role == "owner" %}
-                        <li><a class="dropdown-item" href="{% url 'business_details' %}">{% trans "Organisation" %}</a>
+                        <li><a class="dropdown-item" href="{% url 'business_dashboard' %}">{% trans "Organisation" %}</a>
                         </li>
                         {% endif %}
                         <hr class="my-2">
@@ -210,8 +210,8 @@
                 <a href="#" data-user-id="{{ user.userprofile.id }}"
                     class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'userprofile' %}active" aria-current="true{% endif %}">{% trans "Mein Profil" %}</a>
 
-                <a href="{% url 'business_details' %}"
-                    class="list-group-item list-group-item-action {% if request.path == business_details_url %}active" aria-current="true{% endif %}">{% trans "Organisation" %}</a>
+                <a href="{% url 'business_dashboard' %}"
+                    class="list-group-item list-group-item-action {% if request.path == business_dashboard_url %}active" aria-current="true{% endif %}">{% trans "Organisation" %}</a>
 
                 <a href="{% url 'account_settings' %}"
                     class="list-group-item list-group-item-action {% if request.path == account_settings_url %}active" aria-current="true{% endif %}">{% trans "Konto" %}</a>                    

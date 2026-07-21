@@ -1,6 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
 {% load i18n %}
+{% load crispy_forms_tags %}
+
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'business/css/business.css' %}">
+{% endblock %}
+
+{% block content %}
+
+
 <!-- Seat Management -->
 <div class="col-md-9 col-xl-8 ms-md-4 ms-lg-5" id="seat_management">
+
+    <h1 class="mb-4">{% trans "Mitarbeiterverwaltung" %}</h1>
 
     <!-- Header -->
     <h2 class="h6 text-light rounded p-2 seats">
@@ -189,3 +203,10 @@
         </div>
     </div>
 </div>
+
+{% endblock %}
+
+{% block extras %}
+<script src="{% static 'business/js/business.js' %}"></script>
+
+{% endblock %}

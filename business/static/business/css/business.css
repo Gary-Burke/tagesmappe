@@ -1,14 +1,22 @@
+/* dashboard */
+
+.dashboard i {
+    font-size: 4rem;
+}
+
+.dashboard i p {
+    font-size: 1.1rem;
+    font-family: var(--body-font);
+    color: var(--dark-color);
+    font-weight: 400;
+    margin-top: 1rem;
+    margin-bottom: 0;
+}
+
+/* ----- Seat Management ----- */
+
 .seats {
     background-color: var(--primary-color);
-}
-
-#profile-tabs a {
-    color: var(--primary-color);
-    text-decoration: none;
-}
-
-#profile-tabs a.selected {
-    font-weight: bold;
 }
 
 #prev,

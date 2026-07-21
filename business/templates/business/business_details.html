@@ -1,8 +1,19 @@
-{% load crispy_forms_tags %}
+{% extends "base.html" %}
+{% load static %}
 {% load i18n %}
+{% load crispy_forms_tags %}
+
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'business/css/business.css' %}">
+{% endblock %}
+
+{% block content %}
 
 <!-- Business Details -->
 <div class="col-sm-10 col-md-8 col-lg-6 col-xl-5 col-xxl-4 ms-md-4 ms-lg-5" id="business-details">
+    <h1 class="mb-4 ">{% trans "Unternehmensdetails" %}</h1>
+
     <form method="post" data-country="{{ request.user.userprofile.country }}" id="business-details-form">
         {{ business_form|crispy }}
         {% csrf_token %}
@@ -14,3 +25,11 @@
 
     </form>
 </div>
+
+
+{% endblock %}
+
+{% block extras %}
+<script src="{% static 'business/js/business.js' %}"></script>
+
+{% endblock %}

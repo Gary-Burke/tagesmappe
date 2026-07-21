@@ -22,6 +22,18 @@ from .utils import OwnerRequiredMixin, owner_required
 
 @login_required
 @owner_required
+def business_dashboard(request):
+    account = request.user.userprofile.account
+    template = "business/business_dashboard.html"
+    context = {
+        "account": account,
+        "show_owner_sidebar": True,
+    }
+    return render(request, template, context)
+
+
+@login_required
+@owner_required
 def business_details(request):
     """
     Lets owner set/update the business details
@@ -58,10 +70,9 @@ def business_details(request):
     else:
         business_form = BusinessDetailsForm(instance=business)
 
-    template = "business/business.html"
+    template = "business/business_details.html"
     context = {
-        "business_form": business_form,
-        "path": "business_details",
+        "business_form": business_form,        
         "show_owner_sidebar": True,
     }
 
@@ -74,7 +85,7 @@ class LeaveAgreementsList(OwnerRequiredMixin, ListView):
     agreements - amount of leave per year allocated to each employee.
     Model: profiles/UserProfile
     """
-    template_name = "business/business.html"
+    template_name = "business/leave_agreements.html"
     context_object_name = "leave_agreements_list"
 
     def get_queryset(self):
@@ -87,9 +98,7 @@ class LeaveAgreementsList(OwnerRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-
-        context["path"] = "leave_agreements"
-
+        context["show_owner_sidebar"] = True
         return context
 
 

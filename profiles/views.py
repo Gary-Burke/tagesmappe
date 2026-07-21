@@ -304,6 +304,8 @@ def seat_management(request):
     account = profile.account
     if not account:
         return redirect('onboarding')
+    
+    template = "business/seat_management.html"
 
     staff = UserProfile.objects.filter(
         account=account,
@@ -457,10 +459,10 @@ def seat_management(request):
         'pending_invites': pending_invites,
         'staff_count': staff_count,
         'max_seats': max_seats,
-        'seats_available': seats_available,
-        "path": "seat_management",
+        'seats_available': seats_available,        
+        "show_owner_sidebar": True,
     }
-    template = "business/business.html"
+    
     return render(request, template, context)
 
 

@@ -145,6 +145,10 @@ nav a {
     top: 9rem;
 }
 
+.side-nav .list-group-item.active {
+    background-color: var(--primary-color);
+}
+
 /* ----- Django Messages ----- */
 
 #messages {
