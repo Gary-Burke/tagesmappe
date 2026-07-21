@@ -10,20 +10,19 @@
 
 {% block content %}
 
-
 <!-- Seat Management -->
-<div class="col-md-9 col-xl-8 ms-md-4 ms-lg-5" id="seat_management">
+<div class="col-xl-9 col-xxl-10" id="seat_management">
 
-    <h1 class="mb-4">{% trans "Mitarbeiterverwaltung" %}</h1>
+    <h2 class="mb-4">{% trans "Mitarbeiterverwaltung" %}</h2>
 
     <!-- Header -->
-    <h2 class="h6 text-light rounded p-2 seats">
+    <h3 class="h6 text-light rounded p-2 seats">
         {% if max_seats %}
         {% blocktrans %}{{ staff_count }} / {{ max_seats }} Plätze belegt{% endblocktrans %}
         {% else %}
         {% blocktrans %}{{ staff_count }} Mitarbeiter{% endblocktrans %}
         {% endif %}
-    </h2>
+    </h3>
 
     <p class="text-secondary mb-4">
         {% blocktrans %}Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen
@@ -35,7 +34,7 @@
     <!-- Invite Form -->
     <div class="card border-secondary-subtle mb-4">
         <div class="card-body">
-            <h2 class="h6 card-title mb-3">{% trans "Mitarbeiter einladen" %}</h2>
+            <h3 class="h6 card-title mb-3">{% trans "Mitarbeiter einladen" %}</h3>
             {% if seats_available %}
             <form method="POST">
                 {% csrf_token %}
@@ -60,7 +59,7 @@
 
     <!-- Pending Invitations -->
     {% if pending_invites %}
-    <h2 class="h6 mb-2 mt-5 rounded p-2 bg-warning text-black">{% trans "Ausstehende Einladungen" %}</h2>
+    <h3 class="h6 mb-2 mt-5 rounded p-2 bg-warning text-black">{% trans "Ausstehende Einladungen" %}</h3>
     <div class="table-responsive">
         <table class="table table-bordered border-secondary-subtle mb-4">
             <thead>
@@ -94,7 +93,7 @@
     {% endif %}
 
     <!-- Active Staff -->
-    <h2 class="h6 mb-2 mt-5 bg-success text-light rounded p-2">{% trans "Aktive Mitarbeiter" %}</h2>
+    <h3 class="h6 mb-2 mt-5 bg-success text-light rounded p-2">{% trans "Aktive Mitarbeiter" %}</h3>
     {% if staff %}
     <div class="table-responsive">
         <table class="table table-bordered border-secondary-subtle mb-4">
@@ -142,7 +141,7 @@
 
     <!-- Former Staff -->
     {% if former_staff %}
-    <h2 class="h6 mb-2 mt-5 bg-secondary text-light rounded p-2">{% trans "Ehemalige Mitarbeiter" %}</h2>
+    <h3 class="h6 mb-2 mt-5 bg-secondary text-light rounded p-2">{% trans "Ehemalige Mitarbeiter" %}</h3>
     <p class="text-secondary small mb-2">
         {% blocktrans %}Diese Personen haben keinen Zugang mehr. Ihre Arbeitszeit- und
         Urlaubsdaten bleiben für Berichte erhalten. Um den Zugang wieder

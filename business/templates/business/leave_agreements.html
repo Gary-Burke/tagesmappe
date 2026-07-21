@@ -11,9 +11,11 @@
 {% block content %}
 
 <!-- Leave Agreements -->
-<div class="col-12 col-md-9 col-lg-8 col-xl-7 col-xxl-6 ms-md-2 ms-lg-4">
+<section class="leave-dashboard col col-xl-9 col-xxl-8">
 
-    <h1 class="mb-4">{% trans "Urlaubsvereinbarungen" %}</h1>
+    <div class="mx-auto col col-md-10 col-xl-9 col-xxl-8">
+
+    <h2 class="mb-5 text-center">{% trans "Urlaubsvereinbarungen" %}</h2>
 
     <!-- Table Employee Overview -->
     <div class="table-responsive">
@@ -44,7 +46,8 @@
         <a href="{% url 'dashboard' %}" class="button button-primary">{% trans "Dashboard" %}</a>
     </div>
 
-</div>
+    </div>
+</section>
 
 {% endblock %}
 

@@ -7,88 +7,93 @@
 {% endblock %}
 
 {% block content %}
-<section class="container">
-    <div class="row">
-        <div class="col col-md-8 col-lg-6 mt-4 offset-md-2">
+<section class="col col-md-9 col-xl-9">
 
-            <h2 class="mb-4">{% trans "Mein Konto" %}</h2>
+    <div class="mx-auto col-10 col-sm-7 col-lg-6 col-xl-5 col-xxl-4">
 
-            {% if account.account_status == "active" %}
+        <h2 class="col-12 text-start mb-4">{% trans "Mein Konto" %}</h2>
 
-            <div class="d-flex flex-row flex-nowrap">
-                <div class="text-start w-auto">
-                    <p>{% trans "Abo-Plan:" %}</p>
-                    <p>{% trans "Lizenzen (max):" %}</p>
-                    <p>{% trans "Monatlicher Beitrag:" %}</p>
-                    <p>{% trans "Nächste Abrechnung:" %}</p>
-                </div>
-
-                <div class="text-start w-auto ms-3">
-                    <p>{{ account.subscription_plan.display_name }} <a href="{% url 'pricing' %}"
-                            class="ms-3 edit-button">
-                            <i class="fa-solid fa-pencil edit"></i></a></p>
-                    <p>{{ account.subscription_plan.max_seats }}</p>
-                    <p>{{ account.subscription_plan.price_eur }} €</p>
-                    <p>{{ account.current_period_end|date:"d.m.Y" }}</p>
-                </div>
+        {% if account.account_status == "active" %}
+        <div class="d-flex flex-row flex-nowrap ms-3">
+            <div class="text-start w-auto">
+                <p>{% trans "Abo-Plan:" %}</p>
+                <p>{% trans "Lizenzen (max):" %}</p>
+                <p>{% trans "Monatlicher Beitrag:" %}</p>
+                <p>{% trans "Nächste Abrechnung:" %}</p>
             </div>
 
-            <a href="{% url 'dashboard' %}" class="button button-primary my-3">{% trans "Dashboard" %}</a>
-            <button type="button" class="button btn btn-outline-danger border-2 ms-2 ms-sm-3"
+            <div class="text-start w-auto ms-3">
+                <p>{{ account.subscription_plan.display_name }} <a href="{% url 'pricing' %}" class="ms-3 edit-button">
+                        <i class="fa-solid fa-pencil edit"></i></a></p>
+                <p>{{ account.subscription_plan.max_seats }}</p>
+                <p>{{ account.subscription_plan.price_eur }} €</p>
+                <p>{{ account.current_period_end|date:"d.m.Y" }}</p>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="d-flex flex-row flex-wrap justify-content-start mb-3">
+            <a href="{% url 'dashboard' %}" class="button button-primary mt-3 ms-2">{% trans "Dashboard" %}</a>
+            <button type="button" class="button btn btn-outline-danger border-2 ms-2 ms-sm-3 mt-3"
                 id="cancel-account-button">{% trans "Abo kündigen" %}</button>
+        </div>
 
-            {% elif account.account_status == 'cancelled' %}
-            <div class="mt-4">
-                <p class="lead">
-                    {% trans "Ihr Abonnement wurde gekündigt." %}
-                </p>
-                <p>{% blocktrans with end_date=account.current_period_end|date:"d.m.Y" %}Sie haben bis zum Ende des Abrechnungszeitraums weiterhin Zugang: {{ end_date }}{% endblocktrans %}</p>
-                    <a  href="{% url 'pricing' %}" class="button button-primary my-2">{% trans "Abo reaktivieren" %}</a>
+        {% elif account.account_status == 'cancelled' %}
+        <div class="mt-4 ms-3">
+            <p class="lead">
+                {% trans "Ihr Abonnement wurde gekündigt." %}
+            </p>
+            <p>{% blocktrans with end_date=account.current_period_end|date:"d.m.Y" %}Sie haben bis zum Ende des
+                Abrechnungszeitraums weiterhin Zugang: {{ end_date }}{% endblocktrans %}</p>
+            <a href="{% url 'pricing' %}" class="button button-primary my-2">{% trans "Abo reaktivieren" %}</a>
+        </div>
+
+        {% elif account.account_status == 'trial' %}
+
+        <div class="d-flex flex-row flex-nowrap ms-3">
+            <div class="text-start w-auto">
+                <p>{% trans "Abo-Plan:" %}</p>
+                <p>{% trans "Mitarbeiter (max):" %}</p>
+                <p>{% trans "Gültig bis:" %}</p>
             </div>
 
-            {% elif account.account_status == 'trial' %}
-
-            <div class="d-flex flex-row flex-nowrap">
-                <div class="text-start w-auto">
-                    <p>{% trans "Abo-Plan:" %}</p>
-                    <p>{% trans "Mitarbeiter (max):" %}</p>
-                    <p>{% trans "Gültig bis:" %}</p>
-                </div>
-
-                <div class="text-start w-auto ms-3">
-                    <p>{% trans "Kostenlose Testversion" %}</p>
-                    <p>{{ free_seats }}</p>
-                    <p>{{ account.trial_end_date|date:"d.m.y" }}</p>
-                </div>
+            <div class="text-start w-auto ms-3">
+                <p>{% trans "Kostenlose Testversion" %}</p>
+                <p>{{ free_seats }}</p>
+                <p>{{ account.trial_end_date|date:"d.m.y" }}</p>
             </div>
+        </div>
 
-            <a href="{% url 'dashboard' %}" class="button button-cancel my-3">{% trans "Dashboard" %}</a>
-            <a href="{% url 'pricing' %}" class="button button-primary ms-2 ms-sm-3">{% trans "Plan ändern" %}</a>
-            {% endif %}
+        <!-- Buttons -->
+        <div class="d-flex flex-row flex-wrap justify-content-start mb-3">
+            <a href="{% url 'dashboard' %}" class="button button-cancel mt-3 ms-2">{% trans "Dashboard" %}</a>
+            <a href="{% url 'pricing' %}" class="button button-primary ms-2 ms-sm-3 mt-3">{% trans "Plan ändern" %}</a>
+        </div>
+        {% endif %}
 
-            <!-- Delete Modal -->
-            <div class="modal" tabindex="-1" id="delete-modal">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">{% trans "Abo kündigen" %}</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body">
-                            <p>{% trans "Möchten Sie Ihr Abonnement wirklich kündigen?" %}</p>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
-                            <form method="POST" action="{% url 'cancel_subscription' %}" id="cancel-form">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-danger">{% trans "Kündigen" %}</button>
-                            </form>
-                        </div>
+        <!-- Delete Modal -->
+        <div class="modal" tabindex="-1" id="delete-modal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">{% trans "Abo kündigen" %}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>{% trans "Möchten Sie Ihr Abonnement wirklich kündigen?" %}</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary"
+                            data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
+                        <form method="POST" action="{% url 'cancel_subscription' %}" id="cancel-form">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">{% trans "Kündigen" %}</button>
+                        </form>
                     </div>
                 </div>
             </div>
-
         </div>
+
     </div>
 </section>
 {% endblock %}

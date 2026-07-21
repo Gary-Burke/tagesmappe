@@ -191,12 +191,12 @@
     </div>
 
     <!-- Main section -->
-    <main class="container pb-4 pt-2">
-        <div class="d-flex flex-row flex-nowrap justify-content-start align-items-start">
+    <main class="pb-4 pt-2">
+        <div class="d-flex flex-row flex-nowrap justify-content-start">
 
             {% if user.userprofile.role == "owner" and show_owner_sidebar %}
             <!-- Side Navbar -->
-            <div class="list-group d-none d-md-block text-start side-nav" style="width: fit-content;">
+            <div class="list-group d-none d-md-block text-start side-nav ms-3 ms-lg-4 ms-xl-5" style="min-width: 8.75rem;">
 
                 <a href="{% url 'dashboard' %}"
                     class="list-group-item list-group-item-action {% if request.path == dashboard_url %}active" aria-current="true{% endif %}">{% trans "Dashboard" %}</a>

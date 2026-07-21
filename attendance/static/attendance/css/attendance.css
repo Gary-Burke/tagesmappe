@@ -33,16 +33,15 @@
     font-size: 4rem;
 }
 
-.leave-dashboard a p {
+.leave-dashboard i p {
     font-size: 1.1rem;
     font-family: var(--body-font);
     color: var(--dark-color);
     font-weight: 400;
+    margin-top: 1rem;
+    margin-bottom: 0;
 }
 
-.leave-dashboard a {
-    text-decoration: none;
-}
 
 /* ----- Leave Summary ----- */
 

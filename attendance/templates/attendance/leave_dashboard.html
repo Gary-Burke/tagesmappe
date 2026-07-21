@@ -8,42 +8,60 @@
 {% endblock %}
 
 {% block content %}
-<section class="container text-center leave-dashboard">
-    <h1>{% trans "Abwesenheit" %}</h1>
-    <div class="d-flex flex-row justify-content-center flex-wrap mt-4">
 
-        <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'leave_request' %}">
-            <i class="fa-solid fa-calendar-plus"></i>
-            <p style="margin-top: 1rem;">{% trans "Beantragen" %}</p>
-        </a>
+<!-- dashboard -->
+<section class="leave-dashboard col col-md-9 col-xl-8 col-xxl-9">
 
-        <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'leave_summary' %}">
-            <i class="fa-solid fa-calendar-check"></i>
-            <p style="margin-top: 1rem;">{% trans "Verlauf" %}</p>
-        </a>
+    <div class="mx-auto col-10 col-md-9 col-lg-8 col-xl-7 col-xxl-9 text-center">
 
-        {% if user.userprofile.role == "owner" %}
-        <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'team_leave_requests' %}">
-            <i class="fa-solid fa-list-check">
-                {% if leave_to_approve %}
-                <div class="leave-notify position-relative" style="bottom: 1.2rem; left: 0; width: 1rem;"></div>
-                {% endif %}
-            </i>
-            <p{% if not leave_to_approve %} style="margin-top: 1rem;" {% endif %}>{% trans "Anträge" %}</p>
-        </a>
+        <h1>{% trans "Abwesenheit" %}</h1>
 
-        <a class="p-2 m-3 mx-lg-5 d-block" href="{% url 'employee_overview' %}">
-            <i class="fa-solid fa-users"></i>
-            <p style="margin-top: 1rem;">{% trans "Team-Überblick" %}</p>
-        </a>
-        {% endif %}
+        <!-- dashboard Icons -->
+        <div class="d-flex flex-wrap justify-content-center mt-5">
 
+            <div class="p-3 m-3 mx-lg-4" style="min-width: 9.4rem;">
+                <a href="{% url 'leave_request' %}">
+                    <i class="fa-solid fa-calendar-plus">
+                        <p style="margin-top: 1rem;">{% trans "Beantragen" %}</p>
+                    </i>
+                </a>
+            </div>
+
+            <div class="p-3 m-3 mx-lg-4" style="min-width: 9.4rem;">
+                <a href="{% url 'leave_summary' %}">
+                    <i class="fa-solid fa-calendar-check">
+                        <p style="margin-top: 1rem;">{% trans "Verlauf" %}</p>
+                    </i>
+                </a>
+            </div>
+
+            {% if user.userprofile.role == "owner" %}
+            <div class="p-3 m-3 mx-lg-4" style="min-width: 9.4rem;">
+                <a href="{% url 'team_leave_requests' %}">
+                    <i class="fa-solid fa-list-check">
+                        <p{% if not leave_to_approve %} style="margin-top: 1rem;" {% endif %}>{% trans "Anträge" %}</p>
+                            {% if leave_to_approve %}
+                            <div class="leave-notify position-relative" style="bottom: 1.2rem; left: 0; width: 1rem;">
+                            </div>
+                            {% endif %}
+                    </i>
+                </a>
+            </div>
+
+            <div class="p-3 m-3 mx-lg-4" style="min-width: 9.4rem;">
+                <a href="{% url 'employee_overview' %}">
+                    <i class="fa-solid fa-users">
+                        <p style="margin-top: 1rem;">{% trans "Team-Überblick" %}</p>
+                    </i>
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="d-flex flex-row justify-content-center mt-4 mb-3">
+            <a href="{% url 'dashboard' %}" class="button button-primary">{% trans "Dashboard" %}</a>
+        </div>
     </div>
-
-    <div class="d-flex flex-row justify-content-center mt-5 mb-3">
-        <a href="{% url 'dashboard' %}" class="button button-primary">{% trans "Dashboard" %}</a>
-    </div>
-
 </section>
 {% endblock %}
 
