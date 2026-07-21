@@ -230,7 +230,7 @@ def account_settings(request):
     context = {
         "account": account,
         "free_seats": settings.TRIAL_MAX_SEATS,
-        "show_owner_sidebar": True,
+        "show_sidebar": True,
     }
     return render(request, template, context)
 
@@ -258,7 +258,7 @@ class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["show_owner_sidebar"] = True
+        context["show_sidebar"] = True
         return context
 
     def form_valid(self, form):
@@ -304,7 +304,7 @@ def seat_management(request):
     account = profile.account
     if not account:
         return redirect('onboarding')
-    
+
     template = "business/seat_management.html"
 
     staff = UserProfile.objects.filter(
@@ -459,10 +459,10 @@ def seat_management(request):
         'pending_invites': pending_invites,
         'staff_count': staff_count,
         'max_seats': max_seats,
-        'seats_available': seats_available,        
-        "show_owner_sidebar": True,
+        'seats_available': seats_available,
+        "show_sidebar": True,
     }
-    
+
     return render(request, template, context)
 
 

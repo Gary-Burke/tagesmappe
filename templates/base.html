@@ -194,15 +194,20 @@
     <main class="pb-4 pt-2">
         <div class="d-flex flex-row flex-nowrap justify-content-start">
 
-            {% if user.userprofile.role == "owner" and show_owner_sidebar %}
+            {% if show_sidebar %}
             <!-- Side Navbar -->
             <div class="list-group d-none d-md-block text-start side-nav ms-3 ms-lg-4 ms-xl-5" style="min-width: 8.75rem;">
 
                 <a href="{% url 'dashboard' %}"
                     class="list-group-item list-group-item-action {% if request.path == dashboard_url %}active" aria-current="true{% endif %}">{% trans "Dashboard" %}</a>
 
+                {% if user.userprofile.role == "owner" %}
                 <a href="{% url 'owner_hours_dashboard' %}"
                     class="list-group-item list-group-item-action {% if request.path == owner_hours_dashboard_url %}active" aria-current="true{% endif %}">{% trans "Arbeitszeit" %}</a>
+                {% else %}
+                <a href="{% url 'working_hours' %}"
+                    class="list-group-item list-group-item-action">{% trans "Arbeitszeit" %}</a>
+                {% endif %}
 
                 <a href="{% url 'leave_dashboard' %}"
                     class="list-group-item list-group-item-action {% if request.path == leave_dashboard_url %}active" aria-current="true{% endif %}">{% trans "Abwesenheit" %}</a>
@@ -210,11 +215,13 @@
                 <a href="#" data-user-id="{{ user.userprofile.id }}"
                     class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'userprofile' %}active" aria-current="true{% endif %}">{% trans "Mein Profil" %}</a>
 
+                {% if user.userprofile.role == "owner" %}
                 <a href="{% url 'business_dashboard' %}"
                     class="list-group-item list-group-item-action {% if request.path == business_dashboard_url %}active" aria-current="true{% endif %}">{% trans "Organisation" %}</a>
 
                 <a href="{% url 'account_settings' %}"
                     class="list-group-item list-group-item-action {% if request.path == account_settings_url %}active" aria-current="true{% endif %}">{% trans "Konto" %}</a>                    
+                {% endif %}
 
             </div>
             {% endif %}

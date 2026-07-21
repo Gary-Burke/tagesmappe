@@ -46,3 +46,16 @@
 .table-hover tbody tr:hover th {
   background-color: rgba(var(--bs-primary-rgb), 0.2) !important;
 }
+
+
+/* ----- Media Queries ----- */
+
+/* XX-Large screen sizes - 1400px up*/
+@media screen and (min-width: 1400px) {
+    .seat-management {
+    position: relative;
+    right: 5rem;
+
+}
+}
+

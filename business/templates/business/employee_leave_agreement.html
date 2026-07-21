@@ -8,20 +8,22 @@
 {% endblock %}
 
 {% block content %}
-<div class="container employee-leave-agreement">
-    <div class="row justify-content-center my-2">
+<section class="col col-md-9 col-xl-9 col-xxl-8 employee-leave-agreement">
+    <div class="row justify-content-center">
 
-    <form method="post" class="col-10 col-md-8 col-lg-6 col-xxl-4">
-        <h2 class="h4 mb-4">{{ userprofile.first_name }} {{ userprofile.last_name }}</h2>
+    <form method="post" class="mx-auto col-10 col-sm-7 col-lg-6 col-xl-5 col-xxl-4">
+
+        <h2 class="text-start mb-4">{{ userprofile.first_name }} {{ userprofile.last_name }}</h2>
         {% csrf_token %}
         {{ form|crispy }}
 
-        
-        <a href="{% url 'leave_agreements' %}" class="button button-cancel me-2">{% trans "Zurück" %}</a>
-        <button type="submit" class="button button-primary mt-2">{% trans "Speichern" %}</button>
+        <div class="d-flex flex-row flex-wrap justify-content-start mb-3">
+            <a href="{% url 'leave_agreements' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
+            <button type="submit" class="button button-primary ms-2 ms-sm-3 mt-3">{% trans "Speichern" %}</button>
+        </div>        
 
         <p class="fs-6 my-4">{% blocktrans %}*Urlaubsansatz: Die Anzahl der Tage, über die der Mitarbeiter zu Beginn der Nutzung von Tagesmappe verfügt.{% endblocktrans %}</p>
     </form>
 </div>    
-</div>
+</section>
 {% endblock %}

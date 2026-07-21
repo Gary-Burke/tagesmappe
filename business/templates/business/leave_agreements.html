@@ -13,7 +13,7 @@
 <!-- Leave Agreements -->
 <section class="leave-dashboard col col-xl-9 col-xxl-8">
 
-    <div class="mx-auto col col-md-10 col-xl-9 col-xxl-8">
+    <div class="mx-auto col col-md-10 col-lg-9 col-xl-8 col-xxl-7">
 
     <h2 class="mb-5 text-center">{% trans "Urlaubsvereinbarungen" %}</h2>
 
@@ -42,8 +42,9 @@
         </table>
     </div>
 
-    <div class="text-center my-4">
-        <a href="{% url 'dashboard' %}" class="button button-primary">{% trans "Dashboard" %}</a>
+    <div class="d-flex flex-row flex-wrap justify-content-end mb-3">
+        <a href="{% url 'business_dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
+        <a href="{% url 'dashboard' %}" class="button button-primary ms-2 ms-sm-3 mt-3">{% trans "Dashboard" %}</a>
     </div>
 
     </div>

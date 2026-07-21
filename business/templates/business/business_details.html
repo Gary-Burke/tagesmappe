@@ -11,7 +11,7 @@
 {% block content %}
 
 <!-- Business Details -->
-<section class="col col-md-9 col-xl-9">
+<section class="col col-md-9 col-xl-9 col-xxl-8">
     
     <div class="mx-auto col-11 col-sm-7 col-lg-6 col-xl-5 col-xxl-4" id="business-details">
 
@@ -22,7 +22,7 @@
             {% csrf_token %}
 
             <div class="d-flex flex-row flex-wrap justify-content-end mb-3">
-                <a href="{% url 'dashboard' %}" class="button button-cancel  mt-2">{% trans "Abbrechen" %}</a>
+                <a href="{% url 'business_dashboard' %}" class="button button-cancel mt-2">{% trans "Zurück" %}</a>
                 <button type="submit" class="button button-primary ms-2 ms-sm-3 mt-2">{% trans "Speichern" %}</button>
             </div>
 

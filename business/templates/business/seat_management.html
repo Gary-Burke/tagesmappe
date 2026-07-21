@@ -11,7 +11,8 @@
 {% block content %}
 
 <!-- Seat Management -->
-<div class="col-xl-9 col-xxl-10" id="seat_management">
+<section class="container" id="seat_management">
+    <div class="col col-md-11 col-lg-10 col-xl-9 col-xxl-8 mx-md-auto seat-management">
 
     <h2 class="mb-4">{% trans "Mitarbeiterverwaltung" %}</h2>
 
@@ -174,8 +175,9 @@
     </div>
     {% endif %}
 
-    <div class="col-12 text-end my-3">
-        <a href="{% url 'dashboard' %}" class="button button-primary">{% trans "Dashboard" %}</a>
+    <div class="d-flex flex-row flex-wrap justify-content-end mb-3">
+        <a href="{% url 'business_dashboard' %}" class="button button-cancel mt-2">{% trans "Zurück" %}</a>
+        <a href="{% url 'dashboard' %}" class="button button-primary ms-2 ms-sm-3 mt-2">{% trans "Dashboard" %}</a>
     </div>
 
 </div>
@@ -201,7 +203,8 @@
             </div>
         </div>
     </div>
-</div>
+    </div>
+</section>
 
 {% endblock %}
 

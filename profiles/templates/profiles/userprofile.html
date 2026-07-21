@@ -10,16 +10,18 @@
 {% block content %}
 
 <!-- User Profile -->
-<section class="col col-md-9 col-xl-9">
-    <div class="mx-auto col-10 col-sm-7 col-lg-6 col-xl-5 col-xxl-4">
-        <h2 class="col-12 text-start mb-4">{% trans "Mein Profil" %}</h2>
+<section class="col col-md-9 col-xl-9 col-xxl-8">
 
-        <form method="post" id="userprofile" class="ms-3">
+    <div class="mx-auto col-10 col-sm-7 col-lg-6 col-xl-5 col-xxl-4">
+
+        <h2 class="text-start mb-4">{% trans "Mein Profil" %}</h2>
+
+        <form method="post" id="userprofile" class="ms-md-3">
             {{ form|crispy }}
             {% csrf_token %}
             <div class="d-flex flex-row flex-wrap justify-content-end mb-3">
-                <a href="{% url 'dashboard' %}" class="button button-cancel mt-3">{% trans "Abbrechen" %}</a>
-                <button type="submit" class="button button-primary ms-2 ms-sm-3 mt-3">{% trans "Speichern" %}</button>
+                <a href="{% url 'dashboard' %}" class="button button-cancel mt-4">{% trans "Abbrechen" %}</a>
+                <button type="submit" class="button button-primary ms-2 ms-sm-3 mt-4">{% trans "Speichern" %}</button>
             </div>
         </form>
 

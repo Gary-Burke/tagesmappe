@@ -27,7 +27,7 @@ def business_dashboard(request):
     template = "business/business_dashboard.html"
     context = {
         "account": account,
-        "show_owner_sidebar": True,
+        "show_sidebar": True,
     }
     return render(request, template, context)
 
@@ -72,8 +72,8 @@ def business_details(request):
 
     template = "business/business_details.html"
     context = {
-        "business_form": business_form,        
-        "show_owner_sidebar": True,
+        "business_form": business_form,
+        "show_sidebar": True,
     }
 
     return render(request, template, context)
@@ -98,7 +98,7 @@ class LeaveAgreementsList(OwnerRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["show_owner_sidebar"] = True
+        context["show_sidebar"] = True
         return context
 
 
@@ -119,6 +119,11 @@ class EmployeeLeaveAgreementUpdate(OwnerRequiredMixin, UpdateView):
             account=self.request.user.userprofile.account,
             is_active=True,
         )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["show_sidebar"] = True
+        return context
 
     def form_valid(self, form):
         # Let super() save the UserProfile — self.object is set after this
