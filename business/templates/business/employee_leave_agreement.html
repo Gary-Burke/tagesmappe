@@ -7,16 +7,18 @@
 <link rel="stylesheet" href="{% static 'business/css/business.css' %}">
 {% endblock %}
 
+
+
 {% block content %}
-<section class="col col-md-9 col-xl-9 col-xxl-8 employee-leave-agreement">
-    <div class="row justify-content-center">
+<section class="col mb-3 employee-leave-agreement">
+    <div class="mx-auto col-10 col-sm-6 col-md-5 col-lg-4 col-xl-3">
+    
+    <h2 class="mb-4">{{ userprofile.first_name }} {{ userprofile.last_name }}</h2>
 
-    <form method="post" class="mx-auto col-10 col-sm-7 col-lg-6 col-xl-5 col-xxl-4">
-
-        <h2 class="text-start mb-4">{{ userprofile.first_name }} {{ userprofile.last_name }}</h2>
+    <form method="post" class="ms-2">        
         {% csrf_token %}
         {{ form|crispy }}
-
+        
         <div class="d-flex flex-row flex-wrap justify-content-start mb-3">
             <a href="{% url 'leave_agreements' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
             <button type="submit" class="button button-primary ms-2 ms-sm-3 mt-3">{% trans "Speichern" %}</button>

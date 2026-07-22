@@ -10,9 +10,9 @@
 {% block content %}
 
 <!-- dashboard -->
-<section class="leave-dashboard col col-md-9 col-xl-8 col-xxl-9">
+<section class="leave-dashboard col">
 
-    <div class="mx-auto col-10 col-md-9 col-lg-8 col-xl-7 col-xxl-9 text-center">
+    <div class="mx-auto col-11 col-lg-9 text-center">
 
         <h1>{% trans "Abwesenheit" %}</h1>
 
@@ -38,12 +38,12 @@
             {% if user.userprofile.role == "owner" %}
             <div class="p-3 m-3 mx-lg-4" style="min-width: 9.4rem;">
                 <a href="{% url 'team_leave_requests' %}">
-                    <i class="fa-solid fa-list-check">
-                        <p{% if not leave_to_approve %} style="margin-top: 1rem;" {% endif %}>{% trans "Anträge" %}</p>
-                            {% if leave_to_approve %}
-                            <div class="leave-notify position-relative" style="bottom: 3.3rem; right: 0.1rem; width: 1rem;">
-                            </div>
-                            {% endif %}
+                    {% if leave_to_approve %}
+                    <div class="leave-notify">
+                    </div>
+                    {% endif %}
+                    <i class="fa-solid fa-list-check {% if leave_to_approve %}position-relative" style="bottom: 1rem;"{% endif %}>
+                        <p>{% trans "Anträge" %}</p>
                     </i>
                 </a>
             </div>

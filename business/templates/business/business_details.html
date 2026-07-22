@@ -11,13 +11,12 @@
 {% block content %}
 
 <!-- Business Details -->
-<section class="col col-md-9 col-xl-9 col-xxl-8">
-    
-    <div class="mx-auto col-11 col-sm-7 col-lg-6 col-xl-5 col-xxl-4" id="business-details">
+<section class="col mb-3">
+    <div class="mx-auto col-10 col-sm-7 col-lg-5 col-xl-4 col-xxl-3 dashboard" id="business-details">
 
         <h2 class="col-12 text-start mb-4 ">{% trans "Unternehmensdetails" %}</h2>
 
-        <form method="post" data-country="{{ request.user.userprofile.country }}" id="business-details-form" class="ms-sm-3">
+        <form method="post" data-country="{{ request.user.userprofile.country }}" id="business-details-form" class="ms-2">
             {{ business_form|crispy }}
             {% csrf_token %}
 

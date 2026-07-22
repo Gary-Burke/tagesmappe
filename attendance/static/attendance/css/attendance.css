@@ -16,9 +16,9 @@
 /* ----- Tables ----- */
 
 /* Custom color override for Bootstrap 5+ tables - Rows */
-.table-hover tbody tr:hover td, 
+.table-hover tbody tr:hover td,
 .table-hover tbody tr:hover th {
-  background-color: rgba(26, 113, 243, 0.25) !important;
+    background-color: rgba(26, 113, 243, 0.25) !important;
 }
 
 /* Table colums Hover colour */
@@ -42,6 +42,13 @@
     margin-bottom: 0;
 }
 
+.leave-dashboard .leave-notify {
+    position: relative;
+    top: 2.7rem;
+    left: 1.6rem;
+    width: 1rem;
+}
+
 
 /* ----- Leave Summary ----- */
 
@@ -57,7 +64,7 @@
 
 .status-denied {
     color: #2C0B0E !important;
-    background-color: #F8D7DA !important; 
+    background-color: #F8D7DA !important;
 }
 
 .status-withdrawn {
@@ -164,12 +171,21 @@
         left: 4rem;
     }
 
-    .fade-element {                
+    .fade-element {
         transform: scaleX(0);
         transform-origin: left;
     }
 
-    .fade-element.show {                
+    .fade-element.show {
         transform: scaleX(1);
+    }
+}
+
+/* XXL screen sizes - 1400px up*/
+@media screen and (min-width: 1400px) {
+
+    .leave-dashboard {
+        position: relative;
+        right: 5rem;
     }
 }

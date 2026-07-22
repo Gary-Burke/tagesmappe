@@ -17,15 +17,6 @@
     border-radius: 1rem;
 }
 
-#profile-tabs a {
-    color: var(--primary-color);
-    text-decoration: none;
-}
-
-#profile-tabs a.selected {
-    font-weight: bold;
-}
-
 .flags {
     position: relative; 
     left: 4rem; 
@@ -52,3 +43,14 @@
         min-height: 463.28px;
     }
 }
+
+/* XXL screen sizes - 1400px up*/
+@media screen and (min-width: 1400px) {
+
+    .userprofile {
+        position: relative;
+        right: 5rem;
+    }
+}
+
+

@@ -7,11 +7,11 @@
 {% endblock %}
 
 {% block content %}
-<section class="col col-md-9 col-xl-9">
+<section class="col mb-3">
 
-    <div class="mx-auto col-10 col-sm-7 col-lg-6 col-xl-5 col-xxl-4">
+    <div class="mx-auto col-11 col-sm-7 col-xl-6 col-xxl-5">
 
-        <h2 class="col-12 text-start mb-4">{% trans "Mein Konto" %}</h2>
+        <h2 class="mb-4">{% trans "Mein Konto" %}</h2>
 
         {% if account.account_status == "active" %}
         <div class="d-flex flex-row flex-nowrap ms-3">
@@ -32,8 +32,8 @@
         </div>
 
         <!-- Buttons -->
-        <div class="d-flex flex-row flex-wrap justify-content-start mb-3">
-            <a href="{% url 'dashboard' %}" class="button button-primary mt-3 ms-2">{% trans "Dashboard" %}</a>
+        <div class="d-flex flex-row flex-wrap justify-content-start">
+            <a href="{% url 'dashboard' %}" class="button button-primary mt-3 ms-2 ms-sm-3">{% trans "Dashboard" %}</a>
             <button type="button" class="button btn btn-outline-danger border-2 ms-2 ms-sm-3 mt-3"
                 id="cancel-account-button">{% trans "Abo kündigen" %}</button>
         </div>

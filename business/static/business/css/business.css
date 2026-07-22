@@ -36,15 +36,15 @@
 }
 
 .flags {
-    position: relative; 
-    left: 3.8rem; 
-    bottom:4.3rem;
+    position: relative;
+    left: 3.8rem;
+    bottom: 4.3rem;
 }
 
 /* Custom color override for Bootstrap 5+ tables - Rows */
-.table-hover tbody tr:hover td, 
+.table-hover tbody tr:hover td,
 .table-hover tbody tr:hover th {
-  background-color: rgba(var(--bs-primary-rgb), 0.2) !important;
+    background-color: rgba(var(--bs-primary-rgb), 0.2) !important;
 }
 
 
@@ -53,9 +53,15 @@
 /* XX-Large screen sizes - 1400px up*/
 @media screen and (min-width: 1400px) {
     .seat-management {
-    position: relative;
-    right: 5rem;
+        position: relative;
+        right: 5rem;
+    }
 
-}
+    .dashboard,
+    .leave-dashboard,
+    .employee-leave-agreement {
+        position: relative;
+        right: 5rem;
+    }
 }
 
