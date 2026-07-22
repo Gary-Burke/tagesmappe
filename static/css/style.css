@@ -140,9 +140,11 @@ nav a {
     z-index: 99;
 }
 
-.side-nav {
-    position: relative;
-    top: 4.6rem;
+
+/* ----- Side Navbar ----- */
+
+.side-nav {    
+    margin-top: -2.4rem;
 }
 
 .side-nav .list-group-item.active {

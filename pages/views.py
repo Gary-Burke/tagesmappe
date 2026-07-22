@@ -23,7 +23,11 @@ def dashboard(request):
 
 
 def help(request):
-    return render(request, "pages/help.html")
+    template = "pages/help.html"
+    context = {
+        "show_sidebar": True,
+    }
+    return render(request, template, context)
 
 
 def privacy_policy(request):
