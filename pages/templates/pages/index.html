@@ -10,43 +10,41 @@
 
 <section class="container home">
 
-    <div class="d-flex flex-wrap">
+    <div class="d-flex flex-column flex-lg-row justify-content-between">
 
-        <!-- Logo Brand Name -->
-        <div class="mb-3 col-12">
-            <h2><img class="me-3 me-sm-4" src="{% static 'images/logo-hero.webp' %}"
-                    alt="Tagesmappe Logo">Tages<span>Mappe</span></h2>
+        <!-- Landing Page -->
+        <div class="col col-lg-5">
+
+            <!-- Logo Brand Name -->
+            <h1 class="mb-4"><img class="me-3 me-sm-4" src="{% static 'images/logo-hero.webp' %}"
+                    alt="Tagesmappe Logo">Tages<span>Mappe</span></h1>
+
+            <!-- Sub-Heading -->            
+            <h2>{% trans "Arbeitszeit erfassen." %}</h2>
+            <h2 style="color: var(--alt-color);">{% trans "Urlaub verwalten." %}</h2>
+            <h2 style="color: var(--alt-color);">{% trans "Arbeit vereinfachen." %}</h2>            
+
+            <!-- Text Body -->            
+            <h4 class="mt-4">
+                {% trans "Tagesmappe hilft Teams, Arbeitszeit zu erfassen und Urlaub zu verwalten - einfach, transparent und zuverlässig." %}
+            </h4>
+            <p class="fs-5 mt-3">
+                {% trans "Keine versteckten Kosten. Kein Termin erforderlich. Einfach anklicken und abonnieren." %}
+            </p>
+            <p class="mt-4">
+                {% trans "Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU gespeichert." %}
+            </p>            
         </div>
 
-        <!-- Body -->
-        <div class="col-12 col-md-10 col-lg-5 mx-auto ms-lg-0 mt-2">
-
-            <!-- Sub-Heading -->
-            <div class="mb-3">
-                <h3>{% trans "Arbeitszeit erfassen." %}</h3>
-                <h3 style="color: var(--alt-color);">{% trans "Urlaub verwalten." %}</h3>
-                <h3 style="color: var(--alt-color);">{% trans "Arbeit vereinfachen." %}</h3>
-            </div>
-
-            <!-- Text Body -->
-            <div class="my-4">
-                <p class="fs-5">
-                    {% trans "Tagesmappe hilft Teams, Arbeitszeit zu erfassen und Urlaub zu verwalten - einfach, transparent und zuverlässig." %}
-                </p>
-                <p class="mt-4">
-                    {% trans "Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU gespeichert." %}
-                </p>
-            </div>
+        <!-- Hero Images -->
+        <div class="col col-lg-6">
 
             <!-- Button Pricing -->
-            <div class="text-center mt-4 mb-3">
+            <div class="text-center mb-4 mt-2 mt-lg-0" >
                 <a href="{% url 'pricing' %}" class="button button-primary fs-5 px-5 rounded-pill">{% trans "Kostenlos testen" %}</a>
             </div>
-        </div>
 
-        <!-- Carousel -->
-        <div class="col-12 col-md-10 col-lg-6 mx-auto me-lg-0 mt-2 mt-lg-0">
-
+            <!-- Carousel -->
             <div id="carouselHero" class="carousel carousel-dark slide">
 
                 <!-- Indicators -->

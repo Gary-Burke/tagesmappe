@@ -31,8 +31,11 @@
 }
 
 .home h1,
-.home h2,
-.home h3 {
+.home h2 {
     font-weight: 800;
     
+}
+
+.home h2 {
+    margin-bottom: 0.3rem;
 }
