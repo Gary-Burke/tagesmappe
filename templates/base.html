@@ -191,12 +191,12 @@
     </div>
 
     <!-- Main section -->
-    <main class="flex-grow-1 pt-2 d-flex">
-        <div class="d-flex flex-row flex-nowrap justify-content-start flex-grow-1">
+    <main class="flex-grow-1 pt-2">
+        <div class="d-flex flex-row flex-nowrap justify-content-start align-items-stretch h-100">
 
             {% if show_sidebar %}
             <!-- Side Navbar -->
-            <div class="list-group d-none d-md-flex side-nav border-2 border-end rounded-0" style="min-width: 8.75rem;">
+            <div class="list-group d-none d-md-flex side-nav border-end rounded-0" style="min-width: 9rem;">
                 <li class="list-group-item border border-0" style="min-height: 6rem;"></li>
 
                 <a href="{% url 'dashboard' %}"
