@@ -8,11 +8,9 @@
 {% endblock %}
 
 {% block content %}
-<section class="container-lg mb-3">
+<section class="container-lg mb-3 hours-overview">
     <div class="row justify-content-center">
-        <form method="POST" class="" id="working-hours-form">
-            {% csrf_token %}
-
+        <form action="#">
             <!-- Week navigation -->
             <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-2">
 
@@ -37,75 +35,81 @@
                         class="button button-primary px-2 py-1 small my-2 {% if anchor == current_monday %}invisible{% endif %}">{% trans "Heute" %}</a>
                 </div>
             </div>
-
-            <!-- Combined Hours Table (worked + leave) -->
-            <h4 class="my-2">{% trans "Gesamte Arbeitsstunden (mit Urlaub und Krankheitstage)" %}</h4>
-            <div class="table-responsive">
-                <table class="table table-hover table-bordered border-secondary-subtle table-striped">
-                    <thead>
-                        <tr>
-                            <th>{% trans "Mitarbeiter" %}</th>
-                            {% for week in display_weeks %}
-                            <th {% if week.this_week %}class="table-success" {% endif %}>
-                                {{ week.label }}<br>
-                                <small>{{ week.start|date:"d M" }} - {{ week.end|date:"d M" }}</small>
-                            </th>
-                            {% endfor %}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in combined_rows %}
-                        <tr>
-                            <td>{{ row.name }}</td>
-                            {% for total in row.weekly_combined_totals %}
-                            <td {% if total.this_week %}class="table-success" {% endif %}>
-                                {{ total.value }}
-                            </td>
-                            {% endfor %}
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Working Hours Table -->
-            <h4 class="my-2 mt-4">
-                {% trans "Gesamte Arbeitsstunden (ohne Urlaub und Krankheitstage)" %}</h4>
-            <div class=" table-responsive">
-                <table class="table table-hover table-bordered border-secondary-subtle table-striped">
-                    <thead>
-                        <tr>
-                            <th>{% trans "Mitarbeiter" %}</th>
-                            {% for week in display_weeks %}
-                            <th {% if week.this_week %}class="table-success" {% endif %}>
-                                {{ week.label }}<br>
-                                <small>{{ week.start|date:"d M" }} - {{ week.end|date:"d M" }}</small>
-                            </th>
-                            {% endfor %}
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for row in employee_rows %}
-                        <tr>
-                            <td>{{ row.name }}</td>
-                            {% for total in row.weekly_totals %}
-                            <td {% if total.this_week %}class="table-success" {% endif %}>
-                                {{ total.value }}
-                            </td>
-                            {% endfor %}
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-
-                </table>
-            </div>
-
-            <div class="d-flex flex-row justify-content-end my-3">
-                <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
-                <a href="{% url 'dashboard' %}" class="button button-primary mx-3">{% trans "Dashboard" %}</a>
-            </div>
         </form>
+
+        <!-- Combined Hours Table (worked + leave) -->
+        <div class="table-responsive col-xxl-10">
+            <h4 class="my-2">{% trans "Gesamte Arbeitsstunden (mit Urlaub und Krankheitstage)" %}</h4>
+            <table class="table table-hover table-bordered border-secondary-subtle table-striped">
+                <thead>
+                    <tr>
+                        <th>{% trans "Mitarbeiter" %}</th>
+                        {% for week in display_weeks %}
+                        <th {% if week.this_week %}class="table-success" {% endif %}>
+                            {{ week.label }}<br>
+                            <small>{{ week.start|date:"d.m" }} - {{ week.end|date:"d.m" }}</small>
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in combined_rows %}
+                    <tr>
+                        <td>{{ row.name }}</td>
+                        {% for total in row.weekly_combined_totals %}
+                        <td class="{% if total.this_week %}table-success{% endif %} p-0">
+                            <a href="{% url 'working_hours_detail' row.profile_pk %}?week={{ total.week_start|date:'Y-m-d' }}"
+                                class="d-block w-100 h-100 p-2 text-reset">
+                                {{ total.value }}
+                            </a>
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Working Hours Table -->
+
+        <div class=" table-responsive col-xxl-10">
+            <h4 class="my-2 mt-4">{% trans "Gesamte Arbeitsstunden (ohne Urlaub und Krankheitstage)" %}</h4>
+            <table class="table table-hover table-bordered border-secondary-subtle table-striped">
+                <thead>
+                    <tr>
+                        <th>{% trans "Mitarbeiter" %}</th>
+                        {% for week in display_weeks %}
+                        <th {% if week.this_week %}class="table-success" {% endif %}>
+                            {{ week.label }}<br>
+                            <small>{{ week.start|date:"d.m" }} - {{ week.end|date:"d.m" }}</small>
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in employee_rows %}
+                    <tr>
+                        <td>{{ row.name }}</td>
+                        {% for total in row.weekly_totals %}
+                        <td class="{% if total.this_week %}table-success{% endif %} p-0">
+                            <a href="{% url 'working_hours_detail' row.profile_pk %}?week={{ total.week_start|date:'Y-m-d' }}"
+                                class="d-block w-100 h-100 p-2 text-reset">
+                                {{ total.value }}
+                            </a>
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+            <div class="d-flex flex-row justify-content-end my-3">
+                <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
+                <a href="{% url 'dashboard' %}" class="button button-primary mx-3 mt-3">{% trans "Dashboard" %}</a>
+            </div>
+        </div>
+
     </div>
 </section>
 

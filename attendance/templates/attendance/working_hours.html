@@ -116,19 +116,15 @@
                     </tbody>
                 </table>
             </div>
-            <div>
-
-            </div>
-            <div class="d-flex flex-row justify-content-end my-3">
+            
+            <div class="d-flex flex-row flex-wrap justify-content-end">
                 {% if user.userprofile.role == "owner" %}
-                <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
+                <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
                 {% else %}
-                <a href="{% url 'dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
+                <a href="{% url 'dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
                 {% endif %}
-
-                <button type="submit" class="button button-save mx-3">{% trans "Speichern" %}</button>
+                <button type="submit" class="button button-save ms-2 ms-sm-3 mt-3">{% trans "Speichern" %}</button>
             </div>
-
 
         </form>
     </div>

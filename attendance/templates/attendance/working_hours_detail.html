@@ -1,0 +1,127 @@
+<!-- attendance/working_hours.html -->
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+{% endblock %}
+
+{% block content %}
+<section class="container-lg mb-4">
+    <div class="row justify-content-center">
+        <form class="col-12 col-xl-10 col-xxl-9">
+
+            <h1 class="text-center mb-3">{{ profile.first_name }} {{ profile.last_name }}</h1>
+
+            <!-- Week navigation -->
+            <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-4">
+
+                <a href="?week={{ prev_week }}" id="prev" class="me-2 me-sm-4"><i
+                        class="fa-solid fa-circle-chevron-left"></i></a>
+                <h2 class="text-center m-0">
+                    {{ monday|date:"d.m" }} - {{ end_of_week|date:"d.m.Y" }}
+                </h2>
+                <a href="?week={{ next_week }}" id="next" class="ms-2 ms-sm-4"><i
+                        class="fa-solid fa-circle-chevron-right"></i></a>
+
+
+                <div class="col-12 d-flex justify-content-center align-items-center mt-3 mb-2">
+
+                    <!-- Calender Icon -->
+                    <a href="#" id="week-nav">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </a>
+
+                    <!-- Today Button  -->
+                    <a href="?week={{ monday }}"
+                        class="button button-primary px-2 py-1 small ms-4 {% if monday == this_monday %}d-none{% endif %}">
+                        {% trans "Heute" %}
+                    </a>
+                </div>
+
+            </div>
+        </form>
+
+        <!-- Working Hours Time Table -->
+        <div class="table-responsive col-12 col-xl-10 col-xxl-9">
+            <table class="table table-hover table-bordered border-secondary-subtle">
+                <thead>
+                    <tr>
+                        <th>{% trans "Tag" %}</th>
+                        <th>{% trans "Datum" %}</th>
+                        <th>{% trans "Arbeitsbeginn" %}</th>
+                        <th>{% trans "Arbeitsende" %}</th>
+                        <th>{% trans "Mittagspause (Minuten)" %}</th>
+                        <th>{% trans "Arbeitszeit" %}</th>
+                        <th>{% trans "Abwesenheit" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for day in week %}
+                    <tr {% if day.date == today %}class="table-info" {% elif day.public_holidays %}class="table-primary"
+                        {% elif day.leave and day.leave.category == "sick" %}class="table-warning"
+                        {% elif day.leave %}class="table-success" {% elif day.is_weekend %}class="table-secondary"
+                        {% endif %}>
+                        <td>{{ day.date|date:"D" }}</td>
+                        <td>{{ day.date|date:"d.m.Y" }}</td>
+                        <td>{{ day.record.time_arrived|time:'H:i' }}</td>
+                        <td>{{ day.record.time_departed|time:'H:i' }}</td>
+                        <td>{{ day.record.lunch_duration_minutes }}</td>
+
+                        <td class="total-hours" data-minutes="{{ day.record.total_minutes }}">
+                            {% if day.record and day.record.total_minutes %}
+                            {{ day.record.total_hours_display }}
+                            {% else %}
+                            ---
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <!-- Order of if/elif is important because leave gets ignored on public holidays -->
+                            {% if day.public_holidays %}
+                            {% blocktrans with holiday_name=day.public_holidays %}Feiertag:
+                            {{ holiday_name }}{% endblocktrans %}
+
+                            {% elif day.leave %}
+                            {{ day.leave.get_category_display }}: {{ day.leave.get_leave_type_display }}
+
+                            {% else %}
+                            ---
+                            {% endif %}
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td class="fw-bold text-end">{% trans "Gesamtwochenstunden" %}</td>
+                        <td class="fw-bold" id="week-total">{{ total_hours }}h
+                            {{ total_minutes|stringformat:"02d" }}min</td>
+                        <td id="absence_total" data-leave-total="{{ leave_total }}"
+                            data-public-holidays-total="{{public_holidays_total}}"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="d-flex flex-row flex-wrap justify-content-end">
+                <a href="{% url 'team_hours_overview' %}" class="button button-cancel mt-2">{% trans "Zurück" %}</a>
+                <a href="{% url 'dashboard' %}"
+                    class="button button-primary ms-2 ms-sm-3 mt-2">{% trans "Dashboard" %}</a>
+            </div>
+        </div>
+
+
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extras %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="{% static 'attendance/js/working_hours.js' %}"></script>
+{% endblock %}

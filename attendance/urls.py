@@ -24,4 +24,6 @@ urlpatterns = [
     path("leave_edit/<int:pk>/", views.leave_edit, name="leave_edit"),
     path("employee-leave-request/<int:pk>/",
          EmployeeLeaveRequestUpdate.as_view(), name="employee_leave_request"),
+    path("working_hours_detail/<int:pk>/", views.working_hours_detail,
+         name="working_hours_detail"),
 ]

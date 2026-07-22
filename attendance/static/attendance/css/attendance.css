@@ -152,6 +152,10 @@
     color: var(--primary-color);
 }
 
+.hours-overview a {
+    text-decoration: none;
+}
+
 /* Media Queries*/
 
 /* Medium screen sizes - 576px up*/
