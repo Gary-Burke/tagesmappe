@@ -21,38 +21,34 @@
 
             <div class="p-3 m-3 mx-lg-4" style="min-width: 9.4rem;">
                 <a href="{% url 'leave_request' %}">
-                    <i class="fa-solid fa-calendar-plus">
-                        <p style="margin-top: 1rem;">{% trans "Beantragen" %}</p>
-                    </i>
+                    <i class="fa-solid fa-calendar-plus"></i>
+                    <p>{% trans "Beantragen" %}</p>
                 </a>
             </div>
 
             <div class="p-3 m-3 mx-lg-4" style="min-width: 9.4rem;">
                 <a href="{% url 'leave_summary' %}">
-                    <i class="fa-solid fa-calendar-check">
-                        <p style="margin-top: 1rem;">{% trans "Verlauf" %}</p>
-                    </i>
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <p>{% trans "Verlauf" %}</p>
                 </a>
             </div>
 
             {% if user.userprofile.role == "owner" %}
             <div class="p-3 m-3 mx-lg-4" style="min-width: 9.4rem;">
-                <a href="{% url 'team_leave_requests' %}">
+                <a href="{% url 'team_leave_requests' %}" {% if leave_to_approve %} class="position-relative{% endif %}" {% if leave_to_approve %}style="bottom: 1rem;" {% endif %}>
                     {% if leave_to_approve %}
                     <div class="leave-notify">
                     </div>
                     {% endif %}
-                    <i class="fa-solid fa-list-check {% if leave_to_approve %}position-relative" style="bottom: 1rem;"{% endif %}>
-                        <p>{% trans "Anträge" %}</p>
-                    </i>
+                    <i class="fa-solid fa-list-check"></i>
+                    <p>{% trans "Anträge" %}</p>
                 </a>
             </div>
 
             <div class="p-3 m-3 mx-lg-4" style="min-width: 9.4rem;">
                 <a href="{% url 'employee_overview' %}">
-                    <i class="fa-solid fa-users">
-                        <p style="margin-top: 1rem;">{% trans "Team-Überblick" %}</p>
-                    </i>
+                    <i class="fa-solid fa-users"></i>
+                    <p>{% trans "Team-Überblick" %}</p>
                 </a>
             </div>
             {% endif %}

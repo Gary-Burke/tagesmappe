@@ -81,7 +81,7 @@
                         <li><a class="dropdown-item" href="{% url 'business_dashboard' %}">{% trans "Organisation" %}</a>
                         </li>
                         {% endif %}
-                        <hr class="my-2">
+                        <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="{% url 'pricing' %}">{% trans "Preise" %}</a></li>
                         <li><a class="dropdown-item" href="{% url 'help' %}">{% trans "Hilfe" %}</a></li>
                     </ul>
@@ -116,7 +116,7 @@
                         </li>
                         {% endif %}
                         {% if user.is_authenticated  %}
-                        <hr class="my-2">
+                        <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="{% url 'account_logout' %}">{% trans "Abmelden" %}</a></li>
                         {% else %}
                         <li><a class="dropdown-item" href="{% url 'account_login' %}">{% trans "Anmelden" %}</a></li>
@@ -197,7 +197,7 @@
             {% if user.is_authenticated and show_sidebar %}
             <!-- Side Navbar -->
             <div class="list-group d-none d-md-flex side-nav border-end rounded-0">
-                <li class="list-group-item border border-0" style="min-height: 6rem;"></li>
+                <p class="border border-0 mb-0" style="min-height: 7.5rem;"></p>
 
                 <a href="{% url 'dashboard' %}"
                     class="list-group-item border border-0 list-group-item-action {% if request.path == dashboard_url %}active" aria-current="true{% endif %}">{% trans "Dashboard" %}</a>
@@ -227,7 +227,7 @@
                 <a href="{% url 'help' %}" 
                     class="list-group-item border border-0 list-group-item-action {% if request.path == help_url %}active" aria-current="true{% endif %}">{% trans "Hilfe" %}</a>
 
-                <li class="list-group-item border border-0 flex-grow-1"></li>
+                <p class="border border-0 flex-grow-1 mb-0"></p>
 
             </div>
             {% endif %}

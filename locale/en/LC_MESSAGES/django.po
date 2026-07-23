@@ -260,11 +260,11 @@ msgstr "Annual leave remaining"
 
 #: .\attendance\templates\attendance\leave_summary.html:144
 msgid "Antrag Absagen"
-msgstr "Cancel request"
+msgstr "Withdraw request"
 
 #: .\attendance\templates\attendance\leave_summary.html:148
 msgid "Möchten Sie Ihren Antrag wirklich absagen?"
-msgstr "Do you really want to cancel your request?"
+msgstr "Do you really want to withdraw your request?"
 
 #: .\attendance\templates\attendance\leave_summary.html:151
 #: .\billing\templates\billing\checkout.html:13
