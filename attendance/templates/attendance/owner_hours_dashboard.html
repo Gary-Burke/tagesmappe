@@ -15,21 +15,19 @@
         <h1>{% trans "Arbeitszeit" %}</h1>
 
         <!-- dashboard Icons -->
-        <div class="d-flex flex-wrap justify-content-center mt-3 mt-md-4">
+        <div class="d-flex flex-wrap justify-content-center mt-3 mt-md-4 icons">
 
             <div class="p-3 m-3 mx-lg-4">
                 <a href="{% url 'working_hours' %}">
-                    <i class="fa-solid fa-clock">
-                        <p>{% trans "Arbeitszeit" %}</p>
-                    </i>
+                    <i class="fa-solid fa-clock"></i>
+                    <p>{% trans "Arbeitszeit" %}</p>
                 </a>
             </div>
 
             <div class="p-3 m-3 mx-lg-4">
                 <a href="{% url 'team_hours_overview' %}">
-                    <i class="fa-solid fa-users">
-                        <p>{% trans "Team-Überblick" %}</p>
-                    </i>
+                    <i class="fa-solid fa-users"></i>
+                    <p>{% trans "Team-Überblick" %}</p>
                 </a>
             </div>
         </div>

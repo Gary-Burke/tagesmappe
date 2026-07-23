@@ -29,16 +29,16 @@
 
 /* ----- Leave dashboard ----- */
 
-.leave-dashboard i {
+.leave-dashboard .icons i {
     font-size: 4rem;
 }
 
-.leave-dashboard a {
+.leave-dashboard .icons a {
     text-decoration: none;
     display: block;
 }
 
-.leave-dashboard p {
+.leave-dashboard .icons p {
     font-size: 1.1rem;
     font-family: var(--body-font);
     color: var(--dark-color);

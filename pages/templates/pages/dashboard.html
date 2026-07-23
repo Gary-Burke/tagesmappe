@@ -8,9 +8,9 @@
 
 {% block content %}
 <!-- dashboard -->
-<section class="dashboard col mb-3">
+<section class="col mb-3">
 
-  <div class="mx-auto col-11 col-lg-9">
+  <div class="mx-auto col-11 col-sm-10 col-lg-9 dashboard">
 
     <h1>{{ account.business_details }}</h1>
     {% if user.userprofile.first_name %}
@@ -21,41 +21,52 @@
     {% endif %}
 
     <!-- dashboard Icons -->
-    <div class="d-flex flex-wrap justify-content-center text-center mt-3">
+    <div class="d-flex flex-wrap justify-content-center text-center mt-3 icons">
 
       {% if user.userprofile.role == "owner" %}
-      <div class="p-3 m-3 mx-lg-4" style="min-width: 9.2rem;"><a href="{% url 'owner_hours_dashboard' %}"><i
-            class="fa-solid fa-clock">
-            <p>{% trans "Arbeitszeit" %}</p>
-          </i></a></div>
+      <div class="p-3 m-3 mx-lg-4" style="min-width: 9.2rem;">
+        <a href="{% url 'owner_hours_dashboard' %}">
+          <i class="fa-solid fa-clock"></i>
+          <p>{% trans "Arbeitszeit" %}</p>
+        </a>
+      </div>
       {% else %}
-      <div class="p-3 m-3 mx-lg-4" style="min-width: 9.2rem;"><a href="{% url 'working_hours' %}"><i
-            class="fa-solid fa-clock">
-            <p>{% trans "Arbeitszeit" %}</p>
-          </i></a></div>
+      <div class="p-3 m-3 mx-lg-4" style="min-width: 9.2rem;">
+        <a href="{% url 'working_hours' %}">
+          <i class="fa-solid fa-clock"></i>
+          <p>{% trans "Arbeitszeit" %}</p>
+        </a>
+      </div>
       {% endif %}
 
-      <div class="p-3 m-3 mx-lg-4" style="min-width: 9.2rem;"><a href="{% url 'leave_dashboard' %}">
-          <i class="fa-solid fa-calendar-days">
-            <p>{% trans "Abwesenheit" %}</p>
-          </i>
-        </a></div>
+      <div class="p-3 m-3 mx-lg-4" style="min-width: 9.2rem;">
+        <a href="{% url 'leave_dashboard' %}">
+          <i class="fa-solid fa-calendar-days"></i>
+          <p>{% trans "Abwesenheit" %}</p>
+        </a>
+      </div>
 
-      <div class="p-3 m-3 mx-lg-4" style="min-width: 9.2rem;"><a href="#" data-user-id="{{ user.userprofile.id }}">
-          <i class="fa-solid fa-user-tie">
-            <p>{% trans "Mein Profil" %}</p>
-          </i></a></div>
+      <div class="p-3 m-3 mx-lg-4" style="min-width: 9.2rem;">
+        <a href="#" data-user-id="{{ user.userprofile.id }}">
+          <i class="fa-solid fa-user-tie"></i>
+          <p>{% trans "Mein Profil" %}</p>
+        </a>
+      </div>
 
       {% if user.userprofile.role == "owner" %}
-      <div class="p-3 m-3 mx-lg-4" style="min-width: 9.2rem;"><a href="{% url 'business_dashboard' %}"><i
-            class="fa-solid fa-sitemap">
-            <p>{% trans "Organisation" %}</p>
-          </i></a></div>
+      <div class="p-3 m-3 mx-lg-4" style="min-width: 9.2rem;">
+        <a href="{% url 'business_dashboard' %}">
+          <i class="fa-solid fa-sitemap"></i>
+          <p>{% trans "Organisation" %}</p>
+        </a>
+      </div>
 
-      <div class="p-3 m-3 mx-lg-4" style="min-width: 9.2rem;"><a href="{% url 'account_settings' %}"><i
-            class="fa-solid fa-user-gear">
-            <p>{% trans "Konto" %}</p>
-          </i></a></div>
+      <div class="p-3 m-3 mx-lg-4" style="min-width: 9.2rem;">
+        <a href="{% url 'account_settings' %}">
+          <i class="fa-solid fa-user-gear"></i>
+          <p>{% trans "Konto" %}</p>
+        </a>
+      </div>
       {% endif %}
     </div>
 
