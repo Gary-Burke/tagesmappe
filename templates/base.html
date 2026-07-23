@@ -78,10 +78,13 @@
                         {% endif %}
 
                         {% if user.userprofile.role == "owner" %}
-                        <li><a class="dropdown-item" href="{% url 'business_dashboard' %}">{% trans "Organisation" %}</a>
+                        <li><a class="dropdown-item"
+                                href="{% url 'business_dashboard' %}">{% trans "Organisation" %}</a>
                         </li>
                         {% endif %}
-                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
                         <li><a class="dropdown-item" href="{% url 'pricing' %}">{% trans "Preise" %}</a></li>
                         <li><a class="dropdown-item" href="{% url 'help' %}">{% trans "Hilfe" %}</a></li>
                     </ul>
@@ -108,15 +111,17 @@
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu dropdown-menu-end">
                         {% if user.is_authenticated  %}
-                        <li><a class="dropdown-item" href="#" data-user-id="{{ user.userprofile.id }}"
-                                >{% trans "Mein Profil" %}</a></li>
+                        <li><a class="dropdown-item" href="#"
+                                data-user-id="{{ user.userprofile.id }}">{% trans "Mein Profil" %}</a></li>
                         {% endif %}
                         {% if user.is_authenticated and user.userprofile.role == "owner" %}
                         <li><a class="dropdown-item" href="{% url 'account_settings' %}">{% trans "Mein Konto" %}</a>
                         </li>
                         {% endif %}
                         {% if user.is_authenticated  %}
-                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
                         <li><a class="dropdown-item" href="{% url 'account_logout' %}">{% trans "Abmelden" %}</a></li>
                         {% else %}
                         <li><a class="dropdown-item" href="{% url 'account_login' %}">{% trans "Anmelden" %}</a></li>
@@ -192,46 +197,51 @@
 
     <!-- Main section -->
     <main class="flex-grow-1 pt-2">
-        <div class="d-flex flex-row flex-nowrap justify-content-start align-items-stretch h-100">
+        {% if user.is_authenticated and show_sidebar %}
+        <!-- Side Navbar -->
+        <div class="list-group d-none d-md-flex side-nav border-end rounded-0">
+            <p class="border-0 mb-0" style="min-height: 7.5rem;"></p>
 
-            {% if user.is_authenticated and show_sidebar %}
-            <!-- Side Navbar -->
-            <div class="list-group d-none d-md-flex side-nav border-end rounded-0">
-                <p class="border border-0 mb-0" style="min-height: 7.5rem;"></p>
+            <a href="{% url 'dashboard' %}"
+                class="list-group-item border-0 list-group-item-action {% if request.path == dashboard_url %}active"
+                aria-current="true{% endif %}">{% trans "Dashboard" %}</a>
 
-                <a href="{% url 'dashboard' %}"
-                    class="list-group-item border border-0 list-group-item-action {% if request.path == dashboard_url %}active" aria-current="true{% endif %}">{% trans "Dashboard" %}</a>
-
-                {% if user.userprofile.role == "owner" %}
-                <a href="{% url 'owner_hours_dashboard' %}"
-                    class="list-group-item border border-0 list-group-item-action {% if request.path == owner_hours_dashboard_url %}active" aria-current="true{% endif %}">{% trans "Arbeitszeit" %}</a>
-                {% else %}
-                <a href="{% url 'working_hours' %}"
-                    class="list-group-item border border-0 list-group-item-action">{% trans "Arbeitszeit" %}</a>
-                {% endif %}
-
-                <a href="{% url 'leave_dashboard' %}"
-                    class="list-group-item border border-0 list-group-item-action {% if request.path == leave_dashboard_url %}active" aria-current="true{% endif %}">{% trans "Abwesenheit" %}</a>
-
-                <a href="#" data-user-id="{{ user.userprofile.id }}"
-                    class="list-group-item border border-0 list-group-item-action {% if request.resolver_match.url_name == 'userprofile' %}active" aria-current="true{% endif %}">{% trans "Mein Profil" %}</a>
-
-                {% if user.userprofile.role == "owner" %}
-                <a href="{% url 'business_dashboard' %}"
-                    class="list-group-item border border-0 list-group-item-action {% if request.path == business_dashboard_url %}active" aria-current="true{% endif %}">{% trans "Organisation" %}</a>
-
-                <a href="{% url 'account_settings' %}"
-                    class="list-group-item border border-0 list-group-item-action {% if request.path == account_settings_url %}active" aria-current="true{% endif %}">{% trans "Konto" %}</a>                    
-                {% endif %}
-
-                <a href="{% url 'help' %}" 
-                    class="list-group-item border border-0 list-group-item-action {% if request.path == help_url %}active" aria-current="true{% endif %}">{% trans "Hilfe" %}</a>
-
-                <p class="border border-0 flex-grow-1 mb-0"></p>
-
-            </div>
+            {% if user.userprofile.role == "owner" %}
+            <a href="{% url 'owner_hours_dashboard' %}"
+                class="list-group-item border-0 list-group-item-action {% if request.path == owner_hours_dashboard_url %}active"
+                aria-current="true{% endif %}">{% trans "Arbeitszeit" %}</a>
+            {% else %}
+            <a href="{% url 'working_hours' %}"
+                class="list-group-item border-0 list-group-item-action">{% trans "Arbeitszeit" %}</a>
             {% endif %}
 
+            <a href="{% url 'leave_dashboard' %}"
+                class="list-group-item border-0 list-group-item-action {% if request.path == leave_dashboard_url %}active"
+                aria-current="true{% endif %}">{% trans "Abwesenheit" %}</a>
+
+            <a href="#" data-user-id="{{ user.userprofile.id }}"
+                class="list-group-item border-0 list-group-item-action {% if request.resolver_match.url_name == 'userprofile' %}active"
+                aria-current="true{% endif %}">{% trans "Mein Profil" %}</a>
+
+            {% if user.userprofile.role == "owner" %}
+            <a href="{% url 'business_dashboard' %}"
+                class="list-group-item border-0 list-group-item-action {% if request.path == business_dashboard_url %}active"
+                aria-current="true{% endif %}">{% trans "Organisation" %}</a>
+
+            <a href="{% url 'account_settings' %}"
+                class="list-group-item border-0 list-group-item-action {% if request.path == account_settings_url %}active"
+                aria-current="true{% endif %}">{% trans "Konto" %}</a>
+            {% endif %}
+
+            <a href="{% url 'help' %}"
+                class="list-group-item border-0 list-group-item-action {% if request.path == help_url %}active"
+                aria-current="true{% endif %}">{% trans "Hilfe" %}</a>
+
+        </div>
+        {% endif %}
+
+        <!-- content-wrapper -->
+        <div class="content-wrapper">
             {% block content %}
             {% endblock content %}
         </div>

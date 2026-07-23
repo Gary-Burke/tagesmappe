@@ -35,7 +35,10 @@ h3 {
     font-family: var(--heading-font);
 }
 
-
+main {
+    margin-top: 5.39rem;
+    /* Compensate for fixed navbar */
+}
 
 .hidden {
     display: none;
@@ -50,7 +53,7 @@ h3 {
     box-sizing: border-box;
     margin: 0;
     border-radius: 1.275rem;
-    
+
 }
 
 .button-primary {
@@ -141,24 +144,24 @@ nav a {
 
 /* ----- Side Navbar ----- */
 
-main {
-    display: flex;
-    flex-direction: column;
-    margin-top: 5.39rem;
-}
-
-main > div {
-    flex: 1;
-}
-
-.side-nav {    
-    margin-top: -2.4rem;
-    min-width: 9rem;        
+.side-nav {
+    position: fixed;
+    top: 3.5rem;
+    bottom: 6.66rem;
+    left: 0;
+    width: 9rem;
 }
 
 .side-nav .list-group-item.active {
     background-color: var(--primary-color);
 }
+
+/* Compensate for fixed side navbar */
+.content-wrapper {
+    flex: 1;
+    min-width: 0;
+}
+
 
 /* ----- Django Messages ----- */
 
@@ -194,4 +197,12 @@ footer {
 footer a {
     text-decoration: none;
     color: var(--dark-color);
+}
+
+
+/* Medium screen sizes - 768px up*/
+@media screen and (min-width: 768px) {
+    .content-wrapper {
+        margin-left: 9rem;
+    }
 }
