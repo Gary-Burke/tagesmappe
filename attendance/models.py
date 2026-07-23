@@ -97,6 +97,7 @@ class WorkingHours(models.Model):
     time_arrived = models.TimeField()
     time_departed = models.TimeField(null=True, blank=True)
     lunch_duration_minutes = models.PositiveIntegerField(null=True, blank=True)
+    submitted = models.BooleanField(default=False)
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

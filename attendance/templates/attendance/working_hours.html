@@ -66,6 +66,21 @@
                             {% endif %}>
                             <td>{{ day.date|date:"D" }}</td>
                             <td>{{ day.date|date:"d.m.Y" }}</td>
+
+                            {% if day.record.submitted %}
+                            <td>
+                                <input type="text" name="arrived_{{ day.date|date:'Y-m-d' }}" class="timepicker"
+                                    value="{{ day.record.time_arrived|time:'H:i' }}" disabled>
+                            </td>
+                            <td>
+                                <input type="text" name="departed_{{ day.date|date:'Y-m-d' }}" class="timepicker"
+                                    value="{{ day.record.time_departed|time:'H:i' }}" disabled>
+                            </td>
+                            <td>
+                                <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}"
+                                    value="{{ day.record.lunch_duration_minutes }}" min="0" step="15" class="w-50" disabled>
+                            </td>
+                            {% else %}
                             <td>
                                 <input type="text" name="arrived_{{ day.date|date:'Y-m-d' }}" class="timepicker"
                                     value="{{ day.record.time_arrived|time:'H:i' }}">
@@ -78,6 +93,7 @@
                                 <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}"
                                     value="{{ day.record.lunch_duration_minutes }}" min="0" step="15" class="w-50">
                             </td>
+                            {% endif %}
 
                             <td class="total-hours" data-minutes="{{ day.record.total_minutes }}">
                                 {% if day.record and day.record.total_minutes %}

@@ -48,12 +48,17 @@ def working_hours(request):
     """
     Displays user current work week and lets them save their working hours.
     Filter allows for navigation to prev/next weeks.
-    Model: attendance/WorkingHours
+    Query only updates a row if at least time arrived is entered.
+    If time departed is saved, then the entries can't be changed anymore.    
     """
     template = 'attendance/working_hours.html'
     profile = request.user.userprofile
     today = date.today()
     this_monday = today - timedelta(days=today.weekday())
+
+    messages.warning(request,
+                     _("Sobald Arbeitsende gespeichert wurde, "
+                       "kann diese Zeile nicht mehr geändert werden!"))
 
     # Changes leave status from approved to completed
     # if the leave end date is in the past
@@ -179,15 +184,31 @@ def working_hours(request):
 
             if arrived:
                 lunch_value = int(lunch) if lunch else None
-                WorkingHours.objects.update_or_create(
+
+                obj = WorkingHours.objects.filter(
                     user_profile=profile,
                     workday=day,
-                    defaults={
-                        'time_arrived': arrived,
-                        'time_departed': departed,
-                        'lunch_duration_minutes': lunch_value,
-                    }
-                )
+                ).first()
+
+                if obj is None:
+                    WorkingHours.objects.create(
+                        user_profile=profile,
+                        workday=day,
+                        time_arrived=arrived,
+                        time_departed=departed,
+                        lunch_duration_minutes=lunch_value,
+                        submitted=True if departed else False,
+                    )
+
+                elif not obj.submitted:
+                    obj.time_arrived = arrived
+                    obj.time_departed = departed
+                    obj.lunch_duration_minutes = lunch_value
+
+                    if departed:
+                        obj.submitted = True
+
+                    obj.save()
 
         messages.success(request, _("Ihre Arbeitszeit wurde gespeichert."))
         # Return to the same week after saving, not the dashboard
