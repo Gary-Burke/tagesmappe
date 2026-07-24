@@ -56,10 +56,6 @@ def working_hours(request):
     today = date.today()
     this_monday = today - timedelta(days=today.weekday())
 
-    messages.warning(request,
-                     _("Sobald Arbeitsende gespeichert wurde, "
-                       "kann diese Zeile nicht mehr geändert werden!"))
-
     # Changes leave status from approved to completed
     # if the leave end date is in the past
     Leave.objects.filter(

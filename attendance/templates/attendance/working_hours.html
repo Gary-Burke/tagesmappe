@@ -77,8 +77,8 @@
                             </td>
                             <td>
                                 <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}"
-                                    value="{{ day.record.lunch_duration_minutes }}" min="0" step="15" class="w-50"
-                                    {% if day.record.submitted %}disabled{% endif %}>
+                                    value="{{ day.record.lunch_duration_minutes }}" min="0" step="15"
+                                    {% if day.record.submitted %}disabled{% endif %} class="lunch-break-input">
                             </td>
                             <td class="total-hours" data-minutes="{{ day.record.total_minutes }}">
                                 {% if day.record and day.record.total_minutes %}
@@ -117,6 +117,8 @@
                     </tbody>
                 </table>
             </div>
+
+            <p class="my-2 text-md-center">{% trans "<strong>Wichtig:</strong> Sobald das <strong>Arbeitsende</strong> gespeichert wurde, kann diese gesamte Zeile <u>nicht mehr</u> geändert werden!" %}</p>
 
             <div class="d-flex flex-row flex-wrap justify-content-end">
                 {% if user.userprofile.role == "owner" %}

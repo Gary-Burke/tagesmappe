@@ -12,6 +12,9 @@
     width: 3rem !important;
 }
 
+#working-hours-form .lunch-break-input {
+    width: 6rem;
+}
 
 /* ----- Tables ----- */
 
