@@ -14,6 +14,7 @@ from pathlib import Path
 from django.contrib import messages
 import os
 import dj_database_url
+import sentry_sdk
 if os.path.isfile('env.py'):
     import env  # noqa
 
@@ -71,6 +72,12 @@ if 'DEVELOPMENT' not in os.environ:
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+
+    sentry_sdk.init(
+        dsn=os.environ.get("SENTRY_DSN"),
+        send_default_pii=True,
+        traces_sample_rate=0.1,
+    )
 
 # Application definition
 
