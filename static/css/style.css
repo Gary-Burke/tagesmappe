@@ -167,11 +167,12 @@ nav a {
 
 #messages {
     position: fixed;
-    top: 3.7rem;
+    top: 5.6rem;
     left: 0;
     right: 0;
     margin: auto;
     z-index: 999;
+    font-size: 1rem;
 }
 
 
@@ -205,4 +206,8 @@ footer a {
     .content-wrapper {
         margin-left: 9rem;
     }
+
+    #messages {
+    font-size: 1.25rem;
+}
 }

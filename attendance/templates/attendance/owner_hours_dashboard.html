@@ -9,32 +9,30 @@
 
 {% block content %}
 <!-- dashboard -->
-<section class="col">
-    <div class="mx-auto col-11 col-lg-9 text-center leave-dashboard">
-        
-        <h1>{% trans "Arbeitszeit" %}</h1>
+<section class="mx-auto col-11 col-lg-9 mb-5 text-center leave-dashboard">
 
-        <!-- dashboard Icons -->
-        <div class="d-flex flex-wrap justify-content-center mt-3 mt-md-4 icons">
+    <h1>{% trans "Arbeitszeit" %}</h1>
 
-            <div class="p-3 m-3 mx-lg-4">
-                <a href="{% url 'working_hours' %}">
-                    <i class="fa-solid fa-clock"></i>
-                    <p>{% trans "Arbeitszeit" %}</p>
-                </a>
-            </div>
+    <!-- dashboard Icons -->
+    <div class="d-flex flex-wrap justify-content-center mt-3 mt-md-4 icons">
 
-            <div class="p-3 m-3 mx-lg-4">
-                <a href="{% url 'team_hours_overview' %}">
-                    <i class="fa-solid fa-users"></i>
-                    <p>{% trans "Team-Überblick" %}</p>
-                </a>
-            </div>
+        <div class="p-3 m-3 mx-lg-4">
+            <a href="{% url 'working_hours' %}">
+                <i class="fa-solid fa-clock"></i>
+                <p>{% trans "Arbeitszeit" %}</p>
+            </a>
         </div>
 
-        <div class="d-flex flex-row justify-content-center mt-4 mb-3">
-            <a href="{% url 'dashboard' %}" class="button button-primary">{% trans "Dashboard" %}</a>
+        <div class="p-3 m-3 mx-lg-4">
+            <a href="{% url 'team_hours_overview' %}">
+                <i class="fa-solid fa-users"></i>
+                <p>{% trans "Team-Überblick" %}</p>
+            </a>
         </div>
+    </div>
+
+    <div class="d-flex flex-row justify-content-center mt-4 mb-3">
+        <a href="{% url 'dashboard' %}" class="button button-primary">{% trans "Dashboard" %}</a>
     </div>
 </section>
 

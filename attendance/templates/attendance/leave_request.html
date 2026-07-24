@@ -11,38 +11,35 @@
 
 {% block content %}
 
-<section class="col mb-5">
-    <div class="mx-auto col-11 col-lg-9 leave-requests">
 
-        <h2 class="mb-4 text-center">{% trans "Abwesenheitsantrag" %}</h2>
+<section class="mx-auto col-11 col-lg-9 mb-5 leave-requests">
+    <h2 class="mb-4 text-center">{% trans "Abwesenheitsantrag" %}</h2>
+    <div class="mx-auto col-10 col-sm-6 col-lg-5 col-xl-4 col-xxl-3">
 
-        <div class="mx-auto col-10 col-sm-6 col-lg-5 col-xl-4 col-xxl-3">
-
-            <div class="text-center mb-5">
-                {% if request.user.userprofile.work_weekends %}
-                <p id="yes" class="small">
-                    {% trans "Wochenenden werden bei Urlaubsanträgen nicht ausgeschlossen. (Mo - So = 7 Tage Urlaub)" %}
-                </p>
-                {% else %}
-                <p id="no" class="small">
-                    {% trans "Wochenenden werden automatisch von Urlaubsanträgen ausgeschlossen. (Mo - So = 5 Tage Urlaub)" %}
-                </p>
-                {% endif %}
-            </div>
-
-            <!-- Leave Request Form -->
-            <form method="POST" id="leave-form">
-                {% csrf_token %}
-                {{ leave_request_form|crispy }}
-                <div class="d-flex flex-row flex-wrap justify-content-end mb-3">
-                    <a href="{% url 'leave_dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
-                    <button type="submit"
-                        class="button button-primary ms-2 ms-sm-3 mt-3">{% trans "Absenden" %}</button>
-                </div>
-            </form>
+        <div class="text-center mb-5">
+            {% if request.user.userprofile.work_weekends %}
+            <p id="yes" class="small">
+                {% trans "Wochenenden werden bei Urlaubsanträgen nicht ausgeschlossen. (Mo - So = 7 Tage Urlaub)" %}
+            </p>
+            {% else %}
+            <p id="no" class="small">
+                {% trans "Wochenenden werden automatisch von Urlaubsanträgen ausgeschlossen. (Mo - So = 5 Tage Urlaub)" %}
+            </p>
+            {% endif %}
         </div>
+
+        <!-- Leave Request Form -->
+        <form method="POST" id="leave-form">
+            {% csrf_token %}
+            {{ leave_request_form|crispy }}
+            <div class="d-flex flex-row flex-wrap justify-content-end mb-3">
+                <a href="{% url 'leave_dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
+                <button type="submit" class="button button-primary ms-2 ms-sm-3 mt-3">{% trans "Absenden" %}</button>
+            </div>
+        </form>
     </div>
 </section>
+
 
 {% endblock %}
 

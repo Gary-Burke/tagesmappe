@@ -8,9 +8,7 @@
 
 {% block content %}
 <!-- dashboard -->
-<section class="col mb-3">
-
-  <div class="mx-auto col-11 col-sm-10 col-lg-9 dashboard">
+  <section class="mx-auto col-11 col-sm-10 col-lg-9 dashboard mb-4">
 
     <h1>{{ account.business_details }}</h1>
     {% if user.userprofile.first_name %}
@@ -69,8 +67,7 @@
       </div>
       {% endif %}
     </div>
-
-  </div>
+  
 </section>
 {% endblock %}
 
