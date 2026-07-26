@@ -13,12 +13,12 @@
 <section class="col col-md-9 col-xl-8">
     <div class="row justify-content-center mx-0">
 
-        <h2 class="mb-4 text-center">{% trans "Abwesenheitsantrag" %}</h2>
+        <h1 class="mb-4 text-center h2">{% trans "Abwesenheitsantrag" %}</h1>
         <!-- Leave Request Form -->
         <form method="POST" style="width: fit-content;">
-            <h3 class="mb-3">{{ userprofile.first_name }} {{ userprofile.last_name }}</h3>
-            <h4 class="mb-3">{{ leave.date_start|date:"d.m.Y" }} - {{ leave.date_end|date:"d.m.Y" }}</h4>
-            <h5 class="mb-3">{{ leave.get_category_display }}</h5>
+            <h2 class="mb-3 h3">{{ userprofile.first_name }} {{ userprofile.last_name }}</h2>
+            <h3 class="mb-3 h4">{{ leave.date_start|date:"d.m.Y" }} - {{ leave.date_end|date:"d.m.Y" }}</h3>
+            <h4 class="mb-3 h5">{{ leave.get_category_display }}</h4>
             
             {% csrf_token %}
             {{ leave_request_form|crispy }}

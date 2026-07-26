@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 {% load static %}
 {% load i18n %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'profiles/css/profile.css' %}">
 {% endblock %}
+
 {% block content %}
+
 <section class="container">
     <div class="row justify-content-center">
         {% if pricing_list %}
@@ -12,7 +15,7 @@
         <div class="col-10 col-sm-9 col-md-5 col-lg-4 col-xl-3 mt-4 mx-2">
             <div class="card" id="{{ plan.plan_key }}">
                 <div class="card-body">
-                    <h3 class="card-title">{{ plan.display_name }}</h5>
+                    <h1 class="card-title h3">{{ plan.display_name }}</h1>
                         <p class="card-text">{{ plan.description }}</p>
                         <p class="price">{{ plan.price_eur|floatformat:-2 }} € <span class="fs-6 fw-normal">{% trans "/ Monat" %}</span></p>
                         {% if plan.plan_key == current_plan_key %}
@@ -50,7 +53,7 @@
         </div>
         {% endfor %}
         {% else %}
-        <h3 class="h4 mt-4">{% trans "Preise und Pläne sind im Moment nicht verfügbar" %}</h3>
+        <h1 class="h4 mt-4 h3">{% trans "Preise und Pläne sind im Moment nicht verfügbar" %}</h1>
         <p class="my-3">
             {% blocktrans %}Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren
             <a href="/help/">Support</a>.{% endblocktrans %}
@@ -63,7 +66,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{% trans "Plan wechseln?" %}</h5>
+                    <h2 class="modal-title h5">{% trans "Plan wechseln?" %}</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">

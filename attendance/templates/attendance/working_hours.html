@@ -34,7 +34,7 @@
                     </a>
 
                     <!-- Today Button  -->
-                    <a href="?week={{ monday }}"
+                    <a href="?week={{ this_monday|date:'Y-m-d' }}"
                         class="button button-primary px-2 py-1 small ms-4 {% if monday == this_monday %}d-none{% endif %}">
                         {% trans "Heute" %}
                     </a>
@@ -77,7 +77,7 @@
                             </td>
                             <td>
                                 <input type="number" name="lunch_{{ day.date|date:'Y-m-d' }}"
-                                    value="{{ day.record.lunch_duration_minutes }}" min="0" step="15"
+                                    value="{% if day.record.lunch_duration_minutes %}{{ day.record.lunch_duration_minutes }}{% else %}0{% endif %}" min="0" step="15"
                                     {% if day.record.submitted %}disabled{% endif %} class="lunch-break-input">
                             </td>
                             <td class="total-hours" data-minutes="{{ day.record.total_minutes }}">

@@ -11,7 +11,7 @@
 
 <!-- User Profile -->
 <section class="mx-auto col-10 col-sm-6 col-md-5 col-lg-4 col-xl-3 mb-3 userprofile">
-    <h2 class="mb-4">{% trans "Mein Profil" %}</h2>
+    <h1 class="mb-4 h2">{% trans "Mein Profil" %}</h1>
     <form method="post" id="userprofile" class="ms-2">
         {{ form|crispy }}
         {% csrf_token %}

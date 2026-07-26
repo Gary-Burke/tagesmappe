@@ -11,7 +11,7 @@
 
 <section class="mx-auto col-11 col-lg-9 mb-5 leave-requests">
 
-    <h2 class="mb-4 text-center">{% trans "Abwesenheitsanträge" %}</h2>
+    <h1 class="mb-4 text-center h2">{% trans "Abwesenheitsanträge" %}</h1>
     <!-- Leave Requests -->
 
     <div class="list-group col-sm-9 col-md-8 col-lg-7 col-xl-6 col-xxl-4 mx-auto">
@@ -19,7 +19,7 @@
         {% for leave in leave_requests %}
         <a href="{% url 'employee_leave_request' leave.id %}" class="list-group-item list-group-item-action">
             <div class="d-flex w-100 justify-content-between">
-                <h5 class="mb-1">{{ leave.user_profile.first_name }} {{ leave.user_profile.last_name }}</h5>
+                <p class="mb-1 h5">{{ leave.user_profile.first_name }} {{ leave.user_profile.last_name }}</p>
                 <small>{{ leave.get_status_display  }}</small>
             </div>
             <p class="mb-1">{{ leave.date_start|date:"d.m.Y" }} - {{ leave.date_end|date:"d.m.Y" }}</p>

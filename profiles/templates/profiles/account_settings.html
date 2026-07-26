@@ -8,7 +8,7 @@
 
 {% block content %}
 <section class="mx-auto col-11 col-sm-7 col-xl-6 col-xxl-5 mb-5">
-    <h2 class="mb-4">{% trans "Mein Konto" %}</h2>
+    <h1 class="mb-4 h2">{% trans "Mein Konto" %}</h1>
 
     {% if account.account_status == "active" %}
     <div class="d-flex flex-row flex-nowrap ms-3">
@@ -73,7 +73,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{% trans "Abo kündigen" %}</h5>
+                    <h2 class="modal-title h5">{% trans "Abo kündigen" %}</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">

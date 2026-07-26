@@ -11,7 +11,7 @@
 
 {% block content %}
 <section class="mx-auto col-10 col-sm-6 col-md-5 col-lg-4 col-xl-3 mb-5 employee-leave-agreement">
-    <h2 class="mb-4">{{ userprofile.first_name }} {{ userprofile.last_name }}</h2>
+    <h1 class="mb-4 h2">{{ userprofile.first_name }} {{ userprofile.last_name }}</h1>
 
     <form method="post" class="ms-2">
         {% csrf_token %}

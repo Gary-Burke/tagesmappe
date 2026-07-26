@@ -14,16 +14,16 @@
 <section class="container mb-5" id="seat_management">
     <div class="col-md-11 col-lg-10 col-xl-9 col-xxl-8 mx-md-auto seat-management">
 
-    <h2 class="mb-4">{% trans "Mitarbeiterverwaltung" %}</h2>
+    <h1 class="mb-4 h2">{% trans "Mitarbeiterverwaltung" %}</h1>
 
     <!-- Header -->
-    <h3 class="h6 text-light rounded p-2 seats">
+    <h2 class="h6 text-light rounded p-2 seats h3">
         {% if max_seats %}
         {% blocktrans %}{{ staff_count }} / {{ max_seats }} Plätze belegt{% endblocktrans %}
         {% else %}
         {% blocktrans %}{{ staff_count }} Mitarbeiter{% endblocktrans %}
         {% endif %}
-    </h3>
+    </h2>
 
     <p class="text-secondary mb-4">
         {% blocktrans %}Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen
@@ -58,7 +58,7 @@
 
     <!-- Pending Invitations -->
     {% if pending_invites %}
-    <h3 class="h6 mb-2 mt-5 rounded p-2 bg-warning text-black">{% trans "Ausstehende Einladungen" %}</h3>
+    <h2 class="h6 mb-2 mt-5 rounded p-2 bg-warning text-black">{% trans "Ausstehende Einladungen" %}</h2>
     <div class="table-responsive">
         <table class="table table-bordered border-secondary-subtle mb-4">
             <thead>
@@ -92,7 +92,7 @@
     {% endif %}
 
     <!-- Active Staff -->
-    <h3 class="h6 mb-2 mt-5 bg-success text-light rounded p-2">{% trans "Aktive Mitarbeiter" %}</h3>
+    <h2 class="h6 mb-2 mt-5 bg-success text-light rounded p-2">{% trans "Aktive Mitarbeiter" %}</h2>
     {% if staff %}
     <div class="table-responsive">
         <table class="table table-bordered border-secondary-subtle mb-4">
@@ -140,7 +140,7 @@
 
     <!-- Former Staff -->
     {% if former_staff %}
-    <h3 class="h6 mb-2 mt-5 bg-secondary text-light rounded p-2">{% trans "Ehemalige Mitarbeiter" %}</h3>
+    <h2 class="h6 mb-2 mt-5 bg-secondary text-light rounded p-2">{% trans "Ehemalige Mitarbeiter" %}</h2>
     <p class="text-secondary small mb-2">
         {% blocktrans %}Diese Personen haben keinen Zugang mehr. Ihre Arbeitszeit- und
         Urlaubsdaten bleiben für Berichte erhalten. Um den Zugang wieder
@@ -185,7 +185,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">{% trans "Mitarbeiter entfernen?" %}</h5>
+                <h3 class="modal-title h5">{% trans "Mitarbeiter entfernen?" %}</h3>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
