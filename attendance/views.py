@@ -49,7 +49,7 @@ def working_hours(request):
     Displays user current work week and lets them save their working hours.
     Filter allows for navigation to prev/next weeks.
     Query only updates a row if at least time arrived is entered.
-    If time departed is saved, then the entries can't be changed anymore.    
+    If time departed is saved, then the entries can't be changed anymore.
     """
     template = 'attendance/working_hours.html'
     profile = request.user.userprofile
