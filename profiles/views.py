@@ -245,6 +245,7 @@ class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
     def get_queryset(self):
         return UserProfile.objects.filter(
             account=self.request.user.userprofile.account,
+            user=self.request.user,
             is_active=True,
         )
 
