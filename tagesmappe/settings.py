@@ -43,7 +43,7 @@ MESSAGE_TAGS = {
 SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DEBUG", False)
+DEBUG = os.environ.get("DEBUG", "") == "True"
 
 ALLOWED_HOSTS = [
     '127.0.0.1',
@@ -257,7 +257,7 @@ TRIAL_DAYS = 21
 TRIAL_MAX_SEATS = 10
 
 # Maintenance mode profiles/middleware.py
-MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", False)
+MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", "") == "True"
 
 # Used to trace errors in logs on Render for example
 LOGGING = {
