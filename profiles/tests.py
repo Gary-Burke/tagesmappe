@@ -14,7 +14,6 @@ from django.utils import timezone, translation
 from attendance.models import Leave
 from billing.models import SubscriptionPlan
 from business.models import BusinessDetails
-from legal.models import ConsentRecord
 
 from .forms import UserProfileForm, get_subdivision_choices
 from .middleware import (
@@ -298,13 +297,13 @@ class InviteSignupSignalTests(ProfilesTestMixin, TestCase):
 
 @FAST_TEST_SETTINGS
 class UserProfileFormTests(ProfilesTestMixin, TestCase):
-    def test_subdivision_choices_include_placeholder_and_known_country_regions(self):
+    def test_subdivision_choices_include_placeholder_and_known_country_regions(self):  # noqa
         choices = get_subdivision_choices("DE")
 
         self.assertEqual(choices[0][0], "")
         self.assertIn(("BE", "Berlin"), choices)
 
-    def test_profile_form_accepts_valid_profile_data_and_coerces_weekends(self):
+    def test_profile_form_accepts_valid_profile_data_and_coerces_weekends(self):  # noqa
         form = UserProfileForm(
             data={
                 "first_name": "Ada",
@@ -493,7 +492,7 @@ class LanguageAndPricingViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(profile.preferred_language, "de")
         self.assertNotIn(settings.LANGUAGE_COOKIE_NAME, response.cookies)
 
-    def test_pricing_lists_active_plans_ordered_by_price_and_current_plan(self):
+    def test_pricing_lists_active_plans_ordered_by_price_and_current_plan(self):  # noqa
         current_plan = self.make_plan(plan_key="micro", price="9.00")
         self.make_plan(plan_key="small", price="19.00")
         SubscriptionPlan.objects.create(
@@ -539,7 +538,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         self.assertIn("business_details_form", response.context)
         self.assertIn("profile_form", response.context)
 
-    def test_onboarding_post_creates_account_business_and_consent_records(self):
+    def test_onboarding_post_creates_account_business_and_consent_records(self):  # noqa
         user, profile = self.make_user_profile(
             "onboarding-post",
             account=None,
@@ -628,7 +627,7 @@ class UserProfileUpdateViewTests(ProfilesTestMixin, TestCase):
             "profile-owner", account=account)
         self.login(user)
 
-        response = self.client.post(reverse("userprofile", args=[profile.pk]), {
+        response = self.client.post(reverse("userprofile", args=[profile.pk]), {   # noqa
             "first_name": "Updated",
             "last_name": "Owner",
             "work_weekends": "True",
@@ -728,7 +727,7 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
 
         self.assertRedirects(response, reverse("dashboard"))
 
-    def test_seat_management_lists_staff_former_staff_and_pending_invites(self):
+    def test_seat_management_lists_staff_former_staff_and_pending_invites(self):  # noqa
         former_user, former_profile = self.make_user_profile(
             "former-staff",
             email="former@example.com",
