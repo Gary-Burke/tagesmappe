@@ -99,4 +99,5 @@ class EmployeeLeaveAgreementForm(forms.ModelForm):
             for field_name in ("initial_leave_days", "annual_leave_days"):
                 value = self.initial.get(field_name)
                 if value is not None:
-                    self.initial[field_name] = f"{value:g}"
+                    self.initial[field_name] = self.fields[
+                        field_name].prepare_value(value)
