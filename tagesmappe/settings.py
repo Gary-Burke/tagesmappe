@@ -62,8 +62,10 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
 X_FRAME_OPTIONS = 'DENY'
 
-# Production only - DEVELOPMENT must NOT be added to deploy platform (Render, Heroku...)  # noqa
+# Production only - DEVELOPMENT must NOT be added to deploy platform
 if 'DEVELOPMENT' not in os.environ:
+    ALLAUTH_TRUSTED_CLIENT_IP_HEADER = "X-Real-IP"
+    AXES_IPWARE_META_PRECEDENCE_ORDER = ('HTTP_X_REAL_IP', 'REMOTE_ADDR')
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_SSL_REDIRECT = True
     SECURE_HSTS_SECONDS = 3600
@@ -75,7 +77,7 @@ if 'DEVELOPMENT' not in os.environ:
 
     sentry_sdk.init(
         dsn=os.environ.get("SENTRY_DSN"),
-        send_default_pii=True,
+        send_default_pii=False,
         traces_sample_rate=0.1,
     )
 
@@ -131,6 +133,7 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'profiles.middleware.MaintenanceModeMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -140,7 +143,6 @@ MIDDLEWARE = [
     'profiles.middleware.LanguagePreferenceMiddleware',
     'profiles.middleware.OnboardingMiddleware',
     'profiles.middleware.AccountAccessMiddleware',
-    'profiles.middleware.MaintenanceModeMiddleware',
 ]
 
 # Django Debug Toolbar
@@ -184,6 +186,14 @@ DATABASES = {
     'default': dj_database_url.parse(os.environ.get("DATABASE_URL"))
 }
 
+REDIS_URL = os.environ.get("SCALINGO_REDIS_URL")
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django_redis.cache.RedisCache",
+            "LOCATION": REDIS_URL,
+        }
+    }
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -259,7 +269,7 @@ TRIAL_MAX_SEATS = 10
 # Maintenance mode profiles/middleware.py
 MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", "") == "True"
 
-# Used to trace errors in logs on Render for example
+# Used to trace errors in logs
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

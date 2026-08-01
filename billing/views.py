@@ -12,6 +12,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.utils.translation import gettext as _
 
+from django_ratelimit.decorators import ratelimit
+
 from .models import SubscriptionPlan
 from .utils import get_plan_from_subscription, send_order_confirm_email
 
@@ -23,6 +25,7 @@ client = stripe.StripeClient(settings.STRIPE_SECRET_KEY)
 
 # Create your views here.
 @login_required
+@ratelimit(key='user', rate='10/m', method='POST', block=True)
 def billing(request):
     """
     Create Checkout Session Stripe

@@ -37,10 +37,22 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.urls import reverse
 
+from django_ratelimit.decorators import ratelimit
+
 logger = logging.getLogger(__name__)
 
 
 # Create your views here.
+
+def _get_client_ip(request):
+    """
+    Scalingo is the sole reverse proxy in front of this app and sets
+    X-Real-IP to the real client IP on every request. Unlike the first
+    entry of X-Forwarded-For, this can't be forged by the client.
+    https://doc.scalingo.com/platform/networking/public/routing#headers
+    """
+    return request.META.get(
+        'HTTP_X_REAL_IP') or request.META.get('REMOTE_ADDR')
 
 
 @require_POST
@@ -163,11 +175,7 @@ def onboarding(request):
 
         if consent_form.is_valid() and business_details_form.is_valid() and profile_form.is_valid():  # noqa
             with transaction.atomic():
-                ip_address = (
-                    request.META.get('HTTP_X_FORWARDED_FOR',
-                                     '').split(',')[0].strip()
-                    or request.META.get('REMOTE_ADDR')
-                )
+                ip_address = _get_client_ip(request)
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
 
                 profile.first_name = profile_form.cleaned_data["first_name"]
@@ -300,6 +308,7 @@ def accept_invite(request, token):
 
 @login_required
 @owner_required
+@ratelimit(key='user', rate='20/h', method='POST', block=True)
 def seat_management(request):
     profile = request.user.userprofile
 
@@ -571,11 +580,7 @@ def employee_consent(request):
 
         if consent_form.is_valid() and profile_form.is_valid():
             with transaction.atomic():
-                ip_address = (
-                    request.META.get('HTTP_X_FORWARDED_FOR',
-                                     '').split(',')[0].strip()
-                    or request.META.get('REMOTE_ADDR')
-                )
+                ip_address = _get_client_ip(request)
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
 
                 profile.first_name = profile_form.cleaned_data["first_name"]
