@@ -2,6 +2,23 @@
 {% load i18n %}
 {% load static %}
 
+{% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}
+{% block meta_description %}Tagesmappe hilft Teams, Arbeitszeit zu erfassen und Urlaub zu verwalten - einfach, transparent, DSGVO-konform.{% endblock %}
+
+{% block schema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Tagesmappe",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "description": "Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams.",
+  "offers": { "@type": "Offer", "priceCurrency": "EUR" }
+}
+</script>
+{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'pages/css/dashboard.css' %}">
 {% endblock %}

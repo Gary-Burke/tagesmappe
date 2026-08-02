@@ -16,10 +16,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="">
-    <meta name="keywords" content="">
-    <meta name="author" content="">
-    <title>Tagesmappe</title>
+
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://kit.fontawesome.com" crossorigin>
+    <link rel="preconnect" href="https://ka-f.fontawesome.com" crossorigin>
+
+    <meta name="description"
+        content="{% block meta_description %}Tagesmappe: einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams | DSGVO-konform, Server in der EU.{% endblock %}">
+    <meta name="author" content="Tagesmappe">
+
+    <title>{% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}</title>
+    
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+
+    <!-- Open Graph (social sharing previews) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Tagesmappe">
+    <meta property="og:locale" content="{% if LANGUAGE_CODE == 'en' %}en_US{% else %}de_DE{% endif %}">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:title"
+        content="{% block og_title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}">
+    <meta property="og:description"
+        content="{% block og_description %}Einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams.{% endblock %}">
+    <meta property="og:image"
+        content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo-hero.webp' %}">
+
+    {% block schema %}{% endblock %}
 
     <!-- Fav icon -->
     <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon/apple-touch-icon.png' %}">
@@ -241,7 +263,7 @@
         {% endif %}
 
         <!-- content-wrapper -->
-        <div {% if user.is_authenticated and show_sidebar %}class="content-wrapper"{% endif %}>
+        <div {% if user.is_authenticated and show_sidebar %}class="content-wrapper" {% endif %}>
             {% block content %}
             {% endblock content %}
         </div>
@@ -278,7 +300,7 @@
     </script>
 
     <!-- Font Awesome Kit -->
-    <script src="https://kit.fontawesome.com/3a3a47fde5.js" crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/3a3a47fde5.js" crossorigin="anonymous" defer></script>
 
     <!-- Custom JS -->
     <script src="{% static 'js/base.js' %}" defer></script>

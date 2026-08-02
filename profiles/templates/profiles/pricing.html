@@ -2,6 +2,9 @@
 {% load static %}
 {% load i18n %}
 
+{% block title %}{% trans "Preise" %} - Tagesmappe{% endblock %}
+{% block meta_description %}{% trans "Transparente Preise für Tagesmappe: Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams. Jetzt kostenlos testen." %}{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'profiles/css/profile.css' %}">
 {% endblock %}
@@ -14,8 +17,9 @@
         {% for plan in pricing_list %}
         <div class="col-10 col-sm-9 col-md-5 col-lg-4 col-xl-3 mt-4 mx-2">
             <div class="card" id="{{ plan.plan_key }}">
+                <h1 class="visually-hidden">{% trans "Preise für Tagesmappe" %}</h1>
                 <div class="card-body">
-                    <h1 class="card-title h3">{{ plan.display_name }}</h1>
+                    <h2 class="card-title h3">{{ plan.display_name }}</h2>
                         <p class="card-text">{{ plan.description }}</p>
                         <p class="price">{{ plan.price_eur|floatformat:-2 }} € <span class="fs-6 fw-normal">{% trans "/ Monat" %}</span></p>
                         {% if plan.plan_key == current_plan_key %}
