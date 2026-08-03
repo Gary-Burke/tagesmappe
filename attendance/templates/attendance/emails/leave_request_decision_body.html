@@ -29,16 +29,18 @@
                                 style="margin: 1.25rem 0; border: 1px solid #eeeeee; border-radius: 4px;">
                                 <tr>
                                     <td style="color:#666666;">{% trans "Datum" %}</td>
-                                    <td style="text-align:right; font-weight:bold;">{{ date_start|date:"d.m.y" }} - {{ date_end|date:"d.m.y" }}</td>
+                                    <td style="text-align:right; font-weight:bold;">{{ leave.date_start|date:"d.m.y" }} - {{ leave.date_end|date:"d.m.y" }}</td>
                                 </tr> 
                                 <tr>
                                     <td style="color:#666666;">{% trans "Bearbeitet von" %}</td>
-                                    <td style="text-align:right; font-weight:bold;">{{ approved_by.first_name }} {{ approved_by.last_name }}</td>
+                                    <td style="text-align:right; font-weight:bold;">{{ leave.approved_by.first_name }} {{ leave.approved_by.last_name }}</td>
                                 </tr>
-                                                              
-
-                            </table>
-                            <p>{% trans "Bitte melden Sie sich bei Ihrem Konto an, um die Entscheidung zu diesem Antrag einzusehen." %}</p>
+                                <tr>
+                                    <td style="color:#666666;">{% trans "Status" %}</td>
+                                    <td style="text-align:right; font-weight:bold;">{% blocktrans with status=leave.get_status_display%}{{ status }}{% endblocktrans %}</td>
+                                </tr>                                                              
+                            </table>                            
+                            <p>{{ site_url }}{% url 'leave_summary' %}</p>
 
                             <p>{% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} <a href="mailto:support@tagesmappe.de"
                                     style="color: #133453;">support@tagesmappe.de</a>.</p>

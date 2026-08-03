@@ -532,10 +532,10 @@ def leave_request(request):
             leave.save()
             messages.success(request, _("Ihr Urlaubsantrag wurde abgesendet."))
             try:
-                send_leave_request_email(profile, date_start, date_end)
+                send_leave_request_email(profile.account, leave)
             except Exception as e:
                 logger.error(
-                    f"Failed to send leave request email for {profile.user.email}: {e}",  # noqa
+                    f"Failed to send leave request email from {profile.user.email}: {e}",  # noqa
                     exc_info=True,
                 )
             return redirect('leave_summary')
@@ -816,10 +816,7 @@ class EmployeeLeaveRequestUpdate(OwnerRequiredMixin, UpdateView):
 
         try:
             send_leave_request_decision_email(
-                self.object.user_profile,
-                self.object.date_start,
-                self.object.date_end,
-                self.request.user.userprofile
+                self.object.user_profile.account, self.object
             )
         except Exception as e:
             logger.error(

@@ -23,7 +23,7 @@
                     </tr>
                     <tr>
                         <td style="padding: 2rem 2.5rem; color:#222222; font-size:1rem; line-height:1.5;">
-                            <p>{% blocktrans with first_name=recipient.first_name %}Hallo {{ first_name }},{% endblocktrans %}</p>
+                            <p>{% blocktrans %}Hallo {{ recipient.first_name }},{% endblocktrans %}</p>
                             <p>{% trans "Dies ist eine Bestätigungs-E-Mail von Tagesmappe, dass einer Ihrer Mitarbeiter einen Abwesenheitsantrag gestellt hat und Ihre Genehmigung benötigt." %}</p>
                             <table role="presentation" width="100%" cellpadding="8" cellspacing="0"
                                 style="margin: 1.25rem 0; border: 1px solid #eeeeee; border-radius: 4px;">
@@ -33,11 +33,15 @@
                                 </tr>
                                 <tr>
                                     <td style="color:#666666;">{% trans "Datum" %}</td>
-                                    <td style="text-align:right; font-weight:bold;">{{ date_start|date:"d.m.y" }} - {{ date_end|date:"d.m.y" }}</td>
-                                </tr>                               
+                                    <td style="text-align:right; font-weight:bold;">{{ leave.date_start|date:"d.m.y" }} - {{ leave.date_end|date:"d.m.y" }}</td>
+                                </tr>     
+                                <tr>
+                                    <td style="color:#666666;">{% trans "Kategorie" %}</td>
+                                    <td style="text-align:right; font-weight:bold;">{% blocktrans with category=leave.get_category_display%}{{ category }}{% endblocktrans %}</td>
+                                </tr>                          
 
                             </table>
-                            <p>{% trans "Bitte melden Sie sich bei Ihrem Konto an, um diese Anfrage zu genehmigen oder abzulehnen." %}</p>
+                            <p>{% trans "Bitte melden Sie sich bei Ihrem Konto an, um diese Anfrage zu genehmigen oder abzulehnen." %} {{ site_url }}{% url 'team_leave_requests' %}</p>
 
                             <p>{% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} <a href="mailto:support@tagesmappe.de"
                                     style="color: #133453;">support@tagesmappe.de</a>.</p>

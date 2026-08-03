@@ -1,1 +1,1 @@
-{% load i18n %}{% blocktrans with profile_name=profile.first_name profile_surname=profile.last_name %}Abwesenheitsantrag von {{ profile_name }} {{ profile_surname }}{% endblocktrans %} | Tagesmappe
+{% load i18n %}{% blocktrans with profile_name=profile.first_name profile_surname=profile.last_name %}Abwesenheitsantrag von {{ profile_name }} {{ profile_surname }}{% endblocktrans %} | {{ leave.date_start|date:"d.m.y" }} - {{ leave.date_end|date:"d.m.y" }} | Tagesmappe

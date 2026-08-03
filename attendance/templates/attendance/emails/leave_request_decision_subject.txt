@@ -1,2 +1,2 @@
 {% load i18n %}
-{% trans "Abwesenheitsantrag wurde bearbeitet" %}: {{ date_start|date:"d.m.y" }} - {{ date_end|date:"d.m.y" }} | Tagesmappe
+{% trans "Abwesenheitsantrag" %}: {{ leave.date_start|date:"d.m.y" }} - {{ leave.date_end|date:"d.m.y" }} | {% blocktrans with status=leave.get_status_display%}{{ status }}{% endblocktrans %} | Tagesmappe

@@ -2,10 +2,11 @@
 
 {% trans "Dies ist eine Bestätigungs-E-Mail von Tagesmappe, dass Ihren Abwesenheitsantrag bearbeitet wurde." %}
 
-{% trans "Datum" %}: {{ date_start|date:"d.m.y" }} - {{ date_end|date:"d.m.y" }}
-{% trans "Bearbeitet von" %}: {{ approved_by.first_name }} {{ approved_by.last_name }}
+{% trans "Datum" %}: {{ leave.date_start|date:"d.m.y" }} - {{ leave.date_end|date:"d.m.y" }}
+{% trans "Bearbeitet von" %}: {{ leave.approved_by.first_name }} {{ leave.approved_by.last_name }}
+{% trans "Status" %}: {% blocktrans with status=leave.get_status_display%}{{ status }}{% endblocktrans %}
 
-{% trans "Bitte melden Sie sich bei Ihrem Konto an, um die Entscheidung zu diesem Antrag einzusehen." %}
+{{ site_url }}{% url 'leave_summary' %}
 
 {% trans "Sollten Sie Fragen oder Anliegen haben, senden Sie uns bitte eine E-Mail an support@tagesmappe.de" %}
 

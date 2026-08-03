@@ -128,17 +128,18 @@ def _get_owner_profile(account):
     return profile
 
 
-def _send_profile_email(
-        profile, recipient, template_name, log_label, **extra_context):
+def _send_leave_email(account, leave, recipient, template_name, log_label):
 
+    profile = leave.user_profile
     if profile is None:
         return
 
     context = {
         "profile": profile,
-        "recipient": recipient,
         "site_url": settings.SITE_URL,
-        **extra_context,
+        "account": account,
+        "leave": leave,
+        "recipient": recipient,
     }
 
     # translation.override() restores whatever language was active
@@ -172,25 +173,22 @@ def _send_profile_email(
     logger.info("%s email sent to %s", log_label, profile.user.email)
 
 
-def send_leave_request_email(profile, date_start, date_end):
-    _send_profile_email(
-        profile,
-        recipient=_get_owner_profile(profile.account),
+def send_leave_request_email(account, leave):
+    recipient = _get_owner_profile(account)
+    _send_leave_email(
+        account,
+        leave,
+        recipient=recipient,
         template_name="leave_request",
         log_label="Leave Request",
-        date_start=date_start,
-        date_end=date_end,
     )
 
 
-def send_leave_request_decision_email(
-        profile, date_start, date_end, approved_by):
-    _send_profile_email(
-        profile,
-        recipient=profile,
+def send_leave_request_decision_email(account, leave):
+    _send_leave_email(
+        account,
+        leave,
+        recipient=leave.user_profile,
         template_name="leave_request_decision",
         log_label="Leave Request Decision",
-        date_start=date_start,
-        date_end=date_end,
-        approved_by=approved_by,
     )
