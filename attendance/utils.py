@@ -1,7 +1,17 @@
 # attendance/utils.py
+import logging
+
 from django.utils.translation import gettext as _
-from .models import Leave
+from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
+from django.utils import translation
 from datetime import date, timedelta
+
+from .models import Leave
+from profiles.models import UserProfile
+
+logger = logging.getLogger(__name__)
 
 
 def existing_leave_check(profile, date_start, date_end, exclude_pk=None):
@@ -102,3 +112,85 @@ def minutes_to_display(total_minutes):
         return '—'
     hours, mins = divmod(total_minutes, 60)
     return f'{hours}h {mins:02d}m'
+
+
+def _get_owner_profile(account):
+    profile = account.user_profiles.filter(
+        role=UserProfile.Role.OWNER
+    ).select_related("user").first()
+
+    if profile is None:
+        logger.error(
+            "No owner profile found for account %s",
+            account.id,
+        )
+
+    return profile
+
+
+def _send_profile_email(
+        profile, recipient, template_name, log_label, **extra_context):
+
+    if profile is None:
+        return
+
+    context = {
+        "profile": profile,
+        "recipient": recipient,
+        "site_url": settings.SITE_URL,
+        **extra_context,
+    }
+
+    # translation.override() restores whatever language was active
+    # before this call on exit (including "none active"), unlike
+    # activate()/deactivate() — deactivate() resets to LANGUAGE_CODE,
+    # which would clobber the requesting user's own active language if
+    # this is called mid-request (e.g. complete() sends this email
+    # before rendering its own template in the customer's language).
+    with translation.override(profile.preferred_language):
+        subject = render_to_string(
+            f"attendance/emails/{template_name}_subject.txt",
+            context,
+        ).strip()
+        text_body = render_to_string(
+            f"attendance/emails/{template_name}_body.txt",
+            context,
+        )
+        html_body = render_to_string(
+            f"attendance/emails/{template_name}_body.html",
+            context,
+        )
+
+    email = EmailMultiAlternatives(
+        subject=subject,
+        body=text_body,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[recipient.user.email],
+    )
+    email.attach_alternative(html_body, "text/html")
+    email.send()
+    logger.info("%s email sent to %s", log_label, profile.user.email)
+
+
+def send_leave_request_email(profile, date_start, date_end):
+    _send_profile_email(
+        profile,
+        recipient=_get_owner_profile(profile.account),
+        template_name="leave_request",
+        log_label="Leave Request",
+        date_start=date_start,
+        date_end=date_end,
+    )
+
+
+def send_leave_request_decision_email(
+        profile, date_start, date_end, approved_by):
+    _send_profile_email(
+        profile,
+        recipient=profile,
+        template_name="leave_request_decision",
+        log_label="Leave Request Decision",
+        date_start=date_start,
+        date_end=date_end,
+        approved_by=approved_by,
+    )

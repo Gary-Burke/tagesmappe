@@ -1,0 +1,2 @@
+{% load i18n %}
+{% trans "Abwesenheitsantrag wurde bearbeitet" %}: {{ date_start|date:"d.m.y" }} - {{ date_end|date:"d.m.y" }} | Tagesmappe

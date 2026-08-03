@@ -1,0 +1,13 @@
+{% load i18n %}{% blocktrans with first_name=recipient.first_name %}Hallo {{ first_name }},{% endblocktrans %}
+
+{% trans "Dies ist eine Bestätigungs-E-Mail von Tagesmappe, dass einer Ihrer Mitarbeiter einen Abwesenheitsantrag gestellt hat und Ihre Genehmigung benötigt." %}
+
+{% trans "Mitarbeiter/in" %}: {{ profile.first_name }} {{ profile.last_name }}
+{% trans "Datum" %}: {{ date_start|date:"d.m.y" }} - {{ date_end|date:"d.m.y" }}
+
+{% trans "Bitte melden Sie sich bei Ihrem Konto an, um diese Anfrage zu genehmigen oder abzulehnen." %}
+
+{% trans "Sollten Sie Fragen oder Anliegen haben, senden Sie uns bitte eine E-Mail an support@tagesmappe.de" %}
+
+{% trans "Mit freundlichen Grüßen" %}
+{% trans "Ihr Tagesmappe-Team" %}

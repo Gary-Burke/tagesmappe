@@ -1,4 +1,6 @@
 # attendance/views.py
+import logging
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -20,6 +22,8 @@ from .utils import (
     minutes_to_display,
     existing_leave_check,
     date_validation,
+    send_leave_request_email,
+    send_leave_request_decision_email,
 )
 from .models import WorkingHours, Leave
 from .forms import (
@@ -30,6 +34,8 @@ from .forms import (
 
 from profiles.models import UserProfile
 from business.utils import OwnerRequiredMixin, owner_required
+
+logger = logging.getLogger(__name__)
 
 
 @login_required
@@ -525,6 +531,13 @@ def leave_request(request):
             leave.user_profile = profile
             leave.save()
             messages.success(request, _("Ihr Urlaubsantrag wurde abgesendet."))
+            try:
+                send_leave_request_email(profile, date_start, date_end)
+            except Exception as e:
+                logger.error(
+                    f"Failed to send leave request email for {profile.user.email}: {e}",  # noqa
+                    exc_info=True,
+                )
             return redirect('leave_summary')
     else:
         leave_request_form = LeaveRequestForm()
@@ -800,6 +813,19 @@ class EmployeeLeaveRequestUpdate(OwnerRequiredMixin, UpdateView):
         form.instance.approved_at = timezone.now()
 
         messages.success(self.request, _("Der Antrag wurde aktualisiert."))
+
+        try:
+            send_leave_request_decision_email(
+                self.object.user_profile,
+                self.object.date_start,
+                self.object.date_end,
+                self.request.user.userprofile
+            )
+        except Exception as e:
+            logger.error(
+                f"Failed to send leave request decision to {self.object.user_profile.user.email}: {e}",  # noqa
+                exc_info=True,
+            )
         return super().form_valid(form)
 
 
