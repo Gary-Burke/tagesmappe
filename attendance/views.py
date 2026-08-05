@@ -875,7 +875,7 @@ def leave_edit(request, pk):
     leave = get_object_or_404(
         Leave,
         pk=pk,
-        user_profile__user=request.user  # ownership guard
+        user_profile__user=request.user
     )
 
     if leave.status not in [
@@ -925,6 +925,15 @@ def leave_edit(request, pk):
             leave.status = Leave.Status.PENDING
             leave.save()
             messages.success(request, _("Ihr Antrag wurde aktualisiert."))
+
+            try:
+                send_leave_request_email(profile.account, leave)
+            except Exception as e:
+                logger.error(
+                    f"Failed to send leave request email from {profile.user.email}: {e}",  # noqa
+                    exc_info=True,
+                )
+
             return redirect("leave_summary")
     else:
         leave_request_form = LeaveRequestForm(instance=leave)
