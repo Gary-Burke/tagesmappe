@@ -1,12 +1,23 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load i18n %}
+
+{% block title %}404 - Tagesmappe{% endblock %}
+{% block meta_description %}404 - {% trans "Seite nicht gefunden." %}{% endblock %}
+
 {% block content %}
-<h1 class="my-3 text-center col">Order Number 404!</h1>
-<p class="lead text-center col">There is no cake here and therefore no happiness.</p>
-<div class="text-center mb-3">
-    <a class="button button-primary" href="{% url 'index' %}">Home</a>
+<h1 class="text-center col mb-3 h2">404 - {% trans "Seite nicht gefunden." %}</h1>
+
+<h2 class="text-center col mb-3 h3">{% trans "Keine Zeit für Stress." %}</h2>
+
+<p class="text-center col fs-5 mb-3">{% trans "Vielleicht nur ein Tippfehler? Gehen Sie ganz ruhig zur Startseite." %}</p>
+
+<div class="text-center mb-4">
+    <a class="button button-primary" href="{% url 'index' %}">Startseite</a>
 </div>
-<div class="col col-md-10 col-lg-6 col-xl-5 mx-auto">
-    <img src="{% static 'images/404.jpg' %}" alt="404 image of cake" style="width: 100%;" class="mb-3">
+
+<div class="col col-md-10 col-lg-6 col-xl-5 mb-5 mx-auto">
+    <img src="{% static 'images/404-pexels-miriam-alonso.jpg' %}" alt="Image of clock" style="width: 100%;">
 </div>
+
 {% endblock %}

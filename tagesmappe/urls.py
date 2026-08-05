@@ -36,6 +36,9 @@ urlpatterns = [
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
 ]
 
+handler404 = "tagesmappe.views.handler404"
+handler500 = "tagesmappe.views.handler500"
+
 if settings.DEBUG:
     urlpatterns = [
         path('__debug__/', include(debug_toolbar.urls))] + urlpatterns
