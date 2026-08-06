@@ -1,12 +1,76 @@
 {% extends "base.html" %}
+{% load static %}
 {% load i18n %}
 {% block title %}{% trans "Hilfe" %} - Tagesmappe{% endblock %}
 {% block meta_description %}{% trans "Fragen zu Tagesmappe? Hier finden Sie Hilfe zur Arbeitszeiterfassung und Urlaubsverwaltung." %}{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'pages/css/dashboard.css' %}">
+{% endblock %}
+
 {% block content %}
-<section class="container">
-    <div class="row">
-        <h1 class="mt-2">Hilfe</h1>
+<section class="container mb-5">
+    <div class="col-md-11 col-lg-10 col-xl-9 col-xxl-8 mx-md-auto help-page">
+
+        <h1 class="h2 mb-3">{% trans "Hilfe" %}</h1>
+        <div class="list-group my-5 faq-list">
+            <button type="button" class="list-group-item"><span
+                    class="me-3 arrow">&#11167;</span>{% trans "Wie füge ich meine Mitarbeiter hinzu?" %}</button>
+            <li class="list-group-item hidden">
+                {% url 'seat_management' as seat_management_url %}
+                {% blocktrans trimmed %}
+                Gehen Sie zu <a href="{{ seat_management_url }}">Mitarbeiterverwaltung</a> und senden Sie jedem
+                Mitarbeiter eine
+                Einladung an dessen E-Mail-Adresse.
+                {% endblocktrans %}
+            </li>
+
+            <button type="button" class="list-group-item"><span
+                    class="me-3 arrow">&#11167;</span>{% trans "Kann ich einen Mitarbeiter aus Tagesmappe entfernen?" %}</button>
+            <li class="list-group-item hidden">
+                {% url 'seat_management' as seat_management_url %}
+                {% blocktrans trimmed %}
+                Sie können einen aktiven Mitarbeiter jederzeit über die Seite <a
+                    href="{{ seat_management_url }}">Mitarbeiterverwaltung</a> entfernen und sogar eine ausstehende
+                Einladung widerrufen, die an jemanden gesendet wurde.
+                {% endblocktrans %}
+            </li>
+
+            <button type="button" class="list-group-item"><span
+                    class="me-3 arrow">&#11167;</span>{% trans "Wo kann ich die Angaben zu meinem Unternehmen vervollständigen?" %}</button>
+            <li class="list-group-item hidden">
+                {% url 'business_details' as business_details_url %}
+                {% blocktrans trimmed %}
+                Auf der Seite <a href="{{ business_details_url }}">Unternehmensdetails</a> können Sie die Angaben zu
+                Ihrem Unternehmen vervollständigen.
+                {% endblocktrans %}
+            </li>
+
+            <button type="button" class="list-group-item"><span
+                    class="me-3 arrow">&#11167;</span>{% trans "In meiner Arbeitszeiterfassung werden die Wochenenden nicht angezeigt." %}</button>
+            <li class="list-group-item hidden">
+                {% blocktrans trimmed with user_id=user.userprofile.id %}
+                Auf der Seite <a href="#" data-user-id="{{ user_id }}">Mein Profil</a> können Sie angeben, ob Sie am
+                Wochenende arbeiten. Ist dies nicht der Fall, blendet der Arbeitszeiterfasser die Wochenenden
+                automatisch aus.
+                {% endblocktrans %}
+            </li>
+
+            <button type="button" class="list-group-item"><span
+                    class="me-3 arrow">&#11167;</span>{% trans "Feiertage fehlen oder werden falsch angezeigt." %}</button>
+            <li class="list-group-item hidden">
+                {% blocktrans trimmed with user_id=user.userprofile.id %}
+                Auf der Seite <a href="#" data-user-id="{{ user_id }}">Mein Profil</a> können Sie angeben, in welchem
+                Bundesland Sie arbeiten. Die Feiertage wurden automatisch pro Bundesland zugeordnet.
+                {% endblocktrans %}
+            </li>
+        </div>
+        <p class="">{% trans "Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an " %}<a
+                href="mailto:support@tagesmappe.de">support@tagesmappe.de</a></p>
     </div>
 </section>
+{% endblock %}
+
+{% block extras %}
+<script src="{% static 'pages/js/help-page.js' %}"></script>
 {% endblock %}
