@@ -221,9 +221,7 @@
     <main class="flex-grow-1 pt-2">
         {% if user.is_authenticated and show_sidebar %}
         <!-- Side Navbar -->
-        <div class="list-group d-none d-md-flex side-nav border-end rounded-0">
-            <p class="border-0 mb-0" style="min-height: 7.5rem;"></p>
-
+        <aside class="list-group d-none d-md-flex side-nav border-end rounded-0">            
             <a href="{% url 'dashboard' %}"
                 class="list-group-item border-0 list-group-item-action {% if request.path == dashboard_url %}active"
                 aria-current="true{% endif %}">{% trans "Dashboard" %}</a>
@@ -259,7 +257,7 @@
                 class="list-group-item border-0 list-group-item-action {% if request.path == help_url %}active"
                 aria-current="true{% endif %}">{% trans "Hilfe" %}</a>
 
-        </div>
+        </aside>
         {% endif %}
 
         <!-- content-wrapper -->

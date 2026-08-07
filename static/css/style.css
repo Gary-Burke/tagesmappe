@@ -147,9 +147,10 @@ nav a {
 .side-nav {
     position: fixed;
     top: 3.5rem;
-    bottom: 6.66rem;
+    bottom: 0;
     left: 0;
     width: 9rem;
+    padding-top: 3rem;
 }
 
 .side-nav .list-group-item.active {
@@ -193,6 +194,7 @@ footer {
     background-color: var(--secondary-color);
     color: var(--dark-color);
     font-size: 0.95rem;
+    z-index: 99;
 }
 
 footer a {
