@@ -1,7 +1,13 @@
 # attendance/urls.py
 from django.urls import path
 from . import views
-from .views import LeaveList, LeaveRequestsList, EmployeeLeaveRequestUpdate, EmployeeLeaveOverviewList  # noqa
+from .views import (
+    LeaveList,
+    LeaveRequestsList,
+    EmployeeLeaveRequestUpdate,
+    EmployeeLeaveOverviewList,
+    TeamCalendar,
+    )
 
 urlpatterns = [
     # 1. STATIC PATHS
@@ -17,6 +23,8 @@ urlpatterns = [
          name="team_hours_overview"),
     path("owner-hours-dashboard/", views.owner_hours_dashboard,
          name="owner_hours_dashboard"),
+    path("team-calendar/", TeamCalendar.as_view(),
+         name="team_calendar"),
 
     # 2. SPECIFIC DYNAMIC PATHS
     path("leave_withdraw/<int:pk>/", views.leave_withdraw,

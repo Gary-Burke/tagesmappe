@@ -763,6 +763,168 @@ class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
         return context
 
 
+class TeamCalendar(OwnerRequiredMixin, ListView):
+    """
+    Displays a 14-day (this week + next week) calendar to the owner:
+    one row per active employee, one column per day, each cell
+    coloured according to any leave/holiday/weekend on that day.
+    Uses the same Bootstrap contextual classes as working_hours.html's
+    row colouring (table-primary/warning/success/secondary), applied
+    per cell instead of per row.
+    Navigation mirrors working_hours(): the `week` GET param carries
+    an absolute Monday date, moved back/forward by 7 days per click.
+    Model: profiles/UserProfile
+    Model: attendance/Leave
+    """
+    template_name = "attendance/team_calendar.html"
+    context_object_name = "employee_rows"
+
+    def get_queryset(self):
+        today = date.today()
+        self.today = today
+        self.this_monday = today - timedelta(days=today.weekday())
+
+        week_str = self.request.GET.get('week')
+        if week_str:
+            try:
+                monday = datetime.strptime(week_str, '%Y-%m-%d').date()
+                monday -= timedelta(days=monday.weekday())
+            except ValueError:
+                monday = self.this_monday
+        else:
+            monday = self.this_monday
+        self.monday = monday
+
+        # 14 days: this week (Mon–Sun) + next week (Mon–Sun)
+        self.days = [monday + timedelta(days=i) for i in range(14)]
+        self.end_date = self.days[-1]
+
+        account = self.request.user.userprofile.account
+
+        profiles = UserProfile.objects.filter(
+            account=account,
+            is_active=True,
+        ).select_related(
+            'user', 'account__business_details'
+        ).order_by('first_name', 'last_name')
+
+        status_list = [Leave.Status.COMPLETED, Leave.Status.APPROVED]
+        leaves = Leave.objects.filter(
+            user_profile__account=account,
+            status__in=status_list,
+            date_start__lte=self.end_date,
+            date_end__gte=self.monday,
+        ).select_related('user_profile')
+
+        # {profile_id: {date: leave}} — clipped to the visible window
+        leave_days_by_profile = defaultdict(dict)
+        for leave in leaves:
+            start = max(leave.date_start, self.monday)
+            end = min(leave.date_end, self.end_date)
+            current = start
+            while current <= end:
+                leave_days_by_profile[leave.user_profile_id][current] = leave
+                current += timedelta(days=1)
+
+        # Holiday cache shared across employees, keyed by
+        # (country, subdivision, year) — same pattern as
+        # team_hours_overview's get_cached_holidays().
+        holiday_cache = {}
+
+        def get_cached_holidays(profile, day):
+            subdivision = profile.get_subdivision_on(day)
+            key = (
+                profile.account.business_details.country.code,
+                subdivision,
+                day.year,
+            )
+            if key not in holiday_cache:
+                holiday_cache[key] = profile.get_holidays(
+                    day.year, subdivision=subdivision)
+            return holiday_cache[key]
+
+        rows = []
+        for profile in profiles:
+            profile_leaves = leave_days_by_profile.get(profile.pk, {})
+            day_cells = []
+
+            for i, day in enumerate(self.days):
+                leave = profile_leaves.get(day)
+                is_weekend = day.weekday() >= 5
+                is_non_working = (
+                    is_weekend and not profile.get_work_weekends_on(day)
+                )
+                is_holiday = day in get_cached_holidays(profile, day)
+
+                css_class = ""
+                label = ""
+                title = ""
+
+                # Order matters: a public holiday overrides leave
+                # display, consistent with leave_days_in_period()
+                # excluding holiday days from leave day counts.
+                if is_holiday:
+                    css_class = "public-holiday-class"
+                    label = _("F")
+                    title = str(_("Feiertag"))
+                elif leave:
+                    if leave.category == Leave.Category.SICK:
+                        css_class = "sick-class"
+                        label = _("K")
+                    else:
+                        css_class = "leave-class"
+                        label = _("U")
+                    if leave.leave_type == Leave.LeaveType.HALF_DAY:
+                        css_class = "leave-half-class"
+                        label = _("H")
+                    title = (
+                        f"{leave.get_category_display()}: "
+                        f"{leave.get_leave_type_display()}"
+                    )
+                elif is_non_working:
+                    css_class = "weekend-class"
+                    label = _("W")
+
+                day_cells.append({
+                    'date': day,
+                    'css_class': css_class,
+                    'label': label,
+                    'title': title,
+                    'new_week': i == 7,
+                })
+
+            name = (
+                f"{profile.first_name} {profile.last_name}".strip()
+                or profile.user.username
+            )
+            rows.append({
+                'name': name,
+                'profile_pk': profile.pk,
+                'days': day_cells,
+            })
+
+        return rows
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['header_days'] = [
+            {
+                'date': day,
+                'new_week': i == 7,
+                'is_today': day == self.today,
+            }
+            for i, day in enumerate(self.days)
+        ]
+        context['monday'] = self.monday
+        context['end_date'] = self.end_date
+        context['this_monday'] = self.this_monday
+        context['prev_week'] = (
+            self.monday - timedelta(days=7)).strftime('%Y-%m-%d')
+        context['next_week'] = (
+            self.monday + timedelta(days=7)).strftime('%Y-%m-%d')
+        return context
+
+
 class LeaveRequestsList(OwnerRequiredMixin, ListView):
     """
     Displays list of all requested leave to the owner - pending leave

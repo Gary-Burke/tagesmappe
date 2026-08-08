@@ -164,6 +164,60 @@
     text-decoration: none;
 }
 
+/* ----- Team Calendar ----- */
+
+.team-cal-cell {
+    width: 3rem;
+    min-width: 2.75rem;
+    height: 2.5rem;    
+    font-size: 1rem;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.week-boundary {
+    border-left: 2px solid var(--primary-color);
+}
+
+.public-holiday-class {
+    background-color: #6EA8FE !important;
+}
+
+.sick-class {
+    background-color: #FFDA6A !important;
+}
+
+.leave-class {
+    background-color: #75B798 !important;
+}
+
+.leave-half-class {
+    background-color: #A370F7 !important;
+}
+
+.weekend-class {
+    background-color: #ADB5BD !important;
+}
+
+.legend-swatch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.25rem;
+    width: 1.25rem;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    border-radius: 0.2rem;
+    border: 1px solid var(--grey-color);
+    font-size: 0.9rem;
+    line-height: 1;    
+}
+
+.legend-list li {
+    display: flex;
+    align-items: center;
+}
+
 /* Media Queries*/
 
 /* Medium screen sizes - 576px up*/

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+{% endblock %}
+
+{% block content %}
+<section class="container-lg mb-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10 col-xxl-9">
+
+            <!-- Week navigation -->
+            <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-4">
+
+                <a href="?week={{ prev_week }}" id="prev" class="me-2 me-sm-4"><i
+                        class="fa-solid fa-circle-chevron-left"></i></a>
+                <h1 class="text-center m-0">
+                    {{ monday|date:"d.m" }} - {{ end_date|date:"d.m.Y" }}
+                </h1>
+                <a href="?week={{ next_week }}" id="next" class="ms-2 ms-sm-4"><i
+                        class="fa-solid fa-circle-chevron-right"></i></a>
+
+                <div class="col-12 d-flex justify-content-center align-items-center mt-3 mb-2">
+
+                    <!-- Calender Icon -->
+                    <a href="#" id="week-nav">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </a>
+
+                    <!-- Today Button  -->
+                    <a href="?week={{ this_monday|date:'Y-m-d' }}"
+                        class="button button-primary px-2 py-1 small ms-4 {% if monday == this_monday %}d-none{% endif %}">
+                        {% trans "Heute" %}
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Team Calendar Table -->
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered border-secondary-subtle">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Mitarbeiter" %}</th>
+                            {% for day in header_days %}
+                            <th
+                                class="team-cal-cell {% if day.new_week %}week-boundary{% endif %} {% if day.is_today %}table-info{% endif %}">
+                                {{ day.date|date:"D" }}<br>
+                                <small>{{ day.date|date:"d.m" }}</small>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in employee_rows %}
+                        <tr>
+                            <td>
+                                {{ row.name }}
+                            </td>
+                            {% for cell in row.days %}
+                            <td class="team-cal-cell {{ cell.css_class }} {% if cell.new_week %}week-boundary{% endif %}"
+                                {% if cell.title %}title="{{ row.name }} - {{ cell.title }}" {% endif %}>
+                                {{ cell.label }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="15" class="text-center py-4">
+                                {% trans "Keine aktiven Mitarbeiter gefunden." %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Legend -->
+            <ul class="list-unstyled mt-3 legend-list">
+                <li class="my-2"><span class="legend-swatch leave-class me-2">{% trans "U" %}</span>{% trans "Urlaub ganztägig" %}</li>
+                <li class="my-2"><span class="legend-swatch leave-half-class me-2">{% trans "H" %}</span>{% trans "Urlaub halbtägig" %}</li>
+                <li class="my-2"><span class="legend-swatch public-holiday-class me-2">{% trans "F" %}</span>{% trans "Feiertag" %}</li>
+                <li class="my-2"><span class="legend-swatch sick-class me-2">{% trans "K" %}</span>{% trans "Krankmeldung" %}</li>
+                <li class="my-2"><span class="legend-swatch weekend-class me-2">{% trans "W" %}</span>{% trans "Wochenende (nicht arbeitend)" %}</li>
+            </ul>
+
+            <div class="col-12 text-end mt-4">
+            <a href="{% url 'leave_dashboard' %}" class="button button-cancel mx-2">{% trans "Zurück" %}</a>
+            <a href="{% url 'dashboard' %}" class="button button-primary mx-2">{% trans "Dashboard" %}</a>
+        </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extras %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="{% static 'attendance/js/team_calendar.js' %}"></script>
+{% endblock %}
