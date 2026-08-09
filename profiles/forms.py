@@ -30,7 +30,7 @@ class UserProfileForm(forms.ModelForm):
         label=_("Arbeiten Sie am Wochenende?"),
         widget=forms.RadioSelect
     )
-    # country removed — no longer on UserProfile
+
     subdivision = forms.ChoiceField(
         required=True,
         label=_("Ihr Arbeitsort"),

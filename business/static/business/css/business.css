@@ -39,12 +39,6 @@
     width: 6rem;
 }
 
-.flags {
-    position: relative;
-    left: 3.8rem;
-    bottom: 4.3rem;
-}
-
 /* Custom color override for Bootstrap 5+ tables - Rows */
 .table-hover tbody tr:hover td,
 .table-hover tbody tr:hover th {

@@ -5,9 +5,6 @@ from .models import BusinessDetails
 from profiles.models import UserProfile
 from decimal import Decimal, InvalidOperation
 
-from django_countries.fields import CountryField
-from django_countries.widgets import CountrySelectWidget
-
 
 class CompactDecimalField(forms.DecimalField):
     def prepare_value(self, value):
@@ -25,39 +22,19 @@ class CompactDecimalField(forms.DecimalField):
 
 
 class BusinessDetailsOnboardingForm(forms.ModelForm):
-    """
-    Form used during onbaording
-    Profiles app
-    """
-    country = CountryField(default='DE').formfield(
-        widget=CountrySelectWidget(),
-        label=_("Land"),
-    )
-
     class Meta:
         model = BusinessDetails
-        fields = ("name", 'country',)
-
+        fields = ("name",)
         labels = {
             "name": _("Name der Organisation"),
         }
 
 
 class BusinessDetailsForm(forms.ModelForm):
-    """
-    Form used to edit and update existing or missing details
-    Business app
-    """
-    country = CountryField(default='DE').formfield(
-        widget=CountrySelectWidget(),
-        label=_("Land"),
-    )
-
     class Meta:
         model = BusinessDetails
         fields = ("name", "street_address", "house_number", "postal_code",
-                  "city", "email", "phone", "country", "rest_leave_expire",)
-
+                  "city", "email", "phone", "rest_leave_expire",)
         labels = {
             "name": _("Name der Organisation"),
             "street_address": _("Anschrift"),
@@ -68,7 +45,6 @@ class BusinessDetailsForm(forms.ModelForm):
             "phone": _("Telefonnummer"),
             "rest_leave_expire": _("Letzten Tag vor Ablauf des Resturlaubs ggf."),  # noqa
         }
-
         widgets = {
             "rest_leave_expire": forms.DateInput(
                 attrs={"type": "date", "class": "datepicker"}

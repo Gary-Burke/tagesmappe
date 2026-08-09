@@ -17,12 +17,6 @@
     border-radius: 1rem;
 }
 
-.flags {
-    position: relative; 
-    left: 4rem; 
-    bottom:4.2rem;
-}
-
 .edit-button {
     color: var(--primary-color);
     font-size: 1rem;
