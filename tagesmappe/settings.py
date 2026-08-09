@@ -43,7 +43,7 @@ MESSAGE_TAGS = {
 SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DEBUG", "") == "True"
+DEBUG = os.environ.get("DEBUG", "").lower() == "true"
 
 ALLOWED_HOSTS = [
     '127.0.0.1',
@@ -264,11 +264,11 @@ STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')
 STRIPE_WH_SECRET = os.environ.get('STRIPE_WH_SECRET', '')
 
 # Trial Period
-TRIAL_DAYS = 21
+TRIAL_DAYS = 30
 TRIAL_MAX_SEATS = 10
 
 # Maintenance mode profiles/middleware.py
-MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", "") == "True"
+MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", "").lower() == "true"
 
 # Used to trace errors in logs
 LOGGING = {
