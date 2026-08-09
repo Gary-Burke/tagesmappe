@@ -1392,7 +1392,7 @@ msgstr "Monthly fee:"
 #: .\profiles\templates\profiles\account_settings.html:35
 #: .\profiles\templates\profiles\account_settings.html:76
 msgid "Abo kündigen"
-msgstr "Cancel subscription"
+msgstr "Terminate subscription"
 
 #: .\profiles\templates\profiles\account_settings.html:43
 #, python-format
@@ -1421,11 +1421,11 @@ msgstr "Change plan"
 
 #: .\profiles\templates\profiles\account_settings.html:80
 msgid "Möchten Sie Ihr Abonnement wirklich kündigen?"
-msgstr "Do you really want to cancel your subscription?"
+msgstr "Do you really want to terminate your subscription?"
 
 #: .\profiles\templates\profiles\account_settings.html:87
 msgid "Kündigen"
-msgstr "Cancel"
+msgstr "Terminate"
 
 #: .\profiles\templates\profiles\emails\invite_email_body.html:24
 #: .\profiles\templates\profiles\emails\invite_email_body.txt:1
