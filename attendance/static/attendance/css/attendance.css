@@ -180,23 +180,23 @@
 }
 
 .public-holiday-class {
-    background-color: #6EA8FE !important;
+    background-color: #9EC5FE !important;
 }
 
 .sick-class {
-    background-color: #FFDA6A !important;
+    background-color: #FFE69C !important;
 }
 
 .leave-class {
-    background-color: #75B798 !important;
+    background-color: #A3CFBB !important;
 }
 
 .leave-half-class {
-    background-color: #A370F7 !important;
+    background-color: #C5B3E6 !important;
 }
 
 .weekend-class {
-    background-color: #ADB5BD !important;
+    background-color: #CED4DA !important;
 }
 
 .legend-swatch {
