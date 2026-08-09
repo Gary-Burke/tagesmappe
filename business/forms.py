@@ -34,7 +34,7 @@ class BusinessDetailsForm(forms.ModelForm):
     class Meta:
         model = BusinessDetails
         fields = ("name", "street_address", "house_number", "postal_code",
-                  "city", "email", "phone", "rest_leave_expire",)
+                  "city", "email", "phone",)
         labels = {
             "name": _("Name der Organisation"),
             "street_address": _("Anschrift"),
@@ -43,12 +43,6 @@ class BusinessDetailsForm(forms.ModelForm):
             "city": _("Stadt"),
             "email": _("Email"),
             "phone": _("Telefonnummer"),
-            "rest_leave_expire": _("Letzten Tag vor Ablauf des Resturlaubs ggf."),  # noqa
-        }
-        widgets = {
-            "rest_leave_expire": forms.DateInput(
-                attrs={"type": "date", "class": "datepicker"}
-            ),
         }
 
 

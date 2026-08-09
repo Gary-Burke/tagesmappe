@@ -1,9 +1,5 @@
 # profiles/views.py
-import holidays
 import logging
-import pycountry
-
-from functools import lru_cache
 
 from allauth.account.forms import ResetPasswordForm
 from attendance.models import Leave
@@ -122,32 +118,6 @@ class PricingListView(ListView):
         return context
 
 
-@lru_cache(maxsize=None)
-def _get_subdivision_name(country_code: str, subdiv_code: str) -> str:
-    """
-    Returns the human-readable name for a subdivision code.
-    @lru_cache means pycountry is only queried once per unique pair
-    for the lifetime of the server process.
-    """
-    full_code = f"{country_code}-{subdiv_code}"
-    subdiv = pycountry.subdivisions.get(code=full_code)
-    return subdiv.name if subdiv else subdiv_code
-
-
-def _build_subdivisions_data() -> dict:
-    supported = holidays.list_supported_countries()
-    rich = {}
-    for country_code, codes in supported.items():
-        if codes:
-            rich[country_code] = [
-                {'code': c, 'name': _get_subdivision_name(country_code, c)}
-                for c in codes
-            ]
-    return rich
-
-
-_SUBDIVISIONS_DATA = _build_subdivisions_data()
-
 DOCUMENT_URLS = {
     'agb': 'agb',
     'datenschutz': 'privacy_policy',
@@ -170,8 +140,7 @@ def onboarding(request):
     if request.method == "POST":
         consent_form = ConsentForm(request.POST)
         business_details_form = BusinessDetailsOnboardingForm(request.POST)
-        country_code = request.POST.get('country', 'DE')
-        profile_form = UserProfileForm(request.POST, country_code=country_code)
+        profile_form = UserProfileForm(request.POST)
 
         if consent_form.is_valid() and business_details_form.is_valid() and profile_form.is_valid():  # noqa
             with transaction.atomic():
@@ -221,7 +190,6 @@ def onboarding(request):
         "business_details_form": business_details_form,
         "documents": documents,
         'profile_form': profile_form,
-        'subdivisions_json': _SUBDIVISIONS_DATA,
     }
 
     return render(request, template, context)
@@ -256,15 +224,6 @@ class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
             user=self.request.user,
             is_active=True,
         )
-
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        try:
-            country_code = str(self.object.account.business_details.country)
-        except AttributeError:
-            country_code = 'DE'
-        kwargs['country_code'] = country_code
-        return kwargs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

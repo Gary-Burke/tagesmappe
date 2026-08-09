@@ -75,7 +75,7 @@ def billing(request):
                             "line1": f"{business_details.street_address} {business_details.house_number or ''}".strip(),  # noqa
                             "postal_code": business_details.postal_code or "",
                             "city": business_details.city or "",
-                            "country": str(business_details.country) if business_details.country else "DE",  # noqa
+                            "country": str(business_details.country),
                         }
                         # Business name goes on the customer as shipping name
                         customer_params["shipping"] = {

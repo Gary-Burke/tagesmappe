@@ -9,9 +9,7 @@ from .models import EmployeeLeaveYear, Leave
 from .utils import leave_days_in_period
 
 
-LEAVE_EXPIRE_DEADLINE = {
-    "DE": date(date.today().year, 3, 31),
-}
+LEAVE_EXPIRE_DEADLINE = date(date.today().year, 3, 31)
 
 APPROVED_LEAVE_STATUSES = [
     Leave.Status.APPROVED,
@@ -83,21 +81,10 @@ def annual_leave_days(profile, year, period_start, period_end, leaves=None):
 
 
 def deadline(profile, year):
-    try:
-        deadline = LEAVE_EXPIRE_DEADLINE.get(
-            profile.account.business_details.country)
-        deadline = date(year, deadline.month, deadline.day)
-    except AttributeError:
-        deadline = None
-
-    if not deadline:
-        try:
-            deadline = profile.account.business_details.rest_leave_expire
-            deadline = date(year, deadline.month, deadline.day)
-        except AttributeError:
-            deadline = None
-
-    return deadline
+    # Keep unused profile parameter as trade-off since this function is called
+    # from multiple places and the signature is consistent before removing
+    # country selections.
+    return date(year, LEAVE_EXPIRE_DEADLINE.month, LEAVE_EXPIRE_DEADLINE.day)
 
 
 def carryover_expiry_reached(year, as_of, carryover_deadline):
