@@ -12,14 +12,12 @@ class LeaveRequestForm(forms.ModelForm):
             "date_start",
             "date_end",
             "leave_type",
-            "notes",
         ]
         labels = {
             "category": _("Kategorie"),
             "date_start": _("Startdatum"),
             "date_end": _("Enddatum"),
             "leave_type": _("Art"),
-            "notes": _("Anmerkungen"),
         }
         widgets = {
             "date_start": forms.DateInput(

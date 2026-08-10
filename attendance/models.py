@@ -34,7 +34,6 @@ class Leave(models.Model):
         max_length=30, choices=Status.choices, default=Status.PENDING)
     leave_type = models.CharField(
         max_length=30, choices=LeaveType.choices, default=LeaveType.FULL_DAY)
-    notes = models.TextField(blank=True, null=True)
     approved_by = models.ForeignKey(
         UserProfile, null=True, blank=True,
         on_delete=models.SET_NULL,
