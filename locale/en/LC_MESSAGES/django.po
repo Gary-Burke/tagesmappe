@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-09 14:12+0200\n"
+"POT-Creation-Date: 2026-08-10 21:03+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: English\n"
@@ -17,41 +17,37 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: .\attendance\forms.py:18 .\attendance\forms.py:47
+#: .\attendance\forms.py:17 .\attendance\forms.py:45
 #: .\attendance\templates\attendance\emails\leave_request_body.html:39
 #: .\attendance\templates\attendance\leave_summary.html:45
 msgid "Kategorie"
 msgstr "Category"
 
-#: .\attendance\forms.py:19 .\attendance\forms.py:64
+#: .\attendance\forms.py:18 .\attendance\forms.py:62
 msgid "Startdatum"
 msgstr "Start date"
 
-#: .\attendance\forms.py:20 .\attendance\forms.py:69
+#: .\attendance\forms.py:19 .\attendance\forms.py:67
 msgid "Enddatum"
 msgstr "End date"
 
-#: .\attendance\forms.py:21 .\attendance\forms.py:53
+#: .\attendance\forms.py:20 .\attendance\forms.py:51
 #: .\attendance\templates\attendance\leave_summary.html:48
 msgid "Art"
 msgstr "Type"
 
-#: .\attendance\forms.py:22
-msgid "Anmerkungen"
-msgstr "Notes"
-
-#: .\attendance\forms.py:59
+#: .\attendance\forms.py:57
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:39
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:7
 #: .\attendance\templates\attendance\leave_summary.html:49
 msgid "Status"
 msgstr "Status"
 
-#: .\attendance\forms.py:85 .\attendance\models.py:13
+#: .\attendance\forms.py:83 .\attendance\models.py:13
 msgid "Genehmigt"
 msgstr "Approved"
 
-#: .\attendance\forms.py:86 .\attendance\models.py:14
+#: .\attendance\forms.py:84 .\attendance\models.py:14
 msgid "Abgelehnt"
 msgstr "Denied"
 
@@ -90,19 +86,19 @@ msgstr "Full day"
 msgid "Halbtägig"
 msgstr "Half day"
 
-#: .\attendance\models.py:46
+#: .\attendance\models.py:45
 msgid "Leave"
 msgstr "Leave"
 
-#: .\attendance\models.py:81
+#: .\attendance\models.py:80
 msgid "Employee leave year"
 msgstr "Employee leave year"
 
-#: .\attendance\models.py:82
+#: .\attendance\models.py:81
 msgid "Employee leave years"
 msgstr "Employee leave years"
 
-#: .\attendance\models.py:147
+#: .\attendance\models.py:146
 msgid "Working hours"
 msgstr "Working hours"
 
@@ -349,8 +345,8 @@ msgid ""
 "Wochenenden werden automatisch von Urlaubsanträgen ausgeschlossen. (Mo - So "
 "= 5 Tage Urlaub)"
 msgstr ""
-"Weekends are automatically excluded from leave requests. (Mon - Sun = 5 days"
-" of leave)"
+"Weekends are automatically excluded from leave requests. (Mon - Sun = 5 days "
+"of leave)"
 
 #: .\attendance\templates\attendance\leave_request.html:37
 #: .\profiles\templates\profiles\onboarding.html:72
@@ -397,7 +393,7 @@ msgstr "Sick days"
 
 #: .\attendance\templates\attendance\leave_summary.html:99
 #: .\attendance\templates\attendance\team_leave_overview.html:46
-#: .\business\forms.py:88
+#: .\business\forms.py:58
 #: .\business\templates\business\leave_agreements.html:26
 msgid "Jahresurlaub Anspruch"
 msgstr "Annual leave entitlement"
@@ -534,8 +530,8 @@ msgid "Name"
 msgstr "Name"
 
 #: .\attendance\templates\attendance\team_leave_requests.html:14
-#: .\pages\templates\pages\index-TODO.html:106
-#: .\pages\templates\pages\index-TODO.html:108
+#: .\pages\templates\pages\index-TODO.html:121
+#: .\pages\templates\pages\index-TODO.html:123
 msgid "Abwesenheitsanträge"
 msgstr "Leave requests"
 
@@ -583,8 +579,8 @@ msgid ""
 "gespeichert wurde, kann diese gesamte Zeile <u>nicht mehr</u> geändert "
 "werden!"
 msgstr ""
-"<strong>Important:</strong> Once the <strong>time departed</strong> has been"
-" saved, this entire row can <u>no longer</u> be changed!"
+"<strong>Important:</strong> Once the <strong>time departed</strong> has been "
+"saved, this entire row can <u>no longer</u> be changed!"
 
 #: .\attendance\templates\attendance\working_hours_detail.html:84
 #, python-format
@@ -670,8 +666,7 @@ msgstr "Back to pricing overview"
 msgid ""
 "Ihr Abonnement bei Tagesmappe wurde beendet und Ihr Konto wurde gesperrt."
 msgstr ""
-"Your subscription with Tagesmappe has ended and your account has been "
-"locked."
+"Your subscription with Tagesmappe has ended and your account has been locked."
 
 #: .\billing\templates\billing\emails\access_ended_body.html:30
 msgid "Jetzt erneut abonnieren"
@@ -679,10 +674,8 @@ msgstr "Subscribe again now"
 
 #: .\billing\templates\billing\emails\access_ended_body.txt:4
 msgid ""
-"Sie können Ihr Abonnement jederzeit über unsere Preisseite erneut "
-"aktivieren:"
-msgstr ""
-"You can reactivate your subscription at any time via our pricing page:"
+"Sie können Ihr Abonnement jederzeit über unsere Preisseite erneut aktivieren:"
+msgstr "You can reactivate your subscription at any time via our pricing page:"
 
 #: .\billing\templates\billing\emails\access_ended_body.txt:5
 #: .\billing\templates\billing\emails\payment_failed_body.txt:7
@@ -700,10 +693,12 @@ msgstr "Your subscription has ended"
 #: .\billing\templates\billing\emails\order_confirm_body.html:27
 #, python-format
 msgid ""
-"vielen Dank — Ihr Unternehmen <strong>%(business_name)s</strong> wurde erfolgreich für\n"
+"vielen Dank — Ihr Unternehmen <strong>%(business_name)s</strong> wurde "
+"erfolgreich für\n"
 "                                unser Abonnement angemeldet."
 msgstr ""
-"thank you — your business <strong>%(business_name)s</strong> has been successfully signed up for\n"
+"thank you — your business <strong>%(business_name)s</strong> has been "
+"successfully signed up for\n"
 "                                our subscription."
 
 #: .\billing\templates\billing\emails\order_confirm_body.html:32
@@ -788,8 +783,8 @@ msgid ""
 "Ihr Konto befindet sich nun in der Kulanzfrist und bleibt vorübergehend "
 "aktiv, bis das Problem behoben ist."
 msgstr ""
-"Your account is now in the grace period and remains temporarily active until"
-" the issue has been resolved."
+"Your account is now in the grace period and remains temporarily active until "
+"the issue has been resolved."
 
 #: .\billing\templates\billing\emails\payment_failed_body.html:31
 msgid "Zur Preisübersicht"
@@ -945,43 +940,35 @@ msgstr ""
 "Your plan has been changed to \"%(plan_name)s\". Any credits or additional "
 "costs will be reflected on your next invoice."
 
-#: .\business\forms.py:34 .\business\forms.py:53
-msgid "Land"
-msgstr "Country"
-
-#: .\business\forms.py:42 .\business\forms.py:62
+#: .\business\forms.py:29 .\business\forms.py:39
 msgid "Name der Organisation"
 msgstr "Organization name"
 
-#: .\business\forms.py:63
+#: .\business\forms.py:40
 msgid "Anschrift"
 msgstr "Street address"
 
-#: .\business\forms.py:64
+#: .\business\forms.py:41
 msgid "Hausnummer"
 msgstr "House number"
 
-#: .\business\forms.py:65
+#: .\business\forms.py:42
 msgid "Postleitzahl"
 msgstr "Postal code"
 
-#: .\business\forms.py:66
+#: .\business\forms.py:43
 msgid "Stadt"
 msgstr "City"
 
-#: .\business\forms.py:67
+#: .\business\forms.py:44
 msgid "Email"
 msgstr "Email"
 
-#: .\business\forms.py:68
+#: .\business\forms.py:45
 msgid "Telefonnummer"
 msgstr "Phone number"
 
-#: .\business\forms.py:69
-msgid "Letzten Tag vor Ablauf des Resturlaubs ggf."
-msgstr "Last day before remaining leave expires, if applicable"
-
-#: .\business\forms.py:83
+#: .\business\forms.py:53
 msgid "Urlaubsansatz*"
 msgstr "Initial leave entitlement*"
 
@@ -1034,11 +1021,13 @@ msgstr "%(staff_count)s employees"
 msgid ""
 "Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen\n"
 "        Registrierungslink. Wurde eine E-Mail-Adresse zuvor bereits für Ihr\n"
-"        Unternehmen genutzt, wird der Zugang automatisch wiederhergestellt —\n"
+"        Unternehmen genutzt, wird der Zugang automatisch wiederhergestellt "
+"—\n"
 "        inklusive aller bisherigen Arbeitszeit- und Urlaubsdaten."
 msgstr ""
 "Invite employees by email. They will receive a personal\n"
-"        registration link. If an email address has previously been used for your\n"
+"        registration link. If an email address has previously been used for "
+"your\n"
 "        business, access will be automatically restored —\n"
 "        including all existing working hours and leave data."
 
@@ -1110,7 +1099,8 @@ msgstr "Remove"
 #: .\business\templates\business\seat_management.html:136
 msgid ""
 "Noch keine Mitarbeiter eingeladen.\n"
-"        Verwenden Sie das Formular oben, um Ihr erstes Teammitglied einzuladen."
+"        Verwenden Sie das Formular oben, um Ihr erstes Teammitglied "
+"einzuladen."
 msgstr ""
 "No employees invited yet.\n"
 "        Use the form above to invite your first team member."
@@ -1263,31 +1253,30 @@ msgstr "Public holidays are missing or displayed incorrectly."
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"#\" data-user-id=\"%(user_id)s\">Mein Profil</a> "
-"können Sie angeben, in welchem Bundesland Sie arbeiten. Die Feiertage wurden"
-" automatisch pro Bundesland zugeordnet."
+"können Sie angeben, in welchem Bundesland Sie arbeiten. Die Feiertage wurden "
+"automatisch pro Bundesland zugeordnet."
 msgstr ""
 "On the <a href=\"#\" data-user-id=\"%(user_id)s\">My profile</a> page, you "
 "can specify which federal state you work in. Public holidays are "
 "automatically assigned per federal state."
 
 #: .\pages\templates\pages\help.html:68
-msgid ""
-"Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an "
+msgid "Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an "
 msgstr "If your question hasn't been answered here, please contact "
 
-#: .\pages\templates\pages\index-TODO.html:40
+#: .\pages\templates\pages\index-TODO.html:44
 msgid "Arbeitszeit erfassen."
 msgstr "Track working hours."
 
-#: .\pages\templates\pages\index-TODO.html:41
+#: .\pages\templates\pages\index-TODO.html:45
 msgid "Urlaub verwalten."
 msgstr "Manage leave."
 
-#: .\pages\templates\pages\index-TODO.html:42
+#: .\pages\templates\pages\index-TODO.html:46
 msgid "Arbeit vereinfachen."
 msgstr "Simplify work."
 
-#: .\pages\templates\pages\index-TODO.html:46
+#: .\pages\templates\pages\index-TODO.html:50
 msgid ""
 "Tagesmappe hilft Teams, Arbeitszeit zu erfassen und Urlaub zu verwalten - "
 "einfach, transparent und zuverlässig."
@@ -1295,78 +1284,92 @@ msgstr ""
 "Tagesmappe helps teams track working hours and manage leave - simple, "
 "transparent and reliable."
 
-#: .\pages\templates\pages\index-TODO.html:49
+#: .\pages\templates\pages\index-TODO.html:53
 msgid ""
 "Keine versteckten Kosten. Kein Termin erforderlich. Einfach anklicken und "
 "abonnieren."
 msgstr "No hidden costs. No appointment necessary. Just click and subscribe."
 
-#: .\pages\templates\pages\index-TODO.html:52
+#: .\pages\templates\pages\index-TODO.html:56
 msgid ""
-"Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb"
-" der EU gespeichert."
+"<strong>Tagesmappe</strong> wurde speziell für <strong>Deutschland</strong> "
+"entwickelt. Unser Hauptziel ist es, <u>kleinen Unternehmen</u> die "
+"Möglichkeit zu geben, die <u>gesetzlichen</u> Anforderungen zur digitalen "
+"<strong>Arbeitszeiterfassung</strong> zu erfüllen."
+msgstr ""
+"<strong>Tagesmappe</strong> was developed specifically for <strong>Germany</strong>."
+" Our main goal is to enable <u>small businesses</u> to "
+"to comply with the <u>legal</u> requirements for digital "
+"<strong>time tracking</strong>."
+
+#: .\pages\templates\pages\index-TODO.html:59
+msgid ""
+"Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb "
+"der EU gespeichert."
 msgstr ""
 "All your data stays in Europe and is securely stored on servers within the "
 "EU."
 
-#: .\pages\templates\pages\index-TODO.html:61
+#: .\pages\templates\pages\index-TODO.html:62
+msgid "<strong>Einfach. Günstig. Sicher.</strong>"
+msgstr "<strong>Simple. Affordable. Secure.</strong>"
+
+#: .\pages\templates\pages\index-TODO.html:72
 msgid "Kostenlos testen"
 msgstr "Try for free"
 
-#: .\pages\templates\pages\index-TODO.html:85
-#: .\pages\templates\pages\index-TODO.html:87
+#: .\pages\templates\pages\index-TODO.html:97
+#: .\pages\templates\pages\index-TODO.html:99
 #: .\profiles\templates\profiles\pricing.html:51
 msgid "Arbeitszeiterfassung"
 msgstr "Time tracking"
 
-#: .\pages\templates\pages\index-TODO.html:92
-#: .\pages\templates\pages\index-TODO.html:94
+#: .\pages\templates\pages\index-TODO.html:105
+#: .\pages\templates\pages\index-TODO.html:107
 msgid "Abwesenheitsverlauf"
 msgstr "Leave history"
 
-#: .\pages\templates\pages\index-TODO.html:99
-#: .\pages\templates\pages\index-TODO.html:101
+#: .\pages\templates\pages\index-TODO.html:113
+#: .\pages\templates\pages\index-TODO.html:115
 msgid "Abwesenheit Team-Überlick"
 msgstr "Team leave overview"
 
-#: .\pages\templates\pages\index-TODO.html:113
-#: .\pages\templates\pages\index-TODO.html:115
+#: .\pages\templates\pages\index-TODO.html:129
+#: .\pages\templates\pages\index-TODO.html:131
 msgid "Arbeitszeiterfassung Überlick"
 msgstr "Time tracking overview"
 
 #: .\profiles\forms.py:17
-msgid "— Bundesland / Region auswählen —"
+#, fuzzy
+#| msgid "— Bundesland / Region auswählen —"
+msgid "— Bundesland auswählen —"
 msgstr "— Select federal state / region —"
 
-#: .\profiles\forms.py:28
+#: .\profiles\forms.py:27
 msgid "Ja"
 msgstr "Yes"
 
-#: .\profiles\forms.py:28
+#: .\profiles\forms.py:27
 msgid "Nein"
 msgstr "No"
 
-#: .\profiles\forms.py:30
+#: .\profiles\forms.py:29
 msgid "Arbeiten Sie am Wochenende?"
 msgstr "Do you work on weekends?"
 
-#: .\profiles\forms.py:36 .\profiles\forms.py:46
+#: .\profiles\forms.py:35 .\profiles\forms.py:45
 msgid "Ihr Arbeitsort"
 msgstr "Your place of work"
 
-#: .\profiles\forms.py:37
-msgid "— Land zuerst auswählen —"
-msgstr "— Select country first —"
-
-#: .\profiles\forms.py:44
+#: .\profiles\forms.py:43
 msgid "Vorname"
 msgstr "First name"
 
-#: .\profiles\forms.py:45
+#: .\profiles\forms.py:44
 msgid "Nachname"
 msgstr "Last name"
 
-#: .\profiles\forms.py:64
+#: .\profiles\forms.py:59
 #, python-format
 msgid "'%(value)s' ist kein gültiges Bundesland / keine gültige Region."
 msgstr "'%(value)s' is not a valid federal state / region."
@@ -1628,44 +1631,43 @@ msgid ""
 msgstr ""
 "Any credits or additional costs will be reflected on your next invoice."
 
-#: .\profiles\views.py:275
+#: .\profiles\views.py:234
 msgid "Ihre Daten wurden aktualisiert."
 msgstr "Your details have been updated."
 
-#: .\profiles\views.py:283
+#: .\profiles\views.py:242
 msgid ""
 "Sie sind bereits angemeldet. Bitte melden Sie sich ab, um eine Einladung "
 "anzunehmen."
 msgstr "You are already signed in. Please sign out to accept an invitation."
 
-#: .\profiles\views.py:292
+#: .\profiles\views.py:251
 msgid "Diese Einladung wurde bereits angenommen."
 msgstr "This invitation has already been accepted."
 
-#: .\profiles\views.py:294
+#: .\profiles\views.py:253
 msgid ""
-"Diese Einladung wurde widerrufen. Bitte wenden Sie sich an Ihren "
-"Arbeitgeber."
+"Diese Einladung wurde widerrufen. Bitte wenden Sie sich an Ihren Arbeitgeber."
 msgstr "This invitation has been revoked. Please contact your employer."
 
-#: .\profiles\views.py:297
+#: .\profiles\views.py:256
 msgid ""
 "Diese Einladung ist abgelaufen. Bitte wenden Sie sich an Ihren Arbeitgeber."
 msgstr "This invitation has expired. Please contact your employer."
 
-#: .\profiles\views.py:351
+#: .\profiles\views.py:310
 msgid "Bitte geben Sie eine E-Mail-Adresse ein."
 msgstr "Please enter an email address."
 
-#: .\profiles\views.py:357
+#: .\profiles\views.py:316
 msgid "Sie haben die maximale Anzahl an Mitarbeiterplätzen erreicht."
 msgstr "You have reached the maximum number of employee seats."
 
-#: .\profiles\views.py:376
+#: .\profiles\views.py:335
 msgid "Diese E-Mail-Adresse ist bereits mit Ihrem Konto verknüpft."
 msgstr "This email address is already linked to your account."
 
-#: .\profiles\views.py:385
+#: .\profiles\views.py:344
 msgid ""
 "Diese E-Mail-Adresse ist bereits einem anderen Konto zugeordnet. Bitte "
 "kontaktieren Sie unseren Support."
@@ -1673,22 +1675,22 @@ msgstr ""
 "This email address is already linked to another account. Please contact our "
 "support."
 
-#: .\profiles\views.py:398
+#: .\profiles\views.py:357
 #, python-brace-format
 msgid "An {email} wurde bereits eine Einladung gesendet."
 msgstr "An invitation has already been sent to {email}."
 
-#: .\profiles\views.py:456
+#: .\profiles\views.py:415
 msgid ""
 "Die Einladung konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
 msgstr "The invitation could not be sent. Please try again."
 
-#: .\profiles\views.py:463
+#: .\profiles\views.py:422
 #, python-brace-format
 msgid "Einladung an {email} wurde gesendet."
 msgstr "Invitation sent to {email}."
 
-#: .\profiles\views.py:511 .\profiles\views.py:527
+#: .\profiles\views.py:470 .\profiles\views.py:486
 #, python-brace-format
 msgid ""
 "{email} wurde reaktiviert, aber die E-Mail zum Zurücksetzen des Passworts "
@@ -1698,28 +1700,28 @@ msgstr ""
 "{email} has been reactivated, but the password reset email could not be "
 "sent. Please let the person know to sign in via 'Forgot password'."
 
-#: .\profiles\views.py:519
+#: .\profiles\views.py:478
 #, python-brace-format
 msgid ""
 "{email} wurde reaktiviert und erhält eine E-Mail zum Zurücksetzen des "
 "Passworts."
 msgstr "{email} has been reactivated and will receive a password reset email."
 
-#: .\profiles\views.py:553
+#: .\profiles\views.py:512
 #, python-brace-format
 msgid "Einladung für {email} wurde widerrufen."
 msgstr "The invitation for {email} has been revoked."
 
-#: .\profiles\views.py:558
+#: .\profiles\views.py:517
 msgid "Diese Einladung kann nicht widerrufen werden."
 msgstr "This invitation can no longer be revoked."
 
-#: .\profiles\views.py:643
+#: .\profiles\views.py:602
 #, python-brace-format
 msgid "{email} wurde bereits entfernt."
 msgstr "{email} has already been removed."
 
-#: .\profiles\views.py:666
+#: .\profiles\views.py:625
 #, python-brace-format
 msgid ""
 "{email} wurde entfernt. Arbeitszeit- und Urlaubsdaten bleiben für Berichte "
@@ -1744,24 +1746,30 @@ msgstr "Help"
 #: .\templates\account\email\account_already_exists_message.txt:4
 #, python-format
 msgid ""
-"You are receiving this email because you or someone else tried to signup for an\n"
+"You are receiving this email because you or someone else tried to signup for "
+"an\n"
 "account using email address:\n"
 "\n"
 "%(email)s\n"
 "\n"
-"However, an account using that email address already exists.  In case you have\n"
-"forgotten about this, please use the password forgotten procedure to recover\n"
+"However, an account using that email address already exists.  In case you "
+"have\n"
+"forgotten about this, please use the password forgotten procedure to "
+"recover\n"
 "your account:\n"
 "\n"
 "%(password_reset_url)s"
 msgstr ""
-"You are receiving this email because you or someone else tried to signup for an\n"
+"You are receiving this email because you or someone else tried to signup for "
+"an\n"
 "account using email address:\n"
 "\n"
 "%(email)s\n"
 "\n"
-"However, an account using that email address already exists.  In case you have\n"
-"forgotten about this, please use the password forgotten procedure to recover\n"
+"However, an account using that email address already exists.  In case you "
+"have\n"
+"forgotten about this, please use the password forgotten procedure to "
+"recover\n"
 "your account:\n"
 "\n"
 "%(password_reset_url)s"
@@ -1795,13 +1803,15 @@ msgstr ""
 #: .\templates\account\email\base_notification.txt:10
 #, python-format
 msgid ""
-"If you do not recognize this change then please take proper security precautions immediately. The change to your account originates from:\n"
+"If you do not recognize this change then please take proper security "
+"precautions immediately. The change to your account originates from:\n"
 "\n"
 "- IP address: %(ip)s\n"
 "- Browser: %(user_agent)s\n"
 "- Date: %(timestamp)s"
 msgstr ""
-"If you do not recognize this change then please take proper security precautions immediately. The change to your account originates from:\n"
+"If you do not recognize this change then please take proper security "
+"precautions immediately. The change to your account originates from:\n"
 "\n"
 "- IP address: %(ip)s\n"
 "- Browser: %(user_agent)s\n"
@@ -1899,11 +1909,15 @@ msgstr "Password Reset Code"
 
 #: .\templates\account\email\password_reset_key_message.txt:4
 msgid ""
-"You're receiving this email because you or someone else has requested a password reset for your user account.\n"
-"It can be safely ignored if you did not request a password reset. Click the link below to reset your password."
+"You're receiving this email because you or someone else has requested a "
+"password reset for your user account.\n"
+"It can be safely ignored if you did not request a password reset. Click the "
+"link below to reset your password."
 msgstr ""
-"You're receiving this email because you or someone else has requested a password reset for your user account.\n"
-"It can be safely ignored if you did not request a password reset. Click the link below to reset your password."
+"You're receiving this email because you or someone else has requested a "
+"password reset for your user account.\n"
+"It can be safely ignored if you did not request a password reset. Click the "
+"link below to reset your password."
 
 #: .\templates\account\email\password_reset_key_message.txt:9
 #, python-format
@@ -2001,10 +2015,10 @@ msgstr "Sign Up"
 
 #: .\templates\account\login.html:14 .\templates\account\login.html:35
 #: .\templates\account\password_reset_from_key_done.html:23
-#: .\templates\allauth\layouts\base.html:68
-#: .\templates\mfa\authenticate.html:6 .\templates\mfa\authenticate.html:24
-#: .\templates\openid\login.html:5 .\templates\openid\login.html:9
-#: .\templates\openid\login.html:20 .\templates\socialaccount\login.html:5
+#: .\templates\allauth\layouts\base.html:68 .\templates\mfa\authenticate.html:6
+#: .\templates\mfa\authenticate.html:24 .\templates\openid\login.html:5
+#: .\templates\openid\login.html:9 .\templates\openid\login.html:20
+#: .\templates\socialaccount\login.html:5
 #: .\templates\socialaccount\login_redirect.html:5
 msgid "Sign In"
 msgstr "Sign In"
@@ -2130,12 +2144,12 @@ msgstr "Change Password"
 #, python-format
 msgid ""
 "The password reset link was invalid, possibly because it has already been "
-"used. Please request a <a href=\"%(passwd_reset_url)s\">new password "
-"reset</a>."
+"used. Please request a <a href=\"%(passwd_reset_url)s\">new password reset</"
+"a>."
 msgstr ""
 "The password reset link was invalid, possibly because it has already been "
-"used. Please request a <a href=\"%(passwd_reset_url)s\">new password "
-"reset</a>."
+"used. Please request a <a href=\"%(passwd_reset_url)s\">new password reset</"
+"a>."
 
 #: .\templates\account\password_reset_from_key.html:34
 #: .\templates\idp\oidc\authorization_form.html:26
@@ -2178,11 +2192,11 @@ msgstr "Warning:"
 
 #: .\templates\account\snippets\warn_no_email.html:3
 msgid ""
-"You currently do not have any email address set up. You should really add an"
-" email address so you can receive notifications, reset your password, etc."
+"You currently do not have any email address set up. You should really add an "
+"email address so you can receive notifications, reset your password, etc."
 msgstr ""
-"You currently do not have any email address set up. You should really add an"
-" email address so you can receive notifications, reset your password, etc."
+"You currently do not have any email address set up. You should really add an "
+"email address so you can receive notifications, reset your password, etc."
 
 #: .\templates\account\verification_sent.html:7
 #: .\templates\account\verification_sent.html:16
@@ -2522,8 +2536,7 @@ msgid "Enter an authenticator code:"
 msgstr "Enter an authenticator code:"
 
 #: .\templates\mfa\recovery_codes\generate.html:9
-msgid ""
-"You are about to generate a new set of recovery codes for your account."
+msgid "You are about to generate a new set of recovery codes for your account."
 msgstr ""
 "You are about to generate a new set of recovery codes for your account."
 
@@ -2762,8 +2775,7 @@ msgstr "Sign In Via %(provider)s"
 
 #: .\templates\socialaccount\login.html:20
 #, python-format
-msgid ""
-"You are about to sign in using a third-party account from %(provider)s."
+msgid "You are about to sign in using a third-party account from %(provider)s."
 msgstr ""
 "You are about to sign in using a third-party account from %(provider)s."
 
@@ -2835,3 +2847,15 @@ msgstr "Current"
 #: .\templates\usersessions\usersession_list.html:72
 msgid "Sign Out Other Sessions"
 msgstr "Sign Out Other Sessions"
+
+#~ msgid "Anmerkungen"
+#~ msgstr "Notes"
+
+#~ msgid "Land"
+#~ msgstr "Country"
+
+#~ msgid "Letzten Tag vor Ablauf des Resturlaubs ggf."
+#~ msgstr "Last day before remaining leave expires, if applicable"
+
+#~ msgid "— Land zuerst auswählen —"
+#~ msgstr "— Select country first —"
