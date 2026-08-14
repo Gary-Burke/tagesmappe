@@ -13,7 +13,26 @@
     <div class="col-md-11 col-lg-10 col-xl-9 col-xxl-8 mx-md-auto help-page">
 
         <h1 class="h2 mb-3">{% trans "Hilfe" %}</h1>
+
         <div class="list-group my-5 faq-list">
+            <button type="button" class="list-group-item"><span
+                    class="me-3 arrow">&#11162;</span>{% trans "Was ist Tagesmappe?" %}</button>
+            <li class="list-group-item hidden">
+                {% blocktrans trimmed %}
+                <p>Seit dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022, <a
+                        href="https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/" target="_blank">Az. 1 ABR
+                        22/21</a>, steht fest, dass <u>Arbeitgeber verpflichtet sind</u>, die Arbeitszeiten ihrer
+                    Arbeitnehmer
+                    zu erfassen.</p>
+                <p><strong>Tagesmappe</strong> wurde genau aus diesem Grund entwickelt. Eine digitale Lösung für
+                    Arbeitgeber, die
+                    Arbeitszeiten Ihrer Mitarbeiter einfach, günstig und sicher zu erfassen.</p>
+                <p>Tagesmappe ist weder ein Tool zur Leistungserfassung von Mitarbeitern noch eine HR- und
+                    Lohnabrechnungssoftware. Unser Schwerpunkt liegt lediglich darauf, die Arbeitszeiten aller
+                    Mitarbeiter zu erfassen und Teams die mühelose Verwaltung von Urlaub zu ermöglichen.</p>
+                {% endblocktrans %}
+            </li>
+
             <button type="button" class="list-group-item"><span
                     class="me-3 arrow">&#11162;</span>{% trans "Wie füge ich meine Mitarbeiter hinzu?" %}</button>
             <li class="list-group-item hidden">

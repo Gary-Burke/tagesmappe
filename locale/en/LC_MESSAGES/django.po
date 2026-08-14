@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-10 21:03+0200\n"
+"POT-Creation-Date: 2026-08-14 15:16+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: English\n"
@@ -1189,11 +1189,41 @@ msgstr ""
 "Questions about Tagesmappe? Find help here for tracking working hours and "
 "managing leave."
 
-#: .\pages\templates\pages\help.html:18
+#: .\pages\templates\pages\help.html:19
+
+msgid "Was ist Tagesmappe?"
+msgstr "What is Tagesmappe"
+
+#: .\pages\templates\pages\help.html:21
+msgid ""
+"<p>Seit dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022, <a "
+"href=\"https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/\" "
+"target=\"_blank\">Az. 1 ABR 22/21</a>, steht fest, dass <u>Arbeitgeber "
+"verpflichtet sind</u>, die Arbeitszeiten ihrer Arbeitnehmer zu erfassen.</p> "
+"<p><strong>Tagesmappe</strong> wurde genau aus diesem Grund entwickelt. Eine "
+"digitale Lösung für Arbeitgeber, die Arbeitszeiten Ihrer Mitarbeiter "
+"einfach, günstig und sicher zu erfassen.</p> <p>Tagesmappe ist weder ein "
+"Tool zur Leistungserfassung von Mitarbeitern noch eine HR- und "
+"Lohnabrechnungssoftware. Unser Schwerpunkt liegt lediglich darauf, die "
+"Arbeitszeiten aller Mitarbeiter zu erfassen und Teams die mühelose "
+"Verwaltung von Urlaub zu ermöglichen.</p>"
+msgstr ""
+"<p>Since the Federal Labor Court’s ruling on September 13, 2022, <a "
+"href=\"https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/\" "
+"target=\"_blank\">Case No. 1 ABR 22/21</a>, it has been established that <u>employers  "
+"are required</u>, to track their employees’ working hours.</p> "
+"<p><strong>Tagesmappe</strong> was developed precisely for this reason, "
+" to provide employers with a digital solution for tracking their employees’ working hours "
+"in a simple, affordable, and secure way.</p> <p>Tagesmappe is neither an "
+"employee performance tracking tool nor HR and payroll software. "
+"Our focus is solely on tracking the working hours of all employees "
+"and enabling teams to manage vacation time effortlessly.</p>"
+
+#: .\pages\templates\pages\help.html:37
 msgid "Wie füge ich meine Mitarbeiter hinzu?"
 msgstr "How do I add my employees?"
 
-#: .\pages\templates\pages\help.html:21
+#: .\pages\templates\pages\help.html:40
 #, python-format
 msgid ""
 "Gehen Sie zu <a href=\"%(seat_management_url)s\">Mitarbeiterverwaltung</a> "
@@ -1202,11 +1232,11 @@ msgstr ""
 "Go to <a href=\"%(seat_management_url)s\">Employee management</a> and send "
 "each employee an invitation to their email address."
 
-#: .\pages\templates\pages\help.html:29
+#: .\pages\templates\pages\help.html:48
 msgid "Kann ich einen Mitarbeiter aus Tagesmappe entfernen?"
 msgstr "Can I remove an employee from Tagesmappe?"
 
-#: .\pages\templates\pages\help.html:32
+#: .\pages\templates\pages\help.html:51
 #, python-format
 msgid ""
 "Sie können einen aktiven Mitarbeiter jederzeit über die Seite <a "
@@ -1217,11 +1247,11 @@ msgstr ""
 "href=\"%(seat_management_url)s\">Employee management</a> page, and even "
 "revoke a pending invitation that was sent to someone."
 
-#: .\pages\templates\pages\help.html:40
+#: .\pages\templates\pages\help.html:59
 msgid "Wo kann ich die Angaben zu meinem Unternehmen vervollständigen?"
 msgstr "Where can I complete my company's details?"
 
-#: .\pages\templates\pages\help.html:43
+#: .\pages\templates\pages\help.html:62
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"%(business_details_url)s\">Unternehmensdetails</a> "
@@ -1230,11 +1260,11 @@ msgstr ""
 "On the <a href=\"%(business_details_url)s\">Business details</a> page, you "
 "can complete your company's details."
 
-#: .\pages\templates\pages\help.html:50
+#: .\pages\templates\pages\help.html:69
 msgid "In meiner Arbeitszeiterfassung werden die Wochenenden nicht angezeigt."
 msgstr "Weekends are not shown in my working hours tracker."
 
-#: .\pages\templates\pages\help.html:52
+#: .\pages\templates\pages\help.html:71
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"#\" data-user-id=\"%(user_id)s\">Mein Profil</a> "
@@ -1245,11 +1275,11 @@ msgstr ""
 "can specify whether you work on weekends. If not, the working hours tracker "
 "automatically hides weekends."
 
-#: .\pages\templates\pages\help.html:60
+#: .\pages\templates\pages\help.html:79
 msgid "Feiertage fehlen oder werden falsch angezeigt."
 msgstr "Public holidays are missing or displayed incorrectly."
 
-#: .\pages\templates\pages\help.html:62
+#: .\pages\templates\pages\help.html:81
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"#\" data-user-id=\"%(user_id)s\">Mein Profil</a> "
@@ -1260,7 +1290,7 @@ msgstr ""
 "can specify which federal state you work in. Public holidays are "
 "automatically assigned per federal state."
 
-#: .\pages\templates\pages\help.html:68
+#: .\pages\templates\pages\help.html:87
 msgid "Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an "
 msgstr "If your question hasn't been answered here, please contact "
 
@@ -1297,10 +1327,10 @@ msgid ""
 "Möglichkeit zu geben, die <u>gesetzlichen</u> Anforderungen zur digitalen "
 "<strong>Arbeitszeiterfassung</strong> zu erfüllen."
 msgstr ""
-"<strong>Tagesmappe</strong> was developed specifically for <strong>Germany</strong>."
-" Our main goal is to enable <u>small businesses</u> to "
-"to comply with the <u>legal</u> requirements for digital "
-"<strong>time tracking</strong>."
+"<strong>Tagesmappe</strong> was developed specifically for <strong>Germany</"
+"strong>. Our main goal is to enable <u>small businesses</u> to to comply "
+"with the <u>legal</u> requirements for digital <strong>time tracking</"
+"strong>."
 
 #: .\pages\templates\pages\index-TODO.html:59
 msgid ""
