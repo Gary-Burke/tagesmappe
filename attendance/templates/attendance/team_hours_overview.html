@@ -45,7 +45,7 @@
                     <tr>
                         <th>{% trans "Mitarbeiter" %}</th>
                         {% for week in display_weeks %}
-                        <th {% if week.this_week %}class="table-success" {% endif %}>
+                        <th {% if week.this_week %}class="table-info" {% endif %}>
                             {{ week.label }}<br>
                             <small>{{ week.start|date:"d.m" }} - {{ week.end|date:"d.m" }}</small>
                         </th>
@@ -57,7 +57,7 @@
                     <tr>
                         <td>{{ row.name }}</td>
                         {% for total in row.weekly_combined_totals %}
-                        <td class="{% if total.this_week %}table-success{% endif %} p-0">
+                        <td class="{% if total.this_week %}table-info{% endif %} p-0">
                             <a href="{% url 'working_hours_detail' row.profile_pk %}?week={{ total.week_start|date:'Y-m-d' }}"
                                 class="d-block w-100 h-100 p-2 text-reset">
                                 {{ total.value }}
@@ -79,7 +79,7 @@
                     <tr>
                         <th>{% trans "Mitarbeiter" %}</th>
                         {% for week in display_weeks %}
-                        <th {% if week.this_week %}class="table-success" {% endif %}>
+                        <th {% if week.this_week %}class="table-info" {% endif %}>
                             {{ week.label }}<br>
                             <small>{{ week.start|date:"d.m" }} - {{ week.end|date:"d.m" }}</small>
                         </th>
@@ -92,7 +92,7 @@
                     <tr>
                         <td>{{ row.name }}</td>
                         {% for total in row.weekly_totals %}
-                        <td class="{% if total.this_week %}table-success{% endif %} p-0">
+                        <td class="{% if total.this_week %}table-info{% endif %} p-0">
                             <a href="{% url 'working_hours_detail' row.profile_pk %}?week={{ total.week_start|date:'Y-m-d' }}"
                                 class="d-block w-100 h-100 p-2 text-reset">
                                 {{ total.value }}
