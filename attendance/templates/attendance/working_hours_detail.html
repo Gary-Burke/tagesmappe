@@ -68,7 +68,7 @@
                         <td>{{ day.date|date:"d.m.Y" }}</td>
                         <td>{{ day.record.time_arrived|time:'H:i' }}</td>
                         <td>{{ day.record.time_departed|time:'H:i' }}</td>
-                        <td>{{ day.record.lunch_duration_minutes }}</td>
+                        <td>{% if day.record.time_departed and not day.record.lunch_duration_minutes %}0{% else %}{{ day.record.lunch_duration_minutes }}{% endif %}</td>
 
                         <td class="total-hours" data-minutes="{{ day.record.total_minutes }}">
                             {% if day.record and day.record.total_minutes %}
