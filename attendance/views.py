@@ -1151,7 +1151,7 @@ def working_hours_detail(request, pk):
     # (avoids loading entire leave history as the app grows)
     status_list = [Leave.Status.COMPLETED, Leave.Status.APPROVED]
     leaves = Leave.objects.filter(
-        user_profile__user=request.user,
+        user_profile=profile,
         status__in=status_list,
         date_start__lte=end_of_week,
         date_end__gte=monday,
