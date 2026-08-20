@@ -1,1 +1,1 @@
-web: gunicorn tagesmappe.wsgi:application
+web: gunicorn tagesmappe.wsgi --log-file -
