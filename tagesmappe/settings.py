@@ -255,7 +255,7 @@ else:
 if 'DEVELOPMENT' in os.environ:
     SITE_URL = 'http://localhost:8000'
 else:
-    SITE_URL = 'https://tagesmappe.de'
+    SITE_URL = 'https://www.tagesmappe.de'
 
 # Stripe
 STRIPE_CURRENCY = 'eur'
