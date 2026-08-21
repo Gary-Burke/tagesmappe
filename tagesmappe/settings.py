@@ -187,6 +187,15 @@ DATABASES = {
     'default': dj_database_url.parse(os.environ.get("DATABASE_URL"))
 }
 
+# Redis cache — currently inactive (no Redis addon provisioned).
+# Only needed if running multiple containers/workers, since the
+# allauth/django-ratelimit rate limiters are cache-backed: with more
+# than one process, Django's default LocMemCache gives each process
+# its own separate counter, letting rate limits be bypassed by
+# spreading requests across workers. Single container = safe as-is.
+# To enable: provision the Redis addon on Scalingo (sets
+# SCALINGO_REDIS_URL automatically) and add django-redis to
+# requirements.txt — no other code changes needed.
 REDIS_URL = os.environ.get("SCALINGO_REDIS_URL")
 if REDIS_URL:
     CACHES = {
