@@ -1,0 +1,7 @@
+{
+  "jobs": [
+    {
+      "command": "0 2 * * * python manage.py purge_locked_accounts"
+    }
+  ]
+}
