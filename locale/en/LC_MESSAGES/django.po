@@ -1328,7 +1328,7 @@ msgid ""
 "<strong>Arbeitszeiterfassung</strong> zu erfüllen."
 msgstr ""
 "<strong>Tagesmappe</strong> was developed specifically for <strong>Germany</"
-"strong>. Our main goal is to enable <u>small businesses</u> to to comply "
+"strong>. Our main goal is to enable <u>small businesses</u> to comply "
 "with the <u>legal</u> requirements for digital <strong>time tracking</"
 "strong>."
 
