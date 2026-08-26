@@ -5,10 +5,10 @@
 {% block content %}
 <section class="container">
     <div class="row">
-        <div class="col-md-8 mt-4 offset-md-1">
+        <div class="col-md-8 mt-2 offset-md-1">
             {% if status == 'complete' %}
             <h1 class="h2">{% trans "Vielen Dank für Ihr Abonnement!" %}</h1>
-            <p>{% blocktrans with email=customer_email %}Eine Bestätigung wurde an <strong>{{ email }}</strong> gesendet.{% endblocktrans %}</p>
+            <p class="lead mt-2">{% blocktrans with email=customer_email %}Eine Bestätigung wurde an <strong>{{ email }}</strong> gesendet.{% endblocktrans %}</p>
             <a href="{% url 'dashboard' %}" class="button button-primary mt-3">
                 {% trans "Dashboard" %}
             </a>
