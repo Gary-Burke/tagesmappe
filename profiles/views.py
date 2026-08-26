@@ -182,7 +182,7 @@ def onboarding(request):
     else:
         consent_form = ConsentForm()
         business_details_form = BusinessDetailsOnboardingForm()
-        profile_form = UserProfileForm(country_code='DE')
+        profile_form = UserProfileForm()
 
     template = "profiles/onboarding.html"
     context = {
