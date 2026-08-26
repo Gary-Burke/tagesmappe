@@ -62,14 +62,6 @@ def working_hours(request):
     today = date.today()
     this_monday = today - timedelta(days=today.weekday())
 
-    # Changes leave status from approved to completed
-    # if the leave end date is in the past
-    Leave.objects.filter(
-        user_profile__user=request.user,
-        status=Leave.Status.APPROVED,
-        date_end__lt=today
-    ).update(status=Leave.Status.COMPLETED)
-
     # Determine which Monday to show.
     # The ?week= parameter carries an absolute date (YYYY-MM-DD) — not a
     # relative direction. This means each prev/next link knows exactly
