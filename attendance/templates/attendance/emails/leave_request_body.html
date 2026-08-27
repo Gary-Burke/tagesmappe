@@ -5,60 +5,169 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="x-apple-disable-message-reformatting">
     <title>Tagesmappe</title>
+
+    <style>
+        html,
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+
+        img {
+            -ms-interpolation-mode: bicubic;
+            border: 0;
+            height: auto;
+            line-height: 100%;
+            outline: none;
+            text-decoration: none;
+        }
+
+        p {
+            margin: 0 0 16px 0;
+        }
+
+        @media only screen and (max-width: 600px) {
+            .email-container {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            .content {
+                padding: 24px 20px !important;
+            }
+
+            .header {
+                padding: 20px !important;
+            }
+
+            .footer {
+                padding: 16px 20px !important;
+            }
+
+            .details-table td {
+                font-size: 15px !important;
+                line-height: 22px !important;
+            }
+
+            .logo {
+                width: 140px !important;
+                max-width: 140px !important;
+            }
+        }
+    </style>
 </head>
 
-<body style="margin:0; padding:0; background-color:#f4f4f4; font-family: Arial, Helvetica, sans-serif;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
-        style="background-color:#f4f4f4; padding: 1.25rem 0;">
+<body
+    style="margin:0; padding:0; width:100%; background-color:#f4f4f4; font-family:Arial, Helvetica, sans-serif; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%;">
+
+    <!-- Background -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+        style="width:100%; background-color:#f4f4f4; margin:0; padding:0;">
         <tr>
-            <td align="center">
-                <table role="presentation" width="600" cellpadding="0" cellspacing="0"
-                    style="background-color:#ffffff; border-radius: 6px; overflow:hidden;">
+            <td align="center" style="padding:20px 10px;">
+
+                <!-- Email container -->
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+                    class="email-container"
+                    style="width:100%; max-width:600px; background-color:#ffffff; border-radius:6px; overflow:hidden;">
+
+                    <!-- Header -->
                     <tr>
-                        <td style="background-color: #133453; padding: 1.5rem; text-align:center;">
+                        <td align="center" class="header" style="background-color:#133453; padding:24px 20px;">
                             <img src="{{ site_url }}/static/images/logo-email.png" alt="Tagesmappe" width="160"
-                                style="display:block; margin:0 auto;">
+                                class="logo"
+                                style="display:block; width:160px; max-width:160px; height:auto; margin:0 auto;">
                         </td>
                     </tr>
+
+                    <!-- Main content -->
                     <tr>
-                        <td style="padding: 2rem 2.5rem; color:#222222; font-size:1rem; line-height:1.5;">
-                            <p>{% blocktrans %}Hallo {{ recipient.first_name }},{% endblocktrans %}</p>
-                            <p>{% trans "Dies ist eine Bestätigungs-E-Mail von Tagesmappe, dass einer Ihrer Mitarbeiter einen Abwesenheitsantrag gestellt hat und Ihre Genehmigung benötigt." %}</p>
-                            <table role="presentation" width="100%" cellpadding="8" cellspacing="0"
-                                style="margin: 1.25rem 0; border: 1px solid #eeeeee; border-radius: 4px;">
+                        <td class="content"
+                            style="padding:32px 40px; color:#222222; font-size:16px; line-height:24px; font-family:Arial, Helvetica, sans-serif;">
+
+                            <p style="margin:0 0 16px 0; font-size:16px; line-height:24px; color:#222222;">
+                                {% blocktrans %}Hallo {{ recipient.first_name }},{% endblocktrans %}
+                            </p>
+
+                            <p style="margin:0 0 20px 0; font-size:16px; line-height:24px; color:#222222;">
+                                {% trans "Dies ist eine Bestätigungs-E-Mail von Tagesmappe, dass einer Ihrer Mitarbeiter einen Abwesenheitsantrag gestellt hat und Ihre Genehmigung benötigt." %}
+                            </p>
+
+                            <!-- Leave request details -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                                class="details-table"
+                                style="width:100%; margin:0 0 24px 0; border:1px solid #eeeeee; border-radius:4px; border-collapse:separate;">
                                 <tr>
-                                    <td style="color:#666666;">{% trans "Mitarbeiter/in" %}</td>
-                                    <td style="text-align:right; font-weight:bold;">{{ profile.first_name }} {{ profile.last_name }}</td>
+                                    <td
+                                        style="padding:10px 12px; color:#666666; font-size:16px; line-height:24px; border-bottom:1px solid #eeeeee;">
+                                        {% trans "Mitarbeiter/in" %}
+                                    </td>
+                                    <td align="right"
+                                        style="padding:10px 12px; color:#222222; font-size:16px; line-height:24px; font-weight:bold; border-bottom:1px solid #eeeeee;">
+                                        {{ profile.first_name }} {{ profile.last_name }}
+                                    </td>
                                 </tr>
-                                <tr>
-                                    <td style="color:#666666;">{% trans "Datum" %}</td>
-                                    <td style="text-align:right; font-weight:bold;">{{ leave.date_start|date:"d.m.y" }} - {{ leave.date_end|date:"d.m.y" }}</td>
-                                </tr>     
-                                <tr>
-                                    <td style="color:#666666;">{% trans "Kategorie" %}</td>
-                                    <td style="text-align:right; font-weight:bold;">{% blocktrans with category=leave.get_category_display%}{{ category }}{% endblocktrans %}</td>
-                                </tr>                          
 
+                                <tr>
+                                    <td
+                                        style="padding:10px 12px; color:#666666; font-size:16px; line-height:24px; border-bottom:1px solid #eeeeee;">
+                                        {% trans "Datum" %}
+                                    </td>
+                                    <td align="right"
+                                        style="padding:10px 12px; color:#222222; font-size:16px; line-height:24px; font-weight:bold; border-bottom:1px solid #eeeeee;">
+                                        {{ leave.date_start|date:"d.m.y" }} - {{ leave.date_end|date:"d.m.y" }}
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="padding:10px 12px; color:#666666; font-size:16px; line-height:24px;">
+                                        {% trans "Kategorie" %}
+                                    </td>
+                                    <td align="right"
+                                        style="padding:10px 12px; color:#222222; font-size:16px; line-height:24px; font-weight:bold;">
+                                        {% blocktrans with category=leave.get_category_display %}{{ category }}{% endblocktrans %}
+                                    </td>
+                                </tr>
                             </table>
-                            <p>{% trans "Bitte melden Sie sich bei Ihrem Konto an, um diese Anfrage zu genehmigen oder abzulehnen." %} {{ site_url }}{% url 'team_leave_requests' %}</p>
 
-                            <p>{% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} <a href="mailto:support@tagesmappe.de"
-                                    style="color: #133453;">support@tagesmappe.de</a>.</p>
-                                    
-                            <p>{% trans "Mit freundlichen Grüßen" %}<br>{% trans "Ihr Tagesmappe-Team" %}</p>
+                            <p style="margin:0 0 20px 0; font-size:16px; line-height:24px; color:#222222;">
+                                {% trans "Bitte melden Sie sich bei Ihrem Konto an, um diese Anfrage zu genehmigen oder abzulehnen." %} {{ site_url }}{% url 'team_leave_requests' %}
+                            </p>
+
+                            <p style="margin:0 0 16px 0; font-size:16px; line-height:24px; color:#222222;">
+                                {% trans "Bei Fragen erreichen Sie uns jederzeit unter" %}
+                                <a href="mailto:support@tagesmappe.de"
+                                    style="color:#133453; text-decoration:underline;">support@tagesmappe.de</a>.
+                            </p>
+
+                            <p style="margin:0; font-size:16px; line-height:24px; color:#222222;">
+                                {% trans "Mit freundlichen Grüßen" %}<br>
+                                {% trans "Ihr Tagesmappe-Team" %}
+                            </p>
+
                         </td>
                     </tr>
+
+                    <!-- Footer -->
                     <tr>
-                        <td
-                            style="background-color:#f4f4f4; padding: 1rem; text-align:center; font-size:0.75rem; color:#999999;">
+                        <td align="center" class="footer"
+                            style="background-color:#f4f4f4; padding:16px 20px; color:#999999; font-size:12px; line-height:18px; font-family:Arial, Helvetica, sans-serif;">
                             Tagesmappe · {{ site_url }}
                         </td>
                     </tr>
+
                 </table>
+
             </td>
         </tr>
     </table>
+
 </body>
 
 </html>
