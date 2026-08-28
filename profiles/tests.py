@@ -298,8 +298,7 @@ class InviteSignupSignalTests(ProfilesTestMixin, TestCase):
 @FAST_TEST_SETTINGS
 class UserProfileFormTests(ProfilesTestMixin, TestCase):
     def test_subdivision_choices_include_placeholder_and_known_country_regions(self):  # noqa
-        choices = get_subdivision_choices("DE")
-
+        choices = get_subdivision_choices()
         self.assertEqual(choices[0][0], "")
         self.assertIn(("BE", "Berlin"), choices)
 
@@ -311,7 +310,6 @@ class UserProfileFormTests(ProfilesTestMixin, TestCase):
                 "work_weekends": "True",
                 "subdivision": "BE",
             },
-            country_code="DE",
         )
 
         self.assertTrue(form.is_valid(), form.errors)
@@ -325,7 +323,6 @@ class UserProfileFormTests(ProfilesTestMixin, TestCase):
                 "work_weekends": "False",
                 "subdivision": "NOT-A-REGION",
             },
-            country_code="DE",
         )
 
         self.assertFalse(form.is_valid())

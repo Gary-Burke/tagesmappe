@@ -140,7 +140,7 @@ class BusinessDetailsModelTests(BusinessTestMixin, TestCase):
 
 @FAST_TEST_SETTINGS
 class BusinessFormTests(BusinessTestMixin, TestCase):
-    def test_compact_decimal_field_prepares_values_without_trailing_zeroes(self):
+    def test_compact_decimal_field_prepares_values_without_trailing_zeroes(self):  # noqa
         field = CompactDecimalField(max_digits=5, decimal_places=2)
 
         self.assertEqual(field.prepare_value(Decimal("30.00")), "30")
@@ -165,12 +165,9 @@ class BusinessFormTests(BusinessTestMixin, TestCase):
             "city": "Berlin",
             "email": "office@example.com",
             "phone": "+49 30 123456",
-            "country": "DE",
-            "rest_leave_expire": "2026-03-31",
         })
 
         self.assertTrue(form.is_valid(), form.errors)
-        self.assertEqual(form.cleaned_data["rest_leave_expire"].year, 2026)
 
     def test_business_details_form_rejects_invalid_email(self):
         form = BusinessDetailsForm(data={
@@ -338,15 +335,12 @@ class BusinessDetailsViewTests(BusinessTestMixin, TestCase):
             "city": "Berlin",
             "email": "updated@example.com",
             "phone": "+49 30 999999",
-            "country": "DE",
-            "rest_leave_expire": "2026-03-31",
         })
 
         business = BusinessDetails.objects.get(account=self.account)
         self.assertRedirects(response, reverse("dashboard"))
         self.assertEqual(business.name, "Updated GmbH")
         self.assertEqual(business.email, "updated@example.com")
-        self.assertEqual(business.rest_leave_expire.year, 2026)
 
     def test_invalid_business_details_post_rerenders_form(self):
         self.login(self.owner_user)
@@ -452,7 +446,7 @@ class LeaveAgreementViewTests(BusinessTestMixin, TestCase):
 
         self.assertEqual(response.status_code, 404)
 
-    def test_owner_updates_leave_agreement_and_existing_leave_year_entitlements(self):
+    def test_owner_updates_leave_agreement_and_existing_leave_year_entitlements(self):  # noqa
         created_at = timezone.make_aware(datetime(2025, 6, 1, 12, 0))
         UserProfile.objects.filter(pk=self.staff_profile.pk).update(
             created_at=created_at,
