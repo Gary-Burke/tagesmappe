@@ -1,7 +1,9 @@
+# billing/tests.py
+
 import json
 from datetime import datetime, timedelta, timezone as dt_timezone
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 import stripe
 from django.contrib.auth.models import User
@@ -222,7 +224,7 @@ class BillingUtilityTests(BillingTestMixin, TestCase):
         self.assertIsNone(get_plan_from_subscription("sub_123"))
 
     @patch("billing.utils.client")
-    def test_get_plan_from_subscription_returns_none_for_malformed_subscription(
+    def test_get_plan_from_subscription_returns_none_for_malformed_subscription(  # noqa
         self,
         stripe_client,
     ):
@@ -301,7 +303,7 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         self.assertEqual(response.context["STRIPE_PUBLIC_KEY"], "pk_test")
         self.assertEqual(response.context["price_id"], "price_micro")
 
-    def test_post_checkout_rejects_invalid_json_missing_price_and_invalid_plan(self):
+    def test_post_checkout_rejects_invalid_json_missing_price_and_invalid_plan(self):  # noqa
         invalid_json = self.client.post(
             reverse("billing"),
             data="{",
@@ -348,7 +350,7 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         stripe_client.v1.checkout.sessions.create.assert_called_once()
 
     @patch("billing.views.client")
-    def test_post_checkout_reuses_existing_stripe_customer(self, stripe_client):
+    def test_post_checkout_reuses_existing_stripe_customer(self, stripe_client):  # noqa
         self.account.stripe_customer_id = "cus_existing"
         self.account.save()
         stripe_client.v1.checkout.sessions.create.return_value = (
@@ -364,7 +366,7 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         stripe_client.v1.customers.create.assert_not_called()
         checkout_params = (
-            stripe_client.v1.checkout.sessions.create.call_args.kwargs["params"]
+            stripe_client.v1.checkout.sessions.create.call_args.kwargs["params"]  # noqa
         )
         self.assertEqual(checkout_params["customer"], "cus_existing")
 
@@ -438,7 +440,7 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
         self.assertRedirects(response, reverse("pricing"))
 
     @patch("billing.views.client")
-    def test_complete_redirects_when_stripe_retrieve_fails(self, stripe_client):
+    def test_complete_redirects_when_stripe_retrieve_fails(self, stripe_client):  # noqa
         stripe_client.v1.checkout.sessions.retrieve.side_effect = (
             stripe.StripeError("boom")
         )
@@ -651,7 +653,7 @@ class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
         stripe_client.v1.subscriptions.retrieve.assert_not_called()
 
     @patch("billing.views.client")
-    def test_change_plan_updates_existing_stripe_subscription(self, stripe_client):
+    def test_change_plan_updates_existing_stripe_subscription(self, stripe_client):  # noqa
         stripe_client.v1.subscriptions.retrieve.return_value = (
             self.stripe_subscription_object(item_id="si_existing")
         )

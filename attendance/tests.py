@@ -1,6 +1,8 @@
+# attendance/tests.py
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from unittest.mock import patch
+from django.core import mail
 
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
@@ -25,6 +27,7 @@ from .utils import (
     get_week_ranges,
     leave_days_in_period,
     minutes_to_display,
+    send_leave_request_email,
 )
 
 
@@ -114,6 +117,24 @@ class AttendanceTestMixin:
 
 
 @FAST_TEST_SETTINGS
+class SendLeaveRequestEmailTests(AttendanceTestMixin, TestCase):
+    def test_send_leave_request_email_skips_silently_when_account_has_no_owner(self):  # noqa
+        account = self.make_account()
+        _, staff_profile = self.make_user_profile(
+            "no-owner-staff",
+            account=account,
+            role=UserProfile.Role.STAFF,
+        )
+        leave = self.make_leave(staff_profile)
+
+        # Should not raise, even though the account has no owner profile
+        # to notify.
+        send_leave_request_email(account, leave)
+
+        self.assertEqual(len(mail.outbox), 0)
+
+
+@FAST_TEST_SETTINGS
 class WorkingHoursModelTests(AttendanceTestMixin, TestCase):
     def setUp(self):
         _, self.profile = self.make_user_profile("worker")
@@ -182,7 +203,7 @@ class AttendanceUtilityTests(AttendanceTestMixin, TestCase):
             )
         )
 
-    def test_existing_leave_check_ignores_denied_withdrawn_and_excluded_leave(self):
+    def test_existing_leave_check_ignores_denied_withdrawn_and_excluded_leave(self):  # noqa
         denied = self.make_leave(
             self.profile,
             start=date(2026, 1, 10),
@@ -214,7 +235,7 @@ class AttendanceUtilityTests(AttendanceTestMixin, TestCase):
             )
         )
 
-    def test_leave_days_in_period_clips_dates_and_skips_holidays_and_weekends(self):
+    def test_leave_days_in_period_clips_dates_and_skips_holidays_and_weekends(self):  # noqa
         leave = self.make_leave(
             self.profile,
             start=date(2026, 1, 1),
@@ -309,7 +330,7 @@ class LeaveYearServiceTests(AttendanceTestMixin, TestCase):
             ).exists()
         )
 
-    def test_summary_carries_over_remaining_days_and_expires_unused_balance(self):
+    def test_summary_carries_over_remaining_days_and_expires_unused_balance(self):  # noqa
         self.make_leave(
             self.profile,
             start=date(2026, 1, 5),

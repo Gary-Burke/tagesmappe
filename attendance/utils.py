@@ -130,9 +130,10 @@ def _get_owner_profile(account):
 
 def _send_leave_email(account, leave, recipient, template_name, log_label):
 
-    profile = leave.user_profile
-    if profile is None:
+    if recipient is None:
         return
+
+    profile = leave.user_profile
 
     context = {
         "profile": profile,
