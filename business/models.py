@@ -19,7 +19,6 @@ class BusinessDetails(models.Model):
     city = models.CharField(max_length=80, null=True, blank=True)
     email = models.EmailField(max_length=80, null=True, blank=True)
     phone = models.CharField(max_length=20, null=True, blank=True)
-    rest_leave_expire = models.DateField(blank=True, null=True)
 
     class Meta:
         verbose_name_plural = _('Business details')
