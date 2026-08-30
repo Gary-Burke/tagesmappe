@@ -20,8 +20,8 @@
             <li class="list-group-item hidden">
                 {% blocktrans trimmed %}
                 <p>Seit dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022, <a
-                        href="https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/" target="_blank">Az. 1 ABR
-                        22/21</a>, steht fest, dass <u>Arbeitgeber verpflichtet sind</u>, die Arbeitszeiten ihrer
+                        href="https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/" target="_blank" rel="noopener">Az. 1 ABR
+                        22/21 <i class="fa-solid fa-up-right-from-square"></i></a>, steht fest, dass <u>Arbeitgeber verpflichtet sind</u>, die Arbeitszeiten ihrer
                     Arbeitnehmer
                     zu erfassen.</p>
                 <p><strong>Tagesmappe</strong> wurde genau aus diesem Grund entwickelt. Eine digitale Lösung für
@@ -31,6 +31,14 @@
                     Lohnabrechnungssoftware. Unser Schwerpunkt liegt lediglich darauf, die Arbeitszeiten aller
                     Mitarbeiter zu erfassen und Teams die mühelose Verwaltung von Urlaub zu ermöglichen.</p>
                 {% endblocktrans %}
+            </li>
+
+            <button type="button" class="list-group-item"><span
+                    class="me-3 arrow">&#11162;</span>{% trans "Kann ich mir eine kurze <strong>Demo</strong> zu diesem Programm ansehen?" %}</button>
+            <li class="list-group-item hidden">
+                {% trans "Sie können gerne eine kurze Demo auf YouTube anschauen:" %}                    
+                <a class="dropdown-item" href="https://youtu.be/VsN4fTuXxgM" target="_blank" rel="noopener">{% trans "Deutsch" %}<i class="fa-solid fa-up-right-from-square ms-2"></i></a>
+                <a class="dropdown-item" href="https://youtu.be/1TtNW7iuPa0" target="_blank" rel="noopener">{% trans "Englisch" %}<i class="fa-solid fa-up-right-from-square ms-2"></i></a>             
             </li>
 
             <button type="button" class="list-group-item"><span
