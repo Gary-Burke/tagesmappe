@@ -16,6 +16,7 @@ class OnboardingMiddleware:
         '/profiles/onboarding/',
         '/profiles/employee-consent/',
         '/profiles/accept-invite/',
+        '/profiles/set-language/',
         '/billing/',
         '/accounts/',   # covers AllAuth login, logout, signup, password reset
         '/help/',
@@ -70,6 +71,7 @@ class AccountAccessMiddleware:
         '/billing/',
         '/accounts/',   # covers AllAuth login, logout, signup, password reset
         '/profiles/pricing/',
+        '/profiles/set-language/',
         '/help/',
         '/privacy-policy/',
         '/agb/',
