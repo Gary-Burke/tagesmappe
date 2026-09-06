@@ -26,7 +26,7 @@
     <meta name="author" content="Tagesmappe">
 
     <title>{% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}</title>
-    
+
     <link rel="canonical" href="{{ request.build_absolute_uri }}">
 
     <!-- Open Graph (social sharing previews) -->
@@ -223,7 +223,7 @@
     <main class="flex-grow-1 pt-2">
         {% if user.is_authenticated and show_sidebar %}
         <!-- Side Navbar -->
-        <aside class="list-group d-none d-md-flex side-nav border-end rounded-0">            
+        <aside class="list-group d-none d-md-flex side-nav border-end rounded-0">
             <a href="{% url 'dashboard' %}"
                 class="list-group-item border-0 list-group-item-action {% if request.path == dashboard_url %}active"
                 aria-current="true{% endif %}">{% trans "Dashboard" %}</a>
@@ -281,12 +281,12 @@
             <li class=" border-black border-end px-sm-3 mx-0"><a href="{% url 'agb' %}"
                     target="_blank">{% trans "AGB" %}</a></li>
 
-            <!-- AV-Vertrag -->
-            <li class=" border-black border-end px-sm-3 mx-0"><a href="{% url 'avv' %}"
-                    target="_blank">{% trans "AVV" %}</a></li>
-
             <!-- Impressum -->
-            <li class=" ps-sm-3 mx-0"><a href="{% url 'impressum' %}" target="_blank">{% trans "Impressum" %}</a></li>
+            <li class="border-black border-end px-sm-3 mx-0"><a href="{% url 'impressum' %}"
+                    target="_blank">{% trans "Impressum" %}</a></li>
+
+            <!-- Kontakt -->
+            <li class="ps-sm-3 mx-0"><a href="{% url 'help' %}">{% trans "Kontakt" %}</a></li>
         </ul>
         <hr>
         <!-- Copyright -->
