@@ -29,6 +29,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 document.getElementById("change-plan-key").value = planKey;
                 changeForm.action = actionUrl;
                 changeModal.show();
+            } else if (action === "trial") {
+                window.location.href = "/accounts/signup/";
             } else {
                 const params = new URLSearchParams({
                     subscription_plan: planKey,
