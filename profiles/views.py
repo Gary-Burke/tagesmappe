@@ -155,6 +155,14 @@ def onboarding(request):
                     ConsentRecord.objects.create(
                         user_profile=profile,
                         document_type=doc_type,
+                        document_url="",
+                        ip_address=ip_address,
+                        user_agent=user_agent,
+                    )
+
+                ConsentRecord.objects.create(
+                        user_profile=profile,
+                        document_type=ConsentRecord.DocumentType.B2B,                        
                         document_url=doc_url,
                         ip_address=ip_address,
                         user_agent=user_agent,

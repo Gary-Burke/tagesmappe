@@ -8,6 +8,7 @@ class ConsentRecord(models.Model):
         AGB = 'agb', 'AGB'
         DATENSCHUTZ = 'datenschutz', 'Datenschutzerklärung'
         AV_VERTRAG = 'av_vertrag', 'AV-Vertrag'
+        B2B = 'b2b', 'B2B-Nutzung'
 
     user_profile = models.ForeignKey(
         UserProfile, on_delete=models.PROTECT, related_name="consent_records")
