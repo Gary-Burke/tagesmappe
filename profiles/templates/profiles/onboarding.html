@@ -11,10 +11,10 @@
 {% block content %}
 
 <section class="container">
-    <div class="mx-auto col-10 col-md-8 col-lg-6 col-xl-5 col-xxl-4 mb-3 userprofile">
-        <h1 class="mb-4 h2">{% trans "Bitte geben Sie die folgenden Angaben ein" %}</h1>
+    <div class="mx-auto col-11 col-md-10 col-lg-8 col-xxl-7 mb-4">
+        <h1 class="mb-4 h3">{% trans "Bitte geben Sie die folgenden Angaben ein" %}</h1>
 
-        <form method="post" id="onboarding-form" class="ms-2">
+        <form method="post" id="onboarding-form" class="ms-2 ms-lg-4 col-sm-10 col-md-8 col-xl-7">
             {{ business_details_form|crispy }}
             {{ profile_form|crispy }}
 
@@ -71,7 +71,7 @@
 
             <p class="ms-4 small">{% trans "* Pflichtfeld" %}</p>
 
-            <button type="submit" class="button button-primary mt-2 mb-3">{% trans "Absenden" %}</button>
+            <button type="submit" class="button button-primary mt-2 mb-3 ms-3">{% trans "Absenden" %}</button>
         </form>
 
 

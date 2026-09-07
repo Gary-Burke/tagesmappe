@@ -40,8 +40,8 @@ class UserProfileForm(forms.ModelForm):
         model = UserProfile
         fields = ["first_name", "last_name", "work_weekends", "subdivision"]
         labels = {
-            "first_name": _("Vorname"),
-            "last_name": _("Nachname"),
+            "first_name": _("Ihr Vorname"),
+            "last_name": _("Ihr Nachname"),
             "subdivision": _("Ihr Arbeitsort"),
         }
 

@@ -26,7 +26,7 @@ class BusinessDetailsOnboardingForm(forms.ModelForm):
         model = BusinessDetails
         fields = ("name", "tax_id",)
         labels = {
-            "name": _("Name der Organisation"),
+            "name": _("Name des Unternehmens"),
             "tax_id": _("Steuernummer / USt-IdNr"),
         }
 
@@ -37,7 +37,7 @@ class BusinessDetailsForm(forms.ModelForm):
         fields = ("name", "street_address", "house_number", "postal_code",
                   "city", "email", "phone",)
         labels = {
-            "name": _("Name der Organisation"),
+            "name": _("Name des Unternehmens"),
             "street_address": _("Anschrift"),
             "house_number": _("Hausnummer"),
             "postal_code": _("Postleitzahl"),
