@@ -17,6 +17,7 @@ class BusinessDetails(models.Model):
     house_number = models.CharField(max_length=10, null=True, blank=True)
     postal_code = models.CharField(max_length=10, null=True, blank=True)
     city = models.CharField(max_length=80, null=True, blank=True)
+    tax_id = models.CharField(max_length=13)
     email = models.EmailField(max_length=80, null=True, blank=True)
     phone = models.CharField(max_length=20, null=True, blank=True)
 

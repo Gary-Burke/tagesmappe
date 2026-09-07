@@ -5,7 +5,7 @@ from django.db import models
 class SubscriptionPlan(models.Model):
     class PlanKey(models.TextChoices):
         MICRO = 'micro', 'Mikro'
-        SMALL = 'standard', 'Standard'
+        SMALL = 'small', 'Klein'
         PLUS = 'plus', 'Plus'
 
     plan_key = models.CharField(

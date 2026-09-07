@@ -24,9 +24,10 @@ class CompactDecimalField(forms.DecimalField):
 class BusinessDetailsOnboardingForm(forms.ModelForm):
     class Meta:
         model = BusinessDetails
-        fields = ("name",)
+        fields = ("name", "tax_id",)
         labels = {
             "name": _("Name der Organisation"),
+            "tax_id": _("Steuernummer / USt-IdNr"),
         }
 
 

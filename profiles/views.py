@@ -175,6 +175,7 @@ def onboarding(request):
                 business = business_details_form.save(commit=False)
                 business.account = account
                 business.name = business.name.strip()
+                business.tax_id = business.tax_id.strip()
                 business.save()
 
             return redirect("index")
