@@ -1,5 +1,23 @@
+.card {
+    background-color: var(--secondary-color);
+    border-radius: 1rem;
+    border-color: var(--grey-offset-color);
+    padding: 1.5rem;
+    width: 280px;
+    margin: 1rem;
+}
+
+.card-body {
+    padding: 0;
+}
+
 .card-title {
     font-weight: bold;
+}
+
+.card-text {    
+    font-size: 1rem;
+    margin-bottom: 1.6rem;
 }
 
 .price {
@@ -12,10 +30,6 @@
     border-radius: 1.4rem;
 }
 
-.card {
-    background-color: var(--secondary-color);
-    border-radius: 1rem;
-}
 
 .edit-button {
     color: var(--primary-color);
@@ -26,16 +40,12 @@
 
 /* Medium screen sizes - 576px up*/
 @media screen and (min-width: 576px) {
-    .card {
-        min-height: 460.98px;
-    }
+  
 }
 
 /* Large screen sizes - 992px up*/
 @media screen and (min-width: 992px) {
-    .card {
-        min-height: 463.28px;
-    }
+    
 }
 
 /* XXL screen sizes - 1400px up*/
