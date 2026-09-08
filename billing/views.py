@@ -103,6 +103,7 @@ def billing(request):
                     'price': price_id,
                     'quantity': 1
                 }],
+                "automatic_tax": {"enabled": True},
                 'ui_mode': 'embedded_page',
                 'return_url':  request.build_absolute_uri("/billing/complete/") + "?session_id={CHECKOUT_SESSION_ID}",  # noqa
                 # return_url needed for Stripe Embedded Checkout
