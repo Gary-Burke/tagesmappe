@@ -19,6 +19,8 @@ from .utils import (
     send_access_ended_email,
     send_subscription_reactivated_email,
     send_subscription_cancelled_email,
+    is_german_billing_address,
+    reject_non_german_checkout,
 )
 
 from profiles.models import Account
@@ -102,6 +104,13 @@ def handle_checkout_complete(session):
 
         # Idempotency guard — don't reprocess if already active
         if account.account_status == Account.Status.ACTIVE:
+            return
+
+        if not is_german_billing_address(session):
+            logger.warning(
+                f"Rejected non-German checkout for account {account.id}"
+            )
+            reject_non_german_checkout(session, account)
             return
 
         plan = get_plan_from_subscription(stripe_subscription_id)

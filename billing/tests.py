@@ -287,6 +287,40 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         )
         self.login(self.user)
 
+    @patch("billing.views.client")
+    def test_post_checkout_customer_has_no_address_and_session_has_tax_params(
+        self,
+        stripe_client,
+    ):
+        stripe_client.v1.customers.create.return_value = SimpleNamespace(
+            id="cus_new"
+        )
+        stripe_client.v1.checkout.sessions.create.return_value = (
+            SimpleNamespace(client_secret="secret_123")
+        )
+
+        self.client.post(
+            reverse("billing"),
+            data=json.dumps({"price_id": "price_micro"}),
+            content_type="application/json",
+        )
+
+        customer_params = (
+            stripe_client.v1.customers.create.call_args.kwargs["params"]
+        )
+        self.assertNotIn("address", customer_params)
+        self.assertNotIn("shipping", customer_params)
+
+        session_params = (
+            stripe_client.v1.checkout.sessions.create.call_args.kwargs["params"]  # noqa
+        )
+        self.assertEqual(
+            session_params["billing_address_collection"], "required"
+        )
+        self.assertEqual(
+            session_params["customer_update"], {"address": "auto"}
+        )
+
     def test_get_checkout_requires_active_plan_key(self):
         response = self.client.get(reverse("billing"), {
             "subscription_plan": "unknown",
@@ -424,6 +458,41 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
         )
         self.login(self.user)
 
+    @patch("billing.utils.client")
+    @patch("billing.views.client")
+    def test_complete_rejects_non_german_billing_address(
+        self,
+        views_stripe_client,
+        utils_stripe_client,
+    ):
+        session = self.complete_session()
+        session.customer_details = SimpleNamespace(
+            email="customer@example.com",
+            address=SimpleNamespace(country="FR"),
+        )
+        views_stripe_client.v1.checkout.sessions.retrieve.return_value = session  # noqa
+        utils_stripe_client.v1.subscriptions.retrieve.return_value = (
+            SimpleNamespace(latest_invoice="in_test")
+        )
+        utils_stripe_client.v1.invoices.retrieve.return_value = (
+            SimpleNamespace(payment_intent="pi_test")
+        )
+
+        response = self.client.get(reverse("complete"), {
+            "session_id": "cs_test",
+        })
+
+        self.account.refresh_from_db()
+        self.assertRedirects(response, reverse("pricing"))
+        self.assertEqual(self.account.account_status, Account.Status.TRIAL)
+        utils_stripe_client.v1.subscriptions.cancel.assert_called_once_with(
+            "sub_completed"
+        )
+        utils_stripe_client.v1.refunds.create.assert_called_once_with(
+            params={"payment_intent": "pi_test"}
+        )
+        self.assertEqual(len(mail.outbox), 1)
+
     def complete_session(self, *, account_id=None, status="complete"):
         return SimpleNamespace(
             status=status,
@@ -431,7 +500,10 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
             subscription="sub_completed",
             client_reference_id=str(account_id or self.account.id),
             created=1_700_000_000,
-            customer_details=SimpleNamespace(email="customer@example.com"),
+            customer_details=SimpleNamespace(
+                email="customer@example.com",
+                address=SimpleNamespace(country="DE"),
+            ),
         )
 
     def test_complete_redirects_without_session_id(self):
@@ -445,9 +517,12 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
             stripe.StripeError("boom")
         )
 
-        response = self.client.get(reverse("complete"), {
-            "session_id": "cs_test",
-        })
+        response = self.client.get(
+            reverse("complete"),
+            {
+                "session_id": "cs_test",
+            },
+        )
 
         self.assertRedirects(response, reverse("pricing"))
 
@@ -465,9 +540,12 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
         )
         get_plan.return_value = self.plan
 
-        response = self.client.get(reverse("complete"), {
-            "session_id": "cs_test",
-        })
+        response = self.client.get(
+            reverse("complete"),
+            {
+                "session_id": "cs_test",
+            },
+        )
 
         self.account.refresh_from_db()
         self.assertEqual(response.status_code, 200)
@@ -489,9 +567,12 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
             self.complete_session(account_id=999)
         )
 
-        response = self.client.get(reverse("complete"), {
-            "session_id": "cs_test",
-        })
+        response = self.client.get(
+            reverse("complete"),
+            {
+                "session_id": "cs_test",
+            },
+        )
 
         self.account.refresh_from_db()
         self.assertRedirects(response, reverse("pricing"))
@@ -507,13 +588,17 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
     ):
         self.account.account_status = Account.Status.ACTIVE
         self.account.save()
+
         stripe_client.v1.checkout.sessions.retrieve.return_value = (
             self.complete_session()
         )
 
-        response = self.client.get(reverse("complete"), {
-            "session_id": "cs_test",
-        })
+        response = self.client.get(
+            reverse("complete"),
+            {
+                "session_id": "cs_test",
+            },
+        )
 
         self.assertEqual(response.status_code, 200)
         send_email.assert_not_called()
@@ -813,6 +898,52 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
             stripe_price_id="price_small",
         )
 
+    @patch("billing.utils.client")
+    def test_checkout_complete_rejects_non_german_billing_and_notifies_owner(
+        self,
+        stripe_client,
+    ):
+        account = self.make_account(
+            plan=None,
+            status=Account.Status.TRIAL,
+            stripe_customer_id="cus_nonde",
+            stripe_subscription_id=None,
+        )
+        self.make_user_profile(
+            "reject-owner",
+            account=account,
+            role=UserProfile.Role.OWNER,
+            email="reject-owner@example.com",
+        )
+        stripe_client.v1.subscriptions.retrieve.return_value = SimpleNamespace(
+            latest_invoice="in_test",
+        )
+        stripe_client.v1.invoices.retrieve.return_value = SimpleNamespace(
+            payment_intent="pi_test",
+        )
+        session = SimpleNamespace(
+            customer="cus_nonde",
+            subscription="sub_nonde",
+            created=1_700_000_000,
+            customer_details=SimpleNamespace(
+                address=SimpleNamespace(country="FR"),
+            ),
+        )
+
+        handle_checkout_complete(session)
+
+        account.refresh_from_db()
+        self.assertEqual(account.account_status, Account.Status.TRIAL)
+        self.assertIsNone(account.stripe_subscription_id)
+        stripe_client.v1.subscriptions.cancel.assert_called_once_with(
+            "sub_nonde"
+        )
+        stripe_client.v1.refunds.create.assert_called_once_with(
+            params={"payment_intent": "pi_test"}
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["reject-owner@example.com"])
+
     @patch("billing.webhooks.send_order_confirm_email")
     @patch("billing.webhooks.get_plan_from_subscription")
     def test_checkout_complete_activates_account_and_sends_email(
@@ -831,6 +962,9 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
             customer="cus_checkout",
             subscription="sub_checkout",
             created=1_700_000_000,
+            customer_details=SimpleNamespace(
+                address=SimpleNamespace(country="DE"),
+            ),
         )
 
         handle_checkout_complete(session)

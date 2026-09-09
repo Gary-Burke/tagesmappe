@@ -15,7 +15,12 @@ from django.utils.translation import gettext as _
 from django_ratelimit.decorators import ratelimit
 
 from .models import SubscriptionPlan
-from .utils import get_plan_from_subscription, send_order_confirm_email
+from .utils import (
+    get_plan_from_subscription,
+    send_order_confirm_email,
+    is_german_billing_address,
+    reject_non_german_checkout,
+)
 
 from profiles.models import Account, UserProfile
 
@@ -69,19 +74,6 @@ def billing(request):
                             "business_name": business_details.name if business_details else "",  # noqa
                         }
                     }
-                    # Add structured address if business details exist
-                    if business_details:
-                        customer_params["address"] = {
-                            "line1": f"{business_details.street_address} {business_details.house_number or ''}".strip(),  # noqa
-                            "postal_code": business_details.postal_code or "",
-                            "city": business_details.city or "",
-                            "country": str(business_details.country),
-                        }
-                        # Business name goes on the customer as shipping name
-                        customer_params["shipping"] = {
-                            "name": business_details.name or f"{profile.first_name} {profile.last_name}",  # noqa
-                            "address": customer_params["address"],
-                        }
                     try:
                         customer = client.v1.customers.create(
                             params=customer_params)
@@ -103,7 +95,9 @@ def billing(request):
                     'price': price_id,
                     'quantity': 1
                 }],
-                "automatic_tax": {"enabled": True},
+                'automatic_tax': {'enabled': True},
+                'billing_address_collection': 'required',
+                'customer_update': {'address': 'auto'},
                 'ui_mode': 'embedded_page',
                 'return_url':  request.build_absolute_uri("/billing/complete/") + "?session_id={CHECKOUT_SESSION_ID}",  # noqa
                 # return_url needed for Stripe Embedded Checkout
@@ -167,6 +161,20 @@ def complete(request):
                             f"{session.client_reference_id}"
                         )
                         return redirect('pricing')
+
+                    if not is_german_billing_address(session):
+                        logger.warning(
+                            f"Rejected non-German checkout for account {account.id}"  # noqa
+                        )
+                        reject_non_german_checkout(session, account)
+                        messages.error(
+                            request,
+                            _("Dieser Dienst ist aktuell nur für Unternehmen "
+                              "mit Sitz in Deutschland verfügbar. Ihre "
+                              "Zahlung wurde storniert und erstattet.")
+                        )
+                        return redirect('pricing')
+
                     account.stripe_customer_id = session.customer
                     account.stripe_subscription_id = session.subscription
                     account.account_status = Account.Status.ACTIVE

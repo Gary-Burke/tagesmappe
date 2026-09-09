@@ -1,0 +1,10 @@
+{% load i18n %}{% blocktrans with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
+
+{% blocktrans %}vielen Dank für Ihr Interesse an Tagesmappe. Leider können wir Ihre Zahlung derzeit nicht verarbeiten, da Tagesmappe aktuell ausschließlich für Unternehmen mit Sitz in Deutschland verfügbar ist.{% endblocktrans %}
+
+{% blocktrans %}Die bereits belastete Zahlung wurde storniert und vollständig erstattet. Es sind Ihnen keine Kosten entstanden.{% endblocktrans %}
+
+{% blocktrans %}Falls Sie glauben, dass es sich hierbei um einen Fehler handelt, kontaktieren Sie uns gerne unter{% endblocktrans %} support@tagesmappe.de.
+
+{% trans "Mit freundlichen Grüßen" %}
+{% trans "Ihr Tagesmappe-Team" %}
