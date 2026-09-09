@@ -97,6 +97,7 @@ def billing(request):
                 }],
                 'automatic_tax': {'enabled': True},
                 'billing_address_collection': 'required',
+                "tax_id_collection": {"enabled": True},
                 'customer_update': {'address': 'auto'},
                 'ui_mode': 'embedded_page',
                 'return_url':  request.build_absolute_uri("/billing/complete/") + "?session_id={CHECKOUT_SESSION_ID}",  # noqa
