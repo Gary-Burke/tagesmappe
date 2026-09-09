@@ -155,18 +155,18 @@ def onboarding(request):
                     ConsentRecord.objects.create(
                         user_profile=profile,
                         document_type=doc_type,
-                        document_url="",
+                        document_url=doc_url,
                         ip_address=ip_address,
                         user_agent=user_agent,
                     )
 
                 ConsentRecord.objects.create(
-                        user_profile=profile,
-                        document_type=ConsentRecord.DocumentType.B2B,                        
-                        document_url=doc_url,
-                        ip_address=ip_address,
-                        user_agent=user_agent,
-                    )
+                    user_profile=profile,
+                    document_type=ConsentRecord.DocumentType.B2B,
+                    document_url="https://www.tagesmappe/static/images/b2b.png",  # noqa
+                    ip_address=ip_address,
+                    user_agent=user_agent,
+                )
 
                 account = Account.objects.create(
                     subscription_plan=None,
@@ -182,7 +182,7 @@ def onboarding(request):
 
                 business = business_details_form.save(commit=False)
                 business.account = account
-                business.name = business.name.strip()                
+                business.name = business.name.strip()
                 business.save()
 
             return redirect("index")
