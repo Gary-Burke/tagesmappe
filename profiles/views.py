@@ -5,7 +5,7 @@ from allauth.account.forms import ResetPasswordForm
 from attendance.models import Leave
 
 from business.utils import owner_required
-from business.forms import BusinessDetailsOnboardingForm
+from business.forms import BusinessDetailsForm
 from legal.forms import ConsentForm
 from legal.models import ConsentRecord
 from billing.models import SubscriptionPlan
@@ -139,7 +139,7 @@ def onboarding(request):
 
     if request.method == "POST":
         consent_form = ConsentForm(request.POST)
-        business_details_form = BusinessDetailsOnboardingForm(request.POST)
+        business_details_form = BusinessDetailsForm(request.POST)
         profile_form = UserProfileForm(request.POST)
 
         if consent_form.is_valid() and business_details_form.is_valid() and profile_form.is_valid():  # noqa
@@ -182,15 +182,14 @@ def onboarding(request):
 
                 business = business_details_form.save(commit=False)
                 business.account = account
-                business.name = business.name.strip()
-                business.tax_id = business.tax_id.strip()
+                business.name = business.name.strip()                
                 business.save()
 
             return redirect("index")
 
     else:
         consent_form = ConsentForm()
-        business_details_form = BusinessDetailsOnboardingForm()
+        business_details_form = BusinessDetailsForm()
         profile_form = UserProfileForm()
 
     template = "profiles/onboarding.html"

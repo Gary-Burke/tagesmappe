@@ -21,29 +21,12 @@ class CompactDecimalField(forms.DecimalField):
         return format(decimal_value.normalize(), "f")
 
 
-class BusinessDetailsOnboardingForm(forms.ModelForm):
-    class Meta:
-        model = BusinessDetails
-        fields = ("name", "tax_id",)
-        labels = {
-            "name": _("Name des Unternehmens"),
-            "tax_id": _("Steuernummer / USt-IdNr"),
-        }
-
-
 class BusinessDetailsForm(forms.ModelForm):
     class Meta:
         model = BusinessDetails
-        fields = ("name", "street_address", "house_number", "postal_code",
-                  "city", "email", "phone",)
+        fields = ("name",)
         labels = {
             "name": _("Name des Unternehmens"),
-            "street_address": _("Anschrift"),
-            "house_number": _("Hausnummer"),
-            "postal_code": _("Postleitzahl"),
-            "city": _("Stadt"),
-            "email": _("Email"),
-            "phone": _("Telefonnummer"),
         }
 
 
