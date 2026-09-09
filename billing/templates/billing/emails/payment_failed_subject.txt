@@ -1,1 +1,1 @@
-{% load i18n %}{% trans "Payment failed: Action required" %} | Tagesmappe
+{% load i18n %}{% trans "Zahlung fehlgeschlagen: Aktion erforderlich" %} | Tagesmappe

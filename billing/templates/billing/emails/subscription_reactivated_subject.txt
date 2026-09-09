@@ -1,1 +1,1 @@
-{% load i18n %}{% trans "Your subscription has been reactivated" %} | Tagesmappe
+{% load i18n %}{% trans "Ihr Abonnement wurde wieder aktiviert" %} | Tagesmappe

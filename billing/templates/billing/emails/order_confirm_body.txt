@@ -1,13 +1,13 @@
 {% load i18n %}{% blocktrans with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
 
-{% blocktrans with business_name=business_details.name %}this is a confirmation email from Tagesmappe, that you have successfully signed your business {{ business_name }} up for our subscription plan.{% endblocktrans %}
+{% blocktrans with business_name=business_details.name %} vielen Dank — Ihr Unternehmen {{ business_name }} wurde erfolgreich für unser Abonnement angemeldet.{% endblocktrans %}
 
 {% trans "Plan:" %} {{ account.subscription_plan.display_name }}
-{% trans "Price per month:" %} {{ account.subscription_plan.price_eur }} €
-{% trans "Maximum amount of seats:" %} {{ account.subscription_plan.max_seats }}
-{% trans "Nächste Abrechnung:" %} {{ account.current_period_end }}
+{% trans "Preis pro Monat (zzgl. MwSt.):" %} {{ account.subscription_plan.price_eur }} €
+{% trans "Maximale Anzahl an Plätzen:" %} {{ account.subscription_plan.max_seats }}
+{% trans "Nächste Abrechnung:" %} {{ account.current_period_end|date:"d.m.y" }}
 
-{% trans "If you have any questions or concerns please send us an email to support@tagesmappe.de" %}
+{% trans "Bei Fragen erreichen Sie uns jederzeit unter support@tagesmappe.de" %}
 
 {% trans "Mit freundlichen Grüßen" %}
 {% trans "Ihr Tagesmappe-Team" %}
