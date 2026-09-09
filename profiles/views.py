@@ -185,6 +185,11 @@ def onboarding(request):
                 business.name = business.name.strip()
                 business.save()
 
+                messages.success(
+                                request,
+                                _("Ihr Konto wurde erfolgreich erstellt.")
+                            )
+
             return redirect("index")
 
     else:
