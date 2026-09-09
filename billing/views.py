@@ -19,6 +19,7 @@ from .models import SubscriptionPlan
 from .utils import (
     get_plan_from_subscription,
     send_order_confirm_email,
+    send_subscription_cancelled_email,
     is_german_billing_address,
     reject_non_german_checkout,
 )
@@ -220,6 +221,7 @@ def cancel_subscription(request):
     if request.method != "POST":
         return redirect("account_settings")
     account = request.user.userprofile.account
+    should_send_email = False
     with transaction.atomic():
         # Locks the row against a concurrent customer.subscription.updated
         # webhook (or a second click) touching the same account.
@@ -247,6 +249,7 @@ def cancel_subscription(request):
             # this call.
             account.account_status = Account.Status.CANCELLED
             account.save()
+            should_send_email = True
             messages.success(
                 request,
                 _(
@@ -267,6 +270,14 @@ def cancel_subscription(request):
                     "Bitte versuchen Sie es erneut oder kontaktieren "
                     "Sie den Support."
                 )
+            )
+    if should_send_email:
+        try:
+            send_subscription_cancelled_email(account)
+        except Exception as e:
+            logger.error(
+                f"Failed to send subscription cancelled email for account {account.id}: {e}",  # noqa
+                exc_info=True,
             )
     return redirect("account_settings")
 
