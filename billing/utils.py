@@ -53,10 +53,20 @@ def reject_non_german_checkout(session, account):
         client.v1.subscriptions.cancel(subscription_id)
 
         if latest_invoice_id:
-            invoice = client.v1.invoices.retrieve(latest_invoice_id)
-            if invoice.payment_intent:
+            invoice = client.v1.invoices.retrieve(
+                latest_invoice_id,
+                params={"expand": ["payments.data.payment.payment_intent"]},
+            )
+            payment_intent_id = None
+            for invoice_payment in invoice.payments.data:
+                payment = invoice_payment.payment
+                if payment.type == "payment_intent" and payment.payment_intent:
+                    payment_intent_id = payment.payment_intent.id
+                    break
+
+            if payment_intent_id:
                 client.v1.refunds.create(
-                    params={"payment_intent": invoice.payment_intent}
+                    params={"payment_intent": payment_intent_id}
                 )
     except stripe.StripeError as e:
         logger.error(

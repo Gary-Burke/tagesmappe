@@ -87,6 +87,8 @@ def handle_checkout_complete(session):
             "checkout.session.completed missing customer or subscription ID")
         return
 
+    should_reject_non_german = False
+
     with transaction.atomic():
         try:
             # select_for_update() locks this account row for the rest of
@@ -102,32 +104,46 @@ def handle_checkout_complete(session):
                 f"No account found for stripe_customer_id: {stripe_customer_id}")  # noqa
             return
 
-        # Idempotency guard — don't reprocess if already active
-        if account.account_status == Account.Status.ACTIVE:
+        # Idempotency guard — don't reprocess if already active, and don't
+        # re-attempt a rejection: LOCKED here means a prior delivery of
+        # this same event already cancelled/refunded the subscription and
+        # sent the rejection email, so a Stripe retry must be a no-op.
+        if account.account_status in (
+            Account.Status.ACTIVE, Account.Status.LOCKED,
+        ):
             return
 
         if not is_german_billing_address(session):
             logger.warning(
                 f"Rejected non-German checkout for account {account.id}"
             )
-            reject_non_german_checkout(session, account)
-            return
-
-        plan = get_plan_from_subscription(stripe_subscription_id)
-        if plan:
-            account.subscription_plan = plan
+            # Lock and save inside the transaction, before any Stripe/email
+            # call — this is what makes the guard above effective against
+            # a retried webhook delivery.
+            account.account_status = Account.Status.LOCKED
+            account.locked_at = timezone.now()
+            account.save()
+            should_reject_non_german = True
         else:
-            logger.warning(
-                f"Could not resolve plan for subscription {stripe_subscription_id}"  # noqa
-                f" on account {account.id}"
-            )
+            plan = get_plan_from_subscription(stripe_subscription_id)
+            if plan:
+                account.subscription_plan = plan
+            else:
+                logger.warning(
+                    f"Could not resolve plan for subscription {stripe_subscription_id}"  # noqa
+                    f" on account {account.id}"
+                )
 
-        account.stripe_subscription_id = stripe_subscription_id
-        account.account_status = Account.Status.ACTIVE
-        account.subscription_start_date = datetime.datetime.fromtimestamp(
-            session.created, tz=datetime.timezone.utc
-        )  # Get timestamp directly from the Stripe session
-        account.save()
+            account.stripe_subscription_id = stripe_subscription_id
+            account.account_status = Account.Status.ACTIVE
+            account.subscription_start_date = datetime.datetime.fromtimestamp(
+                session.created, tz=datetime.timezone.utc
+            )  # Get timestamp directly from the Stripe session
+            account.save()
+
+    if should_reject_non_german:
+        reject_non_german_checkout(session, account)
+        return
 
     logger.info(
         f"Account {account.id} activated via checkout.session.completed")

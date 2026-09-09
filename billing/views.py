@@ -3,6 +3,7 @@ import stripe
 import json
 import logging
 import datetime
+from django.utils import timezone
 
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
@@ -142,18 +143,20 @@ def complete(request):
         return redirect('pricing')
     if session.status == 'complete':
         should_send_email = False
+        should_reject_non_german = False
         account = request.user.userprofile.account
         try:
             with transaction.atomic():
                 # Same row lock as handle_checkout_complete() in
                 # webhooks.py — whichever of the two gets there first
-                # wins, the other sees ACTIVE and skips, so we never
-                # double-activate the account or double-send the email.
+                # wins, the other sees ACTIVE/LOCKED and skips, so we
+                # never double-activate, double-reject, or double-send
+                # an email.
                 account = Account.objects.select_for_update().get(
                     pk=account.pk)
-                # Only update if not already active
-                # Guards against double processing/booking
-                if account.account_status != Account.Status.ACTIVE:
+                if account.account_status not in (
+                    Account.Status.ACTIVE, Account.Status.LOCKED,
+                ):
                     # Verify this session belongs to the current user's account
                     if session.client_reference_id != str(account.id):
                         logger.warning(
@@ -167,29 +170,27 @@ def complete(request):
                         logger.warning(
                             f"Rejected non-German checkout for account {account.id}"  # noqa
                         )
-                        reject_non_german_checkout(session, account)
-                        messages.error(
-                            request,
-                            _("Dieser Dienst ist aktuell nur für Unternehmen "
-                              "mit Sitz in Deutschland verfügbar. Ihre "
-                              "Zahlung wurde storniert und erstattet.")
-                        )
-                        return redirect('pricing')
-
-                    account.stripe_customer_id = session.customer
-                    account.stripe_subscription_id = session.subscription
-                    account.account_status = Account.Status.ACTIVE
-                    account.subscription_start_date = datetime.datetime.fromtimestamp(  # noqa
-                        session.created, tz=datetime.timezone.utc
-                    )  # Get timestamp directly from the Stripe session
-                    plan = get_plan_from_subscription(session.subscription)
-                    if plan:
-                        account.subscription_plan = plan
-                    account.save()
-                    should_send_email = True
+                        account.account_status = Account.Status.LOCKED
+                        account.locked_at = timezone.now()
+                        account.save()
+                        should_reject_non_german = True
+                    else:
+                        account.stripe_customer_id = session.customer
+                        account.stripe_subscription_id = session.subscription
+                        account.account_status = Account.Status.ACTIVE
+                        account.subscription_start_date = datetime.datetime.fromtimestamp(  # noqa
+                            session.created, tz=datetime.timezone.utc
+                        )  # Get timestamp directly from the Stripe session
+                        plan = get_plan_from_subscription(session.subscription)
+                        if plan:
+                            account.subscription_plan = plan
+                        account.save()
+                        should_send_email = True
         except Exception as e:
             logger.error(
                 f"Error updating account after checkout for user {request.user.id}: {e}")  # noqa
+        if should_reject_non_german:
+            reject_non_german_checkout(session, account)
         if should_send_email:
             try:
                 send_order_confirm_email(account)
