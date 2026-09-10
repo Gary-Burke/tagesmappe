@@ -174,6 +174,12 @@ def complete(request):
                         account.account_status = Account.Status.LOCKED
                         account.locked_at = timezone.now()
                         account.save()
+                        messages.error(
+                            request,
+                            _("Dieser Dienst ist aktuell nur für Unternehmen "
+                              "mit Sitz in Deutschland verfügbar. Ihre "
+                              "Zahlung wurde storniert und erstattet.")
+                        )
                         should_reject_non_german = True
                     else:
                         account.stripe_customer_id = session.customer
@@ -190,8 +196,10 @@ def complete(request):
         except Exception as e:
             logger.error(
                 f"Error updating account after checkout for user {request.user.id}: {e}")  # noqa
+
         if should_reject_non_german:
             reject_non_german_checkout(session, account)
+
         if should_send_email:
             try:
                 send_order_confirm_email(account)
