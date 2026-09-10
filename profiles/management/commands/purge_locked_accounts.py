@@ -15,7 +15,7 @@ from attendance.models import Leave, EmployeeLeaveYear, WorkingHours
 logger = logging.getLogger(__name__)
 
 # How long an account stays LOCKED before its data is purged.
-GRACE_PERIOD_DAYS = 60
+LOCKED_PERIOD_DAYS = 60
 
 
 class Command(BaseCommand):
@@ -26,7 +26,7 @@ class Command(BaseCommand):
     )
 
     def handle(self, *args, **options):
-        cutoff = timezone.now() - datetime.timedelta(days=GRACE_PERIOD_DAYS)
+        cutoff = timezone.now() - datetime.timedelta(days=LOCKED_PERIOD_DAYS)
 
         accounts = Account.objects.filter(
             account_status=Account.Status.LOCKED,
@@ -61,7 +61,7 @@ class Command(BaseCommand):
             if account.data_purged_at is not None:
                 return False  # already purged, guard against double-run
             if not account.locked_at or account.locked_at > (
-                timezone.now() - datetime.timedelta(days=GRACE_PERIOD_DAYS)
+                timezone.now() - datetime.timedelta(days=LOCKED_PERIOD_DAYS)
             ):
                 return False  # grace period not actually elapsed
 
