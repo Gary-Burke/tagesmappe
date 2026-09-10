@@ -155,9 +155,8 @@ def complete(request):
                 # an email.
                 account = Account.objects.select_for_update().get(
                     pk=account.pk)
-                if account.account_status not in (
-                    Account.Status.ACTIVE, Account.Status.LOCKED,
-                ):
+
+                if account.account_status != Account.Status.ACTIVE:
                     # Verify this session belongs to the current user's account
                     if session.client_reference_id != str(account.id):
                         logger.warning(

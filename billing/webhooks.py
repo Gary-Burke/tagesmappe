@@ -108,9 +108,7 @@ def handle_checkout_complete(session):
         # re-attempt a rejection: LOCKED here means a prior delivery of
         # this same event already cancelled/refunded the subscription and
         # sent the rejection email, so a Stripe retry must be a no-op.
-        if account.account_status in (
-            Account.Status.ACTIVE, Account.Status.LOCKED,
-        ):
+        if account.account_status == Account.Status.ACTIVE:
             return
 
         if not is_german_billing_address(session):
