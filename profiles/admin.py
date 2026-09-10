@@ -13,7 +13,11 @@ class UserProfileAdmin(admin.ModelAdmin):
     list_display = ("user", "account", "first_name",
                     "last_name", "role", "is_active",)
     list_filter = ("account", "is_active",)
-    search_fields = ("account",)
+    search_fields = (
+        "first_name",
+        "last_name",
+        "account__pk",
+        )
 
 
 admin.site.register(Account)
