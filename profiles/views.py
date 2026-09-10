@@ -163,7 +163,7 @@ def onboarding(request):
                 ConsentRecord.objects.create(
                     user_profile=profile,
                     document_type=ConsentRecord.DocumentType.B2B,
-                    document_url="https://www.tagesmappe/static/images/b2b.png",  # noqa
+                    document_url="https://www.tagesmappe.de/static/images/b2b.png",  # noqa
                     ip_address=ip_address,
                     user_agent=user_agent,
                 )
