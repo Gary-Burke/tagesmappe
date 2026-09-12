@@ -790,7 +790,7 @@ msgstr "Plan"
 #: .\billing\templates\billing\emails\subscription_reactivated_body.html:120
 #: .\billing\templates\billing\emails\subscription_updated_body.html:120
 msgid "Preis pro Monat (zzgl. MwSt.)"
-msgstr "Price per Month (plus VAT)"
+msgstr "Price per Month (excl. VAT)"
 
 #: .\billing\templates\billing\emails\order_confirm_body.html:136
 #: .\billing\templates\billing\emails\subscription_reactivated_body.html:131
@@ -823,7 +823,7 @@ msgstr "Plan:"
 #: .\billing\templates\billing\emails\subscription_reactivated_body.txt:6
 #: .\billing\templates\billing\emails\subscription_updated_body.txt:6
 msgid "Preis pro Monat (zzgl. MwSt.):"
-msgstr "Price per Month (plus VAT):"
+msgstr "Price per Month (excl. VAT):"
 
 #: .\billing\templates\billing\emails\order_confirm_body.txt:7
 #: .\billing\templates\billing\emails\subscription_reactivated_body.txt:7
@@ -1498,7 +1498,7 @@ msgstr "Licenses (max):"
 
 #: .\profiles\templates\profiles\account_settings.html:18
 msgid "Monatlicher Beitrag (zzgl. MwSt.):"
-msgstr "Monthly Fee (plus VAT):"
+msgstr "Monthly Fee (excl. VAT):"
 
 #: .\profiles\templates\profiles\account_settings.html:35
 #: .\profiles\templates\profiles\account_settings.html:76
