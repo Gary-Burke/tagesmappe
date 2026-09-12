@@ -81,10 +81,29 @@ class WorkWeekendsHistoryAdmin(admin.ModelAdmin):
 @admin.register(Account)
 class AccountAdmin(admin.ModelAdmin):
 
-    list_display = ("get_pk", "subscription_plan", "account_status",)
+    list_display = ("get_pk", "get_owner", "get_owner_email",
+                    "subscription_plan", "account_status",)
     list_filter = ("account_status", "subscription_plan",)
-    search_fields = ("pk",)
+    search_fields = ("pk", "user_profiles__user__email",)
 
     @admin.display(description="ID", ordering="pk")
     def get_pk(self, obj):
         return f"Account {obj.pk}"
+
+    def _get_owner_profile(self, obj):
+        if not hasattr(obj, '_owner_cache'):
+            obj._owner_cache = obj.user_profiles.filter(
+                role=UserProfile.Role.OWNER).first()
+        return obj._owner_cache
+
+    @admin.display(description="Owner")
+    def get_owner(self, obj):
+        owner = self._get_owner_profile(obj)
+        if owner:
+            return f"{owner.first_name} {owner.last_name}".strip() or owner.user.email  # noqa
+        return "—"
+
+    @admin.display(description="Owner Email")
+    def get_owner_email(self, obj):
+        owner = self._get_owner_profile(obj)
+        return owner.user.email if owner else "—"
