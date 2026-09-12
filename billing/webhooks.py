@@ -318,13 +318,22 @@ def handle_subscription_updated(subscription, previous_attributes):
         f"Account {account.id} updated via customer.subscription.updated")
 
     if should_send_plan_updated_email:
-        try:
-            send_subscription_updated_email(account)
-        except Exception as e:
-            logger.error(
-                f"Failed to send subscription updated email for account {account.id}: {e}",  # noqa
-                exc_info=True
-            )
+        if should_send_reactivated_email:
+            try:
+                send_subscription_reactivated_email(account)
+            except Exception as e:
+                logger.error(
+                    f"Failed to send subscription reactivated email for account {account.id}: {e}",  # noqa
+                    exc_info=True
+                )
+        else:
+            try:
+                send_subscription_updated_email(account)
+            except Exception as e:
+                logger.error(
+                    f"Failed to send subscription updated email for account {account.id}: {e}",  # noqa
+                    exc_info=True
+                )
 
     if should_send_cancelled_email:
         try:
@@ -332,15 +341,6 @@ def handle_subscription_updated(subscription, previous_attributes):
         except Exception as e:
             logger.error(
                 f"Failed to send subscription cancelled email for account {account.id}: {e}",  # noqa
-                exc_info=True
-            )
-
-    if should_send_reactivated_email:
-        try:
-            send_subscription_reactivated_email(account)
-        except Exception as e:
-            logger.error(
-                f"Failed to send subscription reactivated email for account {account.id}: {e}",  # noqa
                 exc_info=True
             )
 
