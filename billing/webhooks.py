@@ -301,7 +301,9 @@ def handle_subscription_updated(subscription, previous_attributes):
                 and account.account_status == Account.Status.CANCELLED
             ):
                 account.account_status = Account.Status.ACTIVE
-                should_send_reactivated_email = True
+
+                if not should_send_plan_updated_email:
+                    should_send_reactivated_email = True
 
         # --- Keep the next billing date current ---
         try:
@@ -317,30 +319,30 @@ def handle_subscription_updated(subscription, previous_attributes):
     logger.info(
         f"Account {account.id} updated via customer.subscription.updated")
 
-    if should_send_plan_updated_email:
-        if should_send_reactivated_email:
-            try:
-                send_subscription_reactivated_email(account)
-            except Exception as e:
-                logger.error(
-                    f"Failed to send subscription reactivated email for account {account.id}: {e}",  # noqa
-                    exc_info=True
-                )
-        else:
-            try:
-                send_subscription_updated_email(account)
-            except Exception as e:
-                logger.error(
-                    f"Failed to send subscription updated email for account {account.id}: {e}",  # noqa
-                    exc_info=True
-                )
-
     if should_send_cancelled_email:
         try:
             send_subscription_cancelled_email(account)
         except Exception as e:
             logger.error(
                 f"Failed to send subscription cancelled email for account {account.id}: {e}",  # noqa
+                exc_info=True
+            )
+
+    if should_send_plan_updated_email and not should_send_reactivated_email:
+        try:
+            send_subscription_updated_email(account)
+        except Exception as e:
+            logger.error(
+                f"Failed to send subscription updated email for account {account.id}: {e}",  # noqa
+                exc_info=True
+            )
+
+    if should_send_reactivated_email:
+        try:
+            send_subscription_reactivated_email(account)
+        except Exception as e:
+            logger.error(
+                f"Failed to send subscription reactivated email for account {account.id}: {e}",  # noqa
                 exc_info=True
             )
 
