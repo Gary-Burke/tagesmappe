@@ -7,7 +7,12 @@ from .models import EmployeeLeaveYear, WorkingHours, Leave
 @admin.register(EmployeeLeaveYear)
 class EmployeeLeaveYearAdmin(admin.ModelAdmin):
 
-    list_display = ("user_profile", "year", "entitlement_days",)
+    list_display = (
+        "get_first_name",
+        "get_last_name",
+        "get_email",
+        "year",
+        "entitlement_days",)
     list_filter = ("year",)
     search_fields = (
         "user_profile__first_name",
@@ -15,11 +20,31 @@ class EmployeeLeaveYearAdmin(admin.ModelAdmin):
         "user_profile__user__email",
     )
 
+    @admin.display(description="First name",
+                   ordering="user_profile__first_name")
+    def get_first_name(self, obj):
+        return obj.user_profile.first_name
+
+    @admin.display(description="Last name", ordering="user_profile__last_name")
+    def get_last_name(self, obj):
+        return obj.user_profile.last_name
+
+    @admin.display(description="Email", ordering="user_profile__user__email")
+    def get_email(self, obj):
+        return obj.user_profile.user.email
+
 
 @admin.register(WorkingHours)
 class WorkingHoursAdmin(admin.ModelAdmin):
 
-    list_display = ("user_profile", "workday", "time_arrived", "time_departed")
+    list_display = (
+        "get_first_name",
+        "get_last_name",
+        "get_email",
+        "workday",
+        "time_arrived",
+        "time_departed"
+    )
     list_filter = ("workday",)
     search_fields = (
         "user_profile__first_name",
@@ -27,15 +52,48 @@ class WorkingHoursAdmin(admin.ModelAdmin):
         "user_profile__user__email",
     )
 
+    @admin.display(description="First name",
+                   ordering="user_profile__first_name")
+    def get_first_name(self, obj):
+        return obj.user_profile.first_name
+
+    @admin.display(description="Last name", ordering="user_profile__last_name")
+    def get_last_name(self, obj):
+        return obj.user_profile.last_name
+
+    @admin.display(description="Email", ordering="user_profile__user__email")
+    def get_email(self, obj):
+        return obj.user_profile.user.email
+
 
 @admin.register(Leave)
 class LeaveAdmin(admin.ModelAdmin):
 
-    list_display = ("user_profile", "category", "leave_type",
-                    "date_start", "date_end", "status")
+    list_display = (
+        "get_first_name",
+        "get_last_name",
+        "get_email",
+        "category",
+        "leave_type",
+        "date_start",
+        "date_end",
+        "status",)
     list_filter = ("category", "leave_type", "status",)
     search_fields = (
         "user_profile__first_name",
         "user_profile__last_name",
         "user_profile__user__email",
     )
+
+    @admin.display(description="First name",
+                   ordering="user_profile__first_name")
+    def get_first_name(self, obj):
+        return obj.user_profile.first_name
+
+    @admin.display(description="Last name", ordering="user_profile__last_name")
+    def get_last_name(self, obj):
+        return obj.user_profile.last_name
+
+    @admin.display(description="Email", ordering="user_profile__user__email")
+    def get_email(self, obj):
+        return obj.user_profile.user.email
