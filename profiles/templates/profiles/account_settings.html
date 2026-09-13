@@ -15,23 +15,25 @@
         <div class="text-start w-auto">
             <p>{% trans "Abo-Plan:" %}</p>
             <p>{% trans "Lizenzen (max):" %}</p>
-            <p>{% trans "Monatlicher Beitrag (zzgl. MwSt.):" %}</p>
+            <p>{% trans "Monatlicher Beitrag<br>(zzgl. MwSt.):" %}</p>
             <p>{% trans "Nächste Abrechnung:" %}</p>
         </div>
 
         <div class="text-start w-auto ms-3">
-            <p>{{ account.subscription_plan.display_name }} <a href="{% url 'pricing' %}" class="ms-3 edit-button">
-                    <i class="fa-solid fa-pencil edit"></i></a></p>
+            <p>{{ account.subscription_plan.display_name }}</p>
             <p>{{ account.subscription_plan.max_seats }}</p>
             <p>{{ account.subscription_plan.price_eur }} €</p>
-            <p>{{ account.current_period_end|date:"d.m.Y" }}</p>
+            <p><br>{{ account.current_period_end|date:"d.m.Y" }}</p>
         </div>
     </div>
 
     <!-- Buttons -->
-    <div class="d-flex flex-row flex-wrap justify-content-start">
-        <a href="{% url 'dashboard' %}" class="button button-primary mt-3 ms-2 ms-sm-3">{% trans "Dashboard" %}</a>
-        <button type="button" class="button btn btn-outline-danger border-2 ms-2 ms-sm-3 mt-3"
+    <div class="d-flex flex-column justify-content-start ms-3" style="max-width: 16rem;">
+        <a href="{% url 'pricing' %}" class="button button-primary mt-3 text-center">{% trans "Plan ändern" %}</a>
+        <a href="https://billing.stripe.com/p/login/test_14A9AT1Iq6Dk6NzbKG8AE00" rel="noopener" target="_blank"
+            class="button button-primary mt-3 text-center">{% trans "Zahlungsdaten ändern" %} <i
+                class="fa-solid fa-up-right-from-square ms-2"></i></a>
+        <button type="button" class="button btn btn-outline-danger border-2 mt-3"
             id="cancel-account-button">{% trans "Abo kündigen" %}</button>
     </div>
 
