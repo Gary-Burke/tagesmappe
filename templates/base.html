@@ -101,6 +101,9 @@
                         </li>
                         {% endif %}
 
+                        <li><a class="dropdown-item" href="#"
+                                data-user-id="{{ user.userprofile.id }}">{% trans "Mein Profil" %}</a></li>
+
                         {% if user.userprofile.role == "owner" %}
                         <li><a class="dropdown-item"
                                 href="{% url 'business_dashboard' %}">{% trans "Organisation" %}</a>
@@ -134,18 +137,14 @@
                     </a>
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu dropdown-menu-end">
-                        {% if user.is_authenticated  %}
-                        <li><a class="dropdown-item" href="#"
-                                data-user-id="{{ user.userprofile.id }}">{% trans "Mein Profil" %}</a></li>
-                        {% endif %}
                         {% if user.is_authenticated and user.userprofile.role == "owner" %}
                         <li><a class="dropdown-item" href="{% url 'account_settings' %}">{% trans "Mein Konto" %}</a>
                         </li>
-                        {% endif %}
-                        {% if user.is_authenticated  %}
                         <li>
                             <hr class="dropdown-divider">
                         </li>
+                        {% endif %}
+                        {% if user.is_authenticated  %}
                         <li><a class="dropdown-item" href="{% url 'account_logout' %}">{% trans "Abmelden" %}</a></li>
                         {% else %}
                         <li><a class="dropdown-item" href="{% url 'account_login' %}">{% trans "Anmelden" %}</a></li>
