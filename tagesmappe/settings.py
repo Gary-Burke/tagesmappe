@@ -63,7 +63,9 @@ SESSION_COOKIE_SAMESITE = 'Lax'
 X_FRAME_OPTIONS = 'DENY'
 
 # Production only - DEVELOPMENT must NOT be added to deploy platform
-if 'DEVELOPMENT' not in os.environ:
+DEVELOPMENT = os.environ.get("DEVELOPMENT", "").lower() == "true"
+
+if not DEVELOPMENT:
     ALLAUTH_TRUSTED_CLIENT_IP_HEADER = "X-Real-IP"
     AXES_IPWARE_META_PRECEDENCE_ORDER = ('HTTP_X_REAL_IP', 'REMOTE_ADDR')
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -250,7 +252,7 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static'), ]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 # Email setup
-if 'DEVELOPMENT' in os.environ:
+if DEVELOPMENT:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
     DEFAULT_FROM_EMAIL = 'no-reply@tagesmappe.de'
 else:
@@ -261,7 +263,7 @@ else:
     }
 
 # SITE URL Setup
-if 'DEVELOPMENT' in os.environ:
+if DEVELOPMENT:
     SITE_URL = 'http://localhost:8000'
 else:
     SITE_URL = 'https://www.tagesmappe.de'
