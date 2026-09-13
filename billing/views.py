@@ -71,6 +71,7 @@ def billing(request):
                     customer_params = {
                         "email": request.user.email,
                         "name": f"{profile.first_name} {profile.last_name}",
+                        "preferred_locales": ["de"],
                         "metadata": {
                             "account_id": account.id,
                             "business_name": business_details.name if business_details else "",  # noqa
