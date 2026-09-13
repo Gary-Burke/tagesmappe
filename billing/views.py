@@ -94,6 +94,7 @@ def billing(request):
                 'customer': account.stripe_customer_id,
                 'client_reference_id': str(account.id),
                 'mode': 'subscription',
+                'locale': 'de',
                 'line_items': [{
                     'price': price_id,
                     'quantity': 1
