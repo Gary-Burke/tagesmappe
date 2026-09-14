@@ -159,7 +159,9 @@ AXES_FAILURE_LIMIT = 5           # lock after 5 failed attempts
 AXES_COOLOFF_TIME = 1            # lock for 1 hour
 AXES_LOCKOUT_PARAMETERS = ['username', 'ip_address']
 AXES_NEVER_LOCKOUT_WHITELIST = True
-AXES_IP_WHITELIST = ['127.0.0.1']  # your local dev IP
+
+if DEVELOPMENT:
+    AXES_IP_WHITELIST = ['127.0.0.1']
 
 ROOT_URLCONF = 'tagesmappe.urls'
 
@@ -282,26 +284,27 @@ TRIAL_MAX_SEATS = 3
 MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", "").lower() == "true"
 
 # Used to trace errors in logs
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "handlers": {
-        "console": {
-            "class": "logging.StreamHandler",
+if DEVELOPMENT:
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "handlers": {
+            "console": {
+                "class": "logging.StreamHandler",
+            },
+            "file": {
+                "class": "logging.FileHandler",
+                "filename": os.path.join(BASE_DIR, "debug.log"),
+            },
         },
-        "file": {
-            "class": "logging.FileHandler",
-            "filename": os.path.join(BASE_DIR, "debug.log"),
-        },
-    },
-    "loggers": {
-        "": {
-            "handlers": ["console", "file"],
-            "level": "WARNING",
-        },
-        "django.utils.autoreload": {
-            "level": "WARNING",
-            "propagate": False,
-        },
+        "loggers": {
+            "": {
+                "handlers": ["console", "file"],
+                "level": "WARNING",
+            },
+            "django.utils.autoreload": {
+                "level": "WARNING",
+                "propagate": False,
+            },
+        }
     }
-}
