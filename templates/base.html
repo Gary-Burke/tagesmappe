@@ -194,29 +194,32 @@
 
     </header>
 
+    {% if messages %}
     <!-- Alert Messages -->
     <div class="col-11 col-lg-10 col-xl-9 col-xxl-8 text-center" id="messages">
         {% for message in messages %}
-        <div class="alert {{ message.tags }} alert-dismissible fade show ps-2 pe-5" id="msg" role="alert">
+        <div class="alert {{ message.tags }} alert-dismissible fade show ps-2 pe-5" id="msg" role="alert"
+        {% if message.level == 40 or message.level == 25 %}data-bs-theme="dark"{% endif %}>
             {% with message.level as level %}
             <!-- Error -->
             {% if level == 40 %}
-            <i class="fa-solid fa-circle-xmark me-2"></i> {{ message | safe }}
+            <i class="fa-regular fa-circle-xmark me-3"></i><span>{{ message }}</span>
             <!-- Warning -->
             {% elif level == 30 %}
-            <i class="fa-solid fa-circle-exclamation me-2"></i> {{ message | safe }}
+            <i class="fa-solid fa-circle-exclamation me-3"></i><span>{{ message }}</span>
             <!-- Success -->
             {% elif level == 25 %}
-            <i class="fa-solid fa-circle-check me-2"></i> {{ message | safe }}
+            <i class="fa-regular fa-circle-check me-3"></i><span>{{ message }}</span>
             {% else %}
             <!-- Info -->
-            <i class="fa-solid fa-circle-info me-2"></i> {{ message | safe }}
+            <i class="fa-solid fa-circle-info me-3"></i><span>{{ message }}</span>
             {% endif %}
             {% endwith %}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
         {% endfor %}
     </div>
+    {% endif %}
 
     <!-- Main section -->
     <main class="flex-grow-1 pt-2">
