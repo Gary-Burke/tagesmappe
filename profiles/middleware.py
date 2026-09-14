@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
 from django.utils import timezone, translation
+from django.utils.translation import gettext as _
 
 from .models import Account
 
@@ -97,8 +98,8 @@ class AccountAccessMiddleware:
                     if account.account_status == Account.Status.LOCKED:
                         messages.info(
                             request,
-                            "Ihr Zugang wurde gesperrt. Bitte wählen Sie "
-                            "einen Plan, um Tagesmappe weiter zu nutzen."
+                            _("Ihr Zugang wurde gesperrt. Bitte wählen Sie "
+                              "einen Plan, um Tagesmappe weiter zu nutzen.")
                         )
                         return redirect('pricing')
 
@@ -128,8 +129,8 @@ class AccountAccessMiddleware:
 
                         messages.info(
                             request,
-                            "Ihre Testphase ist abgelaufen. Bitte wählen "
-                            "Sie einen Plan, um Tagesmappe weiter zu nutzen."
+                            _("Ihre Testphase ist abgelaufen. Bitte wählen Sie"
+                              " einen Plan, um Tagesmappe weiter zu nutzen.")
                         )
                         return redirect('pricing')
 
@@ -176,7 +177,7 @@ class MaintenanceModeMiddleware:
         if getattr(settings, 'MAINTENANCE_MODE', False):
             if not request.path.startswith('/admin'):
                 context = {
-                            "maintenance_mode": settings.MAINTENANCE_MODE,
-                        }
+                    "maintenance_mode": settings.MAINTENANCE_MODE,
+                }
                 return render(request, 'pages/index.html', context, status=503)
         return self.get_response(request)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-10 10:37+0200\n"
+"POT-Creation-Date: 2026-09-14 08:40+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -294,7 +294,7 @@ msgstr "Save"
 #: .\attendance\templates\attendance\working_hours.html:56
 #: .\attendance\templates\attendance\working_hours_detail.html:58
 #: .\pages\templates\pages\dashboard.html:43 .\templates\base.html:96
-#: .\templates\base.html:100 .\templates\base.html:242
+#: .\templates\base.html:100 .\templates\base.html:241
 msgid "Abwesenheit"
 msgstr "Leave"
 
@@ -333,9 +333,8 @@ msgstr "Team Calendar"
 #: .\business\templates\business\business_dashboard.html:39
 #: .\business\templates\business\leave_agreements.html:46
 #: .\business\templates\business\seat_management.html:178
-#: .\profiles\templates\profiles\account_settings.html:33
-#: .\profiles\templates\profiles\account_settings.html:66
-#: .\templates\base.html:90 .\templates\base.html:229
+#: .\profiles\templates\profiles\account_settings.html:68
+#: .\templates\base.html:90 .\templates\base.html:228
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -351,8 +350,8 @@ msgid ""
 "Wochenenden werden automatisch von Urlaubsanträgen ausgeschlossen. (Mo - So "
 "= 5 Tage Urlaub)"
 msgstr ""
-"Weekends are automatically excluded from leave requests. (Mon - Sun = 5 days"
-" of leave)"
+"Weekends are automatically excluded from leave requests. (Mon - Sun = 5 days "
+"of leave)"
 
 #: .\attendance\templates\attendance\leave_request.html:37
 #: .\profiles\templates\profiles\onboarding.html:88
@@ -441,7 +440,7 @@ msgstr "Are you sure you want to cancel your request?"
 #: .\attendance\templates\attendance\leave_summary.html:151
 #: .\billing\templates\billing\checkout.html:13
 #: .\business\templates\business\seat_management.html:196
-#: .\profiles\templates\profiles\account_settings.html:84
+#: .\profiles\templates\profiles\account_settings.html:86
 #: .\profiles\templates\profiles\pricing.html:74
 #: .\profiles\templates\profiles\userprofile.html:19
 msgid "Abbrechen"
@@ -457,7 +456,7 @@ msgstr "Cancel"
 #: .\attendance\templates\attendance\working_hours_detail.html:57
 #: .\pages\templates\pages\dashboard.html:28
 #: .\pages\templates\pages\dashboard.html:35 .\templates\base.html:91
-#: .\templates\base.html:234 .\templates\base.html:237
+#: .\templates\base.html:233 .\templates\base.html:236
 msgid "Arbeitszeit"
 msgstr "Working Hours"
 
@@ -672,8 +671,7 @@ msgstr "Back to Pricing Overview"
 msgid ""
 "Ihr Abonnement bei Tagesmappe wurde beendet und Ihr Konto wurde gesperrt."
 msgstr ""
-"Your subscription with Tagesmappe has ended and your account has been "
-"locked."
+"Your subscription with Tagesmappe has ended and your account has been locked."
 
 #: .\billing\templates\billing\emails\access_ended_body.html:102
 msgid "Jetzt erneut abonnieren"
@@ -681,10 +679,8 @@ msgstr "Subscribe Again Now"
 
 #: .\billing\templates\billing\emails\access_ended_body.txt:4
 msgid ""
-"Sie können Ihr Abonnement jederzeit über unsere Preisseite erneut "
-"aktivieren:"
-msgstr ""
-"You can reactivate your subscription at any time via our pricing page:"
+"Sie können Ihr Abonnement jederzeit über unsere Preisseite erneut aktivieren:"
+msgstr "You can reactivate your subscription at any time via our pricing page:"
 
 #: .\billing\templates\billing\emails\access_ended_body.txt:5
 #: .\billing\templates\billing\emails\order_confirm_body.txt:10
@@ -715,26 +711,32 @@ msgstr ""
 #: .\billing\templates\billing\emails\non_german_billing_rejected_body.html:92
 msgid ""
 "\n"
-"                                vielen Dank für Ihr Interesse an Tagesmappe. Leider können wir Ihre Zahlung\n"
-"                                derzeit nicht verarbeiten, da Tagesmappe aktuell ausschließlich für Unternehmen\n"
+"                                vielen Dank für Ihr Interesse an Tagesmappe. "
+"Leider können wir Ihre Zahlung\n"
+"                                derzeit nicht verarbeiten, da Tagesmappe "
+"aktuell ausschließlich für Unternehmen\n"
 "                                mit Sitz in Deutschland verfügbar ist.\n"
 "                                "
 msgstr ""
 "\n"
-"                                thank you for your interest in Tagesmappe. Unfortunately, we are currently unable\n"
-"                                to process your payment, as Tagesmappe is currently only available to companies\n"
+"                                thank you for your interest in Tagesmappe. "
+"Unfortunately, we are currently unable\n"
+"                                to process your payment, as Tagesmappe is "
+"currently only available to companies\n"
 "                                based in Germany.\n"
 "                                "
 
 #: .\billing\templates\billing\emails\non_german_billing_rejected_body.html:100
 msgid ""
 "\n"
-"                                Die bereits belastete Zahlung wurde storniert und vollständig erstattet. Es sind\n"
+"                                Die bereits belastete Zahlung wurde "
+"storniert und vollständig erstattet. Es sind\n"
 "                                Ihnen keine Kosten entstanden.\n"
 "                                "
 msgstr ""
 "\n"
-"                                The payment already charged has been cancelled and fully refunded. You have not\n"
+"                                The payment already charged has been "
+"cancelled and fully refunded. You have not\n"
 "                                incurred any costs.\n"
 "                                "
 
@@ -752,8 +754,8 @@ msgid ""
 "Unternehmen mit Sitz in Deutschland verfügbar ist."
 msgstr ""
 "thank you for your interest in Tagesmappe. Unfortunately, we are currently "
-"unable to process your payment, as Tagesmappe is currently only available to"
-" companies based in Germany."
+"unable to process your payment, as Tagesmappe is currently only available to "
+"companies based in Germany."
 
 #: .\billing\templates\billing\emails\non_german_billing_rejected_body.txt:5
 msgid ""
@@ -771,12 +773,14 @@ msgstr "Your Payment Has Been Cancelled"
 #, python-format
 msgid ""
 "\n"
-"                                vielen Dank — Ihr Unternehmen <strong>%(business_name)s</strong> wurde erfolgreich für\n"
+"                                vielen Dank — Ihr Unternehmen "
+"<strong>%(business_name)s</strong> wurde erfolgreich für\n"
 "                                unser Abonnement angemeldet.\n"
 "                                "
 msgstr ""
 "\n"
-"                                thank you — your company <strong>%(business_name)s</strong> has been successfully\n"
+"                                thank you — your company "
+"<strong>%(business_name)s</strong> has been successfully\n"
 "                                signed up for our subscription.\n"
 "                                "
 
@@ -807,8 +811,8 @@ msgstr "Next Billing Date"
 #: .\billing\templates\billing\emails\order_confirm_body.txt:3
 #, python-format
 msgid ""
-" vielen Dank — Ihr Unternehmen %(business_name)s wurde erfolgreich für unser"
-" Abonnement angemeldet."
+" vielen Dank — Ihr Unternehmen %(business_name)s wurde erfolgreich für unser "
+"Abonnement angemeldet."
 msgstr ""
 " thank you — your company %(business_name)s has been successfully signed up "
 "for our subscription."
@@ -877,7 +881,7 @@ msgstr "Payment Failed: Action Required"
 
 #: .\billing\templates\billing\emails\subscription_cancelled_body.html:94
 #: .\billing\templates\billing\emails\subscription_cancelled_body.txt:3
-#: .\profiles\templates\profiles\account_settings.html:41
+#: .\profiles\templates\profiles\account_settings.html:43
 msgid "Ihr Abonnement wurde gekündigt."
 msgstr "Your subscription has been cancelled."
 
@@ -888,7 +892,7 @@ msgid "Sie haben bis zum %(due_date)s weiterhin Zugang zu Tagesmappe."
 msgstr "You will continue to have access to Tagesmappe until %(due_date)s."
 
 #: .\billing\templates\billing\emails\subscription_cancelled_body.html:106
-#: .\profiles\templates\profiles\account_settings.html:45
+#: .\profiles\templates\profiles\account_settings.html:47
 #: .\profiles\templates\profiles\pricing.html:28
 msgid "Abo reaktivieren"
 msgstr "Reactivate Subscription"
@@ -925,23 +929,23 @@ msgstr "Your Tagesmappe account plan has been updated."
 msgid "Ihr Tarif wurde aktualisiert"
 msgstr "Your Plan Has Been Updated"
 
-#: .\billing\views.py:178
+#: .\billing\views.py:180
 msgid ""
 "Dieser Dienst ist aktuell nur für Unternehmen mit Sitz in Deutschland "
 "verfügbar. Ihre Zahlung wurde storniert und erstattet."
 msgstr ""
-"This service is currently only available to companies based in Germany. Your"
-" payment has been cancelled and refunded."
+"This service is currently only available to companies based in Germany. Your "
+"payment has been cancelled and refunded."
 
-#: .\billing\views.py:241 .\billing\views.py:339
+#: .\billing\views.py:243 .\billing\views.py:341
 msgid "Kein aktives Abonnement gefunden."
 msgstr "No active subscription found."
 
-#: .\billing\views.py:244 .\billing\views.py:342
+#: .\billing\views.py:246 .\billing\views.py:344
 msgid "Kein Stripe-Abonnement verknüpft."
 msgstr "No Stripe subscription linked."
 
-#: .\billing\views.py:263
+#: .\billing\views.py:265
 #, python-format
 msgid ""
 "Ihr Abonnement wurde gekündigt. Sie haben bis zum %(date)s weiterhin Zugang "
@@ -950,26 +954,26 @@ msgstr ""
 "Your subscription has been cancelled. You will continue to have access to "
 "Tagesmappe until %(date)s."
 
-#: .\billing\views.py:276
+#: .\billing\views.py:278
 msgid ""
 "Bei der Kündigung ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut "
 "oder kontaktieren Sie den Support."
 msgstr ""
 "An error occurred while cancelling. Please try again or contact support."
 
-#: .\billing\views.py:317
+#: .\billing\views.py:319
 msgid "Kein Plan ausgewählt."
 msgstr "No plan selected."
 
-#: .\billing\views.py:322
+#: .\billing\views.py:324
 msgid "Ungültiger Plan."
 msgstr "Invalid plan."
 
-#: .\billing\views.py:354
+#: .\billing\views.py:356
 msgid "Sie nutzen diesen Plan bereits."
 msgstr "You are already using this plan."
 
-#: .\billing\views.py:366
+#: .\billing\views.py:368
 #, python-format
 msgid ""
 "Der Plan \"%(plan_name)s\" unterstützt maximal %(max_seats)s Nutzer, Sie "
@@ -980,7 +984,7 @@ msgstr ""
 "you currently have %(active_seats)s active users. Please deactivate users "
 "before downgrading."
 
-#: .\billing\views.py:405
+#: .\billing\views.py:407
 msgid ""
 "Bei der Planänderung ist ein Fehler aufgetreten. Bitte versuchen Sie es "
 "erneut oder kontaktieren Sie den Support."
@@ -988,13 +992,13 @@ msgstr ""
 "An error occurred while changing the plan. Please try again or contact "
 "support."
 
-#: .\billing\views.py:417
+#: .\billing\views.py:419
 msgid ""
 "Bei der Planänderung ist ein Fehler aufgetreten. Bitte kontaktieren Sie den "
 "Support."
 msgstr "An error occurred while changing the plan. Please contact support."
 
-#: .\billing\views.py:426
+#: .\billing\views.py:428
 #, python-format
 msgid ""
 "Ihr Abonnement wurde reaktiviert und auf \"%(plan_name)s\" eingestellt. "
@@ -1004,7 +1008,7 @@ msgstr ""
 "Your subscription has been reactivated and set to \"%(plan_name)s\". Any "
 "credits or additional costs will be reflected on your next invoice."
 
-#: .\billing\views.py:435
+#: .\billing\views.py:437
 #, python-format
 msgid ""
 "Ihr Plan wurde auf \"%(plan_name)s\" geändert. Etwaige Gutschriften oder "
@@ -1070,7 +1074,8 @@ msgstr "%(staff_count)s Employees"
 msgid ""
 "Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen\n"
 "        Registrierungslink. Wurde eine E-Mail-Adresse zuvor bereits für Ihr\n"
-"        Unternehmen genutzt, wird der Zugang automatisch wiederhergestellt —\n"
+"        Unternehmen genutzt, wird der Zugang automatisch wiederhergestellt "
+"—\n"
 "        inklusive aller bisherigen Arbeitszeit- und Urlaubsdaten."
 msgstr ""
 "Invite employees by email. They will receive a personal\n"
@@ -1146,7 +1151,8 @@ msgstr "Remove"
 #: .\business\templates\business\seat_management.html:136
 msgid ""
 "Noch keine Mitarbeiter eingeladen.\n"
-"        Verwenden Sie das Formular oben, um Ihr erstes Teammitglied einzuladen."
+"        Verwenden Sie das Formular oben, um Ihr erstes Teammitglied "
+"einzuladen."
 msgstr ""
 "No employees invited yet.\n"
 "        Use the form above to invite your first team member."
@@ -1206,24 +1212,24 @@ msgid "Hallo %(user)s"
 msgstr "Hello %(user)s"
 
 #: .\pages\templates\pages\dashboard.html:50
-#: .\profiles\templates\profiles\userprofile.html:14 .\templates\base.html:139
-#: .\templates\base.html:246
+#: .\profiles\templates\profiles\userprofile.html:14 .\templates\base.html:105
+#: .\templates\base.html:245
 msgid "Mein Profil"
 msgstr "My Profile"
 
-#: .\pages\templates\pages\dashboard.html:58 .\templates\base.html:106
-#: .\templates\base.html:251
+#: .\pages\templates\pages\dashboard.html:58 .\templates\base.html:109
+#: .\templates\base.html:250
 msgid "Organisation"
 msgstr "Organization"
 
-#: .\pages\templates\pages\dashboard.html:65 .\templates\base.html:131
-#: .\templates\base.html:255
+#: .\pages\templates\pages\dashboard.html:65 .\templates\base.html:134
+#: .\templates\base.html:254
 msgid "Konto"
 msgstr "Account"
 
 #: .\pages\templates\pages\help.html:4 .\pages\templates\pages\help.html:15
-#: .\templates\base.html:113 .\templates\base.html:120
-#: .\templates\base.html:264
+#: .\templates\base.html:116 .\templates\base.html:123
+#: .\templates\base.html:263
 msgid "Hilfe"
 msgstr "Help"
 
@@ -1243,29 +1249,28 @@ msgstr "What is Tagesmappe?"
 msgid ""
 "<p>Seit dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022, <a "
 "href=\"https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/\" "
-"target=\"_blank\" rel=\"noopener\">Az. 1 ABR 22/21 <i class=\"fa-solid fa-"
-"up-right-from-square\"></i></a>, steht fest, dass <u>Arbeitgeber "
-"verpflichtet sind</u>, die Arbeitszeiten ihrer Arbeitnehmer zu erfassen.</p>"
-" <p><strong>Tagesmappe</strong> wurde genau aus diesem Grund entwickelt. "
-"Eine digitale Lösung für Arbeitgeber, die Arbeitszeiten Ihrer Mitarbeiter "
+"target=\"_blank\" rel=\"noopener\">Az. 1 ABR 22/21 <i class=\"fa-solid fa-up-"
+"right-from-square\"></i></a>, steht fest, dass <u>Arbeitgeber verpflichtet "
+"sind</u>, die Arbeitszeiten ihrer Arbeitnehmer zu erfassen.</p> "
+"<p><strong>Tagesmappe</strong> wurde genau aus diesem Grund entwickelt. Eine "
+"digitale Lösung für Arbeitgeber, die Arbeitszeiten Ihrer Mitarbeiter "
 "einfach, günstig und sicher zu erfassen.</p> <p>Tagesmappe ist weder ein "
 "Tool zur Leistungserfassung von Mitarbeitern noch eine HR- und "
 "Lohnabrechnungssoftware. Unser Schwerpunkt liegt lediglich darauf, die "
 "Arbeitszeiten aller Mitarbeiter zu erfassen und Teams die mühelose "
 "Verwaltung von Urlaub zu ermöglichen.</p>"
 msgstr ""
-"<p>Since the ruling of the Federal Labour Court (Bundesarbeitsgericht) of 13"
-" September 2022, <a "
-"href=\"https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/\" "
-"target=\"_blank\" rel=\"noopener\">Case No. 1 ABR 22/21 <i class=\"fa-solid "
-"fa-up-right-from-square\"></i></a>, it has been established that "
-"<u>employers are required</u> to record their employees' working hours.</p> "
-"<p><strong>Tagesmappe</strong> was developed for exactly this reason. A "
+"<p>Since the ruling of the Federal Labour Court (Bundesarbeitsgericht) of 13 "
+"September 2022, <a href=\"https://www.bundesarbeitsgericht.de/entscheidung/1-"
+"abr-22-21/\" target=\"_blank\" rel=\"noopener\">Case No. 1 ABR 22/21 <i "
+"class=\"fa-solid fa-up-right-from-square\"></i></a>, it has been established "
+"that <u>employers are required</u> to record their employees' working hours."
+"</p> <p><strong>Tagesmappe</strong> was developed for exactly this reason. A "
 "digital solution for employers to record their employees' working hours "
 "simply, affordably, and securely.</p> <p>Tagesmappe is neither a tool for "
 "tracking employee performance nor HR and payroll software. Our focus is "
-"solely on recording the working hours of all employees and enabling teams to"
-" manage leave effortlessly.</p>"
+"solely on recording the working hours of all employees and enabling teams to "
+"manage leave effortlessly.</p>"
 
 #: .\pages\templates\pages\help.html:37
 msgid ""
@@ -1348,16 +1353,15 @@ msgstr "Holidays are missing or displayed incorrectly."
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"#\" data-user-id=\"%(user_id)s\">Mein Profil</a> "
-"können Sie angeben, in welchem Bundesland Sie arbeiten. Die Feiertage wurden"
-" automatisch pro Bundesland zugeordnet."
+"können Sie angeben, in welchem Bundesland Sie arbeiten. Die Feiertage wurden "
+"automatisch pro Bundesland zugeordnet."
 msgstr ""
 "On the <a href=\"#\" data-user-id=\"%(user_id)s\">My Profile</a> page, you "
 "can specify which German state you work in. Holidays are automatically "
 "assigned per state."
 
 #: .\pages\templates\pages\help.html:95
-msgid ""
-"Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an "
+msgid "Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an "
 msgstr "If your question was not answered here, please contact "
 
 #: .\pages\templates\pages\help.html:97
@@ -1386,8 +1390,8 @@ msgstr "Simplify work."
 
 #: .\pages\templates\pages\index.html:59
 msgid ""
-"Tagesmappe hilft Ihrem Team dabei, Arbeitszeiten zu erfassen und Urlaubstage"
-" zu verwalten."
+"Tagesmappe hilft Ihrem Team dabei, Arbeitszeiten zu erfassen und Urlaubstage "
+"zu verwalten."
 msgstr "Tagesmappe helps your team track working hours and manage leave days."
 
 #: .\pages\templates\pages\index.html:62
@@ -1403,15 +1407,15 @@ msgid ""
 "Möglichkeit zu geben, die <u>gesetzlichen</u> Anforderungen zur digitalen "
 "<strong>Arbeitszeiterfassung</strong> zu erfüllen."
 msgstr ""
-"<strong>Tagesmappe</strong> was developed specifically for "
-"<strong>Germany</strong>. Our main goal is to give <u>small businesses</u> "
-"the ability to meet the <u>legal</u> requirements for digital <strong>time "
-"tracking</strong>."
+"<strong>Tagesmappe</strong> was developed specifically for <strong>Germany</"
+"strong>. Our main goal is to give <u>small businesses</u> the ability to "
+"meet the <u>legal</u> requirements for digital <strong>time tracking</"
+"strong>."
 
 #: .\pages\templates\pages\index.html:68
 msgid ""
-"Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb"
-" der EU gespeichert."
+"Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb "
+"der EU gespeichert."
 msgstr ""
 "All your data stays in Europe and is securely stored on servers within the "
 "EU."
@@ -1482,13 +1486,29 @@ msgstr "Your Last Name"
 msgid "'%(value)s' ist kein gültiges Bundesland / keine gültige Region."
 msgstr "'%(value)s' is not a valid German state / region."
 
+#: .\profiles\middleware.py:101
+msgid ""
+"Ihr Zugang wurde gesperrt. Bitte wählen Sie einen Plan, um Tagesmappe weiter "
+"zu nutzen."
+msgstr ""
+"Your access has been suspended. Please select a plan "
+"to continue using Tagesmappe."
+
+#: .\profiles\middleware.py:132
+msgid ""
+"Ihre Testphase ist abgelaufen. Bitte wählen Sie einen Plan, um Tagesmappe "
+"weiter zu nutzen."
+msgstr ""
+"Your trial period has expired. Please select a plan to "
+"continue using Tagesmappe."
+
 #: .\profiles\templates\profiles\account_settings.html:11
-#: .\templates\base.html:142
+#: .\templates\base.html:141
 msgid "Mein Konto"
 msgstr "My Account"
 
 #: .\profiles\templates\profiles\account_settings.html:16
-#: .\profiles\templates\profiles\account_settings.html:52
+#: .\profiles\templates\profiles\account_settings.html:54
 msgid "Abo-Plan:"
 msgstr "Subscription Plan:"
 
@@ -1497,15 +1517,28 @@ msgid "Lizenzen (max):"
 msgstr "Licenses (max):"
 
 #: .\profiles\templates\profiles\account_settings.html:18
-msgid "Monatlicher Beitrag (zzgl. MwSt.):"
+#, fuzzy
+#| msgid "Monatlicher Beitrag (zzgl. MwSt.):"
+msgid "Monatlicher Beitrag<br>(zzgl. MwSt.):"
 msgstr "Monthly Fee (excl. VAT):"
 
-#: .\profiles\templates\profiles\account_settings.html:35
-#: .\profiles\templates\profiles\account_settings.html:76
+#: .\profiles\templates\profiles\account_settings.html:32
+#: .\profiles\templates\profiles\account_settings.html:69
+msgid "Plan ändern"
+msgstr "Change Plan"
+
+#: .\profiles\templates\profiles\account_settings.html:34
+#, fuzzy
+#| msgid "Plan ändern"
+msgid "Zahlungsdaten ändern"
+msgstr "Change Plan"
+
+#: .\profiles\templates\profiles\account_settings.html:37
+#: .\profiles\templates\profiles\account_settings.html:78
 msgid "Abo kündigen"
 msgstr "Terminate Subscription"
 
-#: .\profiles\templates\profiles\account_settings.html:43
+#: .\profiles\templates\profiles\account_settings.html:45
 #, python-format
 msgid ""
 "Sie haben bis zum Ende des\n"
@@ -1514,27 +1547,23 @@ msgstr ""
 "You will continue to have access until the end of the\n"
 "            billing period: %(end_date)s"
 
-#: .\profiles\templates\profiles\account_settings.html:53
+#: .\profiles\templates\profiles\account_settings.html:55
 msgid "Mitarbeiter (max):"
 msgstr "Employees (max):"
 
-#: .\profiles\templates\profiles\account_settings.html:54
+#: .\profiles\templates\profiles\account_settings.html:56
 msgid "Gültig bis:"
 msgstr "Valid Until:"
 
-#: .\profiles\templates\profiles\account_settings.html:58
+#: .\profiles\templates\profiles\account_settings.html:60
 msgid "Kostenlose Testversion"
 msgstr "Free Trial"
 
-#: .\profiles\templates\profiles\account_settings.html:67
-msgid "Plan ändern"
-msgstr "Change Plan"
-
-#: .\profiles\templates\profiles\account_settings.html:80
+#: .\profiles\templates\profiles\account_settings.html:82
 msgid "Möchten Sie Ihr Abonnement wirklich kündigen?"
 msgstr "Do you really want to terminate your subscription?"
 
-#: .\profiles\templates\profiles\account_settings.html:87
+#: .\profiles\templates\profiles\account_settings.html:89
 msgid "Kündigen"
 msgstr "Terminate"
 
@@ -1668,19 +1697,23 @@ msgstr ""
 #, python-format
 msgid ""
 "Ich habe den <a href=\"%(avv_url)s\"\n"
-"                            target=\"_blank\">AV-Vertrag</a> gelesen und akzeptiere ihn.*"
+"                            target=\"_blank\">AV-Vertrag</a> gelesen und "
+"akzeptiere ihn.*"
 msgstr ""
 "I have read the <a href=\"%(avv_url)s\"\n"
-"                            target=\"_blank\">Data Processing Agreement (AV-Vertrag)</a> and accept it.*"
+"                            target=\"_blank\">Data Processing Agreement (AV-"
+"Vertrag)</a> and accept it.*"
 
 #: .\profiles\templates\profiles\onboarding.html:63
 #, python-format
 msgid ""
 "Ich habe die <a href=\"%(privacy_url)s\"\n"
-"                            target=\"_blank\">Datenschutzerklärung</a> gelesen und akzeptiere sie.*"
+"                            target=\"_blank\">Datenschutzerklärung</a> "
+"gelesen und akzeptiere sie.*"
 msgstr ""
 "I have read the <a href=\"%(privacy_url)s\"\n"
-"                            target=\"_blank\">Privacy Policy</a> and accept it.*"
+"                            target=\"_blank\">Privacy Policy</a> and accept "
+"it.*"
 
 #: .\profiles\templates\profiles\onboarding.html:78
 msgid ""
@@ -1690,8 +1723,8 @@ msgstr ""
 "I declare that I am purchasing this software exclusively for <u>commercial "
 "or self-employed professional purposes (B2B)</u>.*"
 
-#: .\profiles\templates\profiles\pricing.html:5 .\templates\base.html:112
-#: .\templates\base.html:119 .\templates\base.html:260
+#: .\profiles\templates\profiles\pricing.html:5 .\templates\base.html:115
+#: .\templates\base.html:122 .\templates\base.html:259
 msgid "Preise"
 msgstr "Pricing"
 
@@ -1725,7 +1758,7 @@ msgstr "Current Plan"
 msgid "Plan wechseln"
 msgstr "Switch Plan"
 
-#: .\profiles\templates\profiles\pricing.html:36 .\templates\base.html:164
+#: .\profiles\templates\profiles\pricing.html:36 .\templates\base.html:163
 msgid "Jetzt abonnieren"
 msgstr "Subscribe Now"
 
@@ -1792,8 +1825,7 @@ msgstr "This invitation has already been accepted."
 
 #: .\profiles\views.py:266
 msgid ""
-"Diese Einladung wurde widerrufen. Bitte wenden Sie sich an Ihren "
-"Arbeitgeber."
+"Diese Einladung wurde widerrufen. Bitte wenden Sie sich an Ihren Arbeitgeber."
 msgstr "This invitation has been revoked. Please contact your employer."
 
 #: .\profiles\views.py:269
@@ -1892,24 +1924,30 @@ msgstr "Help"
 #: .\templates\account\email\account_already_exists_message.txt:4
 #, python-format
 msgid ""
-"You are receiving this email because you or someone else tried to signup for an\n"
+"You are receiving this email because you or someone else tried to signup for "
+"an\n"
 "account using email address:\n"
 "\n"
 "%(email)s\n"
 "\n"
-"However, an account using that email address already exists.  In case you have\n"
-"forgotten about this, please use the password forgotten procedure to recover\n"
+"However, an account using that email address already exists.  In case you "
+"have\n"
+"forgotten about this, please use the password forgotten procedure to "
+"recover\n"
 "your account:\n"
 "\n"
 "%(password_reset_url)s"
 msgstr ""
-"You are receiving this email because you or someone else tried to signup for an\n"
+"You are receiving this email because you or someone else tried to signup for "
+"an\n"
 "account using email address:\n"
 "\n"
 "%(email)s\n"
 "\n"
-"However, an account using that email address already exists.  In case you have\n"
-"forgotten about this, please use the password forgotten procedure to recover\n"
+"However, an account using that email address already exists.  In case you "
+"have\n"
+"forgotten about this, please use the password forgotten procedure to "
+"recover\n"
 "your account:\n"
 "\n"
 "%(password_reset_url)s"
@@ -1943,13 +1981,15 @@ msgstr ""
 #: .\templates\account\email\base_notification.txt:10
 #, python-format
 msgid ""
-"If you do not recognize this change then please take proper security precautions immediately. The change to your account originates from:\n"
+"If you do not recognize this change then please take proper security "
+"precautions immediately. The change to your account originates from:\n"
 "\n"
 "- IP address: %(ip)s\n"
 "- Browser: %(user_agent)s\n"
 "- Date: %(timestamp)s"
 msgstr ""
-"If you do not recognize this change then please take proper security precautions immediately. The change to your account originates from:\n"
+"If you do not recognize this change then please take proper security "
+"precautions immediately. The change to your account originates from:\n"
 "\n"
 "- IP address: %(ip)s\n"
 "- Browser: %(user_agent)s\n"
@@ -2047,11 +2087,15 @@ msgstr "Password Reset Code"
 
 #: .\templates\account\email\password_reset_key_message.txt:4
 msgid ""
-"You're receiving this email because you or someone else has requested a password reset for your user account.\n"
-"It can be safely ignored if you did not request a password reset. Click the link below to reset your password."
+"You're receiving this email because you or someone else has requested a "
+"password reset for your user account.\n"
+"It can be safely ignored if you did not request a password reset. Click the "
+"link below to reset your password."
 msgstr ""
-"You're receiving this email because you or someone else has requested a password reset for your user account.\n"
-"It can be safely ignored if you did not request a password reset. Click the link below to reset your password."
+"You're receiving this email because you or someone else has requested a "
+"password reset for your user account.\n"
+"It can be safely ignored if you did not request a password reset. Click the "
+"link below to reset your password."
 
 #: .\templates\account\email\password_reset_key_message.txt:9
 #, python-format
@@ -2149,10 +2193,10 @@ msgstr "Sign Up"
 
 #: .\templates\account\login.html:14 .\templates\account\login.html:35
 #: .\templates\account\password_reset_from_key_done.html:23
-#: .\templates\allauth\layouts\base.html:68
-#: .\templates\mfa\authenticate.html:6 .\templates\mfa\authenticate.html:24
-#: .\templates\openid\login.html:5 .\templates\openid\login.html:9
-#: .\templates\openid\login.html:20 .\templates\socialaccount\login.html:5
+#: .\templates\allauth\layouts\base.html:68 .\templates\mfa\authenticate.html:6
+#: .\templates\mfa\authenticate.html:24 .\templates\openid\login.html:5
+#: .\templates\openid\login.html:9 .\templates\openid\login.html:20
+#: .\templates\socialaccount\login.html:5
 #: .\templates\socialaccount\login_redirect.html:5
 msgid "Sign In"
 msgstr "Sign In"
@@ -2278,12 +2322,12 @@ msgstr "Change Password"
 #, python-format
 msgid ""
 "The password reset link was invalid, possibly because it has already been "
-"used. Please request a <a href=\"%(passwd_reset_url)s\">new password "
-"reset</a>."
+"used. Please request a <a href=\"%(passwd_reset_url)s\">new password reset</"
+"a>."
 msgstr ""
 "The password reset link was invalid, possibly because it has already been "
-"used. Please request a <a href=\"%(passwd_reset_url)s\">new password "
-"reset</a>."
+"used. Please request a <a href=\"%(passwd_reset_url)s\">new password reset</"
+"a>."
 
 #: .\templates\account\password_reset_from_key.html:34
 #: .\templates\idp\oidc\authorization_form.html:26
@@ -2326,11 +2370,11 @@ msgstr "Warning:"
 
 #: .\templates\account\snippets\warn_no_email.html:3
 msgid ""
-"You currently do not have any email address set up. You should really add an"
-" email address so you can receive notifications, reset your password, etc."
+"You currently do not have any email address set up. You should really add an "
+"email address so you can receive notifications, reset your password, etc."
 msgstr ""
-"You currently do not have any email address set up. You should really add an"
-" email address so you can receive notifications, reset your password, etc."
+"You currently do not have any email address set up. You should really add an "
+"email address so you can receive notifications, reset your password, etc."
 
 #: .\templates\account\verification_sent.html:7
 #: .\templates\account\verification_sent.html:16
@@ -2379,31 +2423,31 @@ msgstr "Two-Factor Authentication"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: .\templates\base.html:149
+#: .\templates\base.html:148
 msgid "Abmelden"
 msgstr "Log Out"
 
-#: .\templates\base.html:151
+#: .\templates\base.html:150
 msgid "Anmelden"
 msgstr "Log In"
 
-#: .\templates\base.html:152
+#: .\templates\base.html:151
 msgid "Registrieren"
 msgstr "Sign Up"
 
-#: .\templates\base.html:282
+#: .\templates\base.html:281
 msgid "Datenschutzerklärung"
 msgstr "Privacy Policy"
 
-#: .\templates\base.html:286
+#: .\templates\base.html:285
 msgid "AGB"
 msgstr "Terms and Conditions"
 
-#: .\templates\base.html:290
+#: .\templates\base.html:289
 msgid "Impressum"
 msgstr "Legal Notice"
 
-#: .\templates\base.html:293
+#: .\templates\base.html:292
 msgid "Kontakt"
 msgstr "Contact"
 
@@ -2669,8 +2713,7 @@ msgid "Enter an authenticator code:"
 msgstr "Enter an authenticator code:"
 
 #: .\templates\mfa\recovery_codes\generate.html:9
-msgid ""
-"You are about to generate a new set of recovery codes for your account."
+msgid "You are about to generate a new set of recovery codes for your account."
 msgstr ""
 "You are about to generate a new set of recovery codes for your account."
 
@@ -2909,8 +2952,7 @@ msgstr "Sign In Via %(provider)s"
 
 #: .\templates\socialaccount\login.html:20
 #, python-format
-msgid ""
-"You are about to sign in using a third-party account from %(provider)s."
+msgid "You are about to sign in using a third-party account from %(provider)s."
 msgstr ""
 "You are about to sign in using a third-party account from %(provider)s."
 
