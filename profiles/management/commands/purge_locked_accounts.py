@@ -75,12 +75,6 @@ class Command(BaseCommand):
             business_details = getattr(account, 'business_details', None)
             if business_details:
                 business_details.name = "Gelöschtes Unternehmen"
-                business_details.street_address = None
-                business_details.house_number = None
-                business_details.postal_code = None
-                business_details.city = None
-                business_details.email = None
-                business_details.phone = None
                 business_details.save()
 
             for profile in account.user_profiles.all():
