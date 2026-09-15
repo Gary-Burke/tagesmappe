@@ -37,6 +37,40 @@ from business.utils import OwnerRequiredMixin, owner_required
 
 logger = logging.getLogger(__name__)
 
+MAX_LUNCH_MINUTES = 240  # 4 hours
+
+
+def _parse_time_field(value):
+    """
+    Validates a HH:MM time string from the flatpickr input.
+    Returns the string unchanged if valid, or None if missing/malformed.
+    """
+    if not value:
+        return None
+    try:
+        datetime.strptime(value, '%H:%M')
+    except ValueError:
+        return None
+    return value
+
+
+def _parse_lunch_minutes(value):
+    """
+    Validates the lunch duration POST value.
+    Returns None if not submitted, the int if it's a sane non-negative
+    number of minutes, or False if present but invalid (so the caller
+    can tell "not provided" apart from "bad input").
+    """
+    if not value:
+        return None
+    try:
+        minutes = int(value)
+    except (TypeError, ValueError):
+        return False
+    if minutes < 0 or minutes > MAX_LUNCH_MINUTES:
+        return False
+    return minutes
+
 
 @login_required
 @owner_required
@@ -170,15 +204,26 @@ def working_hours(request):
     total_hours += public_holidays_total
 
     if request.method == "POST":
+        invalid_days = []
         for day in week_days:
             date_str = day.strftime('%Y-%m-%d')
-            arrived = request.POST.get(f'arrived_{date_str}') or None
-            departed = request.POST.get(f'departed_{date_str}') or None
-            lunch = request.POST.get(f'lunch_{date_str}') or None
+            arrived_raw = request.POST.get(f'arrived_{date_str}') or None
+            departed_raw = request.POST.get(f'departed_{date_str}') or None
+            lunch_raw = request.POST.get(f'lunch_{date_str}') or None
+
+            arrived = _parse_time_field(arrived_raw)
+            departed = _parse_time_field(departed_raw)
+            lunch_value = _parse_lunch_minutes(lunch_raw)
+
+            # Skip the whole day if anything submitted for it fails
+            # validation, rather than saving a partial/garbage record.
+            if ((arrived_raw and not arrived)
+                    or (departed_raw and not departed)
+                    or lunch_value is False):
+                invalid_days.append(date_str)
+                continue
 
             if arrived:
-                lunch_value = int(lunch) if lunch else None
-
                 obj = WorkingHours.objects.filter(
                     user_profile=profile,
                     workday=day,
@@ -204,7 +249,17 @@ def working_hours(request):
 
                     obj.save()
 
-        messages.success(request, _("Ihre Arbeitszeit wurde gespeichert."))
+        if invalid_days:
+            messages.error(
+                request,
+                _("Für folgende Tage wurden ungültige Werte übermittelt und "
+                  "nicht gespeichert: %(days)s") % {
+                    "days": ", ".join(invalid_days)
+                }
+            )
+        else:
+            messages.success(request, _("Ihre Arbeitszeit wurde gespeichert."))
+
         # Return to the same week after saving, not the dashboard
         return redirect(
             f"{reverse('working_hours')}?week={monday.strftime('%Y-%m-%d')}"
