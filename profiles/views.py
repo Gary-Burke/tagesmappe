@@ -4,6 +4,9 @@ import logging
 from allauth.account.forms import ResetPasswordForm
 from attendance.models import Leave
 
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+
 from business.utils import owner_required
 from business.forms import BusinessDetailsForm
 from legal.forms import ConsentForm
@@ -321,6 +324,13 @@ def seat_management(request):
         if not email:
             messages.error(request, _(
                 "Bitte geben Sie eine E-Mail-Adresse ein."))
+            return redirect('seat_management')
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            messages.error(request, _(
+                "Bitte geben Sie eine gültige E-Mail-Adresse ein."))
             return redirect('seat_management')
 
         if not seats_available:
