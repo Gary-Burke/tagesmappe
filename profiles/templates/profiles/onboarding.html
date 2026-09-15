@@ -75,7 +75,7 @@
                     <input class="form-check-input" type="checkbox" name="b2b" id="id_b2b"
                         {% if consent_form.b2b.value %}checked{% endif %} required>
                     <label class="form-check-label small" for="id_b2b">
-                        {% trans "Ich erkläre, dass ich diese Software ausschließlich für <u>gewerbliche oder selbstständige berufliche Zwecke (B2B) erwerbe</u>.*" %}
+                        {% blocktrans %}Ich erkläre, dass ich diese Software ausschließlich für <u>gewerbliche oder selbstständige berufliche Zwecke (B2B) erwerbe</u>.*{% endblocktrans %}
                     </label>
                 </div>
                 {% if consent_form.b2b.errors %}
