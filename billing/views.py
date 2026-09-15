@@ -42,9 +42,11 @@ def billing(request):
             data = json.loads(request.body)
         except json.JSONDecodeError:
             return JsonResponse({"error": "Invalid JSON"}, status=400)
+
         price_id = data.get("price_id")
         if not price_id:
             return JsonResponse({"error": "Missing price_id"}, status=400)
+
         # Validate the price_id is actually one of ours
         valid_price_ids = set(
             SubscriptionPlan.objects.filter(is_active=True)
@@ -52,7 +54,18 @@ def billing(request):
         )
         if price_id not in valid_price_ids:
             return JsonResponse({"error": "Invalid plan"}, status=400)
+
         account = request.user.userprofile.account
+
+        if account.account_status in (
+            Account.Status.ACTIVE, Account.Status.GRACE,
+            Account.Status.CANCELLED,
+        ):
+            return JsonResponse(
+                {"error": "Sie haben bereits ein aktives Abonnement."},
+                status=400,
+            )
+
         # Create Stripe Customer once per account
         if not account.stripe_customer_id:
             # Lock the row so two concurrent checkout attempts (double
@@ -64,6 +77,7 @@ def billing(request):
             with transaction.atomic():
                 account = Account.objects.select_for_update().get(
                     pk=account.pk)
+
                 if not account.stripe_customer_id:
                     profile = request.user.userprofile
                     business_details = getattr(
