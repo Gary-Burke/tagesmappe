@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.conf import settings
+from django.urls import reverse
 from django.db import transaction
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -25,6 +26,7 @@ from .utils import (
 )
 
 from profiles.models import Account, UserProfile
+from business.utils import owner_required
 
 logger = logging.getLogger(__name__)
 client = stripe.StripeClient(settings.STRIPE_SECRET_KEY)
@@ -229,6 +231,44 @@ def complete(request):
         "customer_email": session.customer_details.email if session.customer_details else None,  # noqa
     }
     return render(request, template, context)
+
+
+@login_required
+@owner_required
+def billing_portal(request):
+    """
+    Creates a fresh Stripe Billing Portal session for this account's
+    Stripe customer and redirects there. Portal sessions can't be
+    reused or hardcoded — Stripe requires a new session.create() call
+    per visit, which is why this can't just be a static link like the
+    old test-mode URL was.
+    """
+    account = request.user.userprofile.account
+
+    if not account or not account.stripe_customer_id:
+        messages.error(
+            request,
+            _("Für Ihr Konto wurde noch kein Stripe-Kunde angelegt.")
+        )
+        return redirect("account_settings")
+
+    try:
+        session = client.v1.billing_portal.sessions.create(params={
+            "customer": account.stripe_customer_id,
+            "return_url": request.build_absolute_uri(
+                reverse("account_settings")),
+        })
+    except stripe.StripeError as e:
+        logger.error(
+            f"Stripe billing portal session creation failed for account {account.id}: {e}")  # noqa
+        messages.error(
+            request,
+            _("Das Kundenportal konnte nicht geöffnet werden. Bitte "
+              "versuchen Sie es erneut oder kontaktieren Sie den Support.")
+        )
+        return redirect("account_settings")
+
+    return redirect(session.url)
 
 
 @login_required

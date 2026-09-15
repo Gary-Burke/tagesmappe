@@ -30,7 +30,7 @@
     <!-- Buttons -->
     <div class="d-flex flex-column justify-content-start ms-3" style="max-width: 16rem;">
         <a href="{% url 'pricing' %}" class="button button-primary mt-3 text-center">{% trans "Plan ändern" %}</a>
-        <a href="https://billing.stripe.com/p/login/test_14A9AT1Iq6Dk6NzbKG8AE00" rel="noopener" target="_blank"
+        <a href="{% url 'billing_portal' %}" rel="noopener" target="_blank"
             class="button button-primary mt-3 text-center">{% trans "Zahlungsdaten ändern" %} <i
                 class="fa-solid fa-up-right-from-square ms-2"></i></a>
         <button type="button" class="button btn btn-outline-danger border-2 mt-3"
