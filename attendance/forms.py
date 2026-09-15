@@ -32,9 +32,6 @@ class LeaveRequestForm(forms.ModelForm):
             "leave_type": forms.Select(
                 attrs={"class": "leave_type"}
             ),
-            "notes": forms.Textarea(
-                attrs={"rows": 3}
-            ),
         }
 
 
