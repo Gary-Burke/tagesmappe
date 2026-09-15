@@ -34,11 +34,13 @@ class EmployeeLeaveAgreementForm(forms.ModelForm):
     initial_leave_days = CompactDecimalField(
         max_digits=5,
         decimal_places=2,
+        min_value=0,
         label=_("Urlaubsansatz*"),
     )
     annual_leave_days = CompactDecimalField(
         max_digits=5,
         decimal_places=2,
+        min_value=0,
         label=_("Jahresurlaub Anspruch"),
     )
 

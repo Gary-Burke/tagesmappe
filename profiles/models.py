@@ -2,6 +2,7 @@
 import uuid
 from django.db import models
 from django.contrib.auth.models import User
+from django.core.validators import MinValueValidator
 
 from django.utils import timezone
 from datetime import timedelta
@@ -63,9 +64,11 @@ class UserProfile(models.Model):
     has_consented = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     initial_leave_days = models.DecimalField(
-        max_digits=5, decimal_places=2, default=0, blank=True)
+        max_digits=5, decimal_places=2, default=0, blank=True,
+        validators=[MinValueValidator(0)])
     annual_leave_days = models.DecimalField(
-        max_digits=5, decimal_places=2, default=0, blank=True)
+        max_digits=5, decimal_places=2, default=0, blank=True,
+        validators=[MinValueValidator(0)])
     created_at = models.DateTimeField(auto_now_add=True)
 
     @property
