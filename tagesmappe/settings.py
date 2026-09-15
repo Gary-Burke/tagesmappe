@@ -158,10 +158,10 @@ if DEBUG:
 AXES_FAILURE_LIMIT = 5           # lock after 5 failed attempts
 AXES_COOLOFF_TIME = 1            # lock for 1 hour
 AXES_LOCKOUT_PARAMETERS = ['username', 'ip_address']
-AXES_NEVER_LOCKOUT_WHITELIST = True
 
 if DEVELOPMENT:
     AXES_IP_WHITELIST = ['127.0.0.1']
+    AXES_NEVER_LOCKOUT_WHITELIST = True
 
 ROOT_URLCONF = 'tagesmappe.urls'
 
