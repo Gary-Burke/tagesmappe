@@ -118,7 +118,7 @@
                 </table>
             </div>
 
-            <p class="my-2 text-md-center">{% trans "<strong>Wichtig:</strong> Sobald das <strong>Arbeitsende</strong> gespeichert wurde, kann diese gesamte Zeile <u>nicht mehr</u> geändert werden!" %}</p>
+            <p class="my-2 text-md-center">{% blocktrans %}<strong>Wichtig:</strong> Sobald das <strong>Arbeitsende</strong> gespeichert wurde, kann diese gesamte Zeile <u>nicht mehr</u> geändert werden!{% endblocktrans %}</p>
 
             <div class="d-flex flex-row flex-wrap justify-content-end">
                 {% if user.userprofile.role == "owner" %}
