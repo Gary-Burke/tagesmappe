@@ -77,7 +77,7 @@
                     <td>{{ invite.expires_at|date:"d.m.Y" }}</td>
                     <td class="text-center">
                         <form method="POST" action="{% url 'revoke_invite' invite.token %}"
-                            onsubmit="return confirm('{% blocktrans with email=invite.email %}Einladung für {{ email }} wirklich widerrufen?{% endblocktrans %}')">
+                            onsubmit="return confirm('{% blocktrans with email=invite.email|escapejs %}Einladung für {{ email }} wirklich widerrufen?{% endblocktrans %}')"
                             {% csrf_token %}
                             <button type="submit" class="button btn btn-outline-danger">
                                 {% trans "Widerrufen" %}
