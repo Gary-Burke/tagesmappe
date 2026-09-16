@@ -183,7 +183,7 @@ nav a {
 }
 
 .alert-success {
-    background-color: #146C43;
+    background-color: #198754;
     color: var(--light-color);
     border: none;
 }
@@ -195,7 +195,7 @@ nav a {
 }
 
 .alert-warning {
-    background-color: #FD7E14;
+    background-color: #FFC107;
     color: var(--dark-color);
     border: none;
 }
