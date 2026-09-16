@@ -122,9 +122,10 @@ class PricingListView(ListView):
 
 
 DOCUMENT_URLS = {
-    'agb': 'agb',
-    'datenschutz': 'privacy_policy',
-    'av_vertrag': 'avv',
+    'agb': 'www.tagesmappe.de/agb',
+    'gdpr': 'www.tagesmappe.de/privacy_policy',
+    'avv': 'www.tagesmappe.de/avv',
+    'b2b': 'www.tagesmappe.de/static/images/b2b.png',
 }
 
 
@@ -136,9 +137,10 @@ def onboarding(request):
         return redirect('dashboard')
 
     documents = {
-        doc_type: reverse(url_name)
-        for doc_type, url_name in DOCUMENT_URLS.items()
+        doc_type: url_name for doc_type, url_name in DOCUMENT_URLS.items()
     }
+
+    print(documents)
 
     if request.method == "POST":
         consent_form = ConsentForm(request.POST)
@@ -163,14 +165,6 @@ def onboarding(request):
                         user_agent=user_agent,
                     )
 
-                ConsentRecord.objects.create(
-                    user_profile=profile,
-                    document_type=ConsentRecord.DocumentType.B2B,
-                    document_url="https://www.tagesmappe.de/static/images/b2b.png",  # noqa
-                    ip_address=ip_address,
-                    user_agent=user_agent,
-                )
-
                 account = Account.objects.create(
                     subscription_plan=None,
                     account_status=Account.Status.TRIAL,
@@ -189,9 +183,9 @@ def onboarding(request):
                 business.save()
 
                 messages.success(
-                                request,
-                                _("Ihr Konto wurde erfolgreich erstellt.")
-                            )
+                    request,
+                    _("Ihr Konto wurde erfolgreich erstellt.")
+                )
 
             return redirect("index")
 
@@ -552,9 +546,10 @@ def employee_consent(request):
         return redirect('dashboard')
 
     documents = {
-        doc_type: reverse(url_name)
-        for doc_type, url_name in DOCUMENT_URLS.items() if doc_type != "av_vertrag"  # noqa
+        doc_type: url_name for doc_type, url_name in DOCUMENT_URLS.items() if doc_type not in ("avv", "b2b")  # noqa
     }
+
+    print(documents)
 
     if request.method == "POST":
         consent_form = EmployeeConsentForm(request.POST)
