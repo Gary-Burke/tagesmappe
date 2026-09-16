@@ -9,7 +9,7 @@ from django.core.validators import validate_email
 
 from business.utils import owner_required
 from business.forms import BusinessDetailsForm
-from legal.forms import ConsentForm
+from legal.forms import ConsentForm, EmployeeConsentForm
 from legal.models import ConsentRecord
 from billing.models import SubscriptionPlan
 
@@ -553,11 +553,11 @@ def employee_consent(request):
 
     documents = {
         doc_type: reverse(url_name)
-        for doc_type, url_name in DOCUMENT_URLS.items()
+        for doc_type, url_name in DOCUMENT_URLS.items() if doc_type != "av_vertrag"  # noqa
     }
 
     if request.method == "POST":
-        consent_form = ConsentForm(request.POST)
+        consent_form = EmployeeConsentForm(request.POST)
         profile_form = UserProfileForm(request.POST)
 
         if consent_form.is_valid() and profile_form.is_valid():
@@ -581,9 +581,13 @@ def employee_consent(request):
                 profile.has_consented = True
                 profile.save()
 
+                messages.success(
+                    request,
+                    _("Ihr Konto wurde erfolgreich erstellt."))
+
             return redirect('dashboard')
     else:
-        consent_form = ConsentForm()
+        consent_form = EmployeeConsentForm()
         profile_form = UserProfileForm()
 
     return render(request, 'profiles/employee_consent.html', {
