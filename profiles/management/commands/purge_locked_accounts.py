@@ -6,6 +6,8 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
+from allauth.account.models import EmailAddress
+
 from profiles.models import (
     Account, Invitation,
     SubdivisionHistory, WorkWeekendsHistory,
@@ -99,11 +101,11 @@ class Command(BaseCommand):
         # UserProfile is on_delete=PROTECT, so this profile row must be
         # anonymized, never deleted, while consent records reference it.
 
-        # TODO: django-allauth stores its own EmailAddress record(s) for
-        # this user (verified email tracking). Those aren't covered here
-        # since their exact fields weren't available when this command
-        # was written — check allauth.account.models.EmailAddress and
-        # anonymize/delete rows for this user too.
+        # django-allauth stores its own EmailAddress record(s) for this
+        # user (the real, verified email — separate from user.email,
+        # which we overwrite below). Deleting it also cascades to any
+        # EmailConfirmation rows, since that FK is on_delete=CASCADE.
+        EmailAddress.objects.filter(user=profile.user).delete()
 
         profile.first_name = "Gelöscht"
         profile.last_name = ""
