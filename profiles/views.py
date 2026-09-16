@@ -140,8 +140,6 @@ def onboarding(request):
         doc_type: url_name for doc_type, url_name in DOCUMENT_URLS.items()
     }
 
-    print(documents)
-
     if request.method == "POST":
         consent_form = ConsentForm(request.POST)
         business_details_form = BusinessDetailsForm(request.POST)
@@ -548,8 +546,6 @@ def employee_consent(request):
     documents = {
         doc_type: url_name for doc_type, url_name in DOCUMENT_URLS.items() if doc_type not in ("avv", "b2b")  # noqa
     }
-
-    print(documents)
 
     if request.method == "POST":
         consent_form = EmployeeConsentForm(request.POST)
