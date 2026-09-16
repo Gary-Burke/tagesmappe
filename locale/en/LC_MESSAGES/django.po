@@ -1634,8 +1634,8 @@ msgid ""
 "Ich habe die <a href=\"%(agb_url)s\" target=\"_blank\">AGB</a> gelesen und "
 "akzeptiere sie.*"
 msgstr ""
-"I have read the <a href=\"%(agb_url)s\" target=\"_blank\">Terms and "
-"Conditions</a> and accept them.*"
+"I have read the <a href=\"%(agb_url)s\" target=\"_blank\">T&Cs "
+"</a> and accept them.*"
 
 #: .\profiles\templates\profiles\employee_consent.html:44
 #, python-format
@@ -1701,8 +1701,8 @@ msgid ""
 "akzeptiere ihn.*"
 msgstr ""
 "I have read the <a href=\"%(avv_url)s\"\n"
-"                            target=\"_blank\">Data Processing Agreement (AV-"
-"Vertrag)</a> and accept it.*"
+"                            target=\"_blank\">DPA"
+"</a> and accept it.*"
 
 #: .\profiles\templates\profiles\onboarding.html:63
 #, python-format
