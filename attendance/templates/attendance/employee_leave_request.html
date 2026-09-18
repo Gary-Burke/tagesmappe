@@ -6,25 +6,39 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+<style>
+    /* Medium screen sizes - 768px up*/
+    @media screen and (min-width: 768px) {
+
+        .content-wrapper {
+            margin-left: 9rem;
+        }
+
+        .side-nav {
+            display: block;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block content %}
 
-<section class="col col-md-9 col-xl-8">
-    <div class="row justify-content-center mx-0">
+<section class="container mb-5 leave-requests">
+    
 
-        <h1 class="mb-4 text-center h2">{% trans "Abwesenheitsantrag" %}</h1>
+    <div class="mx-auto" style="width: fit-content;">
+        <h1 class="mb-4 h2">{% trans "Abwesenheitsantrag" %}</h1>
+        <h2 class="my-3 h3">{{ userprofile.first_name }} {{ userprofile.last_name }}</h2>
+        <h3 class="mb-3 h4">{{ leave.date_start|date:"d.m.Y" }} - {{ leave.date_end|date:"d.m.Y" }}</h3>
+        <h4 class="mb-3 h5">{{ leave.get_category_display }}</h4>
+
         <!-- Leave Request Form -->
         <form method="POST" style="width: fit-content;">
-            <h2 class="mb-3 h3">{{ userprofile.first_name }} {{ userprofile.last_name }}</h2>
-            <h3 class="mb-3 h4">{{ leave.date_start|date:"d.m.Y" }} - {{ leave.date_end|date:"d.m.Y" }}</h3>
-            <h4 class="mb-3 h5">{{ leave.get_category_display }}</h4>
-            
             {% csrf_token %}
             {{ leave_request_form|crispy }}
-            <div class="d-flex flex-row justify-content-end">
+            <div class="d-flex flex-row justify-content-center gap-3">
                 <a href="{% url 'team_leave_requests' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
-                <button type="submit" class="button button-save ms-2 ms-sm-3 mt-3">{% trans "Speichern" %}</button>
+                <button type="submit" class="button button-save mt-3">{% trans "Speichern" %}</button>
             </div>
         </form>
     </div>

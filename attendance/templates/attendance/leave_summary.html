@@ -7,11 +7,24 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    /* X-Large screen sizes - 1200px up*/
+    @media screen and (min-width: 1200px) {
+
+        .content-wrapper {
+            margin-left: 9rem;
+        }
+
+        .side-nav {
+            display: block;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block content %}
 
-<section class="container-xl mb-5">
+<section class="container-xl px-lg-3 px-xl-5 mb-5">
     <div class="row justify-content-start">
 
         <div class="overlay fade-element"></div>
@@ -79,13 +92,15 @@
                 <!-- Pagination Load More Line -->
                 {% if page_obj.has_next %}
                 <a href="?{{ query_string }}&limit={{ page_obj.paginator.per_page|add:10 }}" class="my-3 text-primary">
-                    {% blocktrans with shown=leave_list|length total=page_obj.paginator.count %}Mehr anzeigen ({{ shown }} vom {{ total }}){% endblocktrans %}
+                    {% blocktrans with shown=leave_list|length total=page_obj.paginator.count %}Mehr anzeigen
+                    ({{ shown }} vom {{ total }}){% endblocktrans %}
                 </a>
                 {% endif %}
             </div>
 
             {% else %}
-            <p class="text-primary-emphasis my-3">{% trans "Es gibt keine Suchergebnisse, die diesem Filter entsprechen." %}</p>
+            <p class="text-primary-emphasis my-3">
+                {% trans "Es gibt keine Suchergebnisse, die diesem Filter entsprechen." %}</p>
             {% endif %}
 
             <!-- Table Employee Overview -->
@@ -101,7 +116,8 @@
                             <th>{% trans "Resturlaub Genommen" %}</th>
                             {% if carryover_deadline %}
                             <th>
-                                {% blocktrans with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen (nach dem {{ deadline_date }}){% endblocktrans %}
+                                {% blocktrans with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen
+                                (nach dem {{ deadline_date }}){% endblocktrans %}
                             </th>
                             {% endif %}
                             <th class="bg-body-secondary">{% trans "Jahresurlaub Genommen" %}</th>
@@ -148,7 +164,8 @@
                     <p>{% trans "Möchten Sie Ihren Antrag wirklich absagen?" %}</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
+                    <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
                     <form method="POST" action="#" id="cancel-form">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-danger">{% trans "Absagen" %}</button>

@@ -6,6 +6,19 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    /* Medium screen sizes - 1200px up*/
+    @media screen and (min-width: 1200px) {
+
+        .content-wrapper {
+            margin-left: 9rem;
+        }
+
+        .side-nav {
+            display: block;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -109,9 +122,9 @@
             </table>
 
             <div class="d-flex flex-row flex-wrap justify-content-end">
-                <a href="{% url 'team_hours_overview' %}" class="button button-cancel mt-2">{% trans "Zurück" %}</a>
+                <a href="{% url 'team_hours_overview' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
                 <a href="{% url 'dashboard' %}"
-                    class="button button-primary ms-2 ms-sm-3 mt-2">{% trans "Dashboard" %}</a>
+                    class="button button-primary ms-2 ms-sm-3 mt-3">{% trans "Dashboard" %}</a>
             </div>
         </div>
 

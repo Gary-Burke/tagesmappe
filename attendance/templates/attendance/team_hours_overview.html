@@ -5,10 +5,23 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+<style>
+    /* X-Large screen sizes - 1200px up*/
+    @media screen and (min-width: 1200px) {
+
+        .content-wrapper {
+            margin-left: 9rem;
+        }
+
+        .side-nav {
+            display: block;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block content %}
-<section class="container-lg mb-5">
+<section class="container-lg px-xl-5 px-xxl-0 mb-5">
     <div class="row justify-content-center hours-overview">
         <form action="#">
             <!-- Week navigation -->

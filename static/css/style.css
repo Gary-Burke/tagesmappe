@@ -151,6 +151,7 @@ nav a {
 /* ----- Side Navbar ----- */
 
 .side-nav {
+    display: none;
     position: fixed;
     top: 3.5rem;
     bottom: 0;
@@ -240,10 +241,6 @@ footer a {
 
 /* Medium screen sizes - 768px up*/
 @media screen and (min-width: 768px) {
-    .content-wrapper {
-        margin-left: 9rem;
-    }
-
     #messages {
         font-size: 1.2rem;
     }

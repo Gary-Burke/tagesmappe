@@ -88,10 +88,8 @@
                     {% else %}
                     <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
                         <i class="fa-solid fa-bars burger-icon"></i>
-                        {% if leave_to_approve %}
-                        <div class="leave-notify position-relative" style="top: 0.35rem; right: 0.5rem;"></div>
-                        {% endif %}
                     </a>
+                    {% endif %}
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" href="{% url 'dashboard' %}">{% trans "Dashboard" %}</a></li>
@@ -206,7 +204,7 @@
     <div class="col-11 col-lg-10 col-xl-9 col-xxl-8 text-center" id="messages">
         {% for message in messages %}
         <div class="alert {{ message.tags }} alert-dismissible fade show ps-2 pe-5" id="msg" role="alert"
-        {% if message.level == 40 or message.level == 25 %}data-bs-theme="dark"{% endif %}>
+            {% if message.level == 40 or message.level == 25 %}data-bs-theme="dark" {% endif %}>
             {% with message.level as level %}
             <!-- Error -->
             {% if level == 40 %}
@@ -230,9 +228,9 @@
 
     <!-- Main section -->
     <main class="flex-grow-1 pt-2">
-        {% if user.is_authenticated and show_sidebar %}
+        {% if user.is_authenticated %}
         <!-- Side Navbar -->
-        <aside class="list-group d-none d-md-flex side-nav border-end rounded-0">
+        <aside class="list-group side-nav border-end rounded-0">
             <a href="{% url 'dashboard' %}"
                 class="list-group-item border-0 list-group-item-action {% if request.path == dashboard_url %}active"
                 aria-current="true{% endif %}">{% trans "Dashboard" %}</a>
@@ -276,7 +274,7 @@
         {% endif %}
 
         <!-- content-wrapper -->
-        <div {% if user.is_authenticated and show_sidebar %}class="content-wrapper" {% endif %}>
+        <div {% if user.is_authenticated %}class="content-wrapper" {% endif %}>
             {% block content %}
             {% endblock content %}
         </div>

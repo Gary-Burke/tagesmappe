@@ -5,6 +5,19 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    /* X-Large screen sizes - 1200px up*/
+    @media screen and (min-width: 1200px) {
+
+        .content-wrapper {
+            margin-left: 9rem;
+        }
+
+        .side-nav {
+            display: block;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -78,7 +91,7 @@
             </div>
 
             <!-- Legend -->
-            <ul class="list-unstyled mt-3 legend-list">
+            <ul class="list-unstyled mt-3 ms-3 ms-lg-0 legend-list">
                 <li class="my-2"><span class="legend-swatch leave-class me-2">{% trans "U" %}</span>{% trans "Urlaub ganztägig" %}</li>
                 <li class="my-2"><span class="legend-swatch leave-half-class me-2">{% trans "H" %}</span>{% trans "Urlaub halbtägig" %}</li>
                 <li class="my-2"><span class="legend-swatch public-holiday-class me-2">{% trans "F" %}</span>{% trans "Feiertag" %}</li>

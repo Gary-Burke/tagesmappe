@@ -5,16 +5,27 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+<style>
+    /* Medium screen sizes - 768px up*/
+    @media screen and (min-width: 768px) {
+
+        .content-wrapper {
+            margin-left: 9rem;
+        }
+
+        .side-nav {
+            display: block;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block content %}
-
-<section class="mx-auto col-11 col-lg-9 mb-5 leave-requests">
-
+<section class="container mb-5 leave-requests">
     <h1 class="mb-4 text-center h2">{% trans "Abwesenheitsanträge" %}</h1>
     <!-- Leave Requests -->
 
-    <div class="list-group col-sm-9 col-md-8 col-lg-7 col-xl-6 col-xxl-4 mx-auto">
+    <div class="list-group mx-auto" style="max-width: 400px;">
         {% if leave_requests %}
         {% for leave in leave_requests %}
         <a href="{% url 'employee_leave_request' leave.id %}" class="list-group-item list-group-item-action">
@@ -31,7 +42,7 @@
         {% endif %}
     </div>
 
-    <div class="col-12 text-center">
+    <div class="col-12 text-center mt-2">
         <a href="{% url 'leave_dashboard' %}" class="button button-cancel mx-2 mt-4">{% trans "Zurück" %}</a>
         <a href="{% url 'dashboard' %}" class="button button-primary mx-2 mt-4">{% trans "Dashboard" %}</a>
     </div>

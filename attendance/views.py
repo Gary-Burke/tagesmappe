@@ -76,11 +76,8 @@ def _parse_lunch_minutes(value):
 @owner_required
 def owner_hours_dashboard(request):
     template = "attendance/owner_hours_dashboard.html"
-    context = {
-        "show_sidebar": True,
-    }
 
-    return render(request, template, context)
+    return render(request, template)
 
 
 @login_required
@@ -591,7 +588,6 @@ def leave_request(request):
 
     context = {
         "leave_request_form": leave_request_form,
-        "show_sidebar": True,
     }
     return render(request, template, context)
 
@@ -987,11 +983,6 @@ class LeaveRequestsList(OwnerRequiredMixin, ListView):
             status=Leave.Status.PENDING
         ).order_by("date_start"))
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["show_sidebar"] = True
-        return context
-
 
 class EmployeeLeaveRequestUpdate(OwnerRequiredMixin, UpdateView):
     """
@@ -1014,7 +1005,6 @@ class EmployeeLeaveRequestUpdate(OwnerRequiredMixin, UpdateView):
         context = super().get_context_data(**kwargs)
         context["leave_request_form"] = context["form"]
         context["userprofile"] = self.object.user_profile
-        context["show_sidebar"] = True
         return context
 
     def form_valid(self, form):
@@ -1038,11 +1028,8 @@ class EmployeeLeaveRequestUpdate(OwnerRequiredMixin, UpdateView):
 @login_required
 def leave_dashboard(request):
     template = 'attendance/leave_dashboard.html'
-    context = {
-        "show_sidebar": True,
-    }
 
-    return render(request, template, context)
+    return render(request, template)
 
 
 @login_required

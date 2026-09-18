@@ -247,12 +247,13 @@
     }
 }
 
-/* XXL screen sizes - 1400px up*/
-@media screen and (min-width: 1400px) {
+/* X-Large screen sizes - 1200px up*/
+@media screen and (min-width: 1200px) {
 
-    .leave-dashboard,
-    .leave-requests {
-        position: relative;
-        right: 5rem;
+    .leave-requests,
+    .leave-dashboard {
+        padding-right: 9rem;
     }
 }
+
+

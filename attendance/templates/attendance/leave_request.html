@@ -7,16 +7,28 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>
+    /* Medium screen sizes - 768px up*/
+    @media screen and (min-width: 768px) {
+
+        .content-wrapper {
+            margin-left: 9rem;
+        }
+
+        .side-nav {
+            display: block;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block content %}
+<section class="container mb-5">
+    <div class="mx-auto leave-requests d-flex flex-column align-items-center">
+        <h1 class="mb-4 text-center h2" style="max-width: 450px;">{% trans "Abwesenheitsantrag" %}</h1>
 
-
-<section class="mx-auto col-11 col-lg-9 mb-5 leave-requests">
-    <h1 class="mb-4 text-center h2">{% trans "Abwesenheitsantrag" %}</h1>
-    <div class="mx-auto col-10 col-sm-6 col-lg-5 col-xl-4 col-xxl-3">
-
-        <div class="text-center mb-5">
+        <div class="text-center mb-3" style="max-width: 450px;">
             {% if request.user.userprofile.work_weekends %}
             <p id="yes" class="small">
                 {% trans "Wochenenden werden bei Urlaubsanträgen nicht ausgeschlossen. (Mo - So = 7 Tage Urlaub)" %}
@@ -32,12 +44,13 @@
         <form method="POST" id="leave-form">
             {% csrf_token %}
             {{ leave_request_form|crispy }}
-            <div class="d-flex flex-row flex-wrap justify-content-end mb-3">
-                <a href="{% url 'leave_dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
-                <button type="submit" class="button button-primary ms-2 ms-sm-3 mt-3">{% trans "Absenden" %}</button>
+            <div class="d-flex flex-row flex-wrap justify-content-end mt-5 mb-3">
+                <a href="{% url 'leave_dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
+                <button type="submit" class="button button-primary ms-2 ms-sm-3">{% trans "Absenden" %}</button>
             </div>
         </form>
     </div>
+
 </section>
 
 
