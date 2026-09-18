@@ -27,7 +27,6 @@ def business_dashboard(request):
     template = "business/business_dashboard.html"
     context = {
         "account": account,
-        "show_sidebar": True,
     }
     return render(request, template, context)
 
@@ -73,7 +72,6 @@ def business_details(request):
     template = "business/business_details.html"
     context = {
         "business_form": business_form,
-        "show_sidebar": True,
     }
 
     return render(request, template, context)
@@ -96,11 +94,6 @@ class LeaveAgreementsList(OwnerRequiredMixin, ListView):
 
         return qs.order_by("first_name", "last_name")
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["show_sidebar"] = True
-        return context
-
 
 class EmployeeLeaveAgreementUpdate(OwnerRequiredMixin, UpdateView):
     """
@@ -122,7 +115,6 @@ class EmployeeLeaveAgreementUpdate(OwnerRequiredMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["show_sidebar"] = True
         return context
 
     def form_valid(self, form):

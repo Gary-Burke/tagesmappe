@@ -6,6 +6,19 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'pages/css/dashboard.css' %}">
+<style>
+    /* X-Large screen sizes - 1200px up*/
+    @media screen and (min-width: 1200px) {
+
+        .content-wrapper {
+            margin-left: 9rem;
+        }
+
+        .side-nav {
+            display: block;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block content %}

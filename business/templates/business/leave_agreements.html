@@ -6,13 +6,26 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'business/css/business.css' %}">
+<style>
+    /* X-Large screen sizes - 992px up*/
+    @media screen and (min-width: 992px) {
+
+        .content-wrapper {
+            margin-left: 9rem;
+        }
+
+        .side-nav {
+            display: block;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block content %}
 
 <!-- Leave Agreements -->
-<section class="leave-dashboard mb-5 container">
-    <div class="col col-md-11 col-lg-9 col-xl-8 col-xxl-7 mx-auto">
+<section class="mb-5 container">
+    <div class="col col-md-11 col-lg-9 col-xl-8 col-xxl-7 mx-auto leave-agreements">
 
     <h1 class="mb-5 text-center h2">{% trans "Urlaubsvereinbarungen" %}</h1>
 

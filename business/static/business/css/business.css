@@ -50,16 +50,13 @@
 
 /* XX-Large screen sizes - 1400px up*/
 @media screen and (min-width: 1400px) {
-    .seat-management {
-        position: relative;
-        right: 5rem;
-    }
 
-    .dashboard,
-    .leave-dashboard,
-    .employee-leave-agreement {
-        position: relative;
-        right: 5rem;
+    .dashboard,    
+    .employee-leave-agreement,
+    .leave-agreements,
+    .seat-management,
+    .business-details {        
+        padding-right: 9rem;
     }
 }
 
