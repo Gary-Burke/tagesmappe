@@ -15,7 +15,7 @@
     font-weight: bold;
 }
 
-.card-text {    
+.card-text {
     font-size: 1rem;
     margin-bottom: 1.6rem;
 }
@@ -43,23 +43,20 @@
 
 /* ----- Media Queries ----- */
 
-/* Medium screen sizes - 576px up*/
-@media screen and (min-width: 576px) {
-  
-}
 
-/* Large screen sizes - 992px up*/
-@media screen and (min-width: 992px) {
-    
-}
+/* XL screen sizes - 1200px up*/
+@media screen and (min-width: 1200px) {
 
-/* XXL screen sizes - 1400px up*/
-@media screen and (min-width: 1400px) {
-
-    .userprofile {
-        position: relative;
-        right: 5rem;
+    .userprofile,
+    .account {
+        padding-right: 9rem;
     }
 }
 
+/* XXL screen sizes - 1600px up*/
+@media screen and (min-width: 1600px) {
 
+    .pricing {
+        padding-right: 9rem;
+    }
+}

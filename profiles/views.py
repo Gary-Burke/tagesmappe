@@ -215,7 +215,6 @@ def account_settings(request):
     context = {
         "account": account,
         "free_seats": settings.TRIAL_MAX_SEATS,
-        "show_sidebar": True,
     }
     return render(request, template, context)
 
@@ -232,11 +231,6 @@ class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
             user=self.request.user,
             is_active=True,
         )
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["show_sidebar"] = True
-        return context
 
     def form_valid(self, form):
         messages.success(self.request, _("Ihre Daten wurden aktualisiert."))
@@ -445,7 +439,6 @@ def seat_management(request):
         'staff_count': staff_count,
         'max_seats': max_seats,
         'seats_available': seats_available,
-        "show_sidebar": True,
     }
 
     return render(request, template, context)

@@ -7,13 +7,26 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'profiles/css/profile.css' %}">
+<style>
+    /* X-Large screen sizes - 1200px up*/
+    @media screen and (min-width: 1200px) {
+
+        .content-wrapper {
+            margin-left: 9rem;
+        }
+
+        .side-nav {
+            display: block;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block content %}
 
 <section class="container mb-5">
-    <div class="row justify-content-center">
-        <p class="text-center mb-0">* {% trans "Tagesmappe ist derzeit nur in Deutschland verfügbar." %}</p>
+    <div class="row justify-content-center pricing">
+        <p class="text-center mb-1">* {% trans "Tagesmappe ist derzeit nur in Deutschland verfügbar." %}</p>
         {% if pricing_list %}
         {% for plan in pricing_list %}                    
             <div class="card" id="{{ plan.plan_key }}">                
