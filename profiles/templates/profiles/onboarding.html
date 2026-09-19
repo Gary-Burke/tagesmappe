@@ -11,12 +11,16 @@
 {% block content %}
 
 <section class="container">
-    <div class="mx-auto col-11 col-md-10 col-lg-8 col-xxl-7 mb-4">
+    <div class="mx-auto col-11 col-md-10 col-lg-8 col-xl-7 col-xxl-6 mb-4">
         <h1 class="mb-4 h3">{% trans "Bitte geben Sie die folgenden Angaben ein" %}</h1>
 
-        <form method="post" id="onboarding-form" class="ms-2 col-sm-10 col-md-8 col-xl-7">
-            {{ business_details_form|crispy }}
-            {{ profile_form|crispy }}
+        <form method="post" id="onboarding-form" class="ms-2">
+
+            <div style="max-width: 400px;">
+                {{ business_details_form|crispy }}
+                {{ profile_form|crispy }}
+            </div>
+
 
             {% csrf_token %}
 
@@ -45,7 +49,8 @@
                     <label class="form-check-label small" for="id_av_vertrag">
                         {% url 'avv' as avv_url %}
                         {% blocktrans with avv_url=avv_url %}Ich habe den <a href="{{ avv_url }}"
-                            target="_blank">AV-Vertrag</a> gelesen und akzeptiere ihn.*{% endblocktrans %}
+                            target="_blank">Auftragsverarbeitungsvertrag</a> gelesen und akzeptiere
+                        ihn.*{% endblocktrans %}
                     </label>
                 </div>
                 {% if consent_form.av_vertrag.errors %}
@@ -75,7 +80,8 @@
                     <input class="form-check-input" type="checkbox" name="b2b" id="id_b2b"
                         {% if consent_form.b2b.value %}checked{% endif %} required>
                     <label class="form-check-label small" for="id_b2b">
-                        {% blocktrans %}Ich erkläre, dass ich diese Software ausschließlich für <u>gewerbliche oder selbstständige berufliche Zwecke (B2B) erwerbe</u>.*{% endblocktrans %}
+                        {% blocktrans %}Ich erkläre, dass ich diese Software ausschließlich für gewerbliche oder
+                        selbstständige berufliche Zwecke (B2B) erwerbe.*{% endblocktrans %}
                     </label>
                 </div>
                 {% if consent_form.b2b.errors %}
@@ -83,9 +89,7 @@
                 {% endif %}
             </div>
 
-            <p class="ms-4 small">{% trans "* Pflichtfeld" %}</p>
-
-            <button type="submit" class="button button-primary mt-2 mb-3 ms-3" disabled>{% trans "Absenden" %}</button>
+            <button type="submit" class="button button-primary my-3 ms-3" disabled>{% trans "Absenden" %}</button>
         </form>
 
 
@@ -97,21 +101,21 @@
 {% block extras %}
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-    const form = document.getElementById("onboarding-form");
-    const submitButton = form.querySelector('button[type="submit"]');
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("onboarding-form");
+        const submitButton = form.querySelector('button[type="submit"]');
 
-    function checkForm() {
-        // checkValidity() verifies all required inputs and fields
-        submitButton.disabled = !form.checkValidity();
-    }
+        function checkForm() {
+            // checkValidity() verifies all required inputs and fields
+            submitButton.disabled = !form.checkValidity();
+        }
 
-    // Check whenever user types, selects, or checks something
-    form.addEventListener("input", checkForm);
-    form.addEventListener("change", checkForm);
+        // Check whenever user types, selects, or checks something
+        form.addEventListener("input", checkForm);
+        form.addEventListener("change", checkForm);
 
-    // Initial state
-    checkForm();
-});
+        // Initial state
+        checkForm();
+    });
 </script>
 {% endblock %}

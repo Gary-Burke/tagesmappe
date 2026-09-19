@@ -15,16 +15,19 @@
 
             <h1 class="h3 mb-4">{% trans "Willkommen bei Tagesmappe" %}</h1>
 
-            <form method="post" id="consent-form" class="ms-2 col-sm-10 col-md-8">
+            <form method="post" id="consent-form" class="ms-2">
                 {% csrf_token %}
-                {{ profile_form|crispy }}
+
+                <div style="max-width: 400px;">
+                    {{ profile_form|crispy }}
+                </div>
 
                 <!-- AGB -->
                 <div class="mt-4 mb-2">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="agb" id="id_agb"
                             {% if consent_form.agb.value %}checked{% endif %} required>
-                        <label class="form-check-label" for="id_agb">
+                        <label class="form-check-label small" for="id_agb">
                             {% url 'agb' as agb_url %}
                             {% blocktrans with agb_url=agb_url %}Ich habe die <a href="{{ agb_url }}"
                                 target="_blank">AGB</a> gelesen und akzeptiere sie.*{% endblocktrans %}
@@ -40,7 +43,7 @@
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="datenschutz" id="id_datenschutz"
                             {% if consent_form.datenschutz.value %}checked{% endif %} required>
-                        <label class="form-check-label" for="id_datenschutz">
+                        <label class="form-check-label small" for="id_datenschutz">
                             {% url 'privacy_policy' as privacy_url %}
                             {% blocktrans with privacy_url=privacy_url %}Ich habe die <a href="{{ privacy_url }}"
                                 target="_blank">Datenschutzerklärung</a> gelesen und akzeptiere sie.*{% endblocktrans %}
@@ -51,8 +54,8 @@
                     {% endif %}
                 </div>
 
-                <p class="ms-4 small">{% trans "* Pflichtfeld" %}</p>
-                <button type="submit" class="button button-primary mt-2 mb-3 ms-3" disabled>{% trans "Akzeptieren" %}</button>
+                <button type="submit" class="button button-primary my-3 ms-3"
+                    disabled>{% trans "Akzeptieren" %}</button>
             </form>
 
         </div>
