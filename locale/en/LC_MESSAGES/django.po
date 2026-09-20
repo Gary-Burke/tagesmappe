@@ -378,12 +378,12 @@ msgid "Bis"
 msgstr "To"
 
 #: .\attendance\templates\attendance\leave_summary.html:95
-#, fuzzy, python-format
-#| msgid "Mehr anzeigen (%(shown)s vom %(total)s)"
 msgid ""
 "Mehr anzeigen\n"
 "                    (%(shown)s vom %(total)s)"
-msgstr "Show more (%(shown)s of %(total)s)"
+msgstr ""
+"Show more\n"
+"                    (%(shown)s of %(total)s)"
 
 #: .\attendance\templates\attendance\leave_summary.html:103
 msgid "Es gibt keine Suchergebnisse, die diesem Filter entsprechen."
@@ -416,12 +416,12 @@ msgid "Resturlaub Genommen"
 msgstr "Carryover Leave Used"
 
 #: .\attendance\templates\attendance\leave_summary.html:119
-#, fuzzy, python-format
-#| msgid "Resturlaub Abgelaufen (nach dem %(deadline_date)s)"
 msgid ""
 "Resturlaub Abgelaufen\n"
 "                                (nach dem %(deadline_date)s)"
-msgstr "Carryover Leave Expired (after %(deadline_date)s)"
+msgid ""
+"Carryover Leave Expired\n"
+"                                (after %(deadline_date)s)"
 
 #: .\attendance\templates\attendance\leave_summary.html:123
 #: .\attendance\templates\attendance\team_leave_overview.html:67
@@ -588,11 +588,6 @@ msgid "Gesamtwochenstunden"
 msgstr "Total Weekly Hours"
 
 #: .\attendance\templates\attendance\working_hours.html:135
-#, fuzzy
-#| msgid ""
-#| "<strong>Wichtig:</strong> Sobald das <strong>Arbeitsende</strong> "
-#| "gespeichert wurde, kann diese gesamte Zeile <u>nicht mehr</u> geändert "
-#| "werden!"
 msgid ""
 "<strong>Wichtig:</strong> Sobald das\n"
 "                <strong>Arbeitsende</strong> gespeichert wurde, kann diese "
@@ -1082,17 +1077,14 @@ msgid "Urlaubsvereinbarungen"
 msgstr "Leave Agreements"
 
 #: .\business\templates\business\employee_leave_agreement.html:37
-#, fuzzy
-#| msgid ""
-#| "*Urlaubsansatz: Die Anzahl der Tage, über die der Mitarbeiter zu Beginn "
-#| "der Nutzung von Tagesmappe verfügt."
 msgid ""
 "<strong>**Urlaubsansatz:</strong> Die Anzahl\n"
 "                der Tage, über die der Mitarbeiter zu Beginn\n"
 "                der Nutzung von Tagesmappe verfügt."
 msgstr ""
-"*Initial leave days: The number of days the employee has available at the "
-"start of using Tagesmappe."
+"<strong>**Initial leave days:</strong> The number\n"
+"                of days the employee has available at the\n"
+"                start of using Tagesmappe."
 
 #: .\business\templates\business\leave_agreements.html:38
 msgid "Urlaubsansatz"
@@ -1565,10 +1557,8 @@ msgid "Plan ändern"
 msgstr "Change Plan"
 
 #: .\profiles\templates\profiles\account_settings.html:48
-#, fuzzy
-#| msgid "Plan ändern"
 msgid "Zahlungsdaten ändern"
-msgstr "Change Plan"
+msgstr "Change payment details"
 
 #: .\profiles\templates\profiles\account_settings.html:51
 #: .\profiles\templates\profiles\account_settings.html:89
@@ -1576,10 +1566,6 @@ msgid "Abo kündigen"
 msgstr "Terminate Subscription"
 
 #: .\profiles\templates\profiles\account_settings.html:59
-#, fuzzy, python-format
-#| msgid ""
-#| "Sie haben bis zum Ende des\n"
-#| "            Abrechnungszeitraums weiterhin Zugang: %(end_date)s"
 msgid ""
 "Sie haben bis zum Ende des\n"
 "                Abrechnungszeitraums weiterhin Zugang: %(end_date)s"
@@ -1728,11 +1714,6 @@ msgstr ""
 "                        and accept them.*"
 
 #: .\profiles\templates\profiles\onboarding.html:51
-#, fuzzy, python-format
-#| msgid ""
-#| "Ich habe den <a href=\"%(avv_url)s\"\n"
-#| "                            target=\"_blank\">AV-Vertrag</a> gelesen und "
-#| "akzeptiere ihn.*"
 msgid ""
 "Ich habe den <a href=\"%(avv_url)s\"\n"
 "                            target=\"_blank\">Auftragsverarbeitungsvertrag</"
@@ -1740,7 +1721,9 @@ msgid ""
 "                        ihn.*"
 msgstr ""
 "I have read the <a href=\"%(avv_url)s\"\n"
-"                            target=\"_blank\">DPA</a> and accept it.*"
+"                            target=\"_blank\">Data Processing Contract</"
+"a> and accept\n"
+"                        it.*"
 
 #: .\profiles\templates\profiles\onboarding.html:68
 #, python-format
@@ -1754,16 +1737,12 @@ msgstr ""
 "it.*"
 
 #: .\profiles\templates\profiles\onboarding.html:83
-#, fuzzy
-#| msgid ""
-#| "Ich erkläre, dass ich diese Software ausschließlich für <u>gewerbliche "
-#| "oder selbstständige berufliche Zwecke (B2B) erwerbe</u>.*"
 msgid ""
 "Ich erkläre, dass ich diese Software ausschließlich für gewerbliche oder\n"
 "                        selbstständige berufliche Zwecke (B2B) erwerbe.*"
 msgstr ""
-"I declare that I am purchasing this software exclusively for <u>commercial "
-"or self-employed professional purposes (B2B)</u>.*"
+"I declare that I am purchasing this software exclusively for commercial or\n"
+"                        self-employed professional purposes (B2B).*"
 
 #: .\profiles\templates\profiles\pricing.html:5 .\templates\base.html:123
 #: .\templates\base.html:130 .\templates\base.html:273
