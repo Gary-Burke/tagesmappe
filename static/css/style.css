@@ -151,7 +151,7 @@ nav a {
     width: 0.9rem;
     aspect-ratio: 1;
     border-radius: 50%;
-    background-color: #DC3545;
+    background-color: #FF0018;
     border: 1px solid var(--primary-color);
     z-index: 99;
 }
