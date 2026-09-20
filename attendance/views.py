@@ -497,8 +497,10 @@ def team_hours_overview(request):
                 'week_start': week_start,
             })
 
-        name = (profile.first_name + " " +
-                profile.last_name) or profile.user.username
+        if profile.first_name and profile.last_name:
+            name = (profile.first_name + " " + profile.last_name).strip()
+        else:
+            name = profile.user.email
 
         employee_rows.append({
             'name': name,
@@ -936,10 +938,11 @@ class TeamCalendar(OwnerRequiredMixin, ListView):
                     'new_week': i == 7,
                 })
 
-            name = (
-                f"{profile.first_name} {profile.last_name}".strip()
-                or profile.user.username
-            )
+            if profile.first_name and profile.last_name:
+                name = (profile.first_name + " " + profile.last_name).strip()
+            else:
+                name = profile.user.email
+
             rows.append({
                 'name': name,
                 'profile_pk': profile.pk,
