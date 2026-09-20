@@ -9,6 +9,9 @@
 {% url 'business_dashboard' as business_dashboard_url %}
 {% url 'account_settings' as account_settings_url %}
 {% url 'help' as help_url %}
+{% url 'pricing' as pricing_url %}
+{% url 'working_hours' as working_hours %}
+
 
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
@@ -243,7 +246,8 @@
                 aria-current="true{% endif %}">{% trans "Arbeitszeit" %}</a>
             {% else %}
             <a href="{% url 'working_hours' %}"
-                class="list-group-item border-0 list-group-item-action">{% trans "Arbeitszeit" %}</a>
+                class="list-group-item border-0 list-group-item-action {% if request.path == working_hours_url %}active"
+                aria-current="true{% endif %}"">{% trans "Arbeitszeit" %}</a>
             {% endif %}
 
             <a href="{% url 'leave_dashboard' %}"
