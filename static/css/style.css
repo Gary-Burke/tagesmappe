@@ -53,7 +53,7 @@ main {
     box-sizing: border-box;
     margin: 0;
     border-radius: 1.5rem;
-    box-shadow: 0px 2px 3px rgba(0, 0, 0, .4), inset 0px 1px 0px rgba(255, 255, 255, .5), inset 0px 0px 3px rgba(255, 255, 255, .5);
+    box-shadow: 0px 2px 3px rgba(0, 0, 0, .4), inset 0px 1px 0px rgba(255, 255, 255, .7), inset 0px 0px 3px rgba(255, 255, 255, .5);
 }
 
 .button-primary {
@@ -105,9 +105,18 @@ main {
 }
 
 .language-btn {
-    border: 2px solid var(--primary-color);
+    border: none;
     color: var(--primary-color);
-    background-color: var(--light-color);
+    background-color: transparent;
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+}
+
+.language-btn img {
+    height: 1rem;
+    width: auto;
+    margin-right: 0.4rem;
 }
 
 /* ----- Navbar ----- */

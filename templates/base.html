@@ -176,11 +176,13 @@
                     <div class="dropdown">
                         <button class="language-btn py-0 px-2 rounded-pill dropdown-toggle" type="button"
                             data-bs-toggle="dropdown" aria-expanded="false">
-                            {% if LANGUAGE_CODE == "de" %}
-                            DE
+                            {% if LANGUAGE_CODE == "de" %}                            
+                            <img src="{% static 'images/flag-de.png' %}" alt="German flag">
+                            <span>DE</span>
                             {% else %}
-                            EN
-                            {% endif %}
+                            <img src="{% static 'images/flag-en.png' %}" alt="Uk flag">
+                            <span>EN</span>
+                            {% endif %}                            
                         </button>
 
                         <!-- Language names stay in their native form (not translated) -->
