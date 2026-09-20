@@ -419,7 +419,7 @@ msgstr "Carryover Leave Used"
 msgid ""
 "Resturlaub Abgelaufen\n"
 "                                (nach dem %(deadline_date)s)"
-msgid ""
+msgstr ""
 "Carryover Leave Expired\n"
 "                                (after %(deadline_date)s)"
 
@@ -594,8 +594,10 @@ msgid ""
 "gesamte Zeile <u>nicht mehr</u> geändert\n"
 "                werden!"
 msgstr ""
-"<strong>Important:</strong> Once the <strong>End Time</strong> has been "
-"saved, this entire row can <u>no longer</u> be changed!"
+"<strong>Important:</strong> Once the\n"
+"                <strong>End Time</strong> has been saved,"
+"this entire row can <u>no longer</u> be\n"
+"                changed!"
 
 #: .\attendance\templates\attendance\working_hours_detail.html:97
 #, python-format
