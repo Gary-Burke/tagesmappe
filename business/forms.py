@@ -27,7 +27,7 @@ class BusinessDetailsForm(forms.ModelForm):
         fields = ("name", "local_tax_id",)
         labels = {
             "name": _("Name des Unternehmens"),
-            "local_tax_id": _("Steuernummer (kann später ergänzt werden)"),
+            "local_tax_id": _("Steuernummer"),
         }
 
 

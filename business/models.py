@@ -12,7 +12,7 @@ class BusinessDetails(models.Model):
     account = models.OneToOneField(
         Account, on_delete=models.CASCADE, related_name='business_details')
     name = models.CharField(max_length=80)
-    local_tax_id = models.CharField(max_length=15, null=True, blank=True)
+    local_tax_id = models.CharField(max_length=15)
     country = CountryField(default='DE')
 
     class Meta:
