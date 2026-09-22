@@ -200,18 +200,32 @@ def send_non_german_billing_rejected_email(account):
 
 def sync_customer_tax_id(account):
     """
-    Pushes the account's current local_tax_id (from BusinessDetails) to
-    Stripe as an invoice custom field, so future invoices reflect any
-    change made after the Stripe Customer was first created at checkout.
+    Pushes the account's current business name and local_tax_id (from
+    BusinessDetails) to Stripe, so invoices reflect any change made
+    after the Stripe Customer was first created at checkout.
 
     No-op if the account has no Stripe customer yet — nothing to push
     to until they check out for the first time, at which point
-    billing()'s customer.create() call picks up the current value.
+    billing()'s customer.create() call picks up the current values.
     """
     if not account.stripe_customer_id:
         return
 
     business_details = getattr(account, 'business_details', None)
+
+    owner_profile = _get_owner_profile(account)
+    owner_name = (
+        f"{owner_profile.first_name} {owner_profile.last_name}".strip()
+        if owner_profile else ""
+    )
+    owner_email = owner_profile.user.email if owner_profile else ""
+
+    customer_name = (
+        business_details.name
+        if business_details and business_details.name
+        else owner_name or owner_email
+    )
+
     local_tax_id = (
         business_details.local_tax_id if business_details else None
     )
@@ -223,8 +237,11 @@ def sync_customer_tax_id(account):
     try:
         client.v1.customers.update(
             account.stripe_customer_id,
-            params={"invoice_settings": {"custom_fields": custom_fields}},
+            params={
+                "name": customer_name,
+                "invoice_settings": {"custom_fields": custom_fields},
+            },
         )
     except stripe.StripeError as e:
         logger.error(
-            f"Stripe customer tax id sync failed for account {account.id}: {e}")  # noqa
+            f"Stripe customer sync failed for account {account.id}: {e}")  # noqa

@@ -58,6 +58,11 @@ def billing(request):
 
         account = request.user.userprofile.account
         business_details = getattr(account, 'business_details', None)
+        customer_name = (
+            business_details.name
+            if business_details and business_details.name
+            else f"{request.user.userprofile.first_name} {request.user.userprofile.last_name}"  # noqa
+        )
         local_tax_id = (
             business_details.local_tax_id if business_details else None
         )
@@ -88,10 +93,9 @@ def billing(request):
                     pk=account.pk)
 
                 if not account.stripe_customer_id:
-                    profile = request.user.userprofile
                     customer_params = {
                         "email": request.user.email,
-                        "name": f"{profile.first_name} {profile.last_name}",
+                        "name": customer_name,
                         "preferred_locales": ["de"],
                         "invoice_settings": {
                             "custom_fields": custom_fields
@@ -120,8 +124,10 @@ def billing(request):
             try:
                 client.v1.customers.update(
                     account.stripe_customer_id,
-                    params={"invoice_settings": {
-                        "custom_fields": custom_fields}},
+                    params={
+                        "name": customer_name,
+                        "invoice_settings": {"custom_fields": custom_fields},
+                    },
                 )
             except stripe.StripeError as e:
                 logger.error(
