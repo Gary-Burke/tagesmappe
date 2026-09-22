@@ -32,7 +32,6 @@ logger = logging.getLogger(__name__)
 client = stripe.StripeClient(settings.STRIPE_SECRET_KEY)
 
 
-# Create your views here.
 @login_required
 @ratelimit(key='user', rate='10/m', method='POST', block=True)
 def billing(request):
@@ -58,6 +57,14 @@ def billing(request):
             return JsonResponse({"error": "Invalid plan"}, status=400)
 
         account = request.user.userprofile.account
+        business_details = getattr(account, 'business_details', None)
+        local_tax_id = (
+            business_details.local_tax_id if business_details else None
+        )
+        custom_fields = (
+            [{"name": "Steuernummer", "value": local_tax_id}]
+            if local_tax_id else []
+        )
 
         if account.account_status in (
             Account.Status.ACTIVE, Account.Status.GRACE,
@@ -82,12 +89,13 @@ def billing(request):
 
                 if not account.stripe_customer_id:
                     profile = request.user.userprofile
-                    business_details = getattr(
-                        account, 'business_details', None)
                     customer_params = {
                         "email": request.user.email,
                         "name": f"{profile.first_name} {profile.last_name}",
                         "preferred_locales": ["de"],
+                        "invoice_settings": {
+                            "custom_fields": custom_fields
+                        },
                         "metadata": {
                             "account_id": account.id,
                             "business_name": business_details.name if business_details else "",  # noqa
@@ -105,6 +113,20 @@ def billing(request):
                         )
                     account.stripe_customer_id = customer.id
                     account.save()
+        else:
+            # Customer already exists in Stripe — keep the invoice
+            # custom field in sync in case local_tax_id was added or
+            # changed on BusinessDetails after the customer was created.
+            try:
+                client.v1.customers.update(
+                    account.stripe_customer_id,
+                    params={"invoice_settings": {
+                        "custom_fields": custom_fields}},
+                )
+            except stripe.StripeError as e:
+                logger.error(
+                    f"Stripe customer update failed for account {account.id}: {e}")  # noqa
+
         try:
             session = client.v1.checkout.sessions.create(params={
                 'customer': account.stripe_customer_id,
@@ -132,17 +154,21 @@ def billing(request):
                 status=502,
             )
         return JsonResponse({"clientSecret": session.client_secret})
+
     subscription_plan = request.GET.get("subscription_plan")
     # Get all plan_keys from model that are Active
     ALLOWED_PLANS = set(
         SubscriptionPlan.objects.filter(is_active=True).values_list(
             "plan_key", flat=True))
+
     if subscription_plan not in ALLOWED_PLANS:
         return redirect("pricing")
+
     plan = SubscriptionPlan.objects.filter(
         plan_key=subscription_plan, is_active=True).first()
     if not plan:
         return redirect("pricing")
+
     template = "billing/checkout.html"
     context = {
         "STRIPE_PUBLIC_KEY": settings.STRIPE_PUBLIC_KEY,

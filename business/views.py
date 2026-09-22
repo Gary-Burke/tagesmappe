@@ -4,17 +4,16 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.urls import reverse_lazy
 from django.utils.translation import gettext as _
-
 from django.utils import timezone
 
 from django.views.generic import ListView, UpdateView
 
+from profiles.models import UserProfile
 from attendance.models import EmployeeLeaveYear
+from billing.utils import sync_customer_tax_id
 
 from .models import BusinessDetails
 from .forms import BusinessDetailsForm, EmployeeLeaveAgreementForm
-from profiles.models import UserProfile
-
 from .utils import OwnerRequiredMixin, owner_required
 
 # Create your views here.
@@ -34,32 +33,15 @@ def business_dashboard(request):
 @login_required
 @owner_required
 def business_details(request):
-    """
-    Lets owner set/update the business details
-    Get instance of BusinessDetails to prepopulate the form with GET.
-    Model: business/BusinessDetails
-    Form: business/BusinessDetailsForm
-    """
-
     account = request.user.userprofile.account
     business, _created = BusinessDetails.objects.get_or_create(account=account)
-    """
-    'get_or_create' always returns a tuple of two values,
-    so you need two variables to unpack it, e.g.:
-    business — the object itself, either fetched or newly created
-    created — a boolean, True if it was just created, False if it existed
-    In this view 'created' is never actually used, so the standard convention
-    is to use an underscore instead, e.g.  'business, _'
-    NOTE: renamed to '_created' here because '_' is now imported as the
-    gettext translation function in this file — reusing '_' as a throwaway
-    variable would shadow it and break translation calls below.
-    """
 
     if request.method == "POST":
         business_form = BusinessDetailsForm(
             request.POST, instance=business)
         if business_form.is_valid():
             business_form.save()
+            sync_customer_tax_id(account)
             messages.success(request,
                              _("Ihre Daten wurden erfolgreich aktualisiert!"))
             return redirect("dashboard")

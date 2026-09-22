@@ -196,3 +196,35 @@ def send_non_german_billing_rejected_email(account):
         template_name="non_german_billing_rejected",
         log_label="Non-German billing rejected",
     )
+
+
+def sync_customer_tax_id(account):
+    """
+    Pushes the account's current local_tax_id (from BusinessDetails) to
+    Stripe as an invoice custom field, so future invoices reflect any
+    change made after the Stripe Customer was first created at checkout.
+
+    No-op if the account has no Stripe customer yet — nothing to push
+    to until they check out for the first time, at which point
+    billing()'s customer.create() call picks up the current value.
+    """
+    if not account.stripe_customer_id:
+        return
+
+    business_details = getattr(account, 'business_details', None)
+    local_tax_id = (
+        business_details.local_tax_id if business_details else None
+    )
+    custom_fields = (
+        [{"name": "Steuernummer", "value": local_tax_id}]
+        if local_tax_id else []
+    )
+
+    try:
+        client.v1.customers.update(
+            account.stripe_customer_id,
+            params={"invoice_settings": {"custom_fields": custom_fields}},
+        )
+    except stripe.StripeError as e:
+        logger.error(
+            f"Stripe customer tax id sync failed for account {account.id}: {e}")  # noqa
