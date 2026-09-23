@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-20 19:04+0200\n"
+"POT-Creation-Date: 2026-09-23 09:40+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -378,6 +378,7 @@ msgid "Bis"
 msgstr "To"
 
 #: .\attendance\templates\attendance\leave_summary.html:95
+#, python-format
 msgid ""
 "Mehr anzeigen\n"
 "                    (%(shown)s vom %(total)s)"
@@ -400,7 +401,7 @@ msgstr "Sick Days"
 
 #: .\attendance\templates\attendance\leave_summary.html:114
 #: .\attendance\templates\attendance\team_leave_overview.html:59
-#: .\business\forms.py:44
+#: .\business\forms.py:45
 #: .\business\templates\business\leave_agreements.html:39
 msgid "Jahresurlaub Anspruch"
 msgstr "Annual Leave Entitlement"
@@ -416,6 +417,7 @@ msgid "Resturlaub Genommen"
 msgstr "Carryover Leave Used"
 
 #: .\attendance\templates\attendance\leave_summary.html:119
+#, python-format
 msgid ""
 "Resturlaub Abgelaufen\n"
 "                                (nach dem %(deadline_date)s)"
@@ -445,7 +447,7 @@ msgstr "Are you sure you want to cancel your request?"
 #: .\billing\templates\billing\checkout.html:13
 #: .\business\templates\business\seat_management.html:209
 #: .\profiles\templates\profiles\account_settings.html:97
-#: .\profiles\templates\profiles\pricing.html:87
+#: .\profiles\templates\profiles\pricing.html:88
 #: .\profiles\templates\profiles\userprofile.html:33
 msgid "Abbrechen"
 msgstr "Cancel"
@@ -595,8 +597,8 @@ msgid ""
 "                werden!"
 msgstr ""
 "<strong>Important:</strong> Once the\n"
-"                <strong>End Time</strong> has been saved,"
-"this entire row can <u>no longer</u> be\n"
+"                <strong>End Time</strong> has been saved,this entire row can "
+"<u>no longer</u> be\n"
 "                changed!"
 
 #: .\attendance\templates\attendance\working_hours_detail.html:97
@@ -948,7 +950,7 @@ msgstr "Your Tagesmappe account plan has been updated."
 msgid "Ihr Tarif wurde aktualisiert"
 msgstr "Your Plan Has Been Updated"
 
-#: .\billing\views.py:196
+#: .\billing\views.py:227
 msgid ""
 "Dieser Dienst ist aktuell nur für Unternehmen mit Sitz in Deutschland "
 "verfügbar. Ihre Zahlung wurde storniert und erstattet."
@@ -956,26 +958,26 @@ msgstr ""
 "This service is currently only available to companies based in Germany. Your "
 "payment has been cancelled and refunded."
 
-#: .\billing\views.py:251
+#: .\billing\views.py:282
 msgid "Für Ihr Konto wurde noch kein Stripe-Kunde angelegt."
 msgstr "A Stripe account has not yet been created for your account"
 
-#: .\billing\views.py:266
+#: .\billing\views.py:297
 msgid ""
 "Das Kundenportal konnte nicht geöffnet werden. Bitte versuchen Sie es erneut "
 "oder kontaktieren Sie den Support."
 msgstr ""
 "The customer portal could not be opened. Please try again or contact support."
 
-#: .\billing\views.py:297 .\billing\views.py:395
+#: .\billing\views.py:328 .\billing\views.py:426
 msgid "Kein aktives Abonnement gefunden."
 msgstr "No active subscription found."
 
-#: .\billing\views.py:300 .\billing\views.py:398
+#: .\billing\views.py:331 .\billing\views.py:429
 msgid "Kein Stripe-Abonnement verknüpft."
 msgstr "No Stripe subscription linked."
 
-#: .\billing\views.py:319
+#: .\billing\views.py:350
 #, python-format
 msgid ""
 "Ihr Abonnement wurde gekündigt. Sie haben bis zum %(date)s weiterhin Zugang "
@@ -984,26 +986,26 @@ msgstr ""
 "Your subscription has been cancelled. You will continue to have access to "
 "Tagesmappe until %(date)s."
 
-#: .\billing\views.py:332
+#: .\billing\views.py:363
 msgid ""
 "Bei der Kündigung ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut "
 "oder kontaktieren Sie den Support."
 msgstr ""
 "An error occurred while cancelling. Please try again or contact support."
 
-#: .\billing\views.py:373
+#: .\billing\views.py:404
 msgid "Kein Plan ausgewählt."
 msgstr "No plan selected."
 
-#: .\billing\views.py:378
+#: .\billing\views.py:409
 msgid "Ungültiger Plan."
 msgstr "Invalid plan."
 
-#: .\billing\views.py:410
+#: .\billing\views.py:441
 msgid "Sie nutzen diesen Plan bereits."
 msgstr "You are already using this plan."
 
-#: .\billing\views.py:422
+#: .\billing\views.py:453
 #, python-format
 msgid ""
 "Der Plan \"%(plan_name)s\" unterstützt maximal %(max_seats)s Nutzer, Sie "
@@ -1014,7 +1016,7 @@ msgstr ""
 "you currently have %(active_seats)s active users. Please deactivate users "
 "before downgrading."
 
-#: .\billing\views.py:461
+#: .\billing\views.py:492
 msgid ""
 "Bei der Planänderung ist ein Fehler aufgetreten. Bitte versuchen Sie es "
 "erneut oder kontaktieren Sie den Support."
@@ -1022,13 +1024,13 @@ msgstr ""
 "An error occurred while changing the plan. Please try again or contact "
 "support."
 
-#: .\billing\views.py:473
+#: .\billing\views.py:504
 msgid ""
 "Bei der Planänderung ist ein Fehler aufgetreten. Bitte kontaktieren Sie den "
 "Support."
 msgstr "An error occurred while changing the plan. Please contact support."
 
-#: .\billing\views.py:482
+#: .\billing\views.py:513
 #, python-format
 msgid ""
 "Ihr Abonnement wurde reaktiviert und auf \"%(plan_name)s\" eingestellt. "
@@ -1038,7 +1040,7 @@ msgstr ""
 "Your subscription has been reactivated and set to \"%(plan_name)s\". Any "
 "credits or additional costs will be reflected on your next invoice."
 
-#: .\billing\views.py:491
+#: .\billing\views.py:522
 #, python-format
 msgid ""
 "Ihr Plan wurde auf \"%(plan_name)s\" geändert. Etwaige Gutschriften oder "
@@ -1051,11 +1053,15 @@ msgstr ""
 msgid "Name des Unternehmens"
 msgstr "Company Name"
 
-#: .\business\forms.py:38
+#: .\business\forms.py:30
+msgid "Steuernummer"
+msgstr "Tax Number"
+
+#: .\business\forms.py:39
 msgid "Urlaubsansatz*"
 msgstr "Initial Leave Days*"
 
-#: .\business\models.py:18
+#: .\business\models.py:19
 msgid "Business details"
 msgstr "Business details"
 
@@ -1217,15 +1223,15 @@ msgstr "Are you sure you want to permanently remove this employee?"
 msgid "Der Zugang wird sofort gesperrt."
 msgstr "Access will be revoked immediately."
 
-#: .\business\views.py:64
+#: .\business\views.py:46
 msgid "Ihre Daten wurden erfolgreich aktualisiert!"
 msgstr "Your data has been successfully updated!"
 
-#: .\business\views.py:67
+#: .\business\views.py:49
 msgid "Es ist ein Fehler aufgetreten"
 msgstr "An error has occurred"
 
-#: .\business\views.py:140
+#: .\business\views.py:122
 msgid "Die Daten wurden aktualisiert."
 msgstr "The data has been updated."
 
@@ -1466,7 +1472,7 @@ msgstr "Watch Demo"
 
 #: .\pages\templates\pages\index.html:122
 #: .\pages\templates\pages\index.html:124
-#: .\profiles\templates\profiles\pricing.html:58
+#: .\profiles\templates\profiles\pricing.html:59
 msgid "Arbeitszeiterfassung"
 msgstr "Time Tracking"
 
@@ -1568,6 +1574,7 @@ msgid "Abo kündigen"
 msgstr "Terminate Subscription"
 
 #: .\profiles\templates\profiles\account_settings.html:59
+#, python-format
 msgid ""
 "Sie haben bis zum Ende des\n"
 "                Abrechnungszeitraums weiterhin Zugang: %(end_date)s"
@@ -1716,6 +1723,7 @@ msgstr ""
 "                        and accept them.*"
 
 #: .\profiles\templates\profiles\onboarding.html:51
+#, python-format
 msgid ""
 "Ich habe den <a href=\"%(avv_url)s\"\n"
 "                            target=\"_blank\">Auftragsverarbeitungsvertrag</"
@@ -1723,8 +1731,8 @@ msgid ""
 "                        ihn.*"
 msgstr ""
 "I have read the <a href=\"%(avv_url)s\"\n"
-"                            target=\"_blank\">Data Processing Contract</"
-"a> and accept\n"
+"                            target=\"_blank\">Data Processing Contract</a> "
+"and accept\n"
 "                        it.*"
 
 #: .\profiles\templates\profiles\onboarding.html:68
@@ -1777,7 +1785,7 @@ msgid "Aktueller Plan"
 msgstr "Current Plan"
 
 #: .\profiles\templates\profiles\pricing.html:47
-#: .\profiles\templates\profiles\pricing.html:91
+#: .\profiles\templates\profiles\pricing.html:92
 msgid "Plan wechseln"
 msgstr "Switch Plan"
 
@@ -1789,19 +1797,23 @@ msgstr "Try for Free"
 msgid "Abo monatlich kundbar"
 msgstr "Cancel anytime, monthly"
 
-#: .\profiles\templates\profiles\pricing.html:59
+#: .\profiles\templates\profiles\pricing.html:58
+msgid "Sie plus %(seats)s Mitarbeiter"
+msgstr "You plus %(seats)s employees"
+
+#: .\profiles\templates\profiles\pricing.html:60
 msgid "Urlaubsverwaltung"
 msgstr "Leave Management"
 
-#: .\profiles\templates\profiles\pricing.html:60
+#: .\profiles\templates\profiles\pricing.html:61
 msgid "Krankheitstageverwaltung"
 msgstr "Sick Day Management"
 
-#: .\profiles\templates\profiles\pricing.html:66
+#: .\profiles\templates\profiles\pricing.html:67
 msgid "Preise und Pläne sind im Moment nicht verfügbar"
 msgstr "Prices and plans are currently unavailable"
 
-#: .\profiles\templates\profiles\pricing.html:68
+#: .\profiles\templates\profiles\pricing.html:69
 msgid ""
 "Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren\n"
 "            <a href=\"/help/\">Support</a>."
@@ -1809,66 +1821,66 @@ msgstr ""
 "Please try again later or contact our\n"
 "            <a href=\"/help/\">Support</a>."
 
-#: .\profiles\templates\profiles\pricing.html:79
+#: .\profiles\templates\profiles\pricing.html:80
 msgid "Plan wechseln?"
 msgstr "Switch Plan?"
 
-#: .\profiles\templates\profiles\pricing.html:83
+#: .\profiles\templates\profiles\pricing.html:84
 msgid "Möchten Sie wirklich Ihren Plan wechseln?"
 msgstr "Are you sure you want to switch your plan?"
 
-#: .\profiles\templates\profiles\pricing.html:84
+#: .\profiles\templates\profiles\pricing.html:85
 msgid ""
 "Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten "
 "Rechnung berücksichtigt."
 msgstr ""
 "Any credits or additional costs will be reflected on your next invoice."
 
-#: .\profiles\views.py:185 .\profiles\views.py:570
+#: .\profiles\views.py:186 .\profiles\views.py:571
 msgid "Ihr Konto wurde erfolgreich erstellt."
 msgstr "Your account has been successfully created."
 
-#: .\profiles\views.py:236
+#: .\profiles\views.py:237
 msgid "Ihre Daten wurden aktualisiert."
 msgstr "Your data has been updated."
 
-#: .\profiles\views.py:244
+#: .\profiles\views.py:245
 msgid ""
 "Sie sind bereits angemeldet. Bitte melden Sie sich ab, um eine Einladung "
 "anzunehmen."
 msgstr "You are already logged in. Please log out to accept an invitation."
 
-#: .\profiles\views.py:253
+#: .\profiles\views.py:254
 msgid "Diese Einladung wurde bereits angenommen."
 msgstr "This invitation has already been accepted."
 
-#: .\profiles\views.py:255
+#: .\profiles\views.py:256
 msgid ""
 "Diese Einladung wurde widerrufen. Bitte wenden Sie sich an Ihren Arbeitgeber."
 msgstr "This invitation has been revoked. Please contact your employer."
 
-#: .\profiles\views.py:258
+#: .\profiles\views.py:259
 msgid ""
 "Diese Einladung ist abgelaufen. Bitte wenden Sie sich an Ihren Arbeitgeber."
 msgstr "This invitation has expired. Please contact your employer."
 
-#: .\profiles\views.py:312
+#: .\profiles\views.py:313
 msgid "Bitte geben Sie eine E-Mail-Adresse ein."
 msgstr "Please enter an email address."
 
-#: .\profiles\views.py:319
+#: .\profiles\views.py:320
 msgid "Bitte geben Sie eine gültige E-Mail-Adresse ein."
 msgstr "Please enter a valid email address."
 
-#: .\profiles\views.py:325
+#: .\profiles\views.py:326
 msgid "Sie haben die maximale Anzahl an Mitarbeiterplätzen erreicht."
 msgstr "You have reached the maximum number of employee seats."
 
-#: .\profiles\views.py:344
+#: .\profiles\views.py:345
 msgid "Diese E-Mail-Adresse ist bereits mit Ihrem Konto verknüpft."
 msgstr "This email address is already linked to your account."
 
-#: .\profiles\views.py:353
+#: .\profiles\views.py:354
 msgid ""
 "Diese E-Mail-Adresse ist bereits einem anderen Konto zugeordnet. Bitte "
 "kontaktieren Sie unseren Support."
@@ -1876,22 +1888,22 @@ msgstr ""
 "This email address is already associated with another account. Please "
 "contact our support."
 
-#: .\profiles\views.py:366
+#: .\profiles\views.py:367
 #, python-brace-format
 msgid "An {email} wurde bereits eine Einladung gesendet."
 msgstr "An invitation has already been sent to {email}."
 
-#: .\profiles\views.py:424
+#: .\profiles\views.py:425
 msgid ""
 "Die Einladung konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
 msgstr "The invitation could not be sent. Please try again."
 
-#: .\profiles\views.py:431
+#: .\profiles\views.py:432
 #, python-brace-format
 msgid "Einladung an {email} wurde gesendet."
 msgstr "Invitation sent to {email}."
 
-#: .\profiles\views.py:478 .\profiles\views.py:494
+#: .\profiles\views.py:479 .\profiles\views.py:495
 #, python-brace-format
 msgid ""
 "{email} wurde reaktiviert, aber die E-Mail zum Zurücksetzen des Passworts "
@@ -1901,28 +1913,28 @@ msgstr ""
 "{email} has been reactivated, but the password reset email could not be "
 "sent. Please inform the person to log in using 'Forgot password'."
 
-#: .\profiles\views.py:486
+#: .\profiles\views.py:487
 #, python-brace-format
 msgid ""
 "{email} wurde reaktiviert und erhält eine E-Mail zum Zurücksetzen des "
 "Passworts."
 msgstr "{email} has been reactivated and will receive a password reset email."
 
-#: .\profiles\views.py:520
+#: .\profiles\views.py:521
 #, python-brace-format
 msgid "Einladung für {email} wurde widerrufen."
 msgstr "Invitation for {email} has been revoked."
 
-#: .\profiles\views.py:525
+#: .\profiles\views.py:526
 msgid "Diese Einladung kann nicht widerrufen werden."
 msgstr "This invitation cannot be revoked."
 
-#: .\profiles\views.py:613
+#: .\profiles\views.py:614
 #, python-brace-format
 msgid "{email} wurde bereits entfernt."
 msgstr "{email} has already been removed."
 
-#: .\profiles\views.py:636
+#: .\profiles\views.py:637
 #, python-brace-format
 msgid ""
 "{email} wurde entfernt. Arbeitszeit- und Urlaubsdaten bleiben für Berichte "

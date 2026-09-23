@@ -54,7 +54,8 @@
                         <p class="error-msg"></p>
                         <p class="text-center"><small>* {% trans "Abo monatlich kundbar" %}</small></p>
                         <hr>
-                        <ul class="list-unstyled">                            
+                        <ul class="list-unstyled">
+                            <li><span class="me-2">&#10004;</span>{% blocktrans with seats=plan.max_seats %}Sie plus {{ seats }} Mitarbeiter{% endblocktrans %}</li>
                             <li><span class="me-2">&#10004;</span>{% trans "Arbeitszeiterfassung" %}</li>
                             <li><span class="me-2">&#10004;</span>{% trans "Urlaubsverwaltung" %}</li>
                             <li><span class="me-2">&#10004;</span>{% trans "Krankheitstageverwaltung" %}</li>
