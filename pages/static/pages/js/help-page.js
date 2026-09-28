@@ -1,18 +1,17 @@
 /* jshint esversion: 11 */
+// Bootstrap's accordion handles open/close on its own. This only opens the
+// answer that matches the URL hash, so links like /help/#testphase work.
 document.addEventListener("DOMContentLoaded", function () {
 
-    document.querySelectorAll(".faq-list button").forEach(function (button) {
-        button.addEventListener("click", function () {
-            const listItem = button.nextElementSibling;
-            const arrow = button.querySelector(".arrow");
+    function openFromHash() {
+        const item = document.getElementById(window.location.hash.slice(1));
+        const collapse = item && item.querySelector(".accordion-collapse");
 
-            listItem.classList.toggle("hidden");
-            arrow.classList.toggle("rotated");
+        if (collapse) {
+            bootstrap.Collapse.getOrCreateInstance(collapse, { toggle: false }).show();
+        }
+    }
 
-            button.setAttribute(
-                "aria-expanded",
-                !listItem.classList.contains("hidden")
-            );
-        });
-    });
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
 });

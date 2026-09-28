@@ -7,6 +7,12 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'pages/css/dashboard.css' %}">
 <style>
+    /* Keeps a deep-linked answer (e.g. /help/#testphase) from hiding
+       behind the fixed header. Adjust if your header height differs. */
+    .help-page .accordion-item {
+        scroll-margin-top: 9rem;
+    }
+
     /* X-Large screen sizes - 1200px up*/
     @media screen and (min-width: 1200px) {
 
@@ -22,92 +28,330 @@
 {% endblock %}
 
 {% block content %}
+{% url 'seat_management' as seat_management_url %}
+{% url 'business_details' as business_details_url %}
+{% url 'leave_agreements' as leave_agreements_url %}
+{% url 'team_leave_requests' as team_leave_requests_url %}
+{% url 'account_settings' as account_settings_url %}
+{% url 'pricing' as pricing_url %}
+
 <section class="container mb-5">
     <div class="col-md-11 col-lg-10 col-xl-9 col-xxl-8 mx-md-auto help-page">
 
         <h1 class="h2 mb-3">{% trans "Hilfe" %}</h1>
 
-        <div class="list-group my-5 faq-list">
-            <button type="button" class="list-group-item"><span
-                    class="me-3 arrow">&#11162;</span>{% trans "Was ist Tagesmappe?" %}</button>
-            <li class="list-group-item hidden">
-                {% blocktrans trimmed %}
-                <p>Seit dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022, <a
-                        href="https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/" target="_blank" rel="noopener">Az. 1 ABR
-                        22/21 <i class="fa-solid fa-up-right-from-square"></i></a>, steht fest, dass <u>Arbeitgeber verpflichtet sind</u>, die Arbeitszeiten ihrer
-                    Arbeitnehmer
-                    zu erfassen.</p>
-                <p><strong>Tagesmappe</strong> wurde genau aus diesem Grund entwickelt. Eine digitale Lösung für
-                    Arbeitgeber, die
-                    Arbeitszeiten Ihrer Mitarbeiter einfach, günstig und sicher zu erfassen.</p>
-                <p>Tagesmappe ist weder ein Tool zur Leistungserfassung von Mitarbeitern noch eine HR- und
-                    Lohnabrechnungssoftware. Unser Schwerpunkt liegt lediglich darauf, die Arbeitszeiten aller
-                    Mitarbeiter zu erfassen und Teams die mühelose Verwaltung von Urlaub zu ermöglichen.</p>
-                {% endblocktrans %}
-            </li>
+        {# ===================== Allgemein (everyone, incl. logged out) ===================== #}
+        <h2 class="h4 mt-5 mb-3">{% trans "Allgemein" %}</h2>
+        <div class="accordion" id="faq-general">
 
-            <button type="button" class="list-group-item"><span
-                    class="me-3 arrow">&#11162;</span>{% blocktrans %}Kann ich mir eine kurze <strong>Demo</strong> zu diesem Programm ansehen?{% endblocktrans %}</button>
-            <li class="list-group-item hidden">
-                {% trans "Sie können gerne eine kurze Demo auf YouTube anschauen:" %}                    
-                <a class="dropdown-item" href="https://youtu.be/VsN4fTuXxgM" target="_blank" rel="noopener">{% trans "Deutsch" %}<i class="fa-solid fa-up-right-from-square ms-2"></i></a>
-                <a class="dropdown-item" href="https://youtu.be/1TtNW7iuPa0" target="_blank" rel="noopener">{% trans "Englisch" %}<i class="fa-solid fa-up-right-from-square ms-2"></i></a>             
-            </li>
+            <div class="accordion-item" id="was-ist-tagesmappe">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#was-ist-tagesmappe-body" aria-expanded="false"
+                        aria-controls="was-ist-tagesmappe-body">{% trans "Was ist Tagesmappe?" %}</button>
+                </h3>
+                <div id="was-ist-tagesmappe-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>{% blocktrans trimmed %}Seit dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022 (<a href="https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/" target="_blank" rel="noopener">Az. 1 ABR 22/21 <i class="fa-solid fa-up-right-from-square"></i></a>) steht fest, dass <u>Arbeitgeber verpflichtet sind</u>, die Arbeitszeiten ihrer Arbeitnehmer zu erfassen.{% endblocktrans %}</p>
+                        <p>{% blocktrans trimmed %}<strong>Tagesmappe</strong> wurde genau aus diesem Grund entwickelt: eine digitale Lösung, mit der Arbeitgeber die Arbeitszeiten ihrer Mitarbeiter einfach, günstig und sicher erfassen.{% endblocktrans %}</p>
+                        <p class="mb-0">{% trans "Tagesmappe ist weder ein Tool zur Leistungserfassung von Mitarbeitern noch eine HR- und Lohnabrechnungssoftware. Unser Schwerpunkt liegt darauf, die Arbeitszeiten aller Mitarbeiter zu erfassen und Teams die mühelose Verwaltung von Urlaub zu ermöglichen." %}</p>
+                    </div>
+                </div>
+            </div>
 
-            <button type="button" class="list-group-item"><span
-                    class="me-3 arrow">&#11162;</span>{% trans "Wie füge ich meine Mitarbeiter hinzu?" %}</button>
-            <li class="list-group-item hidden">
-                {% url 'seat_management' as seat_management_url %}
-                {% blocktrans trimmed %}
-                Gehen Sie zu <a href="{{ seat_management_url }}">Mitarbeiterverwaltung</a> und senden Sie jedem
-                Mitarbeiter eine
-                Einladung an dessen E-Mail-Adresse.
-                {% endblocktrans %}
-            </li>
+            <div class="accordion-item" id="demo">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#demo-body" aria-expanded="false"
+                        aria-controls="demo-body">{% trans "Kann ich mir eine kurze Demo zu diesem Programm ansehen?" %}</button>
+                </h3>
+                <div id="demo-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>{% trans "Sie können gerne eine kurze Demo auf YouTube anschauen:" %}</p>
+                        <ul class="mb-0">
+                            <li><a href="https://youtu.be/HJ8gQuakyEc" target="_blank" rel="noopener">{% trans "Deutsch" %}<i class="fa-solid fa-up-right-from-square ms-1"></i></a></li>
+                            <li><a href="https://youtu.be/4LuB2WqLy_U" target="_blank" rel="noopener">{% trans "Englisch" %}<i class="fa-solid fa-up-right-from-square ms-1"></i></a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
 
-            <button type="button" class="list-group-item"><span
-                    class="me-3 arrow">&#11162;</span>{% trans "Kann ich einen Mitarbeiter aus Tagesmappe entfernen?" %}</button>
-            <li class="list-group-item hidden">
-                {% url 'seat_management' as seat_management_url %}
-                {% blocktrans trimmed %}
-                Sie können einen aktiven Mitarbeiter jederzeit über die Seite <a
-                    href="{{ seat_management_url }}">Mitarbeiterverwaltung</a> entfernen und sogar eine ausstehende
-                Einladung widerrufen, die an jemanden gesendet wurde.
-                {% endblocktrans %}
-            </li>
+            <div class="accordion-item" id="sprache">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#sprache-body" aria-expanded="false"
+                        aria-controls="sprache-body">{% trans "Wie ändere ich die Sprache?" %}</button>
+                </h3>
+                <div id="sprache-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% trans "Oben rechts können Sie zwischen Deutsch und English wechseln. Wenn Sie angemeldet sind, wird Ihre Auswahl gespeichert und auch für E-Mails von Tagesmappe verwendet." %}
+                    </div>
+                </div>
+            </div>
 
-            <button type="button" class="list-group-item"><span
-                    class="me-3 arrow">&#11162;</span>{% trans "Wo kann ich die Angaben zu meinem Unternehmen vervollständigen?" %}</button>
-            <li class="list-group-item hidden">
-                {% url 'business_details' as business_details_url %}
-                {% blocktrans trimmed %}
-                Auf der Seite <a href="{{ business_details_url }}">Unternehmensdetails</a> können Sie die Angaben zu
-                Ihrem Unternehmen vervollständigen.
-                {% endblocktrans %}
-            </li>
-
-            <button type="button" class="list-group-item"><span
-                    class="me-3 arrow">&#11162;</span>{% trans "In meiner Arbeitszeiterfassung werden die Wochenenden nicht angezeigt." %}</button>
-            <li class="list-group-item hidden">
-                {% blocktrans trimmed with user_id=user.userprofile.id %}
-                Auf der Seite <a href="#" data-user-id="{{ user_id }}">Mein Profil</a> können Sie angeben, ob Sie am
-                Wochenende arbeiten. Ist dies nicht der Fall, blendet der Arbeitszeiterfasser die Wochenenden
-                automatisch aus.
-                {% endblocktrans %}
-            </li>
-
-            <button type="button" class="list-group-item"><span
-                    class="me-3 arrow">&#11162;</span>{% trans "Feiertage fehlen oder werden falsch angezeigt." %}</button>
-            <li class="list-group-item hidden">
-                {% blocktrans trimmed with user_id=user.userprofile.id %}
-                Auf der Seite <a href="#" data-user-id="{{ user_id }}">Mein Profil</a> können Sie angeben, in welchem
-                Bundesland Sie arbeiten. Die Feiertage wurden automatisch pro Bundesland zugeordnet.
-                {% endblocktrans %}
-            </li>
+            <div class="accordion-item" id="passwort">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#passwort-body" aria-expanded="false"
+                        aria-controls="passwort-body">{% trans "Ich habe mein Passwort vergessen." %}</button>
+                </h3>
+                <div id="passwort-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% trans "Klicken Sie auf der Anmeldeseite auf „Passwort vergessen“. Sie erhalten dann eine E-Mail, mit der Sie ein neues Passwort festlegen können." %}
+                    </div>
+                </div>
+            </div>
         </div>
-        <p class="">{% trans "Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an " %}<a
+
+        {% if user.is_authenticated %}
+        {% with user_id=user.userprofile.id %}
+
+        {# ===================== Arbeitszeit und Urlaub (all logged-in users) ===================== #}
+        <h2 class="h4 mt-5 mb-3">{% trans "Arbeitszeit und Urlaub" %}</h2>
+        <div class="accordion" id="faq-work">
+
+            <div class="accordion-item" id="wochenenden">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#wochenenden-body" aria-expanded="false"
+                        aria-controls="wochenenden-body">{% trans "In meiner Arbeitszeiterfassung werden die Wochenenden nicht angezeigt." %}</button>
+                </h3>
+                <div id="wochenenden-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% blocktrans trimmed %}Auf der Seite <a href="#" data-user-id="{{ user_id }}">Mein Profil</a> können Sie angeben, ob Sie am Wochenende arbeiten. Ist dies nicht der Fall, blendet der Arbeitszeiterfasser die Wochenenden automatisch aus.{% endblocktrans %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="feiertage">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#feiertage-body" aria-expanded="false"
+                        aria-controls="feiertage-body">{% trans "Feiertage fehlen oder werden falsch angezeigt." %}</button>
+                </h3>
+                <div id="feiertage-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% blocktrans trimmed %}Auf der Seite <a href="#" data-user-id="{{ user_id }}">Mein Profil</a> können Sie angeben, in welchem Bundesland Sie arbeiten. Die Feiertage werden automatisch pro Bundesland zugeordnet.{% endblocktrans %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="arbeitszeit-korrigieren">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#arbeitszeit-korrigieren-body" aria-expanded="false"
+                        aria-controls="arbeitszeit-korrigieren-body">{% trans "Ich habe mich bei meiner Arbeitszeit vertippt. Kann ich einen Eintrag ändern?" %}</button>
+                </h3>
+                <div id="arbeitszeit-korrigieren-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>{% trans "Solange Sie nur die Ankunftszeit gespeichert haben, können Sie den Eintrag noch ändern. Sobald die Abgangszeit gespeichert ist, gilt der Tag als abgeschlossen und kann nicht mehr geändert werden. Bitte prüfen Sie Ihre Angaben deshalb vor dem Speichern der Abgangszeit." %}</p>
+                        <p class="mb-0">{% blocktrans trimmed %}Wenn sich trotzdem ein Fehler eingeschlichen hat, wenden Sie sich bitte an <a href="mailto:support@tagesmappe.de">support@tagesmappe.de</a>.{% endblocktrans %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="urlaub-beantragen">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#urlaub-beantragen-body" aria-expanded="false"
+                        aria-controls="urlaub-beantragen-body">{% trans "Wie beantrage ich Urlaub oder melde mich krank?" %}</button>
+                </h3>
+                <div id="urlaub-beantragen-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% trans "Öffnen Sie den Bereich „Abwesenheit“ und stellen Sie einen Antrag. Wählen Sie dabei die Kategorie (Jahresurlaub, Sonderurlaub oder Krankmeldung), den Zeitraum und ob der Tag ganz- oder halbtägig ist. Der Inhaber genehmigt oder lehnt den Antrag ab, und Sie werden per E-Mail über die Entscheidung informiert." %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="urlaub-aendern">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#urlaub-aendern-body" aria-expanded="false"
+                        aria-controls="urlaub-aendern-body">{% trans "Kann ich einen Antrag ändern oder zurückziehen?" %}</button>
+                </h3>
+                <div id="urlaub-aendern-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>{% trans "Ja, solange der Antrag ausstehend oder genehmigt ist. Sie finden Ihre Anträge im Bereich „Abwesenheit“." %}</p>
+                        <p class="mb-0">{% trans "Wenn Sie einen bereits genehmigten Antrag ändern, muss der Inhaber ihn erneut genehmigen. Abgeschlossene Anträge (deren Enddatum in der Vergangenheit liegt) können nicht mehr geändert werden." %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="urlaubstage">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#urlaubstage-body" aria-expanded="false"
+                        aria-controls="urlaubstage-body">{% trans "Wie werden meine Urlaubstage gezählt?" %}</button>
+                </h3>
+                <div id="urlaubstage-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>{% trans "Feiertage in Ihrem Bundesland werden nicht als Urlaubstage abgezogen. Das Gleiche gilt für Wochenenden, sofern Sie in Ihrem Profil angegeben haben, dass Sie nicht am Wochenende arbeiten." %}</p>
+                        <p class="mb-0">{% trans "Ein halber Tag zählt als 0,5 Urlaubstage." %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="resturlaub">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#resturlaub-body" aria-expanded="false"
+                        aria-controls="resturlaub-body">{% trans "Was passiert mit meinem Resturlaub am Jahresende?" %}</button>
+                </h3>
+                <div id="resturlaub-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% trans "Nicht genommener Jahresurlaub wird ins nächste Jahr übertragen. Der übertragene Urlaub muss bis zum 31. März genommen werden, danach verfällt der Rest. Ihre Übersicht im Bereich „Abwesenheit“ zeigt Ihnen Anspruch, übertragene Tage und verbleibende Tage." %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if user.userprofile.role == "owner" %}
+        {# ===================== Für Inhaber (owners only) ===================== #}
+        <h2 class="h4 mt-5 mb-3">{% trans "Für Inhaber" %}</h2>
+        <div class="accordion" id="faq-owner">
+
+            <div class="accordion-item" id="mitarbeiter-hinzufuegen">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#mitarbeiter-hinzufuegen-body" aria-expanded="false"
+                        aria-controls="mitarbeiter-hinzufuegen-body">{% trans "Wie füge ich meine Mitarbeiter hinzu?" %}</button>
+                </h3>
+                <div id="mitarbeiter-hinzufuegen-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% blocktrans trimmed %}Gehen Sie zu <a href="{{ seat_management_url }}">Mitarbeiterverwaltung</a> und senden Sie jedem Mitarbeiter eine Einladung an dessen E-Mail-Adresse. Die Einladung ist 7 Tage gültig.{% endblocktrans %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="mitarbeiter-entfernen">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#mitarbeiter-entfernen-body" aria-expanded="false"
+                        aria-controls="mitarbeiter-entfernen-body">{% trans "Kann ich einen Mitarbeiter aus Tagesmappe entfernen?" %}</button>
+                </h3>
+                <div id="mitarbeiter-entfernen-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>{% blocktrans trimmed %}Ja. Über die Seite <a href="{{ seat_management_url }}">Mitarbeiterverwaltung</a> können Sie einen aktiven Mitarbeiter jederzeit entfernen und eine ausstehende Einladung widerrufen.{% endblocktrans %}</p>
+                        <p>{% trans "Ein entfernter Mitarbeiter kann sich nicht mehr anmelden und sein Platz wird frei. Seine Arbeitszeit- und Urlaubsdaten bleiben für Berichte erhalten. Noch ausstehende Urlaubsanträge werden abgelehnt." %}</p>
+                        <p class="mb-0">{% trans "Um einen entfernten Mitarbeiter wieder zu aktivieren, laden Sie dieselbe E-Mail-Adresse erneut ein. Alle bisherigen Daten sind dann wieder verfügbar, und die Person erhält eine E-Mail zum Festlegen eines neuen Passworts." %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="unternehmensdetails">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#unternehmensdetails-body" aria-expanded="false"
+                        aria-controls="unternehmensdetails-body">{% trans "Wo kann ich die Angaben zu meinem Unternehmen vervollständigen?" %}</button>
+                </h3>
+                <div id="unternehmensdetails-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% blocktrans trimmed %}Auf der Seite <a href="{{ business_details_url }}">Unternehmensdetails</a> können Sie die Angaben zu Ihrem Unternehmen vervollständigen.{% endblocktrans %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="urlaubsanspruch">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#urlaubsanspruch-body" aria-expanded="false"
+                        aria-controls="urlaubsanspruch-body">{% trans "Wie lege ich den Urlaubsanspruch meiner Mitarbeiter fest?" %}</button>
+                </h3>
+                <div id="urlaubsanspruch-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% blocktrans trimmed %}Auf der Seite <a href="{{ leave_agreements_url }}">Urlaubsvereinbarungen</a> können Sie für jeden Mitarbeiter den Urlaubsansatz (Urlaub im Eintrittsjahr, anteilig) und den jährlichen Urlaubsanspruch festlegen.{% endblocktrans %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="urlaub-genehmigen">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#urlaub-genehmigen-body" aria-expanded="false"
+                        aria-controls="urlaub-genehmigen-body">{% trans "Wo genehmige ich Urlaubsanträge?" %}</button>
+                </h3>
+                <div id="urlaub-genehmigen-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% blocktrans trimmed %}Offene Anträge finden Sie unter <a href="{{ team_leave_requests_url }}">Urlaubsanträge</a>. Solange Anträge auf Ihre Entscheidung warten, zeigt das Menü neben „Abwesenheit“ einen Hinweispunkt. Sie erhalten außerdem eine E-Mail bei jedem neuen Antrag.{% endblocktrans %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="testphase">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#testphase-body" aria-expanded="false"
+                        aria-controls="testphase-body">{% trans "Wie funktioniert die Testphase?" %}</button>
+                </h3>
+                <div id="testphase-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>{% blocktrans trimmed with days=trial_days seats=trial_max_seats %}Sie können Tagesmappe {{ days }} Tage lang testen, mit bis zu {{ seats }} Mitarbeiterplätzen.{% endblocktrans %}</p>
+                        <p class="mb-0">{% blocktrans trimmed %}Nach Ablauf der Testphase wird Ihr Zugang gesperrt, bis Sie auf der Seite <a href="{{ pricing_url }}">Preise</a> einen Plan wählen.{% endblocktrans %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="plan-aendern">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#plan-aendern-body" aria-expanded="false"
+                        aria-controls="plan-aendern-body">{% trans "Wie ändere ich meinen Plan oder meine Zahlungsdaten?" %}</button>
+                </h3>
+                <div id="plan-aendern-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>{% blocktrans trimmed %}Unter <a href="{{ account_settings_url }}">Mein Konto</a> können Sie Ihren Plan wechseln und Ihre Zahlungsdaten im Kundenportal verwalten. Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten Rechnung berücksichtigt.{% endblocktrans %}</p>
+                        <p class="mb-0">{% trans "Beim Wechsel auf einen kleineren Plan darf die Zahl Ihrer aktiven Mitarbeiter die Grenze des neuen Plans nicht überschreiten. Entfernen Sie in diesem Fall zuerst Mitarbeiter." %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="kuendigen">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#kuendigen-body" aria-expanded="false"
+                        aria-controls="kuendigen-body">{% trans "Wie kündige ich mein Abonnement?" %}</button>
+                </h3>
+                <div id="kuendigen-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% blocktrans trimmed %}Sie können unter <a href="{{ account_settings_url }}">Mein Konto</a> kündigen. Sie behalten den Zugang bis zum Ende des bereits bezahlten Zeitraums. Bis dahin können Sie die Kündigung wieder aufheben, indem Sie einen Plan wählen.{% endblocktrans %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="daten-nach-sperrung">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#daten-nach-sperrung-body" aria-expanded="false"
+                        aria-controls="daten-nach-sperrung-body">{% trans "Was passiert mit meinen Daten, wenn mein Zugang gesperrt ist?" %}</button>
+                </h3>
+                <div id="daten-nach-sperrung-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% trans "Ein gesperrtes Konto können Sie innerhalb von 60 Tagen jederzeit durch die Wahl eines Plans wieder freischalten. Danach werden die Arbeitszeit- und Urlaubsdaten sowie die personenbezogenen Angaben Ihres Kontos gelöscht." %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="nur-deutschland">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#nur-deutschland-body" aria-expanded="false"
+                        aria-controls="nur-deutschland-body">{% trans "Kann ich Tagesmappe auch außerhalb von Deutschland abonnieren?" %}</button>
+                </h3>
+                <div id="nur-deutschland-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% trans "Nein, aktuell ist Tagesmappe nur für Unternehmen mit Sitz in Deutschland verfügbar. Die Rechnungsadresse wird bei der Bezahlung geprüft. Bei einer Adresse außerhalb Deutschlands wird die Zahlung storniert und erstattet." %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% endwith %}
+        {% endif %}
+
+        <p class="mt-5">{% trans "Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an " %}<a
                 href="mailto:support@tagesmappe.de">support@tagesmappe.de</a></p>
-        <p class="">{% trans "Bei allgemeinen Anfragen wenden Sie sich bitte an " %}<a
+        <p>{% trans "Bei allgemeinen Anfragen wenden Sie sich bitte an " %}<a
                 href="mailto:info@tagesmappe.de">info@tagesmappe.de</a></p>
     </div>
 </section>
