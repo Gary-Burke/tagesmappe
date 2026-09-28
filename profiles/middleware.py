@@ -38,7 +38,7 @@ class OnboardingMiddleware:
                     request.path.startswith(p) for p in self.ALLOWED_PATHS
                 )
                 # No account yet → owner needs to complete onboarding
-                if not profile.account_id and not is_allowed:
+                if not profile.account_id and not is_allowed and not request.user.is_superuser:  # noqa
                     return redirect('onboarding')
                 # Has account but hasn't consented → staff needs to consent
                 if profile.account_id and not profile.has_consented and not is_allowed:  # noqa
