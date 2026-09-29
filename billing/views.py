@@ -138,6 +138,8 @@ def billing(request):
                 'customer': account.stripe_customer_id,
                 'client_reference_id': str(account.id),
                 'mode': 'subscription',
+                'ui_mode': 'embedded_page',
+                'return_url':  request.build_absolute_uri("/billing/complete/") + "?session_id={CHECKOUT_SESSION_ID}",  # noqa
                 'locale': 'de',
                 'line_items': [{
                     'price': price_id,
@@ -145,10 +147,11 @@ def billing(request):
                 }],
                 'automatic_tax': {'enabled': True},
                 'billing_address_collection': 'required',
-                'customer_update': {'address': 'auto'},
-                'ui_mode': 'embedded_page',
-                'return_url':  request.build_absolute_uri("/billing/complete/") + "?session_id={CHECKOUT_SESSION_ID}",  # noqa
-                # return_url needed for Stripe Embedded Checkout
+                'customer_update': {'address': 'auto', 'name': 'auto'},
+                'tax_id_collection': {'enabled': True},
+                'name_collection': {
+                    'business': {'enabled': True, 'optional': False}
+                    },
                 },
             )
         except stripe.StripeError as e:
