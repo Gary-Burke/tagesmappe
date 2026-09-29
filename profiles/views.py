@@ -393,6 +393,7 @@ def seat_management(request):
             'business_name': business_name,
             'inviter_name': inviter_name,
             'expires_days': 7,
+            'site_url': settings.SITE_URL,
         }
 
         subject = render_to_string(
