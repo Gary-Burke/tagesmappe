@@ -58,4 +58,16 @@
 
 {% block extras %}
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const dateStart = document.getElementById("id_date_start");
+        const dateEnd = document.getElementById("id_date_end");
+
+        dateStart.addEventListener("change", function () {
+            if (!dateEnd.value) {
+                dateEnd.value = dateStart.value;
+            }
+        });
+    });
+</script>
 {% endblock %}
