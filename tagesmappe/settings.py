@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 from pathlib import Path
 from django.contrib import messages
 import os
+from email.utils import formataddr
 import dj_database_url
 import sentry_sdk
 if os.path.isfile('env.py'):
@@ -259,12 +260,18 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static'), ]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 # Email setup
+
+FROM_EMAIL_NAME = os.environ.get("FROM_EMAIL_NAME")
+FROM_EMAIL_ADDRESS = os.environ.get("FROM_EMAIL_ADDRESS")
+
+# This automatically handles escaping and outputs:
+# "Example <no-reply@example.com>" | Displays name of sender in inbox
+DEFAULT_FROM_EMAIL = formataddr((FROM_EMAIL_NAME, FROM_EMAIL_ADDRESS))
+
 if DEVELOPMENT:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-    DEFAULT_FROM_EMAIL = 'no-reply@tagesmappe.de'
 else:
     EMAIL_BACKEND = 'anymail.backends.brevo.EmailBackend'
-    DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL')
     ANYMAIL = {
         'BREVO_API_KEY': os.environ.get('BREVO_API_KEY'),
     }
