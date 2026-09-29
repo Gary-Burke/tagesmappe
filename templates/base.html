@@ -113,8 +113,7 @@
                                 data-user-id="{{ user.userprofile.id }}">{% trans "Mein Profil" %}</a></li>
 
                         {% if user.userprofile.role == "owner" %}
-                        <li><a class="dropdown-item"
-                                href="{% url 'business_dashboard' %}">{% trans "Unternehmen" %}</a>
+                        <li><a class="dropdown-item" href="{% url 'business_dashboard' %}">{% trans "Unternehmen" %}</a>
                         </li>
                         {% endif %}
                         <li>
@@ -166,9 +165,24 @@
 
         <!-- Language Selector -->
         <div class="container mt-1">
-            <div class="row justify-content-end">
+            <div class="d-flex flex-row flex-wrap justify-content-end align-items-center">
                 {% if request.user.userprofile.account.account_status == "trial" %}
-                <a href="{% url 'pricing' %}" class="button button-save cta">{% trans "Jetzt abonnieren" %}</a>
+                {% with days=request.user.userprofile.account.trial_days_left %}
+                {% if days is not None %}
+                <span style="width: fit-content;" class="px-0 me-3">
+                    {% if days == 0 %}
+                    {% trans "Letzter Tag" %}
+                    {% else %}
+                    {% blocktrans trimmed count counter=days %}
+                    Noch {{ counter }} Tag
+                    {% plural %}
+                    Noch {{ counter }} Tage
+                    {% endblocktrans %}
+                    {% endif %}
+                </span>
+                {% endif %}
+                {% endwith %}
+                <a href="{% url 'pricing' %}" class="button button-save cta me-2">{% trans "Jetzt abonnieren" %}</a>
                 {% endif %}
 
                 <form id="language-form" method="post" action="{% url 'set_language' %}" class="w-auto">
@@ -179,13 +193,13 @@
                     <div class="dropdown">
                         <button class="language-btn py-0 px-2 rounded-pill dropdown-toggle" type="button"
                             data-bs-toggle="dropdown" aria-expanded="false">
-                            {% if LANGUAGE_CODE == "de" %}                            
+                            {% if LANGUAGE_CODE == "de" %}
                             <img src="{% static 'images/flag-de.png' %}" alt="German flag">
                             <span>DE</span>
                             {% else %}
                             <img src="{% static 'images/flag-en.png' %}" alt="Uk flag">
                             <span>EN</span>
-                            {% endif %}                            
+                            {% endif %}
                         </button>
 
                         <!-- Language names stay in their native form (not translated) -->

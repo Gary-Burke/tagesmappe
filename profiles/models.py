@@ -36,6 +36,18 @@ class Account(models.Model):
     # set once the purge job has run for this account.
     data_purged_at = models.DateTimeField(null=True, blank=True)
 
+    @property
+    def trial_days_left(self):
+        """
+        Whole calendar days until the trial ends (0 on the last day).
+        Returns None if there is no trial_end_date.
+        """
+        if not self.trial_end_date:
+            return None
+        delta = timezone.localtime(
+            self.trial_end_date).date() - timezone.localdate()
+        return max(delta.days, 0)
+
     def __str__(self):
         return f"Account {self.id} | {self.account_status}"
 

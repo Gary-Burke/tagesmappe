@@ -163,12 +163,17 @@ def onboarding(request):
                         user_agent=user_agent,
                     )
 
+                # Ensure users get a full last day
+                trial_end = (
+                    timezone.localtime() + timezone.timedelta(
+                        days=settings.TRIAL_DAYS)
+                ).replace(hour=23, minute=59, second=59, microsecond=0)
+
                 account = Account.objects.create(
                     subscription_plan=None,
                     account_status=Account.Status.TRIAL,
                     trial_start_date=timezone.now(),
-                    trial_end_date=timezone.now() + timezone.timedelta(
-                        days=settings.TRIAL_DAYS),
+                    trial_end_date=trial_end,
                 )
 
                 profile.account = account
