@@ -33,14 +33,14 @@ class BusinessDetailsForm(forms.ModelForm):
 
 class EmployeeLeaveAgreementForm(forms.ModelForm):
     initial_leave_days = CompactDecimalField(
-        max_digits=5,
-        decimal_places=2,
+        max_digits=4,
+        decimal_places=1,
         min_value=0,
         label=_("Urlaubsansatz*"),
     )
     annual_leave_days = CompactDecimalField(
-        max_digits=5,
-        decimal_places=2,
+        max_digits=4,
+        decimal_places=1,
         min_value=0,
         label=_("Jahresurlaub Anspruch"),
     )
@@ -51,6 +51,9 @@ class EmployeeLeaveAgreementForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+        self.fields["initial_leave_days"].widget.attrs['step'] = '0.5'
+        self.fields["annual_leave_days"].widget.attrs['step'] = '0.5'
 
         if not self.is_bound:
             for field_name in ("initial_leave_days", "annual_leave_days"):
