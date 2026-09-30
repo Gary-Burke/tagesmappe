@@ -136,9 +136,9 @@
                     <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
                         <i class="fa-solid fa-user"></i>
                         {% if user.is_authenticated and user.userprofile.first_name %}
-                        <p class="m-0 ms-2 position-relative" style="top: 2px;">{{ user.userprofile.first_name }}</p>
+                        <p class="m-0 ms-1 position-relative" style="top: 2px;">{{ user.userprofile.first_name }}</p>
                         {% else %}
-                        <p class="m-0 ms-2 position-relative" style="top: 2px;">{% trans "Konto" %}</p>
+                        <p class="m-0 ms-1 position-relative" style="top: 2px;">{% trans "Konto" %}</p>
                         {% endif %}
 
                     </a>
@@ -313,8 +313,7 @@
                     target="_blank">{% trans "AGB" %}</a></li>
 
             <!-- Impressum -->
-            <li class="border-black border-end px-sm-3 mx-0"><a href="{% url 'impressum' %}"
-                    target="_blank">{% trans "Impressum" %}</a></li>
+            <li class="border-black border-end px-sm-3 mx-0"><a href="{% url 'impressum' %}">{% trans "Impressum" %}</a></li>
 
             <!-- Kontakt -->
             <li class="ps-sm-3 mx-0"><a href="{% url 'help' %}">{% trans "Kontakt" %}</a></li>
