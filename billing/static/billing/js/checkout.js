@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", function () {
             } catch (error) {
                 console.error("Checkout initialisation failed:", error);
                 document.getElementById('checkout').innerHTML =
-                    `<p class="text-danger">Something went wrong. Please try again or contact support.</p>`;
+                    `<p class="text-danger">Es ist ein Fehler aufgetreten. Bitte versuche es erneut oder wende dich an den Support.</p>`;
                 throw error;
             }
         };

@@ -3,8 +3,12 @@
 {% load i18n %}
 
 {% block extra_css %}
+<!-- Flatpickr CSS -->
+<link rel="stylesheet" href="{% static 'vendor/flatpickr/flatpickr.min.css' %}">
+
+<!-- Custom CSS -->
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
 <style>
     /* X-Large screen sizes - 1200px up*/
     @media screen and (min-width: 1200px) {
@@ -110,6 +114,9 @@
 {% endblock %}
 
 {% block extras %}
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<!-- Flatpickr JS -->
+<script src="{% static 'vendor/flatpickr/flatpickr.min.js' %}"></script>
+
+<!-- Custom JS -->
 <script src="{% static 'attendance/js/team_calendar.js' %}"></script>
 {% endblock %}

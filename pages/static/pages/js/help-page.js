@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function openFromHash() {
         const item = document.getElementById(window.location.hash.slice(1));
+        console.log("Item:", item);
         const collapse = item && item.querySelector(".accordion-collapse");
 
         if (collapse) {
