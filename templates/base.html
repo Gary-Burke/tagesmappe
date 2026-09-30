@@ -19,19 +19,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://kit.fontawesome.com" crossorigin>
-    <link rel="preconnect" href="https://ka-f.fontawesome.com" crossorigin>
-
     <meta name="description"
         content="{% block meta_description %}Tagesmappe: einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams | DSGVO-konform, Server in der EU.{% endblock %}">
     <meta name="author" content="Tagesmappe">
-
     <title>{% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}</title>
 
     <link rel="canonical" href="{{ request.build_absolute_uri }}">
-
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    
     <!-- Open Graph (social sharing previews) -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Tagesmappe">
@@ -305,14 +300,15 @@
         <ul class="list-unstyled d-sm-inline-flex mb-0 mt-3">
 
             <!-- Privacy Policy -->
-            <li class=" border-black border-end pe-sm-3 mx-0"><a href="{% url 'privacy_policy' %}"
-                    target="_blank">{% trans "Datenschutzerklärung" %}</a></li>
+            <li class=" border-black border-end pe-sm-3 mx-0"><a
+                    href="{% url 'privacy_policy' %}">{% trans "Datenschutzerklärung" %}</a></li>
 
             <!-- AGB -->
             <li class=" border-black border-end px-sm-3 mx-0"><a href="{% url 'agb' %}">{% trans "AGB" %}</a></li>
 
             <!-- Impressum -->
-            <li class="border-black border-end px-sm-3 mx-0"><a href="{% url 'impressum' %}">{% trans "Impressum" %}</a></li>
+            <li class="border-black border-end px-sm-3 mx-0"><a href="{% url 'impressum' %}">{% trans "Impressum" %}</a>
+            </li>
 
             <!-- Kontakt -->
             <li class="ps-sm-3 mx-0"><a href="{% url 'help' %}">{% trans "Kontakt" %}</a></li>
@@ -324,8 +320,8 @@
     </footer>
 
     <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous">
     </script>
 
     <!-- Custom JS -->
