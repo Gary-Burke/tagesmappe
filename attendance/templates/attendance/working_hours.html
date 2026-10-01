@@ -108,7 +108,7 @@
                             <td>
                                 <!-- Order of if/elif is important because leave gets ignored on public holidays -->
                                 {% if day.public_holidays %}
-                                {% blocktrans with holiday_name=day.public_holidays %}Feiertag:
+                                {% blocktrans trimmed with holiday_name=day.public_holidays %}Feiertag:
                                 {{ holiday_name }}{% endblocktrans %}
 
                                 {% elif day.leave %}
@@ -136,7 +136,7 @@
                 </table>
             </div>
 
-            <p class="my-3 ms-1">{% blocktrans %}<strong>Wichtig:</strong> Sobald das
+            <p class="my-3 ms-1">{% blocktrans trimmed %}<strong>Wichtig:</strong> Sobald das
                 <strong>Arbeitsende</strong> gespeichert wurde, kann diese gesamte Zeile <u>nicht mehr</u> geändert
                 werden!{% endblocktrans %}</p>
 

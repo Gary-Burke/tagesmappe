@@ -1,4 +1,4 @@
-{% load i18n %}{% blocktrans with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
+{% load i18n %}{% blocktrans trimmed with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
 
 {% trans "Ihr Abonnement bei Tagesmappe wurde beendet und Ihr Konto wurde gesperrt." %}
 {% trans "Sie können Ihr Abonnement jederzeit über unsere Preisseite erneut aktivieren:" %} {{ site_url }}{% url 'pricing' %}

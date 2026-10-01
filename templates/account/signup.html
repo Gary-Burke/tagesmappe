@@ -3,7 +3,7 @@
 {% load allauth i18n %}
 {% load crispy_forms_tags %}
 
-{% block head_title %}{% trans "Signup" %}{% endblock head_title %}
+{% block head_title %}{% trans "Registrieren" %}{% endblock head_title %}
 
 {% block content %}
 
@@ -11,9 +11,12 @@
   <div class="row">
     <div class="col col-md-8 col-lg-6 offset-md-2">
 
-      {% element h2 %}
-      {% trans "Sign Up" %}
-      {% endelement %}
+      <div class="mb-4">
+        {% element h2 %}
+        {% trans "Registrieren" %}
+        {% endelement %}
+      </div>
+
       {% setvar link %}
       <a href="{{ login_url }}">
         {% endsetvar %}
@@ -21,7 +24,8 @@
       </a>
       {% endsetvar %}
       {% element p %}
-      {% blocktranslate %}Already have an account? Then please {{ link }}sign in{{ end_link }}.{% endblocktranslate %}
+      {% blocktranslate trimmed %}Sie haben bereits ein Konto? Dann können Sie sich bitte
+      {{ link }}anmelden{{ end_link }}.{% endblocktranslate %}
       {% endelement %}
 
       <form class="signup col-sm-9 col-md-10 col-xl-9" id="signup_form" method="post"
@@ -32,7 +36,7 @@
         {% if redirect_field_value %}
         <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
         {% endif %}
-        <button class="col-12 my-2 button-primary button" type="submit">{% trans "Sign Up" %}</button>
+        <button class="col-12 my-3 button-primary button" type="submit">{% trans "Registrieren" %}</button>
       </form>
 
     </div>

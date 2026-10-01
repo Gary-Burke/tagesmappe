@@ -5,7 +5,7 @@
 
 
 {% block head_title %}
-{% trans "Confirm Email Address" %}
+{% trans "E-Mail-Adresse bestätigen" %}
 {% endblock head_title %}
 
 {% block content %}
@@ -14,16 +14,16 @@
         <div class="col col-md-8 col-lg-6 offset-md-2">
 
             {% element h2 %}
-            {% trans "Confirm Email Address" %}
+            {% trans "E-Mail-Adresse bestätigen" %}
             {% endelement %}
             {% if confirmation %}
             {% user_display confirmation.email_address.user as user_display %}
             {% if can_confirm %}
-            <div class="mt-2">
+            <div class="mt-4">
                 {% element p %}
-                {% blocktrans with confirmation.email_address.email as email %}Please confirm that <a
-                    href="mailto:{{ email }}">{{ email }}</a> is an email address for user
-                {{ user_display }}.{% endblocktrans %}
+                {% blocktrans trimmed with confirmation.email_address.email as email %}Bitte bestätigen Sie, dass <a
+                    href="mailto:{{ email }}">{{ email }}</a> die E-Mail-Adresse des Benutzers {{ user_display }}
+                ist.{% endblocktrans %}
                 {% endelement %}
             </div>
             {% url 'account_confirm_email' confirmation.key as action_url %}
@@ -32,21 +32,21 @@
             {% csrf_token %}
             {{ redirect_field }}
 
-            <button class="my-2 button-primary button" type="submit">{% trans "Confirm" %}</button>
+            <button class="my-3 button-primary button" type="submit">{% trans "Bestätigen" %}</button>
 
             {% endslot %}
             {% endelement %}
             {% else %}
             {% element p %}
-            {% blocktrans %}Unable to confirm {{ email }} because it is already confirmed by a different
-            account.{% endblocktrans %}
+            {% blocktrans trimmed %}Die E-mail {{ email }} kann nicht bestätigt werden, da sie
+            bereits von einem anderen Konto verwendet wirde.{% endblocktrans %}
             {% endelement %}
             {% endif %}
             {% else %}
             {% url 'account_email' as email_url %}
             {% element p %}
-            {% blocktrans %}This email confirmation link expired or is invalid. Please <a href="{{ email_url }}">issue a
-                new email confirmation request</a>.{% endblocktrans %}
+            {% blocktrans trimmed %}Dieser Bestätigungslink in der E-Mail ist abgelaufen oder ungültig. Bitte senden Sie eine <a
+                href="{{ email_url }}">neue Anfrage zur Bestätigung per E-Mail.</a>.{% endblocktrans %}
             {% endelement %}
             {% endif %}
         </div>

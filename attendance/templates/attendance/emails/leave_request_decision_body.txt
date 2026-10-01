@@ -1,10 +1,10 @@
-{% load i18n %}{% blocktrans with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
+{% load i18n %}{% blocktrans trimmed with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
 
 {% trans "Dies ist eine Bestätigungs-E-Mail von Tagesmappe, dass Ihren Abwesenheitsantrag bearbeitet wurde." %}
 
 {% trans "Datum" %}: {{ leave.date_start|date:"d.m.y" }} - {{ leave.date_end|date:"d.m.y" }}
 {% trans "Bearbeitet von" %}: {{ leave.approved_by.first_name }} {{ leave.approved_by.last_name }}
-{% trans "Status" %}: {% blocktrans with status=leave.get_status_display%}{{ status }}{% endblocktrans %}
+{% trans "Status" %}: {% blocktrans trimmed with status=leave.get_status_display%}{{ status }}{% endblocktrans %}
 
 {{ site_url }}{% url 'leave_summary' %}
 

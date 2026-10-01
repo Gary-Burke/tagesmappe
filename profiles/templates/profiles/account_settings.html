@@ -56,7 +56,7 @@
             <p class="lead">
                 {% trans "Ihr Abonnement wurde gekündigt." %}
             </p>
-            <p>{% blocktrans with end_date=account.current_period_end|date:"d.m.Y" %}Sie haben bis zum Ende des
+            <p>{% blocktrans trimmed with end_date=account.current_period_end|date:"d.m.Y" %}Sie haben bis zum Ende des
                 Abrechnungszeitraums weiterhin Zugang: {{ end_date }}{% endblocktrans %}</p>
             <a href="{% url 'pricing' %}" class="button button-primary my-2">{% trans "Abo reaktivieren" %}</a>
         </div>

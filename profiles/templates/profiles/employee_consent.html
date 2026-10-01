@@ -29,7 +29,7 @@
                             {% if consent_form.agb.value %}checked{% endif %} required>
                         <label class="form-check-label small" for="id_agb">
                             {% url 'agb' as agb_url %}
-                            {% blocktrans with agb_url=agb_url %}Ich habe die <a href="{{ agb_url }}"
+                            {% blocktrans trimmed with agb_url=agb_url %}Ich habe die <a href="{{ agb_url }}"
                                 target="_blank">AGB</a> gelesen und akzeptiere sie.*{% endblocktrans %}
                         </label>
                     </div>
@@ -45,7 +45,7 @@
                             {% if consent_form.datenschutz.value %}checked{% endif %} required>
                         <label class="form-check-label small" for="id_datenschutz">
                             {% url 'privacy_policy' as privacy_url %}
-                            {% blocktrans with privacy_url=privacy_url %}Ich habe die <a href="{{ privacy_url }}"
+                            {% blocktrans trimmed with privacy_url=privacy_url %}Ich habe die <a href="{{ privacy_url }}"
                                 target="_blank">Datenschutzerklärung</a> gelesen und akzeptiere sie.*{% endblocktrans %}
                         </label>
                     </div>

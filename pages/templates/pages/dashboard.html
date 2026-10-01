@@ -25,10 +25,10 @@
 
     <h1>{{ account.business_details }}</h1>
     {% if user.userprofile.first_name %}
-    <h2 class="my-4 ms-3">{% blocktrans with first_name=user.userprofile.first_name %}Hallo
+    <h2 class="my-4 ms-3">{% blocktrans trimmed with first_name=user.userprofile.first_name %}Hallo
       {{ first_name }}{% endblocktrans %}</h2>
     {% else %}
-    <h2 class="my-4 ms-3">{% blocktrans %}Hallo {{ user }}{% endblocktrans %}</h2>
+    <h2 class="my-4 ms-3">{% blocktrans trimmed %}Hallo {{ user }}{% endblocktrans %}</h2>
     {% endif %}
 
     <!-- dashboard Icons -->

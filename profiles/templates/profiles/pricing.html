@@ -33,7 +33,7 @@
                 <div class="card-body">
                     <h1 class="card-title h2">{{ plan.display_name }}</h1>                        
                         <p class="price">{{ plan.price_eur|floatformat:-2 }}€ <span class="fs-6 fw-normal">{% trans "/ Monat" %}</span></p>
-                        <p class="card-text">{% blocktrans with seats=plan.max_seats %}Bis zu <span class="fw-bold fs-5">{{ seats }}</span> Mitarbeiter{% endblocktrans %}</p>
+                        <p class="card-text">{% blocktrans trimmed with seats=plan.max_seats %}Bis zu <span class="fw-bold fs-5">{{ seats }}</span> Mitarbeiter{% endblocktrans %}</p>
 
                         {% if plan.plan_key == current_plan_key %}
                         {% if is_cancelled %}
@@ -55,7 +55,7 @@
                         <p class="text-center"><small>* {% trans "Abo monatlich kundbar" %}</small></p>
                         <hr>
                         <ul class="list-unstyled">
-                            <li><span class="me-2">&#10004;</span>{% blocktrans with seats=plan.max_seats %}Sie plus {{ seats }} Mitarbeiter{% endblocktrans %}</li>
+                            <li><span class="me-2">&#10004;</span>{% blocktrans trimmed with seats=plan.max_seats %}Sie plus {{ seats }} Mitarbeiter{% endblocktrans %}</li>
                             <li><span class="me-2">&#10004;</span>{% trans "Arbeitszeiterfassung" %}</li>
                             <li><span class="me-2">&#10004;</span>{% trans "Urlaubsverwaltung" %}</li>
                             <li><span class="me-2">&#10004;</span>{% trans "Krankheitstageverwaltung" %}</li>
@@ -66,7 +66,7 @@
         {% else %}
         <h1 class="mt-4 h3">{% trans "Preise und Pläne sind im Moment nicht verfügbar" %}</h1>
         <p class="my-3">
-            {% blocktrans %}Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren
+            {% blocktrans trimmed %}Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren
             <a href="/help/">Support</a>.{% endblocktrans %}
         </p>
         {% endif %}

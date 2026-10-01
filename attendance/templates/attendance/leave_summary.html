@@ -96,7 +96,7 @@
                 <!-- Pagination Load More Line -->
                 {% if page_obj.has_next %}
                 <a href="?{{ query_string }}&limit={{ page_obj.paginator.per_page|add:10 }}" class="my-3 text-primary">
-                    {% blocktrans with shown=leave_list|length total=page_obj.paginator.count %}Mehr anzeigen
+                    {% blocktrans trimmed with shown=leave_list|length total=page_obj.paginator.count %}Mehr anzeigen
                     ({{ shown }} vom {{ total }}){% endblocktrans %}
                 </a>
                 {% endif %}
@@ -120,7 +120,7 @@
                             <th>{% trans "Resturlaub Genommen" %}</th>
                             {% if carryover_deadline %}
                             <th>
-                                {% blocktrans with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen
+                                {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen
                                 (nach dem {{ deadline_date }}){% endblocktrans %}
                             </th>
                             {% endif %}

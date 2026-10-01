@@ -4,7 +4,7 @@
 {% load allauth %}
 
 {% block head_title %}
-{% trans "Verify Your Email Address" %}
+{% trans "Bestätigen Sie Ihre E-Mail-Adresse" %}
 {% endblock head_title %}
 
 {% block content %}
@@ -13,21 +13,22 @@
         <div class="col col-md-8 col-lg-6 col-xl-5 offset-md-2">
 
             {% element h2 %}
-            {% trans "Verify Your Email Address" %}
+            {% trans "Bestätigen Sie Ihre E-Mail-Adresse" %}
             {% endelement %}
 
-            <div class="mt-2">
+            <div class="mt-4">
                 {% element p %}
-                {% blocktrans %}We have sent an email to you for verification. Follow the link provided to finalize the
-                signup process. {% endblocktrans %}
+                {% blocktrans trimmed %}Wir haben Ihnen eine E-Mail zur Bestätigung gesendet. Folgen Sie dem darin
+                enthaltenen Link, um den Anmeldevorgang abzuschließen.{% endblocktrans %}
                 {% endelement %}
             </div>
 
             <div class="mt-2">
                 {% element p %}
-                If you do not see the verification email in your main inbox, check your spam folder. Please contact us
-                if
-                you do not receive the verification email within a few minutes.
+                {% blocktrans trimmed %}
+                Falls Sie die Bestätigungs-E-Mail nicht in Ihrem Posteingang finden, überprüfen Sie bitte Ihren
+                Spam-Ordner. Bitte kontaktieren Sie uns,
+                falls Sie die Bestätigungs-E-Mail nicht innerhalb weniger Minuten erhalten.{% endblocktrans %}
                 {% endelement %}
             </div>
 

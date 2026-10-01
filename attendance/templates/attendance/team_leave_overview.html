@@ -61,7 +61,7 @@
                         <th>{% trans "Resturlaub Genommen" %}</th>
                         {% if carryover_deadline %}
                         <th>
-                            {% blocktrans with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen (nach dem {{ deadline_date }}){% endblocktrans %}
+                            {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen (nach dem {{ deadline_date }}){% endblocktrans %}
                         </th>
                         {% endif %}
                         <th class="bg-body-secondary">{% trans "Jahresurlaub Genommen" %}</th>

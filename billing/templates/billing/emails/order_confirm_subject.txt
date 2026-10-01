@@ -1,1 +1,1 @@
-{% load i18n %}{% blocktrans with business_name=business_details.name %}Auftragsbestätigung: {{ business_name }}{% endblocktrans %} | Tagesmappe
+{% load i18n %}{% blocktrans trimmed with business_name=business_details.name %}Auftragsbestätigung: {{ business_name }}{% endblocktrans %} | Tagesmappe

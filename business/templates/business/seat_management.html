@@ -33,14 +33,14 @@
     <!-- Header -->
     <h2 class="h6 text-light rounded p-2 seats h3">
         {% if max_seats %}
-        {% blocktrans %}{{ staff_count }} / {{ max_seats }} Plätze belegt{% endblocktrans %}
+        {% blocktrans trimmed %}{{ staff_count }} / {{ max_seats }} Plätze belegt{% endblocktrans %}
         {% else %}
-        {% blocktrans %}{{ staff_count }} Mitarbeiter{% endblocktrans %}
+        {% blocktrans trimmed %}{{ staff_count }} Mitarbeiter{% endblocktrans %}
         {% endif %}
     </h2>
 
     <p class="text-secondary mb-4">
-        {% blocktrans %}Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen
+        {% blocktrans trimmed %}Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen
         Registrierungslink. Wurde eine E-Mail-Adresse zuvor bereits für Ihr
         Unternehmen genutzt, wird der Zugang automatisch wiederhergestellt —
         inklusive aller bisherigen Arbeitszeit- und Urlaubsdaten.{% endblocktrans %}
@@ -61,10 +61,10 @@
             </form>
             {% else %}
             <p class="text-secondary mb-0">
-                {% blocktrans %}Sie haben die maximale Anzahl an Mitarbeiterplätzen
+                {% blocktrans trimmed %}Sie haben die maximale Anzahl an Mitarbeiterplätzen
                 ({{ max_seats }}) erreicht.{% endblocktrans %}
                 <a href="{% url 'account_settings' %}">{% trans "Upgrade durchführen" %}</a>,
-                {% blocktrans %}um weitere Plätze freizuschalten.{% endblocktrans %}
+                {% blocktrans trimmed %}um weitere Plätze freizuschalten.{% endblocktrans %}
             </p>
             {% endif %}
         </div>
@@ -147,7 +147,7 @@
     </div>
     {% else %}
     <p class="text-secondary mb-4">
-        {% blocktrans %}Noch keine Mitarbeiter eingeladen.
+        {% blocktrans trimmed %}Noch keine Mitarbeiter eingeladen.
         Verwenden Sie das Formular oben, um Ihr erstes Teammitglied einzuladen.{% endblocktrans %}
     </p>
     {% endif %}
@@ -156,7 +156,7 @@
     {% if former_staff %}
     <h2 class="h6 mb-2 mt-5 bg-secondary text-light rounded p-2">{% trans "Ehemalige Mitarbeiter" %}</h2>
     <p class="text-secondary small mb-2">
-        {% blocktrans %}Diese Personen haben keinen Zugang mehr. Ihre Arbeitszeit- und
+        {% blocktrans trimmed %}Diese Personen haben keinen Zugang mehr. Ihre Arbeitszeit- und
         Urlaubsdaten bleiben für Berichte erhalten. Um den Zugang wieder
         zu aktivieren, geben Sie die E-Mail-Adresse oben erneut ein —
         alle bisherigen Daten werden automatisch wieder verknüpft.{% endblocktrans %}

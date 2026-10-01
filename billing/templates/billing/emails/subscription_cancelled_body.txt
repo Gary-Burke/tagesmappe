@@ -1,8 +1,8 @@
-{% load i18n %}{% blocktrans with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
+{% load i18n %}{% blocktrans trimmed with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
 
 {% trans "Ihr Abonnement wurde gekündigt." %}
 
-{% blocktrans with due_date=account.current_period_end|date:"d.m.y" %}Sie haben bis zum {{ due_date }} weiterhin Zugang zu Tagesmappe.{% endblocktrans %}
+{% blocktrans trimmed with due_date=account.current_period_end|date:"d.m.y" %}Sie haben bis zum {{ due_date }} weiterhin Zugang zu Tagesmappe.{% endblocktrans %}
 
 {% trans "Bei Fragen erreichen Sie uns jederzeit unter support@tagesmappe.de" %}
 

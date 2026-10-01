@@ -1,6 +1,6 @@
-{% load i18n %}{% blocktrans with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
+{% load i18n %}{% blocktrans trimmed with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
 
-{% blocktrans with business_name=business_details.name %} vielen Dank — Ihr Unternehmen {{ business_name }} wurde erfolgreich für unser Abonnement angemeldet.{% endblocktrans %}
+{% blocktrans trimmed with business_name=business_details.name %} vielen Dank — Ihr Unternehmen {{ business_name }} wurde erfolgreich für unser Abonnement angemeldet.{% endblocktrans %}
 
 {% trans "Plan:" %} {{ account.subscription_plan.display_name }}
 {% trans "Preis pro Monat (zzgl. MwSt.):" %} {{ account.subscription_plan.price_eur }} €

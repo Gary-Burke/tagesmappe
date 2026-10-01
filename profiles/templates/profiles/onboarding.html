@@ -31,7 +31,7 @@
                         {% if consent_form.agb.value %}checked{% endif %} required>
                     <label class="form-check-label small" for="id_agb">
                         {% url 'agb' as agb_url %}
-                        {% blocktrans with agb_url=agb_url %}Ich habe die <a href="{{ agb_url }}"
+                        {% blocktrans trimmed with agb_url=agb_url %}Ich habe die <a href="{{ agb_url }}"
                             target="_blank">AGB</a>
                         gelesen und akzeptiere sie.*{% endblocktrans %}
                     </label>
@@ -48,7 +48,7 @@
                         {% if consent_form.av_vertrag.value %}checked{% endif %} required>
                     <label class="form-check-label small" for="id_av_vertrag">
                         {% url 'avv' as avv_url %}
-                        {% blocktrans with avv_url=avv_url %}Ich habe den <a href="{{ avv_url }}"
+                        {% blocktrans trimmed with avv_url=avv_url %}Ich habe den <a href="{{ avv_url }}"
                             target="_blank">Auftragsverarbeitungsvertrag</a> gelesen und akzeptiere
                         ihn.*{% endblocktrans %}
                     </label>
@@ -65,7 +65,7 @@
                         {% if consent_form.datenschutz.value %}checked{% endif %} required>
                     <label class="form-check-label small" for="id_datenschutz">
                         {% url 'privacy_policy' as privacy_url %}
-                        {% blocktrans with privacy_url=privacy_url %}Ich habe die <a href="{{ privacy_url }}"
+                        {% blocktrans trimmed with privacy_url=privacy_url %}Ich habe die <a href="{{ privacy_url }}"
                             target="_blank">Datenschutzerklärung</a> gelesen und akzeptiere sie.*{% endblocktrans %}
                     </label>
                 </div>
@@ -80,7 +80,7 @@
                     <input class="form-check-input" type="checkbox" name="b2b" id="id_b2b"
                         {% if consent_form.b2b.value %}checked{% endif %} required>
                     <label class="form-check-label small" for="id_b2b">
-                        {% blocktrans %}Ich erkläre, dass ich diese Software ausschließlich für gewerbliche oder
+                        {% blocktrans trimmed %}Ich erkläre, dass ich diese Software ausschließlich für gewerbliche oder
                         selbstständige berufliche Zwecke (B2B) erwerbe.*{% endblocktrans %}
                     </label>
                 </div>

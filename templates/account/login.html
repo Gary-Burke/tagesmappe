@@ -11,7 +11,7 @@
 <div class="container">
   <div class="row">
     <div class="col col-md-8 col-lg-6 offset-md-2">
-      <h2>{% trans "Sign In" %}</h2>
+      <h2>{% trans "Anmelden" %}</h2>
 
       {% setvar link %}
       <a href="{{ signup_url }}">
@@ -20,9 +20,11 @@
       </a>
       {% endsetvar %}
 
+      <div class="my-3">
       {% element p %}
-      {% blocktranslate %}If you have not created an account yet, then please {{ link }}sign up{{ end_link }} first.{% endblocktranslate %}
+      {% blocktranslate trimmed %}Falls Sie noch kein Konto erstellt haben, sollten Sie sich zuerst {{ link }}registrieren{{ end_link }}.{% endblocktranslate %}
       {% endelement %}
+</div>
 
       <form class="login col-sm-9 col-md-10 col-xl-8" method="POST" action="{% url 'account_login' %}">
         {% csrf_token %}
@@ -32,7 +34,7 @@
         <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
         {% endif %}
 
-        <button class="col-12 my-2 button-primary button" type="submit">{% trans "Sign In" %}</button>
+        <button class="col-12 my-3 button-primary button" type="submit">{% trans "Anmelden" %}</button>
       </form>
 
     </div>

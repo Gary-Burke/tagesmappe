@@ -1,4 +1,4 @@
-{% load i18n %}{% blocktrans with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
+{% load i18n %}{% blocktrans trimmed with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
 
 {% trans "leider konnte die Zahlung für Ihr Abonnement bei Tagesmappe nicht verarbeitet werden." %}
 

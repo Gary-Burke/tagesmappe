@@ -1,4 +1,4 @@
-{% load i18n %}{% blocktrans %}Hallo {{ recipient.first_name }},{% endblocktrans %}
+{% load i18n %}{% blocktrans trimmed %}Hallo {{ recipient.first_name }},{% endblocktrans %}
 
 {% trans "Dies ist eine Bestätigungs-E-Mail von Tagesmappe, dass einer Ihrer Mitarbeiter einen Abwesenheitsantrag gestellt hat und Ihre Genehmigung benötigt." %}
 

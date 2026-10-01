@@ -98,7 +98,7 @@
                         <td>
                             <!-- Order of if/elif is important because leave gets ignored on public holidays -->
                             {% if day.public_holidays %}
-                            {% blocktrans with holiday_name=day.public_holidays %}Feiertag:
+                            {% blocktrans trimmed with holiday_name=day.public_holidays %}Feiertag:
                             {{ holiday_name }}{% endblocktrans %}
 
                             {% elif day.leave %}

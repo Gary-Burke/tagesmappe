@@ -4,7 +4,7 @@
 {% load allauth %}
 
 {% block head_title %}
-{% translate "Account Inactive" %}
+{% translate "Konto inaktiv" %}
 {% endblock head_title %}
 {% block content %}
 <div class="container">
@@ -12,13 +12,13 @@
         <div class="col-md-8 offset-md-2">
 
             {% element h2 %}
-            {% translate "Account Inactive" %}
+            {% translate "Konto inaktiv" %}
             {% endelement %}
 
             {% element p %}
-            {% translate "This account is inactive." %}
+            {% translate "Dieses Konto ist inaktiv." %}
             {% endelement %}
-            <a href="{% url 'help' %}" class="button button-primary my-2">{% translate "Help" %}</a>
+            <a href="{% url 'help' %}" class="button button-primary my-2">{% translate "Hilfe" %}</a>
 
         </div>
     </div>

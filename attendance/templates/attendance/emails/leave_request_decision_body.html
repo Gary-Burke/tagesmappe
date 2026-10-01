@@ -92,7 +92,7 @@
                             style="padding:32px 40px; color:#222222; font-size:16px; line-height:24px; font-family:Arial, Helvetica, sans-serif;">
 
                             <p style="margin:0 0 16px 0; font-size:16px; line-height:24px; color:#222222;">
-                                {% blocktrans with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
+                                {% blocktrans trimmed with first_name=profile.first_name %}Hallo {{ first_name }},{% endblocktrans %}
                             </p>
 
                             <p style="margin:0 0 20px 0; font-size:16px; line-height:24px; color:#222222;">
@@ -131,7 +131,7 @@
                                     </td>
                                     <td align="right"
                                         style="padding:10px 12px; color:#222222; font-size:16px; line-height:24px; font-weight:bold;">
-                                        {% blocktrans with status=leave.get_status_display %}{{ status }}{% endblocktrans %}
+                                        {% blocktrans trimmed with status=leave.get_status_display %}{{ status }}{% endblocktrans %}
                                     </td>
                                 </tr>
                             </table>
