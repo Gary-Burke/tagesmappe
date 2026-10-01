@@ -71,6 +71,26 @@ X_FRAME_OPTIONS = 'DENY'
 # Production only - DEVELOPMENT must NOT be added to deploy platform
 DEVELOPMENT = os.environ.get("DEVELOPMENT", "").lower() == "true"
 
+
+def scrub_sentry_event(event, hint):
+    """
+    Removes URL query strings and the Referer header from Sentry events.
+    Query strings can contain filter values such as ?category=sick, and
+    the Referer header carries the previous page's full URL.
+    Used for both error events and performance transactions.
+    """
+    request = event.get("request")
+    if request:
+        request.pop("query_string", None)
+        url = request.get("url")
+        if url:
+            request["url"] = url.split("?", 1)[0]
+        headers = request.get("headers")
+        if headers:
+            headers.pop("Referer", None)
+    return event
+
+
 if not DEVELOPMENT:
     ALLAUTH_TRUSTED_CLIENT_IP_HEADER = "X-Real-IP"
     AXES_IPWARE_META_PRECEDENCE_ORDER = ('HTTP_X_REAL_IP', 'REMOTE_ADDR')
@@ -87,6 +107,10 @@ if not DEVELOPMENT:
         dsn=os.environ.get("SENTRY_DSN"),
         send_default_pii=False,
         traces_sample_rate=0.1,
+        include_local_variables=False,
+        max_request_body_size="never",
+        before_send=scrub_sentry_event,
+        before_send_transaction=scrub_sentry_event,
     )
 
 # Application definition
