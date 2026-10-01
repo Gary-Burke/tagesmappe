@@ -125,19 +125,11 @@
                                     </td>
                                 </tr>
 
-                                <tr>
-                                    <td style="padding:10px 12px; color:#666666; font-size:16px; line-height:24px;">
-                                        {% trans "Kategorie" %}
-                                    </td>
-                                    <td align="right"
-                                        style="padding:10px 12px; color:#222222; font-size:16px; line-height:24px; font-weight:bold;">
-                                        {% blocktrans with category=leave.get_category_display %}{{ category }}{% endblocktrans %}
-                                    </td>
-                                </tr>
                             </table>
 
                             <p style="margin:0 0 20px 0; font-size:16px; line-height:24px; color:#222222;">
-                                {% trans "Bitte melden Sie sich bei Ihrem Konto an, um diese Anfrage zu genehmigen oder abzulehnen." %} {{ site_url }}{% url 'team_leave_requests' %}
+                                {% trans "Bitte melden Sie sich bei Ihrem Konto an, um diese Anfrage zu genehmigen oder abzulehnen." %}
+                                {{ site_url }}{% url 'team_leave_requests' %}
                             </p>
 
                             <p style="margin:0 0 16px 0; font-size:16px; line-height:24px; color:#222222;">
