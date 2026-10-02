@@ -49,6 +49,12 @@ def reject_non_german_checkout(session, account):
     subscription_id = session.subscription
     try:
         subscription = client.v1.subscriptions.retrieve(subscription_id)
+        if subscription.status == "canceled":
+            logger.info(
+                f"Non-German subscription {subscription_id} on account "
+                f"{account.id} was already rejected; skipping."
+            )
+            return
         latest_invoice_id = subscription.latest_invoice
         client.v1.subscriptions.cancel(subscription_id)
 

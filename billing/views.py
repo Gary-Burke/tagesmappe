@@ -33,6 +33,7 @@ client = stripe.StripeClient(settings.STRIPE_SECRET_KEY)
 
 
 @login_required
+@owner_required
 @ratelimit(key='user', rate='10/m', method='POST', block=True)
 def billing(request):
     """
@@ -186,6 +187,7 @@ def billing(request):
 
 
 @login_required
+@owner_required
 def complete(request):
     session_id = request.GET.get('session_id')
     if not session_id:
@@ -196,7 +198,7 @@ def complete(request):
         return redirect('pricing')
     if session.status == 'complete':
         should_send_email = False
-        should_reject_non_german = False
+
         account = request.user.userprofile.account
         try:
             with transaction.atomic():
@@ -231,7 +233,9 @@ def complete(request):
                               "mit Sitz in Deutschland verfügbar. Ihre "
                               "Zahlung wurde storniert und erstattet.")
                         )
-                        should_reject_non_german = True
+                        # Runs under the row lock so a concurrent webhook
+                        # waits, then finds the subscription cancelled.
+                        reject_non_german_checkout(session, account)
                     else:
                         account.stripe_customer_id = session.customer
                         account.stripe_subscription_id = session.subscription
@@ -247,9 +251,6 @@ def complete(request):
         except Exception as e:
             logger.error(
                 f"Error updating account after checkout for user {request.user.id}: {e}")  # noqa
-
-        if should_reject_non_german:
-            reject_non_german_checkout(session, account)
 
         if should_send_email:
             try:
@@ -306,6 +307,7 @@ def billing_portal(request):
 
 
 @login_required
+@owner_required
 def cancel_subscription(request):
     """
     Cancels the user's subscription at period end.
@@ -347,16 +349,29 @@ def cancel_subscription(request):
             account.account_status = Account.Status.CANCELLED
             account.save()
             should_send_email = True
-            messages.success(
-                request,
-                _(
-                    "Ihr Abonnement wurde gekündigt. "
-                    "Sie haben bis zum %(date)s "
-                    "weiterhin Zugang zu Tagesmappe."
-                ) % {
-                    "date": account.current_period_end.strftime("%d.%m.%Y"),
-                }
-            )
+
+            if account.current_period_end:
+                messages.success(
+                    request,
+                    _(
+                        "Ihr Abonnement wurde gekündigt. "
+                        "Sie haben bis zum %(date)s "
+                        "weiterhin Zugang zu Tagesmappe."
+                    ) % {
+                        "date": account.current_period_end.strftime(
+                            "%d.%m.%Y"),
+                    }
+                )
+            else:
+                messages.success(
+                    request,
+                    _(
+                        "Ihr Abonnement wurde gekündigt. Sie haben bis zum "
+                        "Ende des aktuellen Abrechnungszeitraums weiterhin "
+                        "Zugang zu Tagesmappe."
+                    )
+                )
+
         except stripe.StripeError as e:
             logger.error(
                 f"Stripe error during cancellation for account {account.id}: {e}")  # noqa
@@ -380,6 +395,7 @@ def cancel_subscription(request):
 
 
 @login_required
+@owner_required
 def change_plan(request):
     """
     Switches an existing subscriber to a different plan (upgrade or
@@ -448,7 +464,10 @@ def change_plan(request):
         # downgrades; it just never fires in practice on a genuine
         # upgrade, so no separate "is this a downgrade" branch is needed.
         active_seat_count = UserProfile.objects.filter(
-            account=account, is_active=True).count()
+            account=account,
+            role=UserProfile.Role.STAFF,
+            is_active=True,
+        ).count()
         if active_seat_count > new_plan.max_seats:
             messages.error(
                 request,

@@ -87,8 +87,6 @@ def handle_checkout_complete(session):
             "checkout.session.completed missing customer or subscription ID")
         return
 
-    should_reject_non_german = False
-
     with transaction.atomic():
         try:
             # select_for_update() locks this account row for the rest of
@@ -115,13 +113,12 @@ def handle_checkout_complete(session):
             logger.warning(
                 f"Rejected non-German checkout for account {account.id}"
             )
-            # Lock and save inside the transaction, before any Stripe/email
-            # call — this is what makes the guard above effective against
-            # a retried webhook delivery.
             account.account_status = Account.Status.LOCKED
             account.locked_at = timezone.now()
             account.save()
-            should_reject_non_german = True
+            # Under the row lock, same reasoning as views.complete().
+            reject_non_german_checkout(session, account)
+            return
         else:
             plan = get_plan_from_subscription(stripe_subscription_id)
             if plan:
@@ -138,10 +135,6 @@ def handle_checkout_complete(session):
                 session.created, tz=datetime.timezone.utc
             )  # Get timestamp directly from the Stripe session
             account.save()
-
-    if should_reject_non_german:
-        reject_non_german_checkout(session, account)
-        return
 
     logger.info(
         f"Account {account.id} activated via checkout.session.completed")
