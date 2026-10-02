@@ -123,7 +123,7 @@ class PricingListView(ListView):
 
 DOCUMENT_URLS = {
     'agb': 'www.tagesmappe.de/agb',
-    'gdpr': 'www.tagesmappe.de/privacy_policy',
+    'gdpr': 'www.tagesmappe.de/privacy-policy',
     'avv': 'www.tagesmappe.de/avv',
     'b2b': 'www.tagesmappe.de/static/images/b2b.png',
 }
