@@ -24,7 +24,7 @@
     <meta name="author" content="Tagesmappe">
     <title>{% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}</title>
 
-    <link rel="canonical" href="{{ request.build_absolute_uri }}">    
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
 
     <!-- Open Graph (social sharing previews) -->
     <meta property="og:type" content="website">
@@ -66,6 +66,7 @@
 
     <!-- Navbar section -->
     <header class="fixed-top">
+        <!-- Main Navbar -->
         <nav>
             <div class="container d-flex align-items-center flex-wrap">
                 <!-- Logo -->
@@ -156,59 +157,64 @@
             </div>
         </nav>
 
-        <!-- Language Selector -->
-        <div class="container mt-1">
-            <div class="d-flex flex-row flex-wrap justify-content-end align-items-center">
-                {% if request.user.userprofile.account.account_status == "trial" %}
-                {% with days=request.user.userprofile.account.trial_days_left %}
-                {% if days is not None %}
-                <span style="width: fit-content;" class="px-0 me-3">
-                    {% if days == 0 %}
-                    {% trans "Letzter Tag" %}
-                    {% else %}
-                    {% blocktrans trimmed count counter=days %}
-                    Noch {{ counter }} Tag
-                    {% plural %}
-                    Noch {{ counter }} Tage
-                    {% endblocktrans %}
+        <!-- Sub Navbar -->
+        <div class="sub-nav"
+            {% if request.user.userprofile.account.account_status == "trial" %}style='background-color: #eef7fc;'
+            {% endif %}>
+            <div class="container">
+                <div class="d-flex flex-row flex-wrap justify-content-end align-items-center">
+                    {% if request.user.userprofile.account.account_status == "trial" %}
+                    {% with days=request.user.userprofile.account.trial_days_left %}
+                    {% if days is not None %}
+                    <span style="width: fit-content;" class="px-0 me-3">
+                        {% if days == 0 %}
+                        {% trans "Letzter Tag" %}
+                        {% else %}
+                        {% blocktrans trimmed count counter=days %}
+                        Noch {{ counter }} Tag
+                        {% plural %}
+                        Noch {{ counter }} Tage
+                        {% endblocktrans %}
+                        {% endif %}
+                    </span>
                     {% endif %}
-                </span>
-                {% endif %}
-                {% endwith %}
-                <a href="{% url 'pricing' %}" class="button button-save cta me-2">{% trans "Jetzt abonnieren" %}</a>
-                {% endif %}
+                    {% endwith %}
+                    <a href="{% url 'pricing' %}" class="button button-save cta me-2">{% trans "Jetzt abonnieren" %}</a>
+                    {% endif %}
 
-                <form id="language-form" method="post" action="{% url 'set_language' %}" class="w-auto">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.path }}">
-                    <input type="hidden" name="language" id="language-input">
+                    <form id="language-form" method="post" action="{% url 'set_language' %}" class="w-auto">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <input type="hidden" name="language" id="language-input">
 
-                    <div class="dropdown">
-                        <button class="language-btn py-0 px-2 rounded-pill dropdown-toggle" type="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            {% if LANGUAGE_CODE == "de" %}
-                            <img src="{% static 'images/flag-de.png' %}" alt="German flag">
-                            <span>DE</span>
-                            {% else %}
-                            <img src="{% static 'images/flag-en.png' %}" alt="Uk flag">
-                            <span>EN</span>
-                            {% endif %}
-                        </button>
+                        <div class="dropdown">
+                            <button class="language-btn py-0 px-2 rounded-pill dropdown-toggle" type="button"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                {% if LANGUAGE_CODE == "de" %}
+                                <img src="{% static 'images/flag-de.png' %}" alt="German flag">
+                                <span>DE</span>
+                                {% else %}
+                                <img src="{% static 'images/flag-en.png' %}" alt="Uk flag">
+                                <span>EN</span>
+                                {% endif %}
+                            </button>
 
-                        <!-- Language names stay in their native form (not translated) -->
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li>
-                                <button type="button" class="dropdown-item" onclick="setLanguage('de')">Deutsch</button>
-                            </li>
-                            <li>
-                                <button type="button" class="dropdown-item" onclick="setLanguage('en')">English</button>
-                            </li>
-                        </ul>
-                    </div>
-                </form>
+                            <!-- Language names stay in their native form (not translated) -->
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <button type="button" class="dropdown-item"
+                                        onclick="setLanguage('de')">Deutsch</button>
+                                </li>
+                                <li>
+                                    <button type="button" class="dropdown-item"
+                                        onclick="setLanguage('en')">English</button>
+                                </li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
-
     </header>
 
     {% if messages %}
@@ -239,50 +245,51 @@
     {% endif %}
 
     <!-- Main section -->
-    <main class="flex-grow-1 pt-2">
+    <main class="flex-grow-1">
         {% if user.is_authenticated %}
         <!-- Side Navbar -->
         <aside class="list-group side-nav border-end rounded-0">
-            <a href="{% url 'dashboard' %}"
-                class="list-group-item border-0 list-group-item-action {% if request.path == dashboard_url %}active"
-                aria-current="true{% endif %}">{% trans "Dashboard" %}</a>
+            <div>
+                <a href="{% url 'dashboard' %}"
+                    class="list-group-item border-0 list-group-item-action {% if request.path == dashboard_url %}active"
+                    aria-current="true{% endif %}">{% trans "Dashboard" %}</a>
 
-            {% if user.userprofile.role == "owner" %}
-            <a href="{% url 'owner_hours_dashboard' %}"
-                class="list-group-item border-0 list-group-item-action {% if request.path == owner_hours_dashboard_url %}active"
-                aria-current="true{% endif %}">{% trans "Arbeitszeit" %}</a>
-            {% else %}
-            <a href="{% url 'working_hours' %}"
-                class="list-group-item border-0 list-group-item-action {% if request.path == working_hours_url %}active"
-                aria-current="true{% endif %}">{% trans "Arbeitszeit" %}</a>
-            {% endif %}
+                {% if user.userprofile.role == "owner" %}
+                <a href="{% url 'owner_hours_dashboard' %}"
+                    class="list-group-item border-0 list-group-item-action {% if request.path == owner_hours_dashboard_url %}active"
+                    aria-current="true{% endif %}">{% trans "Arbeitszeit" %}</a>
+                {% else %}
+                <a href="{% url 'working_hours' %}"
+                    class="list-group-item border-0 list-group-item-action {% if request.path == working_hours_url %}active"
+                    aria-current="true{% endif %}">{% trans "Arbeitszeit" %}</a>
+                {% endif %}
 
-            <a href="{% url 'leave_dashboard' %}"
-                class="list-group-item border-0 list-group-item-action {% if request.path == leave_dashboard_url %}active"
-                aria-current="true{% endif %}">{% trans "Abwesenheit" %}</a>
+                <a href="{% url 'leave_dashboard' %}"
+                    class="list-group-item border-0 list-group-item-action {% if request.path == leave_dashboard_url %}active"
+                    aria-current="true{% endif %}">{% trans "Abwesenheit" %}</a>
 
-            <a href="#" data-user-id="{{ user.userprofile.id }}"
-                class="list-group-item border-0 list-group-item-action {% if request.resolver_match.url_name == 'userprofile' %}active"
-                aria-current="true{% endif %}">{% trans "Mein Profil" %}</a>
+                <a href="#" data-user-id="{{ user.userprofile.id }}"
+                    class="list-group-item border-0 list-group-item-action {% if request.resolver_match.url_name == 'userprofile' %}active"
+                    aria-current="true{% endif %}">{% trans "Mein Profil" %}</a>
 
-            {% if user.userprofile.role == "owner" %}
-            <a href="{% url 'business_dashboard' %}"
-                class="list-group-item border-0 list-group-item-action {% if request.path == business_dashboard_url %}active"
-                aria-current="true{% endif %}">{% trans "Unternehmen" %}</a>
+                {% if user.userprofile.role == "owner" %}
+                <a href="{% url 'business_dashboard' %}"
+                    class="list-group-item border-0 list-group-item-action {% if request.path == business_dashboard_url %}active"
+                    aria-current="true{% endif %}">{% trans "Unternehmen" %}</a>
 
-            <a href="{% url 'account_settings' %}"
-                class="list-group-item border-0 list-group-item-action {% if request.path == account_settings_url %}active"
-                aria-current="true{% endif %}">{% trans "Konto" %}</a>
-            {% endif %}
+                <a href="{% url 'account_settings' %}"
+                    class="list-group-item border-0 list-group-item-action {% if request.path == account_settings_url %}active"
+                    aria-current="true{% endif %}">{% trans "Konto" %}</a>
+                {% endif %}
 
-            <a href="{% url 'pricing' %}"
-                class="list-group-item border-0 list-group-item-action {% if request.path == pricing_url %}active"
-                aria-current="true{% endif %}">{% trans "Preise" %}</a>
+                <a href="{% url 'pricing' %}"
+                    class="list-group-item border-0 list-group-item-action {% if request.path == pricing_url %}active"
+                    aria-current="true{% endif %}">{% trans "Preise" %}</a>
 
-            <a href="{% url 'help' %}"
-                class="list-group-item border-0 list-group-item-action {% if request.path == help_url %}active"
-                aria-current="true{% endif %}">{% trans "Hilfe" %}</a>
-
+                <a href="{% url 'help' %}"
+                    class="list-group-item border-0 list-group-item-action {% if request.path == help_url %}active"
+                    aria-current="true{% endif %}">{% trans "Hilfe" %}</a>
+            </div>
         </aside>
         {% endif %}
 
