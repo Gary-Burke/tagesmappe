@@ -8,6 +8,7 @@ from unittest.mock import patch
 import stripe
 from django.contrib.auth.models import User
 from django.core import mail
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -18,12 +19,16 @@ from profiles.models import Account, UserProfile
 from .models import SubscriptionPlan
 from .utils import (
     get_plan_from_subscription,
+    is_german_billing_address,
+    reject_non_german_checkout,
     send_access_ended_email,
+    send_non_german_billing_rejected_email,
     send_order_confirm_email,
     send_payment_failed_email,
     send_subscription_cancelled_email,
     send_subscription_reactivated_email,
     send_subscription_updated_email,
+    sync_customer_tax_id,
 )
 from .webhooks import (
     handle_checkout_complete,
@@ -46,6 +51,9 @@ FAST_TEST_SETTINGS = override_settings(
     STRIPE_SECRET_KEY="sk_test",
     STRIPE_WH_SECRET="whsec_test",
 )
+
+TAX_ID = "12/345/67890"
+TAX_ID_FIELDS = [{"name": "Steuernummer", "value": TAX_ID}]
 
 
 class AttrDict(dict):
@@ -72,7 +80,6 @@ class BillingTestMixin:
         return SubscriptionPlan.objects.create(
             plan_key=plan_key,
             display_name=display_name or plan_key.title(),
-            description=f"{plan_key.title()} plan",
             price_eur=price,
             max_seats=max_seats,
             stripe_price_id=stripe_price_id or f"price_{plan_key}",
@@ -87,6 +94,8 @@ class BillingTestMixin:
         stripe_customer_id="cus_test",
         stripe_subscription_id="sub_test",
         current_period_end=None,
+        business_name="Test GmbH",
+        local_tax_id=TAX_ID,
     ):
         account = Account.objects.create(
             subscription_plan=plan,
@@ -100,12 +109,9 @@ class BillingTestMixin:
         )
         BusinessDetails.objects.create(
             account=account,
-            name="Test GmbH",
+            name=business_name,
+            local_tax_id=local_tax_id,
             country="DE",
-            street_address="Main Street",
-            house_number="1",
-            postal_code="10115",
-            city="Berlin",
         )
         return account
 
@@ -184,6 +190,57 @@ class BillingTestMixin:
             ),
         )
 
+    def make_session(
+        self,
+        *,
+        customer="cus_completed",
+        subscription="sub_completed",
+        country="DE",
+        account_id=None,
+        status="complete",
+    ):
+        return SimpleNamespace(
+            status=status,
+            customer=customer,
+            subscription=subscription,
+            client_reference_id=(
+                str(account_id) if account_id is not None else None
+            ),
+            created=1_700_000_000,
+            customer_details=SimpleNamespace(
+                email="customer@example.com",
+                address=SimpleNamespace(country=country),
+            ),
+        )
+
+    def make_refundable_invoice(self, payment_intent_id="pi_test"):
+        """Shape returned by invoices.retrieve(expand=payments...)."""
+        return SimpleNamespace(
+            payments=SimpleNamespace(
+                data=[
+                    SimpleNamespace(
+                        payment=SimpleNamespace(
+                            type="payment_intent",
+                            payment_intent=SimpleNamespace(
+                                id=payment_intent_id),
+                        )
+                    )
+                ]
+            )
+        )
+
+    def mock_non_german_stripe(self, utils_client, payment_intent_id="pi_test"):  # noqa
+        utils_client.v1.subscriptions.retrieve.return_value = (
+            SimpleNamespace(status="active", latest_invoice="in_test")
+        )
+        utils_client.v1.invoices.retrieve.return_value = (
+            self.make_refundable_invoice(payment_intent_id)
+        )
+
+
+# ---------------------------------------------------------------------------
+# Models
+# ---------------------------------------------------------------------------
 
 @FAST_TEST_SETTINGS
 class SubscriptionPlanModelTests(BillingTestMixin, TestCase):
@@ -192,6 +249,10 @@ class SubscriptionPlanModelTests(BillingTestMixin, TestCase):
 
         self.assertEqual(str(plan), "Micro (micro)")
 
+
+# ---------------------------------------------------------------------------
+# billing/utils.py
+# ---------------------------------------------------------------------------
 
 @FAST_TEST_SETTINGS
 class BillingUtilityTests(BillingTestMixin, TestCase):
@@ -232,6 +293,17 @@ class BillingUtilityTests(BillingTestMixin, TestCase):
 
         self.assertIsNone(get_plan_from_subscription("sub_123"))
 
+    @patch("billing.utils.client")
+    def test_get_plan_from_subscription_returns_none_for_unknown_price(
+        self,
+        stripe_client,
+    ):
+        stripe_client.v1.subscriptions.retrieve.return_value = (
+            self.stripe_subscription_dict("price_unknown")
+        )
+
+        self.assertIsNone(get_plan_from_subscription("sub_123"))
+
     def test_account_email_helpers_send_to_owner_profile(self):
         plan = self.make_plan()
         account = self.make_account(plan=plan)
@@ -249,8 +321,9 @@ class BillingUtilityTests(BillingTestMixin, TestCase):
         send_access_ended_email(account)
         send_subscription_reactivated_email(account)
         send_subscription_cancelled_email(account)
+        send_non_german_billing_rejected_email(account)
 
-        self.assertEqual(len(mail.outbox), 6)
+        self.assertEqual(len(mail.outbox), 7)
         self.assertTrue(
             all(message.to == ["owner@example.com"] for message in mail.outbox)
         )
@@ -269,10 +342,189 @@ class BillingUtilityTests(BillingTestMixin, TestCase):
 
         self.assertEqual(mail.outbox, [])
 
+    def test_is_german_billing_address(self):
+        self.assertTrue(
+            is_german_billing_address(self.make_session(country="DE")))
+        self.assertFalse(
+            is_german_billing_address(self.make_session(country="FR")))
+
+    def test_is_german_billing_address_false_when_details_missing(self):
+        no_details = SimpleNamespace(customer_details=None)
+        no_address = SimpleNamespace(
+            customer_details=SimpleNamespace(address=None))
+        no_country = SimpleNamespace(
+            customer_details=SimpleNamespace(address=SimpleNamespace()))
+
+        self.assertFalse(is_german_billing_address(no_details))
+        self.assertFalse(is_german_billing_address(no_address))
+        self.assertFalse(is_german_billing_address(no_country))
+
+
+@FAST_TEST_SETTINGS
+class RejectNonGermanCheckoutTests(BillingTestMixin, TestCase):
+    def setUp(self):
+        self.account = self.make_account(
+            status=Account.Status.LOCKED,
+            stripe_customer_id="cus_nonde",
+            stripe_subscription_id=None,
+        )
+        self.make_user_profile(
+            "reject-util-owner",
+            account=self.account,
+            email="reject-util@example.com",
+        )
+        self.session = self.make_session(
+            customer="cus_nonde", subscription="sub_nonde", country="FR")
+
+    @patch("billing.utils.client")
+    def test_cancels_subscription_refunds_payment_and_emails_owner(
+        self,
+        stripe_client,
+    ):
+        self.mock_non_german_stripe(stripe_client)
+
+        reject_non_german_checkout(self.session, self.account)
+
+        stripe_client.v1.subscriptions.cancel.assert_called_once_with(
+            "sub_nonde")
+        stripe_client.v1.invoices.retrieve.assert_called_once_with(
+            "in_test",
+            params={"expand": ["payments.data.payment.payment_intent"]},
+        )
+        stripe_client.v1.refunds.create.assert_called_once_with(
+            params={"payment_intent": "pi_test"}
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["reject-util@example.com"])
+
+    @patch("billing.utils.client")
+    def test_skips_refund_when_subscription_has_no_invoice(
+        self,
+        stripe_client,
+    ):
+        stripe_client.v1.subscriptions.retrieve.return_value = (
+            SimpleNamespace(status="active", latest_invoice=None)
+        )
+
+        reject_non_german_checkout(self.session, self.account)
+
+        stripe_client.v1.subscriptions.cancel.assert_called_once()
+        stripe_client.v1.invoices.retrieve.assert_not_called()
+        stripe_client.v1.refunds.create.assert_not_called()
+        self.assertEqual(len(mail.outbox), 1)
+
+    @patch("billing.utils.client")
+    def test_skips_refund_when_invoice_has_no_payment_intent(
+        self,
+        stripe_client,
+    ):
+        stripe_client.v1.subscriptions.retrieve.return_value = (
+            SimpleNamespace(status="active", latest_invoice="in_test")
+        )
+        stripe_client.v1.invoices.retrieve.return_value = SimpleNamespace(
+            payments=SimpleNamespace(data=[])
+        )
+
+        reject_non_german_checkout(self.session, self.account)
+
+        stripe_client.v1.refunds.create.assert_not_called()
+        self.assertEqual(len(mail.outbox), 1)
+
+    @patch("billing.utils.client")
+    def test_still_emails_owner_when_stripe_fails(self, stripe_client):
+        stripe_client.v1.subscriptions.retrieve.side_effect = (
+            stripe.StripeError("boom")
+        )
+
+        reject_non_german_checkout(self.session, self.account)
+
+        stripe_client.v1.refunds.create.assert_not_called()
+        self.assertEqual(len(mail.outbox), 1)
+
+    @patch("billing.utils.client")
+    def test_noop_when_subscription_already_cancelled(self, stripe_client):
+        stripe_client.v1.subscriptions.retrieve.return_value = (
+            SimpleNamespace(status="canceled", latest_invoice="in_test")
+        )
+
+        reject_non_german_checkout(self.session, self.account)
+
+        stripe_client.v1.subscriptions.cancel.assert_not_called()
+        stripe_client.v1.refunds.create.assert_not_called()
+        self.assertEqual(mail.outbox, [])
+
+
+@FAST_TEST_SETTINGS
+class SyncCustomerTaxIdTests(BillingTestMixin, TestCase):
+    @patch("billing.utils.client")
+    def test_noop_without_stripe_customer(self, stripe_client):
+        account = self.make_account(stripe_customer_id=None)
+
+        sync_customer_tax_id(account)
+
+        stripe_client.v1.customers.update.assert_not_called()
+
+    @patch("billing.utils.client")
+    def test_pushes_business_name_and_tax_id_to_stripe(self, stripe_client):
+        account = self.make_account(stripe_customer_id="cus_sync")
+        self.make_user_profile("sync-owner", account=account)
+
+        sync_customer_tax_id(account)
+
+        stripe_client.v1.customers.update.assert_called_once_with(
+            "cus_sync",
+            params={
+                "name": "Test GmbH",
+                "invoice_settings": {"custom_fields": TAX_ID_FIELDS},
+            },
+        )
+
+    @patch("billing.utils.client")
+    def test_sends_empty_custom_fields_when_tax_id_blank(self, stripe_client):
+        account = self.make_account(
+            stripe_customer_id="cus_sync", local_tax_id="")
+        self.make_user_profile("sync-owner-blank", account=account)
+
+        sync_customer_tax_id(account)
+
+        params = stripe_client.v1.customers.update.call_args.kwargs["params"]
+        self.assertEqual(params["invoice_settings"], {"custom_fields": []})
+
+    @patch("billing.utils.client")
+    def test_falls_back_to_owner_name_when_business_name_blank(
+        self,
+        stripe_client,
+    ):
+        account = self.make_account(
+            stripe_customer_id="cus_sync", business_name="")
+        self.make_user_profile(
+            "sync-owner-name", account=account,
+            first_name="Grace", last_name="Hopper",
+        )
+
+        sync_customer_tax_id(account)
+
+        params = stripe_client.v1.customers.update.call_args.kwargs["params"]
+        self.assertEqual(params["name"], "Grace Hopper")
+
+    @patch("billing.utils.client")
+    def test_swallows_stripe_errors(self, stripe_client):
+        account = self.make_account(stripe_customer_id="cus_sync")
+        self.make_user_profile("sync-owner-err", account=account)
+        stripe_client.v1.customers.update.side_effect = stripe.StripeError(
+            "boom")
+
+        sync_customer_tax_id(account)  # must not raise
+
+
+# ---------------------------------------------------------------------------
+# billing() – Checkout Session creation
+# ---------------------------------------------------------------------------
 
 @FAST_TEST_SETTINGS
 class BillingCheckoutViewTests(BillingTestMixin, TestCase):
     def setUp(self):
+        cache.clear()  # django-ratelimit counters live in the cache
         self.plan = self.make_plan(stripe_price_id="price_micro")
         self.account = self.make_account(
             plan=None,
@@ -287,6 +539,21 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         )
         self.login(self.user)
 
+    def post_checkout(self, price_id="price_micro"):
+        return self.client.post(
+            reverse("billing"),
+            data=json.dumps({"price_id": price_id}),
+            content_type="application/json",
+        )
+
+    def test_checkout_requires_login(self):
+        self.client.logout()
+
+        response = self.client.get(reverse("billing"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith("/accounts/login/"))
+
     @patch("billing.views.client")
     def test_post_checkout_customer_has_no_address_and_session_has_tax_params(
         self,
@@ -299,11 +566,7 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
             SimpleNamespace(client_secret="secret_123")
         )
 
-        self.client.post(
-            reverse("billing"),
-            data=json.dumps({"price_id": "price_micro"}),
-            content_type="application/json",
-        )
+        self.post_checkout()
 
         customer_params = (
             stripe_client.v1.customers.create.call_args.kwargs["params"]
@@ -318,12 +581,166 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
             session_params["billing_address_collection"], "required"
         )
         self.assertEqual(
-            session_params["customer_update"], {"address": "auto"}
+            session_params["customer_update"],
+            {"address": "auto", "name": "auto"},
         )
+        self.assertEqual(session_params["automatic_tax"], {"enabled": True})
+        self.assertEqual(
+            session_params["tax_id_collection"], {"enabled": True})
+        self.assertEqual(
+            session_params["name_collection"],
+            {"business": {"enabled": True, "optional": False}},
+        )
+
+    @patch("billing.views.client")
+    def test_post_checkout_session_is_embedded_subscription_for_account(
+        self,
+        stripe_client,
+    ):
+        self.account.stripe_customer_id = "cus_existing"
+        self.account.save()
+        stripe_client.v1.checkout.sessions.create.return_value = (
+            SimpleNamespace(client_secret="secret")
+        )
+
+        self.post_checkout()
+
+        params = (
+            stripe_client.v1.checkout.sessions.create.call_args.kwargs["params"]  # noqa
+        )
+        self.assertEqual(params["mode"], "subscription")
+        self.assertEqual(params["ui_mode"], "embedded_page")
+        self.assertEqual(params["locale"], "de")
+        self.assertEqual(params["client_reference_id"], str(self.account.id))
+        self.assertEqual(
+            params["line_items"], [{"price": "price_micro", "quantity": 1}])
+        self.assertIn("/billing/complete/", params["return_url"])
+        self.assertIn("{CHECKOUT_SESSION_ID}", params["return_url"])
+
+    @patch("billing.views.client")
+    def test_new_customer_includes_business_name_and_tax_id(
+        self,
+        stripe_client,
+    ):
+        stripe_client.v1.customers.create.return_value = SimpleNamespace(
+            id="cus_new")
+        stripe_client.v1.checkout.sessions.create.return_value = (
+            SimpleNamespace(client_secret="secret"))
+        BusinessDetails.objects.filter(account=self.account).update(
+            name="Acme GmbH", local_tax_id=TAX_ID)
+
+        self.post_checkout()
+
+        params = stripe_client.v1.customers.create.call_args.kwargs["params"]
+        self.assertEqual(params["name"], "Acme GmbH")
+        self.assertEqual(
+            params["invoice_settings"], {"custom_fields": TAX_ID_FIELDS})
+        self.assertEqual(params["metadata"]["account_id"], self.account.id)
+
+    @patch("billing.views.client")
+    def test_new_customer_without_business_details_uses_profile_name(
+        self,
+        stripe_client,
+    ):
+        BusinessDetails.objects.filter(account=self.account).delete()
+        stripe_client.v1.customers.create.return_value = SimpleNamespace(
+            id="cus_new")
+        stripe_client.v1.checkout.sessions.create.return_value = (
+            SimpleNamespace(client_secret="secret"))
+
+        self.post_checkout()
+
+        params = stripe_client.v1.customers.create.call_args.kwargs["params"]
+        self.assertEqual(params["name"], "Ada Lovelace")
+        self.assertEqual(params["invoice_settings"], {"custom_fields": []})
+
+    @patch("billing.views.client")
+    def test_existing_customer_is_synced_with_current_tax_id(
+        self,
+        stripe_client,
+    ):
+        self.account.stripe_customer_id = "cus_existing"
+        self.account.save()
+        BusinessDetails.objects.filter(account=self.account).update(
+            name="Acme GmbH", local_tax_id=TAX_ID)
+        stripe_client.v1.checkout.sessions.create.return_value = (
+            SimpleNamespace(client_secret="secret"))
+
+        self.post_checkout()
+
+        stripe_client.v1.customers.update.assert_called_once_with(
+            "cus_existing",
+            params={
+                "name": "Acme GmbH",
+                "invoice_settings": {"custom_fields": TAX_ID_FIELDS},
+            },
+        )
+
+    @patch("billing.views.client")
+    def test_customer_sync_failure_does_not_block_checkout(
+        self,
+        stripe_client,
+    ):
+        self.account.stripe_customer_id = "cus_existing"
+        self.account.save()
+        stripe_client.v1.customers.update.side_effect = stripe.StripeError(
+            "boom")
+        stripe_client.v1.checkout.sessions.create.return_value = (
+            SimpleNamespace(client_secret="secret"))
+
+        response = self.post_checkout()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"clientSecret": "secret"})
+
+    @patch("billing.views.client")
+    def test_post_checkout_blocks_accounts_with_live_subscription(
+        self,
+        stripe_client,
+    ):
+        for status in (
+            Account.Status.ACTIVE,
+            Account.Status.GRACE,
+            Account.Status.CANCELLED,
+        ):
+            with self.subTest(status=status):
+                self.account.account_status = status
+                self.account.save()
+
+                response = self.post_checkout()
+
+                self.assertEqual(response.status_code, 400)
+        stripe_client.v1.checkout.sessions.create.assert_not_called()
+        stripe_client.v1.customers.create.assert_not_called()
+
+    def test_post_checkout_is_rate_limited_per_user(self):
+        for _attempt in range(10):
+            response = self.client.post(
+                reverse("billing"), data="{", content_type="application/json")
+            self.assertEqual(response.status_code, 400)
+
+        blocked = self.client.post(
+            reverse("billing"), data="{", content_type="application/json")
+
+        self.assertEqual(blocked.status_code, 403)
 
     def test_get_checkout_requires_active_plan_key(self):
         response = self.client.get(reverse("billing"), {
             "subscription_plan": "unknown",
+        })
+
+        self.assertRedirects(response, reverse("pricing"))
+
+    def test_get_checkout_redirects_when_plan_key_missing(self):
+        response = self.client.get(reverse("billing"))
+
+        self.assertRedirects(response, reverse("pricing"))
+
+    def test_get_checkout_rejects_inactive_plan(self):
+        self.make_plan(plan_key="small", is_active=False)
+
+        response = self.client.get(reverse("billing"), {
+            "subscription_plan": "small",
         })
 
         self.assertRedirects(response, reverse("pricing"))
@@ -359,6 +776,16 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         self.assertEqual(invalid_plan.status_code, 400)
 
     @patch("billing.views.client")
+    def test_post_checkout_rejects_inactive_plan_price(self, stripe_client):
+        self.make_plan(
+            plan_key="small", stripe_price_id="price_small", is_active=False)
+
+        response = self.post_checkout("price_small")
+
+        self.assertEqual(response.status_code, 400)
+        stripe_client.v1.checkout.sessions.create.assert_not_called()
+
+    @patch("billing.views.client")
     def test_post_checkout_creates_customer_once_and_returns_client_secret(
         self,
         stripe_client,
@@ -370,11 +797,7 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
             SimpleNamespace(client_secret="secret_123")
         )
 
-        response = self.client.post(
-            reverse("billing"),
-            data=json.dumps({"price_id": "price_micro"}),
-            content_type="application/json",
-        )
+        response = self.post_checkout()
 
         self.account.refresh_from_db()
         self.assertEqual(response.status_code, 200)
@@ -391,11 +814,7 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
             SimpleNamespace(client_secret="secret_existing")
         )
 
-        response = self.client.post(
-            reverse("billing"),
-            data=json.dumps({"price_id": "price_micro"}),
-            content_type="application/json",
-        )
+        response = self.post_checkout()
 
         self.assertEqual(response.status_code, 200)
         stripe_client.v1.customers.create.assert_not_called()
@@ -413,13 +832,11 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
             "boom"
         )
 
-        response = self.client.post(
-            reverse("billing"),
-            data=json.dumps({"price_id": "price_micro"}),
-            content_type="application/json",
-        )
+        response = self.post_checkout()
 
+        self.account.refresh_from_db()
         self.assertEqual(response.status_code, 502)
+        self.assertIsNone(self.account.stripe_customer_id)
         stripe_client.v1.checkout.sessions.create.assert_not_called()
 
     @patch("billing.views.client")
@@ -433,14 +850,14 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
             stripe.StripeError("boom")
         )
 
-        response = self.client.post(
-            reverse("billing"),
-            data=json.dumps({"price_id": "price_micro"}),
-            content_type="application/json",
-        )
+        response = self.post_checkout()
 
         self.assertEqual(response.status_code, 502)
 
+
+# ---------------------------------------------------------------------------
+# complete() – Stripe return_url
+# ---------------------------------------------------------------------------
 
 @FAST_TEST_SETTINGS
 class BillingCompleteViewTests(BillingTestMixin, TestCase):
@@ -452,11 +869,19 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
             stripe_customer_id="cus_existing",
             stripe_subscription_id=None,
         )
-        self.user, _ = self.make_user_profile(
+        self.user, _profile = self.make_user_profile(
             "complete-user",
             account=self.account,
         )
         self.login(self.user)
+
+    def complete_session(self, *, account_id=None, status="complete",
+                         country="DE"):
+        return self.make_session(
+            account_id=account_id or self.account.id,
+            status=status,
+            country=country,
+        )
 
     @patch("billing.utils.client")
     @patch("billing.views.client")
@@ -465,26 +890,20 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
         views_stripe_client,
         utils_stripe_client,
     ):
-        session = self.complete_session()
-        session.customer_details = SimpleNamespace(
-            email="customer@example.com",
-            address=SimpleNamespace(country="FR"),
+        views_stripe_client.v1.checkout.sessions.retrieve.return_value = (
+            self.complete_session(country="FR")
         )
-        views_stripe_client.v1.checkout.sessions.retrieve.return_value = session  # noqa
-        utils_stripe_client.v1.subscriptions.retrieve.return_value = (
-            SimpleNamespace(latest_invoice="in_test")
-        )
-        utils_stripe_client.v1.invoices.retrieve.return_value = (
-            SimpleNamespace(payment_intent="pi_test")
-        )
+        self.mock_non_german_stripe(utils_stripe_client)
 
         response = self.client.get(reverse("complete"), {
             "session_id": "cs_test",
         })
 
         self.account.refresh_from_db()
-        self.assertRedirects(response, reverse("pricing"))
-        self.assertEqual(self.account.account_status, Account.Status.TRIAL)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.account.account_status, Account.Status.LOCKED)
+        self.assertIsNotNone(self.account.locked_at)
+        self.assertIsNone(self.account.stripe_subscription_id)
         utils_stripe_client.v1.subscriptions.cancel.assert_called_once_with(
             "sub_completed"
         )
@@ -493,18 +912,43 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
         )
         self.assertEqual(len(mail.outbox), 1)
 
-    def complete_session(self, *, account_id=None, status="complete"):
-        return SimpleNamespace(
-            status=status,
-            customer="cus_completed",
-            subscription="sub_completed",
-            client_reference_id=str(account_id or self.account.id),
-            created=1_700_000_000,
-            customer_details=SimpleNamespace(
-                email="customer@example.com",
-                address=SimpleNamespace(country="DE"),
-            ),
+    @patch("billing.utils.client")
+    @patch("billing.views.client")
+    def test_complete_does_not_reject_non_german_checkout_twice(
+        self,
+        views_stripe_client,
+        utils_stripe_client,
+    ):
+        # The webhook already rejected this checkout and cancelled the
+        # subscription before the return_url view ran.
+        self.account.account_status = Account.Status.LOCKED
+        self.account.locked_at = timezone.now()
+        self.account.save()
+        views_stripe_client.v1.checkout.sessions.retrieve.return_value = (
+            self.complete_session(country="FR")
         )
+        utils_stripe_client.v1.subscriptions.retrieve.return_value = (
+            SimpleNamespace(status="canceled", latest_invoice="in_test")
+        )
+
+        response = self.client.get(reverse("complete"), {
+            "session_id": "cs_test",
+        })
+
+        self.assertEqual(response.status_code, 200)
+        utils_stripe_client.v1.subscriptions.cancel.assert_not_called()
+        utils_stripe_client.v1.refunds.create.assert_not_called()
+        self.assertEqual(mail.outbox, [])
+
+    def test_complete_requires_login(self):
+        self.client.logout()
+
+        response = self.client.get(reverse("complete"), {
+            "session_id": "cs_test",
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith("/accounts/login/"))
 
     def test_complete_redirects_without_session_id(self):
         response = self.client.get(reverse("complete"))
@@ -550,11 +994,38 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
         self.account.refresh_from_db()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["status"], "complete")
+        self.assertEqual(
+            response.context["customer_email"], "customer@example.com")
         self.assertEqual(self.account.account_status, Account.Status.ACTIVE)
         self.assertEqual(self.account.subscription_plan, self.plan)
         self.assertEqual(self.account.stripe_customer_id, "cus_completed")
         self.assertEqual(self.account.stripe_subscription_id, "sub_completed")
+        self.assertEqual(
+            self.account.subscription_start_date,
+            datetime.fromtimestamp(1_700_000_000, tz=dt_timezone.utc),
+        )
         send_email.assert_called_once_with(self.account)
+
+    @patch("billing.views.send_order_confirm_email")
+    @patch("billing.views.client")
+    def test_complete_does_nothing_for_unfinished_session(
+        self,
+        stripe_client,
+        send_email,
+    ):
+        stripe_client.v1.checkout.sessions.retrieve.return_value = (
+            self.complete_session(status="open")
+        )
+
+        response = self.client.get(reverse("complete"), {
+            "session_id": "cs_test",
+        })
+
+        self.account.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["status"], "open")
+        self.assertEqual(self.account.account_status, Account.Status.TRIAL)
+        send_email.assert_not_called()
 
     @patch("billing.views.send_order_confirm_email")
     @patch("billing.views.client")
@@ -603,6 +1074,59 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         send_email.assert_not_called()
 
+    @patch("billing.views.send_order_confirm_email")
+    @patch("billing.views.get_plan_from_subscription")
+    @patch("billing.views.client")
+    def test_complete_reactivates_locked_german_account(
+        self,
+        stripe_client,
+        get_plan,
+        send_email,
+    ):
+        self.account.account_status = Account.Status.LOCKED
+        self.account.locked_at = timezone.now()
+        self.account.save()
+        stripe_client.v1.checkout.sessions.retrieve.return_value = (
+            self.complete_session()
+        )
+        get_plan.return_value = self.plan
+
+        response = self.client.get(reverse("complete"), {
+            "session_id": "cs_test",
+        })
+
+        self.account.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.account.account_status, Account.Status.ACTIVE)
+        send_email.assert_called_once()
+
+    @patch("billing.views.send_order_confirm_email")
+    @patch("billing.views.get_plan_from_subscription")
+    @patch("billing.views.client")
+    def test_complete_still_renders_when_confirmation_email_fails(
+        self,
+        stripe_client,
+        get_plan,
+        send_email,
+    ):
+        stripe_client.v1.checkout.sessions.retrieve.return_value = (
+            self.complete_session()
+        )
+        get_plan.return_value = self.plan
+        send_email.side_effect = RuntimeError("brevo down")
+
+        response = self.client.get(reverse("complete"), {
+            "session_id": "cs_test",
+        })
+
+        self.account.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.account.account_status, Account.Status.ACTIVE)
+
+
+# ---------------------------------------------------------------------------
+# cancel_subscription / change_plan
+# ---------------------------------------------------------------------------
 
 @FAST_TEST_SETTINGS
 class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
@@ -631,13 +1155,20 @@ class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
         )
         self.login(self.user)
 
+    # --- cancel_subscription ---
+
     def test_cancel_subscription_requires_post(self):
         response = self.client.get(reverse("cancel_subscription"))
 
         self.assertRedirects(response, reverse("account_settings"))
 
+    @patch("billing.views.send_subscription_cancelled_email")
     @patch("billing.views.client")
-    def test_cancel_subscription_marks_account_cancelled(self, stripe_client):
+    def test_cancel_subscription_marks_account_cancelled(
+        self,
+        stripe_client,
+        send_email,
+    ):
         response = self.client.post(reverse("cancel_subscription"))
 
         self.account.refresh_from_db()
@@ -647,6 +1178,60 @@ class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
             "sub_existing",
             params={"cancel_at_period_end": True},
         )
+        send_email.assert_called_once_with(self.account)
+
+    @patch("billing.views.send_subscription_cancelled_email")
+    @patch("billing.views.client")
+    def test_cancel_subscription_allowed_from_grace(
+        self,
+        stripe_client,
+        send_email,
+    ):
+        self.account.account_status = Account.Status.GRACE
+        self.account.save()
+
+        self.client.post(reverse("cancel_subscription"))
+
+        self.account.refresh_from_db()
+        self.assertEqual(self.account.account_status, Account.Status.CANCELLED)
+        stripe_client.v1.subscriptions.update.assert_called_once()
+
+    @patch("billing.views.send_subscription_cancelled_email")
+    @patch("billing.views.client")
+    def test_cancel_subscription_works_before_period_end_is_known(
+        self,
+        stripe_client,
+        send_email,
+    ):
+        # current_period_end is filled by invoice.paid /
+        # subscription.updated webhooks, which can arrive after checkout.
+        self.account.current_period_end = None
+        self.account.save()
+
+        response = self.client.post(reverse("cancel_subscription"))
+
+        self.account.refresh_from_db()
+        self.assertRedirects(
+            response, reverse("account_settings"),
+            fetch_redirect_response=False)
+        self.assertEqual(self.account.account_status, Account.Status.CANCELLED)
+        stripe_client.v1.subscriptions.update.assert_called_once()
+        send_email.assert_called_once_with(self.account)
+
+    @patch("billing.views.send_subscription_cancelled_email")
+    @patch("billing.views.client")
+    def test_cancel_subscription_succeeds_when_email_fails(
+        self,
+        stripe_client,
+        send_email,
+    ):
+        send_email.side_effect = RuntimeError("brevo down")
+
+        response = self.client.post(reverse("cancel_subscription"))
+
+        self.account.refresh_from_db()
+        self.assertRedirects(response, reverse("account_settings"))
+        self.assertEqual(self.account.account_status, Account.Status.CANCELLED)
 
     @patch("billing.views.client")
     def test_cancel_subscription_rejects_account_without_active_subscription(
@@ -691,6 +1276,8 @@ class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
         self.assertRedirects(response, reverse("account_settings"))
         self.assertEqual(self.account.account_status, Account.Status.ACTIVE)
 
+    # --- change_plan ---
+
     def test_change_plan_requires_post(self):
         response = self.client.get(reverse("change_plan"))
 
@@ -706,6 +1293,18 @@ class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
         self.assertRedirects(invalid, reverse("account_settings"))
 
     @patch("billing.views.client")
+    def test_change_plan_rejects_inactive_plan(self, stripe_client):
+        self.make_plan(
+            plan_key="plus", stripe_price_id="price_plus", is_active=False)
+
+        response = self.client.post(reverse("change_plan"), {
+            "plan_key": "plus",
+        })
+
+        self.assertRedirects(response, reverse("account_settings"))
+        stripe_client.v1.subscriptions.retrieve.assert_not_called()
+
+    @patch("billing.views.client")
     def test_change_plan_rejects_same_active_plan(self, stripe_client):
         response = self.client.post(reverse("change_plan"), {
             "plan_key": "micro",
@@ -715,20 +1314,50 @@ class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
         stripe_client.v1.subscriptions.retrieve.assert_not_called()
 
     @patch("billing.views.client")
-    def test_change_plan_blocks_when_active_users_exceed_target_plan(
+    def test_change_plan_rejects_account_without_live_subscription(
         self,
         stripe_client,
     ):
-        self.make_user_profile(
-            "staff-one",
-            account=self.account,
-            role=UserProfile.Role.STAFF,
-        )
-        self.make_user_profile(
-            "staff-two",
-            account=self.account,
-            role=UserProfile.Role.STAFF,
-        )
+        self.account.account_status = Account.Status.TRIAL
+        self.account.save()
+
+        response = self.client.post(reverse("change_plan"), {
+            "plan_key": "small",
+        })
+
+        self.assertRedirects(response, reverse("account_settings"))
+        stripe_client.v1.subscriptions.retrieve.assert_not_called()
+
+    @patch("billing.views.client")
+    def test_change_plan_rejects_missing_stripe_subscription(
+        self,
+        stripe_client,
+    ):
+        self.account.stripe_subscription_id = None
+        self.account.save()
+
+        response = self.client.post(reverse("change_plan"), {
+            "plan_key": "small",
+        })
+
+        self.assertRedirects(response, reverse("account_settings"))
+        stripe_client.v1.subscriptions.retrieve.assert_not_called()
+
+    @patch("billing.views.client")
+    def test_change_plan_blocks_downgrade_when_active_users_exceed_target_plan(  # noqa
+        self,
+        stripe_client,
+    ):
+        # Start on "small" (5 seats) and try to downgrade to "micro" (2).
+        # Seats = staff only, so 3 active staff > 2.
+        self.account.subscription_plan = self.small
+        self.account.save()
+        for name in ("staff-one", "staff-two", "staff-three"):
+            self.make_user_profile(
+                name,
+                account=self.account,
+                role=UserProfile.Role.STAFF,
+            )
 
         response = self.client.post(reverse("change_plan"), {
             "plan_key": "micro",
@@ -736,6 +1365,60 @@ class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
 
         self.assertRedirects(response, reverse("account_settings"))
         stripe_client.v1.subscriptions.retrieve.assert_not_called()
+        stripe_client.v1.subscriptions.update.assert_not_called()
+
+    @patch("billing.views.client")
+    def test_change_plan_does_not_count_owner_as_seat(self, stripe_client):
+        # "micro" allows 2 seats: 2 staff fit even though owner + 2 staff
+        # is 3 active profiles.
+        self.account.subscription_plan = self.small
+        self.account.save()
+        for name in ("staff-one", "staff-two"):
+            self.make_user_profile(
+                name,
+                account=self.account,
+                role=UserProfile.Role.STAFF,
+            )
+        stripe_client.v1.subscriptions.retrieve.return_value = (
+            self.stripe_subscription_object(item_id="si_existing")
+        )
+
+        response = self.client.post(reverse("change_plan"), {
+            "plan_key": "micro",
+        })
+
+        self.assertRedirects(response, reverse("dashboard"))
+        stripe_client.v1.subscriptions.update.assert_called_once()
+
+    @patch("billing.views.client")
+    def test_change_plan_ignores_deactivated_users_in_seat_check(
+        self,
+        stripe_client,
+    ):
+        self.account.subscription_plan = self.small
+        self.account.save()
+        self.make_user_profile(
+            "former-staff-one",
+            account=self.account,
+            role=UserProfile.Role.STAFF,
+            is_active=False,
+        )
+        self.make_user_profile(
+            "former-staff-two",
+            account=self.account,
+            role=UserProfile.Role.STAFF,
+            is_active=False,
+        )
+        stripe_client.v1.subscriptions.retrieve.return_value = (
+            self.stripe_subscription_object(item_id="si_existing")
+        )
+
+        response = self.client.post(reverse("change_plan"), {
+            "plan_key": "micro",
+        })
+
+        self.assertRedirects(response, reverse("dashboard"))
+        stripe_client.v1.subscriptions.update.assert_called_once()
 
     @patch("billing.views.client")
     def test_change_plan_updates_existing_stripe_subscription(self, stripe_client):  # noqa
@@ -747,6 +1430,7 @@ class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
             "plan_key": "small",
         })
 
+        self.account.refresh_from_db()
         self.assertRedirects(response, reverse("dashboard"))
         stripe_client.v1.subscriptions.update.assert_called_once_with(
             "sub_existing",
@@ -759,6 +1443,8 @@ class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
                 "cancel_at_period_end": False,
             },
         )
+        # The view must leave plan/status changes to the webhook.
+        self.assertEqual(self.account.subscription_plan, self.micro)
 
     @patch("billing.views.client")
     def test_change_plan_resumes_cancelled_subscription_even_on_same_plan(
@@ -777,6 +1463,8 @@ class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
 
         self.assertRedirects(response, reverse("dashboard"))
         stripe_client.v1.subscriptions.update.assert_called_once()
+        params = stripe_client.v1.subscriptions.update.call_args.kwargs["params"]  # noqa
+        self.assertIs(params["cancel_at_period_end"], False)
 
     @patch("billing.views.client")
     def test_change_plan_handles_stripe_and_malformed_subscription_errors(
@@ -800,7 +1488,128 @@ class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
 
         self.assertRedirects(stripe_error, reverse("account_settings"))
         self.assertRedirects(malformed, reverse("account_settings"))
+        stripe_client.v1.subscriptions.update.assert_not_called()
 
+
+# ---------------------------------------------------------------------------
+# billing_portal
+# ---------------------------------------------------------------------------
+
+@FAST_TEST_SETTINGS
+class BillingOwnerOnlyTests(BillingTestMixin, TestCase):
+    def setUp(self):
+        cache.clear()
+        self.plan = self.make_plan(stripe_price_id="price_micro")
+        self.account = self.make_account(
+            plan=self.plan, status=Account.Status.ACTIVE)
+        staff_user, _profile = self.make_user_profile(
+            "billing-staff",
+            account=self.account,
+            role=UserProfile.Role.STAFF,
+        )
+        self.login(staff_user)
+
+    @patch("billing.views.client")
+    def test_staff_cannot_use_billing_views(self, stripe_client):
+        requests = [
+            ("get", reverse("billing"), {"subscription_plan": "micro"}),
+            ("post", reverse("billing"), {}),
+            ("get", reverse("complete"), {"session_id": "cs_test"}),
+            ("post", reverse("cancel_subscription"), {}),
+            ("post", reverse("change_plan"), {"plan_key": "small"}),
+        ]
+        for method, url, data in requests:
+            with self.subTest(method=method, url=url):
+                response = getattr(self.client, method)(url, data)
+
+                self.assertRedirects(
+                    response, reverse("dashboard"),
+                    fetch_redirect_response=False)
+
+        # Nothing reached Stripe.
+        self.assertEqual(stripe_client.mock_calls, [])
+
+
+@FAST_TEST_SETTINGS
+class BillingPortalViewTests(BillingTestMixin, TestCase):
+    def setUp(self):
+        self.account = self.make_account(
+            status=Account.Status.ACTIVE,
+            stripe_customer_id="cus_portal",
+        )
+        self.user, self.owner_profile = self.make_user_profile(
+            "portal-owner", account=self.account)
+        self.login(self.user)
+
+    def test_portal_requires_login(self):
+        self.client.logout()
+
+        response = self.client.get(reverse("billing_portal"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith("/accounts/login/"))
+
+    def test_portal_blocks_staff(self):
+        staff_user, _profile = self.make_user_profile(
+            "portal-staff",
+            account=self.account,
+            role=UserProfile.Role.STAFF,
+        )
+        self.login(staff_user)
+
+        response = self.client.get(reverse("billing_portal"))
+
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False)
+
+    @patch("billing.views.client")
+    def test_portal_redirects_to_fresh_stripe_session(self, stripe_client):
+        stripe_client.v1.billing_portal.sessions.create.return_value = (
+            SimpleNamespace(url="https://billing.stripe.com/session/test")
+        )
+
+        response = self.client.get(reverse("billing_portal"))
+
+        self.assertRedirects(
+            response,
+            "https://billing.stripe.com/session/test",
+            fetch_redirect_response=False,
+        )
+        stripe_client.v1.billing_portal.sessions.create.assert_called_once_with(  # noqa
+            params={
+                "customer": "cus_portal",
+                "return_url": "http://testserver" + reverse(
+                    "account_settings"),
+            }
+        )
+
+    @patch("billing.views.client")
+    def test_portal_redirects_back_when_no_stripe_customer(
+        self,
+        stripe_client,
+    ):
+        self.account.stripe_customer_id = None
+        self.account.save()
+
+        response = self.client.get(reverse("billing_portal"))
+
+        self.assertRedirects(response, reverse("account_settings"))
+        stripe_client.v1.billing_portal.sessions.create.assert_not_called()
+
+    @patch("billing.views.client")
+    def test_portal_redirects_back_on_stripe_error(self, stripe_client):
+        stripe_client.v1.billing_portal.sessions.create.side_effect = (
+            stripe.StripeError("boom")
+        )
+
+        response = self.client.get(reverse("billing_portal"))
+
+        self.assertRedirects(response, reverse("account_settings"))
+
+
+# ---------------------------------------------------------------------------
+# Webhook endpoint
+# ---------------------------------------------------------------------------
 
 @FAST_TEST_SETTINGS
 class StripeWebhookViewTests(BillingTestMixin, TestCase):
@@ -812,6 +1621,23 @@ class StripeWebhookViewTests(BillingTestMixin, TestCase):
                 "previous_attributes": previous_attributes or {},
             }),
         })
+
+    def post_event(self, event):
+        with patch(
+            "billing.webhooks.stripe.Webhook.construct_event",
+            return_value=event,
+        ):
+            return self.client.post(
+                reverse("stripe_webhook"),
+                data=b"{}",
+                content_type="application/json",
+                HTTP_STRIPE_SIGNATURE="sig",
+            )
+
+    def test_stripe_webhook_rejects_get(self):
+        response = self.client.get(reverse("stripe_webhook"))
+
+        self.assertEqual(response.status_code, 405)
 
     @patch("billing.webhooks.handle_checkout_complete")
     @patch("billing.webhooks.stripe.Webhook.construct_event")
@@ -835,6 +1661,42 @@ class StripeWebhookViewTests(BillingTestMixin, TestCase):
 
         self.assertEqual(response.status_code, 200)
         handler.assert_called_once_with(session)
+
+    def test_stripe_webhook_dispatches_each_event_type_to_its_handler(self):
+        routes = {
+            "invoice.paid": "handle_invoice_paid",
+            "invoice.payment_failed": "handle_payment_failed",
+            "customer.subscription.deleted": "handle_subscription_deleted",
+        }
+        for event_type, handler_name in routes.items():
+            with self.subTest(event_type=event_type):
+                obj = SimpleNamespace(id="x")
+                with patch(f"billing.webhooks.{handler_name}") as handler:
+                    response = self.post_event(
+                        self.stripe_event(event_type, obj))
+
+                self.assertEqual(response.status_code, 200)
+                handler.assert_called_once_with(obj)
+
+    @patch("billing.webhooks.handle_subscription_updated")
+    def test_stripe_webhook_passes_previous_attributes_on_update(
+        self,
+        handler,
+    ):
+        obj = SimpleNamespace(id="sub_1")
+        previous = {"cancel_at_period_end": False}
+
+        response = self.post_event(self.stripe_event(
+            "customer.subscription.updated", obj, previous))
+
+        self.assertEqual(response.status_code, 200)
+        handler.assert_called_once_with(obj, previous)
+
+    def test_stripe_webhook_acknowledges_unhandled_event_types(self):
+        response = self.post_event(
+            self.stripe_event("customer.created", SimpleNamespace()))
+
+        self.assertEqual(response.status_code, 200)
 
     @patch("billing.webhooks.stripe.Webhook.construct_event")
     def test_stripe_webhook_rejects_invalid_payload_and_signature(
@@ -886,6 +1748,10 @@ class StripeWebhookViewTests(BillingTestMixin, TestCase):
         self.assertEqual(response.status_code, 500)
 
 
+# ---------------------------------------------------------------------------
+# Webhook handlers
+# ---------------------------------------------------------------------------
+
 @FAST_TEST_SETTINGS
 class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
     def setUp(self):
@@ -897,6 +1763,8 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
             plan_key="small",
             stripe_price_id="price_small",
         )
+
+    # --- checkout.session.completed ---
 
     @patch("billing.utils.client")
     def test_checkout_complete_rejects_non_german_billing_and_notifies_owner(
@@ -915,25 +1783,15 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
             role=UserProfile.Role.OWNER,
             email="reject-owner@example.com",
         )
-        stripe_client.v1.subscriptions.retrieve.return_value = SimpleNamespace(
-            latest_invoice="in_test",
-        )
-        stripe_client.v1.invoices.retrieve.return_value = SimpleNamespace(
-            payment_intent="pi_test",
-        )
-        session = SimpleNamespace(
-            customer="cus_nonde",
-            subscription="sub_nonde",
-            created=1_700_000_000,
-            customer_details=SimpleNamespace(
-                address=SimpleNamespace(country="FR"),
-            ),
-        )
+        self.mock_non_german_stripe(stripe_client)
+        session = self.make_session(
+            customer="cus_nonde", subscription="sub_nonde", country="FR")
 
         handle_checkout_complete(session)
 
         account.refresh_from_db()
-        self.assertEqual(account.account_status, Account.Status.TRIAL)
+        self.assertEqual(account.account_status, Account.Status.LOCKED)
+        self.assertIsNotNone(account.locked_at)
         self.assertIsNone(account.stripe_subscription_id)
         stripe_client.v1.subscriptions.cancel.assert_called_once_with(
             "sub_nonde"
@@ -943,6 +1801,40 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         )
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, ["reject-owner@example.com"])
+
+    @patch("billing.utils.client")
+    def test_checkout_complete_rejects_non_german_checkout_only_once(
+        self,
+        stripe_client,
+    ):
+        account = self.make_account(
+            plan=None,
+            status=Account.Status.TRIAL,
+            stripe_customer_id="cus_nonde",
+            stripe_subscription_id=None,
+        )
+        self.make_user_profile(
+            "reject-once-owner",
+            account=account,
+            email="reject-once@example.com",
+        )
+        self.mock_non_german_stripe(stripe_client)
+        session = self.make_session(
+            customer="cus_nonde", subscription="sub_nonde", country="FR")
+
+        handle_checkout_complete(session)
+
+        # A duplicate delivery (or the return_url view racing the webhook)
+        # now sees the subscription already cancelled on Stripe's side.
+        stripe_client.v1.subscriptions.retrieve.return_value = (
+            SimpleNamespace(status="canceled", latest_invoice="in_test")
+        )
+        handle_checkout_complete(session)
+
+        stripe_client.v1.subscriptions.cancel.assert_called_once_with(
+            "sub_nonde")
+        stripe_client.v1.refunds.create.assert_called_once()
+        self.assertEqual(len(mail.outbox), 1)
 
     @patch("billing.webhooks.send_order_confirm_email")
     @patch("billing.webhooks.get_plan_from_subscription")
@@ -958,14 +1850,8 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
             stripe_subscription_id=None,
         )
         get_plan.return_value = self.micro
-        session = SimpleNamespace(
-            customer="cus_checkout",
-            subscription="sub_checkout",
-            created=1_700_000_000,
-            customer_details=SimpleNamespace(
-                address=SimpleNamespace(country="DE"),
-            ),
-        )
+        session = self.make_session(
+            customer="cus_checkout", subscription="sub_checkout")
 
         handle_checkout_complete(session)
 
@@ -973,7 +1859,78 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         self.assertEqual(account.account_status, Account.Status.ACTIVE)
         self.assertEqual(account.stripe_subscription_id, "sub_checkout")
         self.assertEqual(account.subscription_plan, self.micro)
+        self.assertEqual(
+            account.subscription_start_date,
+            datetime.fromtimestamp(1_700_000_000, tz=dt_timezone.utc),
+        )
         send_email.assert_called_once_with(account)
+
+    @patch("billing.webhooks.send_order_confirm_email")
+    @patch("billing.webhooks.get_plan_from_subscription")
+    def test_checkout_complete_activates_even_when_plan_unresolved(
+        self,
+        get_plan,
+        send_email,
+    ):
+        account = self.make_account(
+            plan=None,
+            status=Account.Status.TRIAL,
+            stripe_customer_id="cus_checkout",
+            stripe_subscription_id=None,
+        )
+        get_plan.return_value = None
+
+        handle_checkout_complete(self.make_session(
+            customer="cus_checkout", subscription="sub_checkout"))
+
+        account.refresh_from_db()
+        self.assertEqual(account.account_status, Account.Status.ACTIVE)
+        self.assertIsNone(account.subscription_plan)
+        send_email.assert_called_once()
+
+    @patch("billing.webhooks.send_order_confirm_email")
+    @patch("billing.webhooks.get_plan_from_subscription")
+    def test_checkout_complete_reactivates_locked_german_account(
+        self,
+        get_plan,
+        send_email,
+    ):
+        account = self.make_account(
+            plan=None,
+            status=Account.Status.LOCKED,
+            stripe_customer_id="cus_locked",
+            stripe_subscription_id=None,
+        )
+        get_plan.return_value = self.micro
+
+        handle_checkout_complete(self.make_session(
+            customer="cus_locked", subscription="sub_new"))
+
+        account.refresh_from_db()
+        self.assertEqual(account.account_status, Account.Status.ACTIVE)
+        self.assertEqual(account.stripe_subscription_id, "sub_new")
+
+    @patch("billing.webhooks.send_order_confirm_email")
+    @patch("billing.webhooks.get_plan_from_subscription")
+    def test_checkout_complete_survives_email_failure(
+        self,
+        get_plan,
+        send_email,
+    ):
+        account = self.make_account(
+            plan=None,
+            status=Account.Status.TRIAL,
+            stripe_customer_id="cus_checkout",
+            stripe_subscription_id=None,
+        )
+        get_plan.return_value = self.micro
+        send_email.side_effect = RuntimeError("brevo down")
+
+        handle_checkout_complete(self.make_session(
+            customer="cus_checkout", subscription="sub_checkout"))
+
+        account.refresh_from_db()
+        self.assertEqual(account.account_status, Account.Status.ACTIVE)
 
     @patch("billing.webhooks.send_order_confirm_email")
     def test_checkout_complete_is_noop_for_missing_ids_or_active_account(
@@ -1005,6 +1962,8 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         self.assertEqual(active_account.stripe_subscription_id, "sub_test")
         send_email.assert_not_called()
 
+    # --- invoice.paid ---
+
     @patch("billing.webhooks.get_plan_from_subscription")
     def test_invoice_paid_updates_period_status_and_plan(self, get_plan):
         account = self.make_account(
@@ -1032,6 +1991,46 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         self.assertEqual(account.current_period_end.year, 2026)
         self.assertEqual(account.current_period_end.month, 8)
 
+    @patch("billing.webhooks.get_plan_from_subscription")
+    def test_invoice_paid_keeps_period_when_invoice_has_no_lines(
+        self,
+        get_plan,
+    ):
+        original_end = timezone.now() + timedelta(days=10)
+        account = self.make_account(
+            stripe_customer_id="cus_invoice",
+            stripe_subscription_id="sub_invoice",
+            current_period_end=original_end,
+        )
+        get_plan.return_value = self.micro
+
+        handle_invoice_paid(SimpleNamespace(customer="cus_invoice"))
+
+        account.refresh_from_db()
+        self.assertEqual(account.current_period_end, original_end)
+
+    @patch("billing.webhooks.get_plan_from_subscription")
+    def test_invoice_paid_skips_plan_lookup_without_subscription_id(
+        self,
+        get_plan,
+    ):
+        account = self.make_account(
+            status=Account.Status.TRIAL,
+            stripe_customer_id="cus_early",
+            stripe_subscription_id=None,
+        )
+
+        handle_invoice_paid(SimpleNamespace(customer="cus_early"))
+
+        get_plan.assert_not_called()
+        account.refresh_from_db()
+        self.assertEqual(account.account_status, Account.Status.TRIAL)
+
+    def test_invoice_paid_is_noop_for_unknown_customer(self):
+        handle_invoice_paid(SimpleNamespace(customer="cus_unknown"))
+
+    # --- invoice.payment_failed ---
+
     @patch("billing.webhooks.send_payment_failed_email")
     def test_payment_failed_moves_account_to_grace_and_is_idempotent(
         self,
@@ -1049,6 +2048,14 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         account.refresh_from_db()
         self.assertEqual(account.account_status, Account.Status.GRACE)
         send_email.assert_called_once_with(account)
+
+    @patch("billing.webhooks.send_payment_failed_email")
+    def test_payment_failed_is_noop_for_unknown_customer(self, send_email):
+        handle_payment_failed(SimpleNamespace(customer="cus_unknown"))
+
+        send_email.assert_not_called()
+
+    # --- customer.subscription.updated ---
 
     @patch("billing.webhooks.send_subscription_updated_email")
     def test_subscription_updated_changes_plan_and_period(
@@ -1076,6 +2083,39 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         self.assertEqual(account.current_period_end.month, 9)
         send_email.assert_called_once_with(account)
 
+    @patch("billing.webhooks.send_subscription_updated_email")
+    def test_subscription_updated_ignores_unknown_price(self, send_email):
+        account = self.make_account(
+            plan=self.micro,
+            stripe_subscription_id="sub_updated",
+        )
+        subscription = self.stripe_subscription_object(
+            subscription_id="sub_updated",
+            price_id="price_unknown",
+        )
+
+        handle_subscription_updated(subscription, previous_attributes={})
+
+        account.refresh_from_db()
+        self.assertEqual(account.subscription_plan, self.micro)
+        send_email.assert_not_called()
+
+    @patch("billing.webhooks.send_subscription_updated_email")
+    def test_subscription_updated_does_not_email_when_plan_unchanged(
+        self,
+        send_email,
+    ):
+        self.make_account(
+            plan=self.micro,
+            stripe_subscription_id="sub_same",
+        )
+        subscription = self.stripe_subscription_object(
+            subscription_id="sub_same", price_id="price_micro")
+
+        handle_subscription_updated(subscription, previous_attributes={})
+
+        send_email.assert_not_called()
+
     @patch("billing.webhooks.send_subscription_cancelled_email")
     def test_subscription_updated_marks_account_cancelled_when_toggle_enabled(
         self,
@@ -1100,6 +2140,29 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         account.refresh_from_db()
         self.assertEqual(account.account_status, Account.Status.CANCELLED)
         send_email.assert_called_once_with(account)
+
+    @patch("billing.webhooks.send_subscription_cancelled_email")
+    def test_subscription_updated_does_not_resend_cancel_email_when_already_cancelled(  # noqa
+        self,
+        send_email,
+    ):
+        self.make_account(
+            plan=self.micro,
+            status=Account.Status.CANCELLED,
+            stripe_subscription_id="sub_cancel_toggle",
+        )
+        subscription = self.stripe_subscription_object(
+            subscription_id="sub_cancel_toggle",
+            price_id="price_micro",
+            cancel_at_period_end=True,
+        )
+
+        handle_subscription_updated(
+            subscription,
+            previous_attributes={"cancel_at_period_end": False},
+        )
+
+        send_email.assert_not_called()
 
     @patch("billing.webhooks.send_subscription_reactivated_email")
     def test_subscription_updated_reactivates_cancelled_account(
@@ -1126,6 +2189,65 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         self.assertEqual(account.account_status, Account.Status.ACTIVE)
         send_email.assert_called_once_with(account)
 
+    @patch("billing.webhooks.send_subscription_reactivated_email")
+    @patch("billing.webhooks.send_subscription_updated_email")
+    def test_subscription_updated_reactivation_with_plan_change_sends_only_plan_email(  # noqa
+        self,
+        updated_email,
+        reactivated_email,
+    ):
+        account = self.make_account(
+            plan=self.micro,
+            status=Account.Status.CANCELLED,
+            stripe_subscription_id="sub_both",
+        )
+        subscription = self.stripe_subscription_object(
+            subscription_id="sub_both",
+            price_id="price_small",
+            cancel_at_period_end=False,
+        )
+
+        handle_subscription_updated(
+            subscription,
+            previous_attributes={"cancel_at_period_end": True},
+        )
+
+        account.refresh_from_db()
+        self.assertEqual(account.account_status, Account.Status.ACTIVE)
+        self.assertEqual(account.subscription_plan, self.small)
+        updated_email.assert_called_once_with(account)
+        reactivated_email.assert_not_called()
+
+    @patch("billing.webhooks.send_subscription_reactivated_email")
+    def test_subscription_updated_keeps_cancelled_status_without_toggle_change(  # noqa
+        self,
+        send_email,
+    ):
+        account = self.make_account(
+            plan=self.micro,
+            status=Account.Status.CANCELLED,
+            stripe_subscription_id="sub_still_cancelled",
+        )
+        subscription = self.stripe_subscription_object(
+            subscription_id="sub_still_cancelled",
+            price_id="price_micro",
+            cancel_at_period_end=False,
+        )
+
+        handle_subscription_updated(subscription, previous_attributes={})
+
+        account.refresh_from_db()
+        self.assertEqual(account.account_status, Account.Status.CANCELLED)
+        send_email.assert_not_called()
+
+    def test_subscription_updated_is_noop_for_unknown_subscription(self):
+        handle_subscription_updated(
+            self.stripe_subscription_object(subscription_id="sub_unknown"),
+            previous_attributes={},
+        )
+
+    # --- customer.subscription.deleted ---
+
     @patch("billing.webhooks.send_access_ended_email")
     def test_subscription_deleted_locks_account_and_clears_subscription(
         self,
@@ -1147,3 +2269,26 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         self.assertIsNone(account.current_period_end)
         self.assertIsNotNone(account.locked_at)
         send_email.assert_called_once_with(account)
+
+    @patch("billing.webhooks.send_access_ended_email")
+    def test_subscription_deleted_is_noop_for_unknown_subscription(
+        self,
+        send_email,
+    ):
+        handle_subscription_deleted(SimpleNamespace(id="sub_unknown"))
+
+        send_email.assert_not_called()
+
+    @patch("billing.webhooks.send_access_ended_email")
+    def test_subscription_deleted_survives_email_failure(self, send_email):
+        account = self.make_account(
+            plan=self.micro,
+            status=Account.Status.CANCELLED,
+            stripe_subscription_id="sub_deleted",
+        )
+        send_email.side_effect = RuntimeError("brevo down")
+
+        handle_subscription_deleted(SimpleNamespace(id="sub_deleted"))
+
+        account.refresh_from_db()
+        self.assertEqual(account.account_status, Account.Status.LOCKED)
