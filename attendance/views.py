@@ -604,9 +604,22 @@ class LeaveList(LoginRequiredMixin, ListView):
     template_name = "attendance/leave_summary.html"
     context_object_name = "leave_list"
     paginate_by = 10
+    max_paginate_by = 1000
 
     def get_paginate_by(self, queryset):
-        return int(self.request.GET.get("limit", self.paginate_by))
+        """
+        The page size comes from the "Mehr anzeigen" link (?limit=).
+        Treat it as untrusted input: anything that isn't a positive
+        number falls back to the default, and very large values are
+        capped.
+        """
+        try:
+            limit = int(self.request.GET.get("limit", self.paginate_by))
+        except ValueError:
+            return self.paginate_by
+        if limit < 1:
+            return self.paginate_by
+        return min(limit, self.max_paginate_by)
 
     def get(self, request, *args, **kwargs):
         today = date.today()
