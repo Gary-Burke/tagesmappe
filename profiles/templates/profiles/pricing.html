@@ -7,6 +7,8 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'profiles/css/profile.css' %}">
+
+{% if request.user.is_authenticated %}
 <style>
     /* X-Large screen sizes - 1200px up*/
     @media screen and (min-width: 1200px) {
@@ -19,7 +21,16 @@
             display: block;
         }
     }
+
+    /* XXL screen sizes - 1600px up*/
+    @media screen and (min-width: 1600px) {
+
+        .pricing {
+            padding-right: 9rem;
+        }
+    }
 </style>
+{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -28,39 +39,43 @@
     <div class="row justify-content-center pricing">
         <p class="text-center mb-1">* {% trans "Tagesmappe ist derzeit nur in Deutschland verfügbar." %}</p>
         {% if pricing_list %}
-        {% for plan in pricing_list %}                    
-            <div class="card" id="{{ plan.plan_key }}">                
-                <div class="card-body">
-                    <h1 class="card-title h2">{{ plan.display_name }}</h1>                        
-                        <p class="price">{{ plan.price_eur|floatformat:-2 }}€ <span class="fs-6 fw-normal">{% trans "/ Monat" %}</span></p>
-                        <p class="card-text">{% blocktrans trimmed with seats=plan.max_seats %}Bis zu <span class="fw-bold fs-5">{{ seats }}</span> Mitarbeiter{% endblocktrans %}</p>
+        {% for plan in pricing_list %}
+        <div class="card" id="{{ plan.plan_key }}">
+            <div class="card-body">
+                <h1 class="card-title h2">{{ plan.display_name }}</h1>
+                <p class="price">{{ plan.price_eur|floatformat:-2 }}€ <span
+                        class="fs-6 fw-normal">{% trans "/ Monat" %}</span></p>
+                <p class="card-text">{% blocktrans trimmed with seats=plan.max_seats %}Bis zu <span
+                        class="fw-bold fs-5">{{ seats }}</span> Mitarbeiter{% endblocktrans %}</p>
 
-                        {% if plan.plan_key == current_plan_key %}
-                        {% if is_cancelled %}
-                        <button class="button button-primary col-12" data-action="change"
-                            data-action-url="{% url 'change_plan' %}" data-account="cancelled">{% trans "Abo reaktivieren" %}</button>
-                        {% else %}
-                        <button class="button button-secondary col-12" disabled>{% trans "Aktueller Plan" %}</button>
-                        {% endif %}
-                        {% elif has_active_subscription %}
-                        <button class="button button-primary col-12" data-action="change"
-                            data-action-url="{% url 'change_plan' %}">{% trans "Plan wechseln" %}</button>
-                        {% elif request.user.is_authenticated %}
-                        <button class="button button-primary col-12" data-action="new">{% trans "Jetzt abonnieren" %}</button>
-                        {% else %}
-                        <button class="button button-primary col-12" data-action="trial">{% trans "Kostenlos Testen" %}</button>
-                        {% endif %}
+                {% if plan.plan_key == current_plan_key %}
+                {% if is_cancelled %}
+                <button class="button button-primary col-12" data-action="change"
+                    data-action-url="{% url 'change_plan' %}"
+                    data-account="cancelled">{% trans "Abo reaktivieren" %}</button>
+                {% else %}
+                <button class="button button-secondary col-12" disabled>{% trans "Aktueller Plan" %}</button>
+                {% endif %}
+                {% elif has_active_subscription %}
+                <button class="button button-primary col-12" data-action="change"
+                    data-action-url="{% url 'change_plan' %}">{% trans "Plan wechseln" %}</button>
+                {% elif request.user.is_authenticated %}
+                <button class="button button-primary col-12" data-action="new">{% trans "Jetzt abonnieren" %}</button>
+                {% else %}
+                <button class="button button-primary col-12" data-action="trial">{% trans "Kostenlos Testen" %}</button>
+                {% endif %}
 
-                        <p class="error-msg"></p>
-                        <p class="text-center"><small>* {% trans "Abo monatlich kündbar" %}</small></p>
-                        <hr>
-                        <ul class="list-unstyled">
-                            <li><span class="me-2">&#10004;</span>{% blocktrans trimmed with seats=plan.max_seats %}Sie plus {{ seats }} Mitarbeiter{% endblocktrans %}</li>
-                            <li><span class="me-2">&#10004;</span>{% trans "Arbeitszeiterfassung" %}</li>
-                            <li><span class="me-2">&#10004;</span>{% trans "Urlaubsverwaltung" %}</li>
-                            <li><span class="me-2">&#10004;</span>{% trans "Krankheitstageverwaltung" %}</li>
-                        </ul>
-                </div>            
+                <p class="error-msg"></p>
+                <p class="text-center"><small>* {% trans "Abo monatlich kündbar" %}</small></p>
+                <hr>
+                <ul class="list-unstyled">
+                    <li><span class="me-2">&#10004;</span>{% blocktrans trimmed with seats=plan.max_seats %}Sie plus
+                        {{ seats }} Mitarbeiter{% endblocktrans %}</li>
+                    <li><span class="me-2">&#10004;</span>{% trans "Arbeitszeiterfassung" %}</li>
+                    <li><span class="me-2">&#10004;</span>{% trans "Urlaubsverwaltung" %}</li>
+                    <li><span class="me-2">&#10004;</span>{% trans "Krankheitstageverwaltung" %}</li>
+                </ul>
+            </div>
         </div>
         {% endfor %}
         {% else %}
@@ -82,10 +97,13 @@
                 </div>
                 <div class="modal-body">
                     <p id="modal-subheading">{% trans "Möchten Sie wirklich Ihren Plan wechseln?" %}</p>
-                    <p id="modal-text">{% trans "Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten Rechnung berücksichtigt." %}</p>
+                    <p id="modal-text">
+                        {% trans "Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten Rechnung berücksichtigt." %}
+                    </p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="button button-cancel" data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
+                    <button type="button" class="button button-cancel"
+                        data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
                     <form method="POST" id="change-form">
                         {% csrf_token %}
                         <input type="hidden" name="plan_key" id="change-plan-key" value="">

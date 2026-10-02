@@ -52,11 +52,3 @@
         padding-right: 9rem;
     }
 }
-
-/* XXL screen sizes - 1600px up*/
-@media screen and (min-width: 1600px) {
-
-    .pricing {
-        padding-right: 9rem;
-    }
-}
