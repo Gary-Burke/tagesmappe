@@ -17,7 +17,7 @@ from attendance.models import Leave, EmployeeLeaveYear, WorkingHours
 logger = logging.getLogger(__name__)
 
 # How long an account stays LOCKED before its data is purged.
-LOCKED_PERIOD_DAYS = 60
+LOCKED_PERIOD_DAYS = 90
 
 
 class Command(BaseCommand):
