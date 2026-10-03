@@ -18,6 +18,7 @@ from .models import UserProfile, Account, Invitation
 
 
 from django.db import transaction
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.conf import settings
@@ -64,6 +65,15 @@ def set_language(request):
     """
     language = request.POST.get('language')
     next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or '/'  # noqa
+
+    # Only redirect to this site; anything else (external hosts,
+    # "//evil.com", "javascript:" URLs) falls back to the home page.
+    if not url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        next_url = '/'
 
     if language not in dict(settings.LANGUAGES):
         return HttpResponseRedirect(next_url)
@@ -153,6 +163,7 @@ def onboarding(request):
                 profile.first_name = profile_form.cleaned_data["first_name"]
                 profile.last_name = profile_form.cleaned_data["last_name"]
                 profile.subdivision = profile_form.cleaned_data["subdivision"]
+                profile.work_weekends = profile_form.cleaned_data["work_weekends"]  # noqa
 
                 for doc_type, doc_url in documents.items():
                     ConsentRecord.objects.create(
@@ -559,6 +570,7 @@ def employee_consent(request):
                 profile.first_name = profile_form.cleaned_data["first_name"]
                 profile.last_name = profile_form.cleaned_data["last_name"]
                 profile.subdivision = profile_form.cleaned_data["subdivision"]
+                profile.work_weekends = profile_form.cleaned_data["work_weekends"]  # noqa
 
                 for doc_type, doc_url in documents.items():
                     ConsentRecord.objects.create(

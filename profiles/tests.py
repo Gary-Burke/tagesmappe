@@ -1,20 +1,28 @@
 # profiles/tests.py
-from datetime import timedelta
+import uuid
+from datetime import date, datetime, time, timedelta
+from io import StringIO
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+from allauth.account.models import EmailAddress
 from django.conf import settings
+from django.contrib import messages as django_messages
 from django.contrib.auth.models import AnonymousUser, User
+from django.contrib.messages import get_messages
 from django.contrib.messages.storage.fallback import FallbackStorage
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.core import mail
+from django.core.cache import cache
+from django.core.management import call_command
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
 
-from attendance.models import Leave
+from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
 from billing.models import SubscriptionPlan
 from business.models import BusinessDetails
+from legal.models import ConsentRecord
 
 from .forms import UserProfileForm, get_subdivision_choices
 from .middleware import (
@@ -41,17 +49,37 @@ FAST_TEST_SETTINGS = override_settings(
     SECURE_SSL_REDIRECT=False,
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
     DEFAULT_FROM_EMAIL="no-reply@example.com",
+    # Always use an isolated in-memory cache so rate-limit counters can be
+    # cleared safely and never touch a real Redis instance.
+    CACHES={
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        }
+    },
 )
+
+
+def ok_response(request):
+    return Mock(status_code=200)
 
 
 class ProfilesTestMixin:
     password = "test-password"
 
+    def setUp(self):
+        super().setUp()
+        # Rate limiters (seat_management) are cache-backed.
+        cache.clear()
+        # set_language / middleware activate translations on the test thread.
+        self.addCleanup(translation.deactivate)
+
+    # ------------------------------------------------------------------
+    # Factories
+    # ------------------------------------------------------------------
     def make_plan(self, *, plan_key="micro", max_seats=3, price="9.00"):
         return SubscriptionPlan.objects.create(
             plan_key=plan_key,
             display_name=plan_key.title(),
-            description="Plan",
             price_eur=price,
             max_seats=max_seats,
             is_active=True,
@@ -62,19 +90,23 @@ class ProfilesTestMixin:
         *,
         name="Test GmbH",
         country="DE",
+        local_tax_id="12/345/67890",
         status=Account.Status.ACTIVE,
         plan=None,
         trial_end_date=None,
+        locked_at=None,
     ):
         account = Account.objects.create(
             subscription_plan=plan,
             account_status=status,
             trial_start_date=timezone.now(),
             trial_end_date=trial_end_date,
+            locked_at=locked_at,
         )
         BusinessDetails.objects.create(
             account=account,
             name=name,
+            local_tax_id=local_tax_id,
             country=country,
         )
         return account
@@ -144,6 +176,9 @@ class ProfilesTestMixin:
             invitation.refresh_from_db()
         return invitation
 
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
     def login(self, user):
         self.client.force_login(user)
 
@@ -151,6 +186,49 @@ class ProfilesTestMixin:
         SessionMiddleware(lambda req: None).process_request(request)
         request.session.save()
         setattr(request, "_messages", FallbackStorage(request))
+
+    def message_levels(self, response):
+        return [m.level for m in get_messages(response.wsgi_request)]
+
+    def local_midday(self, days_from_today):
+        """A timezone-aware datetime at 12:00 local time, N days from today."""
+        target = timezone.localdate() + timedelta(days=days_from_today)
+        return timezone.make_aware(datetime.combine(target, time(12, 0)))
+
+
+# ======================================================================
+# Models
+# ======================================================================
+@FAST_TEST_SETTINGS
+class AccountModelTests(ProfilesTestMixin, TestCase):
+    def test_trial_days_left_is_none_without_trial_end_date(self):
+        account = self.make_account(status=Account.Status.TRIAL)
+
+        self.assertIsNone(account.trial_days_left)
+
+    def test_trial_days_left_counts_calendar_days(self):
+        account = self.make_account(
+            status=Account.Status.TRIAL,
+            trial_end_date=self.local_midday(5),
+        )
+
+        self.assertEqual(account.trial_days_left, 5)
+
+    def test_trial_days_left_is_zero_on_last_day(self):
+        account = self.make_account(
+            status=Account.Status.TRIAL,
+            trial_end_date=self.local_midday(0),
+        )
+
+        self.assertEqual(account.trial_days_left, 0)
+
+    def test_trial_days_left_never_goes_negative(self):
+        account = self.make_account(
+            status=Account.Status.TRIAL,
+            trial_end_date=self.local_midday(-3),
+        )
+
+        self.assertEqual(account.trial_days_left, 0)
 
 
 @FAST_TEST_SETTINGS
@@ -164,6 +242,14 @@ class UserProfileSignalAndModelTests(ProfilesTestMixin, TestCase):
 
         self.assertTrue(hasattr(user, "userprofile"))
         self.assertEqual(user.userprofile.role, UserProfile.Role.OWNER)
+
+    def test_saving_existing_user_does_not_create_second_profile(self):
+        user, _ = self.make_user_profile("resave-user")
+
+        user.first_name = "Changed"
+        user.save()
+
+        self.assertEqual(UserProfile.objects.filter(user=user).count(), 1)
 
     def test_profile_save_records_subdivision_and_weekend_history(self):
         _, profile = self.make_user_profile(
@@ -192,11 +278,71 @@ class UserProfileSignalAndModelTests(ProfilesTestMixin, TestCase):
             timezone.localdate()), "BY")
         self.assertTrue(profile.get_work_weekends_on(timezone.localdate()))
 
+    def test_profile_save_without_changes_adds_no_history(self):
+        _, profile = self.make_user_profile("no-change-user")
+        subdivision_count = SubdivisionHistory.objects.filter(
+            user_profile=profile).count()
+        weekends_count = WorkWeekendsHistory.objects.filter(
+            user_profile=profile).count()
+
+        profile.save()
+
+        self.assertEqual(
+            SubdivisionHistory.objects.filter(
+                user_profile=profile).count(),
+            subdivision_count,
+        )
+        self.assertEqual(
+            WorkWeekendsHistory.objects.filter(
+                user_profile=profile).count(),
+            weekends_count,
+        )
+
+    def test_get_subdivision_on_uses_history_for_past_dates(self):
+        _, profile = self.make_user_profile(
+            "past-subdivision", subdivision="BE")
+        SubdivisionHistory.objects.create(
+            user_profile=profile,
+            subdivision="BY",
+            effective_from=date(2020, 1, 1),
+        )
+
+        self.assertEqual(profile.get_subdivision_on(date(2021, 6, 1)), "BY")
+        self.assertEqual(
+            profile.get_subdivision_on(timezone.localdate()), "BE")
+
+    def test_get_work_weekends_on_uses_history_for_past_dates(self):
+        _, profile = self.make_user_profile(
+            "past-weekends", work_weekends=False)
+        WorkWeekendsHistory.objects.create(
+            user_profile=profile,
+            work_weekends=True,
+            effective_from=date(2020, 1, 1),
+        )
+
+        self.assertTrue(profile.get_work_weekends_on(date(2021, 6, 1)))
+        self.assertFalse(
+            profile.get_work_weekends_on(timezone.localdate()))
+
     def test_profile_country_delegates_to_business_details(self):
         account = self.make_account(country="DE")
         _, profile = self.make_user_profile("country-user", account=account)
 
         self.assertEqual(str(profile.country), "DE")
+
+    def test_profile_country_is_none_without_account(self):
+        _, profile = self.make_user_profile("no-account-country")
+
+        self.assertIsNone(profile.country)
+
+    def test_profile_country_is_none_without_business_details(self):
+        account = Account.objects.create(
+            account_status=Account.Status.TRIAL)
+        _, profile = self.make_user_profile(
+            "no-business-country", account=account)
+
+        self.assertIsNone(profile.country)
+        self.assertEqual(profile.get_holidays(2026), {})
 
     @patch("holidays.country_holidays")
     def test_get_holidays_uses_account_country_and_requested_subdivision(
@@ -221,6 +367,24 @@ class UserProfileSignalAndModelTests(ProfilesTestMixin, TestCase):
             years=2026,
         )
 
+    @patch("holidays.country_holidays")
+    def test_get_holidays_without_subdivision_omits_subdiv(
+        self,
+        holidays_mock,
+    ):
+        holidays_mock.return_value = {}
+        account = self.make_account(country="DE")
+        _, profile = self.make_user_profile(
+            "no-subdiv-user",
+            account=account,
+            subdivision="",
+        )
+
+        profile.get_holidays(2026)
+
+        holidays_mock.assert_called_once_with(
+            "DE", language="de", years=2026)
+
     def test_invitation_validity_depends_on_status_and_expiry(self):
         invitation = self.make_invitation()
         self.assertTrue(invitation.is_valid())
@@ -235,14 +399,33 @@ class UserProfileSignalAndModelTests(ProfilesTestMixin, TestCase):
         )
         self.assertFalse(expired.is_valid())
 
+    def test_invitation_expires_seven_days_after_creation(self):
+        invitation = self.make_invitation()
 
+        remaining = invitation.expires_at - timezone.now()
+
+        self.assertGreater(remaining, timedelta(days=6, hours=23))
+        self.assertLessEqual(remaining, timedelta(days=7))
+
+
+# ======================================================================
+# Signals
+# ======================================================================
 @FAST_TEST_SETTINGS
 class InviteSignupSignalTests(ProfilesTestMixin, TestCase):
     def setUp(self):
+        super().setUp()
         self.account = self.make_account()
         _, self.owner_profile = self.make_user_profile(
             "invite-owner",
             account=self.account,
+        )
+
+    def make_new_user(self, username, email):
+        return User.objects.create_user(
+            username=username,
+            email=email,
+            password=self.password,
         )
 
     def test_invite_signup_links_matching_user_to_invited_account(self):
@@ -251,11 +434,7 @@ class InviteSignupSignalTests(ProfilesTestMixin, TestCase):
             invited_by=self.owner_profile,
             email="new.staff@example.com",
         )
-        user = User.objects.create_user(
-            username="new-staff",
-            email="NEW.STAFF@example.com",
-            password=self.password,
-        )
+        user = self.make_new_user("new-staff", "NEW.STAFF@example.com")
         request = SimpleNamespace(session={
             "invite_token": invitation.token,
             "invite_email": invitation.email,
@@ -277,11 +456,69 @@ class InviteSignupSignalTests(ProfilesTestMixin, TestCase):
             invited_by=self.owner_profile,
             email="invited@example.com",
         )
-        user = User.objects.create_user(
-            username="wrong-email",
-            email="wrong@example.com",
-            password=self.password,
+        user = self.make_new_user("wrong-email", "wrong@example.com")
+        request = SimpleNamespace(session={
+            "invite_token": invitation.token,
+            "invite_email": invitation.email,
+        })
+
+        handle_invite_signup(sender=None, request=request, user=user)
+
+        user.userprofile.refresh_from_db()
+        invitation.refresh_from_db()
+        self.assertIsNone(user.userprofile.account)
+        self.assertEqual(invitation.status, Invitation.Status.PENDING)
+        self.assertEqual(request.session, {})
+
+    def test_invite_signup_does_nothing_without_token_in_session(self):
+        user = self.make_new_user("no-token", "no-token@example.com")
+        request = SimpleNamespace(session={})
+
+        handle_invite_signup(sender=None, request=request, user=user)
+
+        user.userprofile.refresh_from_db()
+        self.assertIsNone(user.userprofile.account)
+        self.assertEqual(user.userprofile.role, UserProfile.Role.OWNER)
+
+    def test_invite_signup_ignores_unknown_token(self):
+        user = self.make_new_user("unknown-token", "unknown@example.com")
+        request = SimpleNamespace(session={"invite_token": uuid.uuid4()})
+
+        handle_invite_signup(sender=None, request=request, user=user)
+
+        user.userprofile.refresh_from_db()
+        self.assertIsNone(user.userprofile.account)
+
+    def test_invite_signup_ignores_revoked_invitation(self):
+        invitation = self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="revoked@example.com",
+            status=Invitation.Status.REVOKED,
         )
+        user = self.make_new_user("revoked-user", "revoked@example.com")
+        request = SimpleNamespace(session={
+            "invite_token": invitation.token,
+            "invite_email": invitation.email,
+        })
+
+        handle_invite_signup(sender=None, request=request, user=user)
+
+        user.userprofile.refresh_from_db()
+        invitation.refresh_from_db()
+        self.assertIsNone(user.userprofile.account)
+        self.assertEqual(invitation.status, Invitation.Status.REVOKED)
+
+    def test_invite_signup_rejects_expired_invitation_and_clears_session(
+        self,
+    ):
+        invitation = self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="late@example.com",
+            expires_at=timezone.now() - timedelta(days=1),
+        )
+        user = self.make_new_user("late-user", "late@example.com")
         request = SimpleNamespace(session={
             "invite_token": invitation.token,
             "invite_email": invitation.email,
@@ -296,6 +533,9 @@ class InviteSignupSignalTests(ProfilesTestMixin, TestCase):
         self.assertEqual(request.session, {})
 
 
+# ======================================================================
+# Forms
+# ======================================================================
 @FAST_TEST_SETTINGS
 class UserProfileFormTests(ProfilesTestMixin, TestCase):
     def test_subdivision_choices_include_placeholder_and_known_country_regions(self):  # noqa
@@ -316,6 +556,19 @@ class UserProfileFormTests(ProfilesTestMixin, TestCase):
         self.assertTrue(form.is_valid(), form.errors)
         self.assertTrue(form.cleaned_data["work_weekends"])
 
+    def test_profile_form_coerces_false_weekends(self):
+        form = UserProfileForm(
+            data={
+                "first_name": "Ada",
+                "last_name": "Lovelace",
+                "work_weekends": "False",
+                "subdivision": "BE",
+            },
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertFalse(form.cleaned_data["work_weekends"])
+
     def test_profile_form_rejects_subdivision_not_in_country_choices(self):
         form = UserProfileForm(
             data={
@@ -329,12 +582,25 @@ class UserProfileFormTests(ProfilesTestMixin, TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("subdivision", form.errors)
 
+    def test_profile_form_requires_subdivision_and_weekends(self):
+        form = UserProfileForm(
+            data={"first_name": "Ada", "last_name": "Lovelace"})
 
+        self.assertFalse(form.is_valid())
+        self.assertIn("subdivision", form.errors)
+        self.assertIn("work_weekends", form.errors)
+
+
+# ======================================================================
+# Middleware
+# ======================================================================
 @FAST_TEST_SETTINGS
 class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
     def setUp(self):
+        super().setUp()
         self.factory = RequestFactory()
 
+    # --- OnboardingMiddleware ------------------------------------------
     def test_onboarding_middleware_redirects_owner_without_account(self):
         user, _ = self.make_user_profile(
             "no-account",
@@ -344,8 +610,7 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         request = self.factory.get("/dashboard/")
         request.user = user
 
-        response = OnboardingMiddleware(lambda req: Mock(status_code=200))(
-            request)
+        response = OnboardingMiddleware(ok_response)(request)
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse("onboarding"))
@@ -361,12 +626,61 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         request = self.factory.get("/dashboard/")
         request.user = user
 
-        response = OnboardingMiddleware(lambda req: Mock(status_code=200))(
-            request)
+        response = OnboardingMiddleware(ok_response)(request)
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse("employee_consent"))
 
+    def test_onboarding_middleware_allows_onboarding_path_without_account(
+        self,
+    ):
+        user, _ = self.make_user_profile(
+            "allowed-path", account=None, has_consented=False)
+        request = self.factory.get("/profiles/onboarding/")
+        request.user = user
+
+        response = OnboardingMiddleware(ok_response)(request)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_onboarding_middleware_lets_superuser_without_account_through(
+        self,
+    ):
+        user, _ = self.make_user_profile(
+            "super-user", account=None, has_consented=False)
+        user.is_superuser = True
+        user.save()
+        request = self.factory.get("/admin/")
+        request.user = user
+
+        response = OnboardingMiddleware(ok_response)(request)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_onboarding_middleware_lets_consented_staff_through(self):
+        account = self.make_account()
+        user, _ = self.make_user_profile(
+            "consented-staff",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            has_consented=True,
+        )
+        request = self.factory.get("/dashboard/")
+        request.user = user
+
+        response = OnboardingMiddleware(ok_response)(request)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_onboarding_middleware_ignores_anonymous_users(self):
+        request = self.factory.get("/dashboard/")
+        request.user = AnonymousUser()
+
+        response = OnboardingMiddleware(ok_response)(request)
+
+        self.assertEqual(response.status_code, 200)
+
+    # --- AccountAccessMiddleware ---------------------------------------
     def test_account_access_middleware_redirects_locked_account(self):
         account = self.make_account(status=Account.Status.LOCKED)
         user, _ = self.make_user_profile("locked-user", account=account)
@@ -374,8 +688,7 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         request.user = user
         self.add_request_messages(request)
 
-        response = AccountAccessMiddleware(lambda req: Mock(status_code=200))(
-            request)
+        response = AccountAccessMiddleware(ok_response)(request)
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse("pricing"))
@@ -390,14 +703,77 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         request.user = user
         self.add_request_messages(request)
 
-        response = AccountAccessMiddleware(lambda req: Mock(status_code=200))(
-            request)
+        response = AccountAccessMiddleware(ok_response)(request)
 
         account.refresh_from_db()
         self.assertEqual(response.status_code, 302)
         self.assertEqual(account.account_status, Account.Status.LOCKED)
         self.assertIsNotNone(account.locked_at)
 
+    def test_account_access_middleware_allows_running_trial(self):
+        account = self.make_account(
+            status=Account.Status.TRIAL,
+            trial_end_date=timezone.now() + timedelta(days=5),
+        )
+        user, _ = self.make_user_profile("running-trial", account=account)
+        request = self.factory.get("/dashboard/")
+        request.user = user
+        self.add_request_messages(request)
+
+        response = AccountAccessMiddleware(ok_response)(request)
+
+        account.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(account.account_status, Account.Status.TRIAL)
+
+    def test_account_access_middleware_leaves_paid_states_untouched(self):
+        for status in (
+            Account.Status.ACTIVE,
+            Account.Status.GRACE,
+            Account.Status.CANCELLED,
+        ):
+            with self.subTest(status=status):
+                account = self.make_account(status=status)
+                user, _ = self.make_user_profile(
+                    f"paid-{status}", account=account)
+                request = self.factory.get("/dashboard/")
+                request.user = user
+                self.add_request_messages(request)
+
+                response = AccountAccessMiddleware(ok_response)(request)
+
+                self.assertEqual(response.status_code, 200)
+
+    def test_account_access_middleware_allows_locked_account_on_allowed_path(  # noqa
+        self,
+    ):
+        account = self.make_account(status=Account.Status.LOCKED)
+        user, _ = self.make_user_profile("locked-billing", account=account)
+        request = self.factory.get("/billing/")
+        request.user = user
+
+        response = AccountAccessMiddleware(ok_response)(request)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_account_access_middleware_does_not_lock_expired_trial_on_allowed_path(  # noqa
+        self,
+    ):
+        account = self.make_account(
+            status=Account.Status.TRIAL,
+            trial_end_date=timezone.now() - timedelta(days=1),
+        )
+        user, _ = self.make_user_profile("trial-pricing", account=account)
+        request = self.factory.get("/profiles/pricing/")
+        request.user = user
+
+        response = AccountAccessMiddleware(ok_response)(request)
+
+        account.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(account.account_status, Account.Status.TRIAL)
+
+    # --- LanguagePreferenceMiddleware ----------------------------------
     def test_language_preference_middleware_sets_cookie_when_missing(self):
         account = self.make_account()
         user, _ = self.make_user_profile(
@@ -420,26 +796,66 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         )
         translation.deactivate()
 
+    def test_language_preference_middleware_respects_existing_cookie(self):
+        account = self.make_account()
+        user, _ = self.make_user_profile(
+            "cookie-user",
+            account=account,
+            preferred_language="en",
+        )
+        request = self.factory.get("/dashboard/")
+        request.user = user
+        request.COOKIES = {settings.LANGUAGE_COOKIE_NAME: "de"}
+
+        response = LanguagePreferenceMiddleware(
+            lambda req: Mock(status_code=200, set_cookie=Mock())
+        )(request)
+
+        response.set_cookie.assert_not_called()
+
+    def test_language_preference_middleware_ignores_anonymous_users(self):
+        request = self.factory.get("/")
+        request.user = AnonymousUser()
+        request.COOKIES = {}
+
+        response = LanguagePreferenceMiddleware(
+            lambda req: Mock(status_code=200, set_cookie=Mock())
+        )(request)
+
+        response.set_cookie.assert_not_called()
+
+    # --- MaintenanceModeMiddleware -------------------------------------
     @override_settings(MAINTENANCE_MODE=True)
     def test_maintenance_mode_renders_public_503_but_allows_admin(self):
         public_request = self.factory.get("/dashboard/")
         public_request.user = AnonymousUser()
-        public_response = MaintenanceModeMiddleware(
-            lambda req: Mock(status_code=200)
-        )(public_request)
+        public_response = MaintenanceModeMiddleware(ok_response)(
+            public_request)
         admin_request = self.factory.get("/admin/")
         admin_request.user = AnonymousUser()
-        admin_response = MaintenanceModeMiddleware(
-            lambda req: Mock(status_code=200)
-        )(admin_request)
+        admin_response = MaintenanceModeMiddleware(ok_response)(
+            admin_request)
 
         self.assertEqual(public_response.status_code, 503)
         self.assertEqual(admin_response.status_code, 200)
 
+    @override_settings(MAINTENANCE_MODE=False)
+    def test_maintenance_mode_off_passes_requests_through(self):
+        request = self.factory.get("/dashboard/")
+        request.user = AnonymousUser()
 
+        response = MaintenanceModeMiddleware(ok_response)(request)
+
+        self.assertEqual(response.status_code, 200)
+
+
+# ======================================================================
+# Language + pricing views
+# ======================================================================
 @FAST_TEST_SETTINGS
 class LanguageAndPricingViewTests(ProfilesTestMixin, TestCase):
     def setUp(self):
+        super().setUp()
         self.factory = RequestFactory()
 
     def test_set_language_persists_authenticated_user_preference(self):
@@ -490,13 +906,40 @@ class LanguageAndPricingViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(profile.preferred_language, "de")
         self.assertNotIn(settings.LANGUAGE_COOKIE_NAME, response.cookies)
 
+    def test_set_language_works_for_anonymous_users(self):
+        response = self.client.post(reverse("set_language"), {
+            "language": "en",
+            "next": "/help/",
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/help/")
+        self.assertEqual(
+            response.cookies[settings.LANGUAGE_COOKIE_NAME].value, "en")
+
+    def test_set_language_falls_back_to_referer_then_root(self):
+        with_referer = self.client.post(
+            reverse("set_language"),
+            {"language": "en"},
+            HTTP_REFERER="/help/",
+        )
+        without_referer = self.client.post(
+            reverse("set_language"), {"language": "en"})
+
+        self.assertEqual(with_referer.url, "/help/")
+        self.assertEqual(without_referer.url, "/")
+
+    def test_set_language_rejects_get_requests(self):
+        response = self.client.get(reverse("set_language"))
+
+        self.assertEqual(response.status_code, 405)
+
     def test_pricing_lists_active_plans_ordered_by_price_and_current_plan(self):  # noqa
         current_plan = self.make_plan(plan_key="micro", price="9.00")
         self.make_plan(plan_key="small", price="19.00")
         SubscriptionPlan.objects.create(
             plan_key="inactive",
             display_name="Inactive",
-            description="Inactive",
             price_eur="1.00",
             max_seats=1,
             is_active=False,
@@ -516,11 +959,140 @@ class LanguageAndPricingViewTests(ProfilesTestMixin, TestCase):
             ["micro", "small"],
         )
         self.assertTrue(response.context["has_active_subscription"])
+        self.assertFalse(response.context["is_cancelled"])
         self.assertEqual(response.context["current_plan_key"], "micro")
+
+    def test_pricing_flags_cancelled_subscription(self):
+        plan = self.make_plan(plan_key="micro")
+        account = self.make_account(
+            status=Account.Status.CANCELLED, plan=plan)
+        user, _ = self.make_user_profile("cancelled-user", account=account)
+        self.login(user)
+
+        response = self.client.get(reverse("pricing"))
+
+        self.assertTrue(response.context["has_active_subscription"])
+        self.assertTrue(response.context["is_cancelled"])
+        self.assertEqual(response.context["current_plan_key"], "micro")
+
+    def test_pricing_for_locked_account_shows_no_active_subscription(self):
+        self.make_plan(plan_key="micro")
+        account = self.make_account(status=Account.Status.LOCKED)
+        user, _ = self.make_user_profile("locked-pricing", account=account)
+        self.login(user)
+
+        response = self.client.get(reverse("pricing"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["has_active_subscription"])
+        self.assertIsNone(response.context["current_plan_key"])
+
+    def test_pricing_is_public_for_anonymous_users(self):
+        self.make_plan(plan_key="micro")
+
+        response = self.client.get(reverse("pricing"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["has_active_subscription"])
+        self.assertFalse(response.context["is_cancelled"])
+        self.assertIsNone(response.context["current_plan_key"])
+
+    def test_pricing_logs_error_when_no_active_plans_exist(self):
+        with self.assertLogs("profiles.views", level="ERROR"):
+            response = self.client.get(reverse("pricing"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context["pricing_list"]), 0)
+
+    def test_set_language_rejects_unsafe_next_urls(self):
+        unsafe_urls = (
+            "https://evil.example.com/phish",
+            "//evil.example.com/phish",
+            "javascript:alert(1)",
+        )
+        for next_url in unsafe_urls:
+            with self.subTest(next_url=next_url):
+                response = self.client.post(reverse("set_language"), {
+                    "language": "en",
+                    "next": next_url,
+                })
+
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(response.url, "/")
+                # The language switch itself still applies
+                self.assertEqual(
+                    response.cookies[settings.LANGUAGE_COOKIE_NAME].value,
+                    "en",
+                )
+
+    def test_set_language_allows_same_host_absolute_next_url(self):
+        response = self.client.post(reverse("set_language"), {
+            "language": "en",
+            "next": "http://testserver/help/",
+        })
+
+        self.assertEqual(response.url, "http://testserver/help/")
+
+    def test_set_language_rejects_unsafe_referer_fallback(self):
+        response = self.client.post(
+            reverse("set_language"),
+            {"language": "en"},
+            HTTP_REFERER="https://evil.example.com/",
+        )
+
+        self.assertEqual(response.url, "/")
+
+    def test_set_language_rejects_unsafe_next_even_for_invalid_language(self):
+        response = self.client.post(reverse("set_language"), {
+            "language": "xx",
+            "next": "https://evil.example.com/",
+        })
+
+        self.assertEqual(response.url, "/")
+        self.assertNotIn(settings.LANGUAGE_COOKIE_NAME, response.cookies)
+
+# ======================================================================
+# Onboarding + consent
+# ======================================================================
 
 
 @FAST_TEST_SETTINGS
 class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
+    def onboarding_payload(self, **overrides):
+        data = {
+            "agb": "on",
+            "datenschutz": "on",
+            "av_vertrag": "on",
+            "b2b": "on",
+            "name": " New Company ",
+            "local_tax_id": "12/345/67890",
+            "first_name": "Grace",
+            "last_name": "Hopper",
+            "work_weekends": "False",
+            "subdivision": "BE",
+        }
+        data.update(overrides)
+        # Passing None removes the field from the payload.
+        return {k: v for k, v in data.items() if v is not None}
+
+    def employee_payload(self, **overrides):
+        data = {
+            "agb": "on",
+            "datenschutz": "on",
+            "first_name": "Staff",
+            "last_name": "Member",
+            "work_weekends": "True",
+            "subdivision": "BE",
+        }
+        data.update(overrides)
+        return {k: v for k, v in data.items() if v is not None}
+
+    def test_onboarding_requires_login(self):
+        response = self.client.get(reverse("onboarding"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse("account_login")))
+
     def test_onboarding_get_shows_forms_for_owner_without_account(self):
         user, _ = self.make_user_profile(
             "onboarding-get",
@@ -544,17 +1116,8 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         )
         self.login(user)
 
-        response = self.client.post(reverse("onboarding"), {
-            "agb": "on",
-            "datenschutz": "on",
-            "av_vertrag": "on",
-            "name": " New Company ",
-            "country": "DE",
-            "first_name": "Grace",
-            "last_name": "Hopper",
-            "work_weekends": "False",
-            "subdivision": "BE",
-        })
+        response = self.client.post(
+            reverse("onboarding"), self.onboarding_payload())
 
         profile.refresh_from_db()
         self.assertRedirects(
@@ -565,8 +1128,96 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         self.assertIsNotNone(profile.account)
         self.assertTrue(profile.has_consented)
         self.assertEqual(profile.first_name, "Grace")
+        self.assertEqual(profile.subdivision, "BE")
         self.assertEqual(profile.account.business_details.name, "New Company")
-        self.assertEqual(profile.consent_records.count(), 3)
+        self.assertEqual(
+            profile.account.business_details.local_tax_id, "12/345/67890")
+        # agb, gdpr, avv and b2b are all recorded for owners
+        self.assertEqual(profile.consent_records.count(), 4)
+        self.assertEqual(
+            set(profile.consent_records.values_list(
+                "document_type", flat=True)),
+            {"agb", "gdpr", "avv", "b2b"},
+        )
+
+    def test_onboarding_starts_a_trial_ending_on_the_last_second_of_the_day(
+        self,
+    ):
+        user, profile = self.make_user_profile(
+            "onboarding-trial", account=None, has_consented=False)
+        self.login(user)
+
+        self.client.post(reverse("onboarding"), self.onboarding_payload())
+
+        profile.refresh_from_db()
+        account = profile.account
+        trial_end = timezone.localtime(account.trial_end_date)
+        self.assertEqual(account.account_status, Account.Status.TRIAL)
+        self.assertIsNone(account.subscription_plan)
+        self.assertIsNotNone(account.trial_start_date)
+        self.assertEqual(
+            trial_end.date(),
+            timezone.localdate() + timedelta(days=settings.TRIAL_DAYS),
+        )
+        self.assertEqual((trial_end.hour, trial_end.minute), (23, 59))
+
+    def test_onboarding_records_ip_and_user_agent_on_consent(self):
+        user, profile = self.make_user_profile(
+            "onboarding-ip", account=None, has_consented=False)
+        self.login(user)
+
+        self.client.post(
+            reverse("onboarding"),
+            self.onboarding_payload(),
+            HTTP_X_REAL_IP="203.0.113.5",
+            HTTP_USER_AGENT="TestAgent/1.0",
+        )
+
+        record = profile.consent_records.first()
+        self.assertEqual(record.ip_address, "203.0.113.5")
+        self.assertEqual(record.user_agent, "TestAgent/1.0")
+
+    def test_onboarding_requires_b2b_confirmation(self):
+        user, profile = self.make_user_profile(
+            "onboarding-no-b2b", account=None, has_consented=False)
+        self.login(user)
+
+        response = self.client.post(
+            reverse("onboarding"), self.onboarding_payload(b2b=None))
+
+        profile.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("b2b", response.context["consent_form"].errors)
+        self.assertIsNone(profile.account)
+        self.assertFalse(profile.has_consented)
+        self.assertEqual(Account.objects.count(), 0)
+        self.assertEqual(ConsentRecord.objects.count(), 0)
+
+    def test_onboarding_requires_tax_id_and_valid_subdivision(self):
+        user, profile = self.make_user_profile(
+            "onboarding-invalid", account=None, has_consented=False)
+        self.login(user)
+
+        missing_tax_id = self.client.post(
+            reverse("onboarding"),
+            self.onboarding_payload(local_tax_id=""),
+        )
+        bad_subdivision = self.client.post(
+            reverse("onboarding"),
+            self.onboarding_payload(subdivision="NOT-A-REGION"),
+        )
+
+        profile.refresh_from_db()
+        self.assertEqual(missing_tax_id.status_code, 200)
+        self.assertIn(
+            "local_tax_id",
+            missing_tax_id.context["business_details_form"].errors,
+        )
+        self.assertEqual(bad_subdivision.status_code, 200)
+        self.assertIn(
+            "subdivision", bad_subdivision.context["profile_form"].errors)
+        self.assertIsNone(profile.account)
+        self.assertEqual(Account.objects.count(), 0)
 
     def test_onboarding_redirects_when_profile_already_has_account(self):
         account = self.make_account()
@@ -587,21 +1238,41 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         )
         self.login(user)
 
-        response = self.client.post(reverse("employee_consent"), {
-            "agb": "on",
-            "datenschutz": "on",
-            "av_vertrag": "on",
-            "first_name": "Staff",
-            "last_name": "Member",
-            "work_weekends": "True",
-            "subdivision": "BE",
-        })
+        response = self.client.post(
+            reverse("employee_consent"), self.employee_payload())
 
         profile.refresh_from_db()
         self.assertRedirects(response, reverse("dashboard"))
         self.assertTrue(profile.has_consented)
         self.assertEqual(profile.first_name, "Staff")
-        self.assertEqual(profile.consent_records.count(), 3)
+        self.assertTrue(profile.work_weekends)
+        # Staff only consent to agb and gdpr (no avv / b2b)
+        self.assertEqual(profile.consent_records.count(), 2)
+        self.assertEqual(
+            set(profile.consent_records.values_list(
+                "document_type", flat=True)),
+            {"agb", "gdpr"},
+        )
+
+    def test_employee_consent_requires_agb_and_datenschutz(self):
+        account = self.make_account()
+        user, profile = self.make_user_profile(
+            "employee-no-agb",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            has_consented=False,
+        )
+        self.login(user)
+
+        response = self.client.post(
+            reverse("employee_consent"),
+            self.employee_payload(agb=None),
+        )
+
+        profile.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(profile.has_consented)
+        self.assertEqual(profile.consent_records.count(), 0)
 
     def test_employee_consent_redirects_owners(self):
         account = self.make_account()
@@ -616,9 +1287,35 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
 
         self.assertRedirects(response, reverse("dashboard"))
 
+    def test_employee_consent_redirects_staff_who_already_consented(self):
+        account = self.make_account()
+        user, _ = self.make_user_profile(
+            "staff-done",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            has_consented=True,
+        )
+        self.login(user)
 
+        response = self.client.get(reverse("employee_consent"))
+
+        self.assertRedirects(response, reverse("dashboard"))
+
+
+# ======================================================================
+# Profile update
+# ======================================================================
 @FAST_TEST_SETTINGS
 class UserProfileUpdateViewTests(ProfilesTestMixin, TestCase):
+    def test_profile_update_requires_login(self):
+        account = self.make_account()
+        _, profile = self.make_user_profile("anon-target", account=account)
+
+        response = self.client.get(reverse("userprofile", args=[profile.pk]))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse("account_login")))
+
     def test_profile_update_allows_same_account_active_profile(self):
         account = self.make_account()
         user, profile = self.make_user_profile(
@@ -637,6 +1334,41 @@ class UserProfileUpdateViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(profile.first_name, "Updated")
         self.assertTrue(profile.work_weekends)
 
+    def test_profile_update_records_subdivision_history(self):
+        account = self.make_account()
+        user, profile = self.make_user_profile(
+            "history-owner", account=account, subdivision="BE")
+        self.login(user)
+
+        self.client.post(reverse("userprofile", args=[profile.pk]), {
+            "first_name": "Test",
+            "last_name": "User",
+            "work_weekends": "False",
+            "subdivision": "BY",
+        })
+
+        self.assertTrue(
+            SubdivisionHistory.objects.filter(
+                user_profile=profile, subdivision="BY").exists()
+        )
+
+    def test_profile_update_rejects_invalid_subdivision(self):
+        account = self.make_account()
+        user, profile = self.make_user_profile(
+            "invalid-subdiv-owner", account=account, subdivision="BE")
+        self.login(user)
+
+        response = self.client.post(reverse("userprofile", args=[profile.pk]), {   # noqa
+            "first_name": "Test",
+            "last_name": "User",
+            "work_weekends": "False",
+            "subdivision": "NOT-A-REGION",
+        })
+
+        profile.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(profile.subdivision, "BE")
+
     def test_profile_update_blocks_other_account_profile(self):
         account = self.make_account()
         other_account = self.make_account(name="Other GmbH")
@@ -653,10 +1385,39 @@ class UserProfileUpdateViewTests(ProfilesTestMixin, TestCase):
 
         self.assertEqual(response.status_code, 404)
 
+    def test_profile_update_blocks_colleague_in_same_account(self):
+        account = self.make_account()
+        _, owner_profile = self.make_user_profile(
+            "colleague-owner", account=account)
+        staff_user, _ = self.make_user_profile(
+            "colleague-staff",
+            account=account,
+            role=UserProfile.Role.STAFF,
+        )
+        self.login(staff_user)
 
+        response = self.client.post(
+            reverse("userprofile", args=[owner_profile.pk]),
+            {
+                "first_name": "Hacked",
+                "last_name": "Owner",
+                "work_weekends": "False",
+                "subdivision": "BE",
+            },
+        )
+
+        owner_profile.refresh_from_db()
+        self.assertEqual(response.status_code, 404)
+        self.assertNotEqual(owner_profile.first_name, "Hacked")
+
+
+# ======================================================================
+# Invitations + seat management
+# ======================================================================
 @FAST_TEST_SETTINGS
 class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
     def setUp(self):
+        super().setUp()
         self.plan = self.make_plan(max_seats=2)
         self.account = self.make_account(plan=self.plan)
         self.owner_user, self.owner_profile = self.make_user_profile(
@@ -671,6 +1432,7 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
             role=UserProfile.Role.STAFF,
         )
 
+    # --- accept_invite -------------------------------------------------
     def test_accept_invite_stores_session_and_redirects_to_signup(self):
         invitation = self.make_invitation(
             account=self.account,
@@ -711,6 +1473,38 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "profiles/invite_invalid.html")
 
+    def test_accept_invite_renders_invalid_for_revoked_and_accepted_invites(
+        self,
+    ):
+        for status in (
+            Invitation.Status.REVOKED,
+            Invitation.Status.ACCEPTED,
+        ):
+            with self.subTest(status=status):
+                invitation = self.make_invitation(
+                    account=self.account,
+                    invited_by=self.owner_profile,
+                    email=f"{status}@example.com",
+                    status=status,
+                )
+
+                response = self.client.get(reverse("accept_invite", args=[
+                    invitation.token,
+                ]))
+
+                self.assertEqual(response.status_code, 200)
+                self.assertTemplateUsed(
+                    response, "profiles/invite_invalid.html")
+                self.assertIn("error", response.context)
+                self.assertNotIn("invite_token", self.client.session)
+
+    def test_accept_invite_returns_404_for_unknown_token(self):
+        response = self.client.get(reverse("accept_invite", args=[
+            uuid.uuid4(),
+        ]))
+
+        self.assertEqual(response.status_code, 404)
+
     def test_authenticated_user_cannot_accept_invite(self):
         invitation = self.make_invitation(
             account=self.account,
@@ -724,6 +1518,13 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         ]))
 
         self.assertRedirects(response, reverse("dashboard"))
+
+    # --- seat_management: access + listing -----------------------------
+    def test_seat_management_requires_login(self):
+        response = self.client.get(reverse("seat_management"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse("account_login")))
 
     def test_seat_management_lists_staff_former_staff_and_pending_invites(self):  # noqa
         former_user, former_profile = self.make_user_profile(
@@ -757,6 +1558,23 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
 
         self.assertRedirects(response, reverse("dashboard"))
 
+    def test_seat_management_uses_trial_seat_limit_without_plan(self):
+        trial_account = self.make_account(
+            name="Trial GmbH",
+            status=Account.Status.TRIAL,
+            trial_end_date=timezone.now() + timedelta(days=5),
+        )
+        trial_user, _ = self.make_user_profile(
+            "trial-owner", account=trial_account)
+        self.login(trial_user)
+
+        response = self.client.get(reverse("seat_management"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["max_seats"], settings.TRIAL_MAX_SEATS)
+
+    # --- seat_management: inviting -------------------------------------
     def test_owner_can_invite_new_staff_when_seat_available(self):
         self.plan.max_seats = 3
         self.plan.save()
@@ -771,6 +1589,28 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(invitation.account, self.account)
         self.assertEqual(invitation.invited_by, self.owner_profile)
         self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["new.staff@example.com"])
+
+    def test_owner_cannot_invite_with_empty_or_invalid_email(self):
+        self.plan.max_seats = 3
+        self.plan.save()
+        self.login(self.owner_user)
+
+        for email in ("", "   ", "not-an-email"):
+            with self.subTest(email=email):
+                response = self.client.post(
+                    reverse("seat_management"), {"email": email})
+
+                self.assertRedirects(
+                    response,
+                    reverse("seat_management"),
+                    fetch_redirect_response=False,
+                )
+                self.assertIn(
+                    django_messages.ERROR, self.message_levels(response))
+
+        self.assertEqual(Invitation.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
 
     def test_owner_cannot_invite_duplicate_active_staff_email(self):
         self.plan.max_seats = 3
@@ -800,6 +1640,62 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertFalse(
             Invitation.objects.filter(email="blocked@example.com").exists()
         )
+
+    def test_owner_cannot_invite_email_belonging_to_another_account(self):
+        self.plan.max_seats = 3
+        self.plan.save()
+        other_account = self.make_account(name="Other GmbH")
+        self.make_user_profile(
+            "other-owner",
+            email="taken@example.com",
+            account=other_account,
+        )
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse("seat_management"), {
+            "email": "taken@example.com",
+        })
+
+        self.assertRedirects(response, reverse("seat_management"))
+        self.assertFalse(
+            Invitation.objects.filter(email="taken@example.com").exists())
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_owner_cannot_send_second_pending_invite_to_same_email(self):
+        self.plan.max_seats = 3
+        self.plan.save()
+        self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="twice@example.com",
+        )
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse("seat_management"), {
+            "email": "twice@example.com",
+        })
+
+        self.assertRedirects(response, reverse("seat_management"))
+        self.assertEqual(
+            Invitation.objects.filter(email="twice@example.com").count(), 1)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertIn(django_messages.WARNING, self.message_levels(response))
+
+    @patch("profiles.views.EmailMultiAlternatives")
+    def test_invitation_is_deleted_when_email_fails_to_send(self, email_class):
+        email_class.return_value.send.side_effect = Exception("Brevo down")
+        self.plan.max_seats = 3
+        self.plan.save()
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse("seat_management"), {
+            "email": "unsent@example.com",
+        })
+
+        self.assertRedirects(response, reverse("seat_management"))
+        self.assertFalse(
+            Invitation.objects.filter(email="unsent@example.com").exists())
+        self.assertIn(django_messages.ERROR, self.message_levels(response))
 
     @patch("profiles.views.ResetPasswordForm")
     def test_inviting_removed_employee_reactivates_existing_profile(
@@ -832,7 +1728,41 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertTrue(removed_profile.is_active)
         self.assertFalse(removed_profile.has_consented)
         reset_form.save.assert_called_once()
+        self.assertFalse(
+            Invitation.objects.filter(email="removed@example.com").exists())
 
+    @patch("profiles.views.ResetPasswordForm")
+    def test_reactivation_still_succeeds_when_reset_email_fails(
+        self,
+        reset_form_class,
+    ):
+        self.plan.max_seats = 3
+        self.plan.save()
+        removed_user, removed_profile = self.make_user_profile(
+            "removed-staff-2",
+            email="removed2@example.com",
+            account=self.account,
+            role=UserProfile.Role.STAFF,
+            is_active=False,
+        )
+        reset_form = Mock()
+        reset_form.is_valid.return_value = True
+        reset_form.save.side_effect = Exception("mail failure")
+        reset_form_class.return_value = reset_form
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse("seat_management"), {
+            "email": "removed2@example.com",
+        })
+
+        removed_user.refresh_from_db()
+        removed_profile.refresh_from_db()
+        self.assertRedirects(response, reverse("seat_management"))
+        self.assertTrue(removed_user.is_active)
+        self.assertTrue(removed_profile.is_active)
+        self.assertIn(django_messages.WARNING, self.message_levels(response))
+
+    # --- revoke_invite -------------------------------------------------
     def test_owner_can_revoke_pending_invite(self):
         invitation = self.make_invitation(
             account=self.account,
@@ -849,6 +1779,40 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertRedirects(response, reverse("seat_management"))
         self.assertEqual(invitation.status, Invitation.Status.REVOKED)
 
+    def test_revoke_invite_requires_post(self):
+        invitation = self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="get-revoke@example.com",
+        )
+        self.login(self.owner_user)
+
+        response = self.client.get(reverse("revoke_invite", args=[
+            invitation.token,
+        ]))
+
+        invitation.refresh_from_db()
+        self.assertRedirects(response, reverse("seat_management"))
+        self.assertEqual(invitation.status, Invitation.Status.PENDING)
+
+    def test_owner_cannot_revoke_already_accepted_invite(self):
+        invitation = self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="accepted-revoke@example.com",
+            status=Invitation.Status.ACCEPTED,
+        )
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse("revoke_invite", args=[
+            invitation.token,
+        ]))
+
+        invitation.refresh_from_db()
+        self.assertRedirects(response, reverse("seat_management"))
+        self.assertEqual(invitation.status, Invitation.Status.ACCEPTED)
+        self.assertIn(django_messages.WARNING, self.message_levels(response))
+
     def test_owner_cannot_revoke_other_account_invite(self):
         other_account = self.make_account(name="Other Account")
         invitation = self.make_invitation(
@@ -863,6 +1827,7 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
 
         self.assertEqual(response.status_code, 404)
 
+    # --- remove_employee -----------------------------------------------
     def test_remove_employee_deactivates_user_and_denies_pending_leave(self):
         pending_leave = Leave.objects.create(
             user_profile=self.staff_profile,
@@ -906,7 +1871,61 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.staff_profile.refresh_from_db()
         self.assertTrue(self.staff_profile.is_active)
 
+    def test_remove_employee_from_other_account_returns_404(self):
+        other_account = self.make_account(name="Other GmbH")
+        other_user, other_profile = self.make_user_profile(
+            "other-staff",
+            account=other_account,
+            role=UserProfile.Role.STAFF,
+        )
+        self.login(self.owner_user)
 
+        response = self.client.post(reverse("remove_employee", args=[
+            other_profile.pk,
+        ]))
+
+        other_user.refresh_from_db()
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(other_user.is_active)
+
+    def test_owner_cannot_remove_an_owner_profile(self):
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse("remove_employee", args=[
+            self.owner_profile.pk,
+        ]))
+
+        self.owner_user.refresh_from_db()
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(self.owner_user.is_active)
+
+    def test_remove_employee_warns_when_already_removed(self):
+        self.staff_profile.is_active = False
+        self.staff_profile.save()
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse("remove_employee", args=[
+            self.staff_profile.pk,
+        ]))
+
+        self.assertRedirects(response, reverse("seat_management"))
+        self.assertIn(django_messages.WARNING, self.message_levels(response))
+
+    def test_staff_cannot_remove_employees(self):
+        self.login(self.staff_user)
+
+        response = self.client.post(reverse("remove_employee", args=[
+            self.staff_profile.pk,
+        ]))
+
+        self.staff_profile.refresh_from_db()
+        self.assertRedirects(response, reverse("dashboard"))
+        self.assertTrue(self.staff_profile.is_active)
+
+
+# ======================================================================
+# Account settings
+# ======================================================================
 @FAST_TEST_SETTINGS
 class AccountSettingsViewTests(ProfilesTestMixin, TestCase):
     def test_owner_sees_account_settings(self):
@@ -922,6 +1941,8 @@ class AccountSettingsViewTests(ProfilesTestMixin, TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["account"], account)
+        self.assertEqual(
+            response.context["free_seats"], settings.TRIAL_MAX_SEATS)
 
     def test_staff_is_redirected_from_account_settings(self):
         account = self.make_account()
@@ -935,3 +1956,188 @@ class AccountSettingsViewTests(ProfilesTestMixin, TestCase):
         response = self.client.get(reverse("account_settings"))
 
         self.assertRedirects(response, reverse("dashboard"))
+
+    def test_account_settings_requires_login(self):
+        response = self.client.get(reverse("account_settings"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse("account_login")))
+
+
+# ======================================================================
+# purge_locked_accounts management command
+# ======================================================================
+@FAST_TEST_SETTINGS
+class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
+    def run_command(self):
+        out = StringIO()
+        call_command("purge_locked_accounts", stdout=out)
+        return out.getvalue()
+
+    def make_locked_account(self, *, days_locked, suffix="a"):
+        account = self.make_account(
+            name=f"Locked GmbH {suffix}",
+            status=Account.Status.LOCKED,
+            locked_at=timezone.now() - timedelta(days=days_locked),
+        )
+        owner_user, owner_profile = self.make_user_profile(
+            f"purge-owner-{suffix}",
+            email=f"owner-{suffix}@example.com",
+            account=account,
+            first_name="Olivia",
+            last_name="Owner",
+        )
+        return account, owner_user, owner_profile
+
+    def add_personal_data(self, profile):
+        Leave.objects.create(
+            user_profile=profile,
+            category=Leave.Category.ANNUAL,
+            date_start=date(2026, 1, 5),
+            date_end=date(2026, 1, 6),
+        )
+        WorkingHours.objects.create(
+            user_profile=profile,
+            workday=date(2026, 1, 5),
+            time_arrived=time(9, 0),
+        )
+        EmployeeLeaveYear.objects.create(user_profile=profile, year=2026)
+        consent = ConsentRecord.objects.create(
+            user_profile=profile,
+            document_type="agb",
+            document_url="www.tagesmappe.de/agb",
+        )
+        EmailAddress.objects.create(
+            user=profile.user,
+            email=profile.user.email,
+            verified=True,
+            primary=True,
+        )
+        return consent
+
+    def test_purges_accounts_locked_longer_than_grace_period(self):
+        account, user, profile = self.make_locked_account(days_locked=61)
+        consent = self.add_personal_data(profile)
+        self.make_invitation(
+            account=account,
+            invited_by=profile,
+            email="pending@example.com",
+        )
+
+        output = self.run_command()
+
+        account.refresh_from_db()
+        profile.refresh_from_db()
+        user.refresh_from_db()
+        self.assertIn("Purged 1 account(s).", output)
+        self.assertIsNotNone(account.data_purged_at)
+        self.assertEqual(
+            account.business_details.name, "Gelöschtes Unternehmen")
+        self.assertFalse(Invitation.objects.filter(account=account).exists())
+
+        # Attendance data is deleted
+        self.assertFalse(Leave.objects.filter(user_profile=profile).exists())
+        self.assertFalse(
+            WorkingHours.objects.filter(user_profile=profile).exists())
+        self.assertFalse(
+            EmployeeLeaveYear.objects.filter(user_profile=profile).exists())
+        self.assertFalse(
+            SubdivisionHistory.objects.filter(user_profile=profile).exists())
+        self.assertFalse(
+            WorkWeekendsHistory.objects.filter(user_profile=profile).exists())
+
+        # Profile + user are anonymized, never deleted
+        self.assertEqual(profile.first_name, "Gelöscht")
+        self.assertEqual(profile.last_name, "")
+        self.assertEqual(profile.subdivision, "")
+        self.assertFalse(profile.is_active)
+        placeholder = f"deleted-user-{profile.pk}@deleted.tagesmappe.de"
+        self.assertEqual(user.email, placeholder)
+        self.assertEqual(user.username, placeholder)
+        self.assertEqual(user.first_name, "")
+        self.assertFalse(user.is_active)
+        self.assertFalse(user.has_usable_password())
+        self.assertFalse(EmailAddress.objects.filter(user=user).exists())
+
+        # Consent proof is kept
+        self.assertTrue(ConsentRecord.objects.filter(pk=consent.pk).exists())
+
+    def test_purges_all_profiles_of_the_account(self):
+        account, _, owner_profile = self.make_locked_account(days_locked=90)
+        staff_user, staff_profile = self.make_user_profile(
+            "purge-staff",
+            account=account,
+            role=UserProfile.Role.STAFF,
+        )
+
+        self.run_command()
+
+        staff_profile.refresh_from_db()
+        staff_user.refresh_from_db()
+        self.assertEqual(staff_profile.first_name, "Gelöscht")
+        self.assertFalse(staff_user.is_active)
+
+    def test_skips_accounts_locked_less_than_grace_period(self):
+        account, user, profile = self.make_locked_account(days_locked=30)
+        self.add_personal_data(profile)
+
+        output = self.run_command()
+
+        account.refresh_from_db()
+        profile.refresh_from_db()
+        user.refresh_from_db()
+        self.assertIn("Purged 0 account(s).", output)
+        self.assertIsNone(account.data_purged_at)
+        self.assertEqual(profile.first_name, "Olivia")
+        self.assertTrue(user.is_active)
+        self.assertTrue(Leave.objects.filter(user_profile=profile).exists())
+
+    def test_skips_accounts_that_are_not_locked(self):
+        account = self.make_account(
+            status=Account.Status.ACTIVE,
+            locked_at=timezone.now() - timedelta(days=90),
+        )
+        user, profile = self.make_user_profile(
+            "purge-active", account=account, first_name="Active")
+
+        output = self.run_command()
+
+        account.refresh_from_db()
+        profile.refresh_from_db()
+        self.assertIn("Purged 0 account(s).", output)
+        self.assertIsNone(account.data_purged_at)
+        self.assertEqual(profile.first_name, "Active")
+
+    def test_skips_already_purged_accounts(self):
+        account, user, profile = self.make_locked_account(days_locked=90)
+        account.data_purged_at = timezone.now()
+        account.save()
+
+        output = self.run_command()
+
+        profile.refresh_from_db()
+        self.assertIn("Purged 0 account(s).", output)
+        self.assertEqual(profile.first_name, "Olivia")
+
+    def test_only_purges_eligible_accounts_in_a_mixed_run(self):
+        old_account, _, old_profile = self.make_locked_account(
+            days_locked=75, suffix="old")
+        new_account, _, new_profile = self.make_locked_account(
+            days_locked=10, suffix="new")
+
+        output = self.run_command()
+
+        old_profile.refresh_from_db()
+        new_profile.refresh_from_db()
+        self.assertIn("Purged 1 account(s).", output)
+        self.assertEqual(old_profile.first_name, "Gelöscht")
+        self.assertEqual(new_profile.first_name, "Olivia")
+
+    def test_running_twice_does_not_purge_again(self):
+        self.make_locked_account(days_locked=90)
+
+        first = self.run_command()
+        second = self.run_command()
+
+        self.assertIn("Purged 1 account(s).", first)
+        self.assertIn("Purged 0 account(s).", second)
