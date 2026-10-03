@@ -45,6 +45,13 @@
     background-color: rgba(var(--bs-primary-rgb), 0.2) !important;
 }
 
+/* Leave Agreements */
+
+.leave-agreements .table-responsive {
+    box-shadow:
+        0 0 8px 6px rgba(0, 0, 0, 0.05);
+}
+
 
 /* ----- Media Queries ----- */
 

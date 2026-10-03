@@ -30,6 +30,19 @@
     box-shadow: inset 0 0 0 9999px rgba(26, 113, 243, 0.15);
 }
 
+.working-hours .table-responsive,
+.leave-summary .table-responsive,
+.leave-overview .table-responsive,
+.team-calendar .table-responsive {
+    box-shadow:
+        0 0 8px 6px rgba(0, 0, 0, 0.05);
+}
+
+.hours-overview table {
+    box-shadow:
+        0 0 8px 6px rgba(0, 0, 0, 0.05);        
+}
+
 /* ----- Leave dashboard ----- */
 
 .leave-dashboard .icons i {
@@ -106,7 +119,7 @@
     font-size: 1.6rem;
     color: var(--primary-color);
     cursor: pointer;
-    background-color: white;
+    background-color: transparent;
     border-radius: 0.5rem;
     width: fit-content;
 }
@@ -169,7 +182,7 @@
 .team-cal-cell {
     width: 3rem;
     min-width: 2.75rem;
-    height: 2.5rem;    
+    height: 2.5rem;
     font-size: 1rem;
     text-align: center;
     vertical-align: middle;
@@ -210,7 +223,7 @@
     border-radius: 0.2rem;
     border: 1px solid var(--grey-color);
     font-size: 0.9rem;
-    line-height: 1;    
+    line-height: 1;
 }
 
 .legend-list li {
@@ -255,5 +268,3 @@
         padding-right: 9rem;
     }
 }
-
-

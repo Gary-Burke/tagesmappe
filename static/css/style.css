@@ -38,7 +38,11 @@ h3 {
 main {
     /* Compensate for fixed navbar */
     padding-top: 7.188rem;
-    background-color: var(--light-color);  
+    background-color: var(--light-color);
+}
+
+.table {
+    margin-bottom: 0;
 }
 
 .hidden {
@@ -160,7 +164,7 @@ nav a {
 
 .sub-nav {
     background-color: transparent;
-    padding: 0.3rem 0;    
+    padding: 0.3rem 0;
 }
 
 /* ----- Side Navbar ----- */
