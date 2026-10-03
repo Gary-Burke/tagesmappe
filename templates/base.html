@@ -301,26 +301,23 @@
     </main>
 
     <!-- Footer Section -->
-    <footer class="mt-auto pb-2 text-center">
-        <ul class="list-unstyled d-sm-inline-flex mb-0 mt-3">
-
+    <footer class="mt-auto text-center">
+        <ul class="list-unstyled m-0 gap-3 gap-md-4 gap-lg-5">
             <!-- Privacy Policy -->
-            <li class=" border-black border-end pe-sm-3 mx-0"><a
-                    href="{% url 'privacy_policy' %}">{% trans "Datenschutzerklärung" %}</a></li>
+            <li><a href="{% url 'privacy_policy' %}" target="_blank">{% trans "Datenschutzerklärung" %}</a></li>
 
             <!-- AGB -->
-            <li class=" border-black border-end px-sm-3 mx-0"><a href="{% url 'agb' %}">{% trans "AGB" %}</a></li>
+            <li><a href="{% url 'agb' %}" target="_blank">{% trans "AGB" %}</a></li>
 
             <!-- Impressum -->
-            <li class="border-black border-end px-sm-3 mx-0"><a href="{% url 'impressum' %}">{% trans "Impressum" %}</a>
-            </li>
+            <li><a href="{% url 'impressum' %}" target="_blank">{% trans "Impressum" %}</a></li>
 
             <!-- Kontakt -->
-            <li class="ps-sm-3 mx-0"><a href="{% url 'help' %}">{% trans "Kontakt" %}</a></li>
+            <li><a href="{% url 'help' %}">{% trans "Kontakt" %}</a></li>
         </ul>
-        <hr>
+
         <!-- Copyright -->
-        <p class="text-center my-1">&copy; 2026 Tagesmappe
+        <p class="text-center m-0 py-3 small">&copy; 2026 Tagesmappe
         </p>
     </footer>
 
