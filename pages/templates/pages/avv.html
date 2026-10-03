@@ -2,7 +2,6 @@
 
 {% block content %}
 <section class="container mb-5">
-    <!-- AV-Vertrag Tagesmappe, Version 1.0. Inhalt für den Content-Block von pages/avv.html. Platzhalter: <mark class="avv-todo"> vor der Veröffentlichung entfernen. -->
     <style>
         .avv {
             margin: 0 auto;
@@ -75,12 +74,6 @@
             vertical-align: top
         }
 
-        .avv-todo {
-            background: #ff0;
-            color: #000;
-            padding: 0 .15rem
-        }
-
         @media (max-width:576px) {
             .avv-parties {
                 grid-template-columns: 1fr
@@ -90,10 +83,6 @@
         @media print {
             .avv-annex {
                 break-before: page
-            }
-
-            .avv-todo {
-                background: none
             }
         }
     </style>
@@ -415,14 +404,17 @@
         </div>
         <h2>§ 11 Beendigung, Rückgabe und Löschung</h2>
         <div class="avv-clause"><span class="avv-num">11.1</span>
-            <p>Nach Beendigung des Hauptvertrags wird das Konto gesperrt. Auf Verlangen des Auftraggebers in
-                Textform, das bis zum Ablauf der Löschfrist nach Ziffer 11.2 gestellt werden muss, stellt der
-                Auftragnehmer die Auftragsdaten in einem gängigen, maschinenlesbaren Format (z. B. CSV) bereit.
+            <p>Nach Beendigung des Hauptvertrags wird das Konto gesperrt. Möchte der Auftraggeber eine Kopie
+                seiner Auftragsdaten erhalten (z. B. zur Übertragung an einen anderen Dienst oder zur
+                Aufbewahrung), kann er diese in Textform per E-Mail an support@tagesmappe.de anfordern. Die
+                Anforderung muss vor Ablauf der Löschfrist nach Ziffer 11.2 eingehen. Der Auftragnehmer stellt
+                die Auftragsdaten dann in einem gängigen, maschinenlesbaren Format (z. B. CSV) bereit.
                 Ergänzend gelten die Regelungen zum Anbieterwechsel im Annex der AGB.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">11.2</span>
-            <p>Der Auftragnehmer löscht oder anonymisiert die Auftragsdaten spätestens 60 Tage nach der Sperrung
-                des Kontos, sofern nicht zuvor eine frühere Löschung angewiesen wurde. Der Personenbezug wird
+            <p>Der Auftragnehmer löscht die Auftragsdaten von seinen Servern bzw. aus der Datenbank (soweit
+                erforderlich durch Anonymisierung) nach Ablauf von 90 Tagen nach der Sperrung des Kontos
+                (Beendigung des Abonnements), sofern nicht zuvor eine frühere Löschung angewiesen wurde. Der Personenbezug wird
                 dabei dauerhaft entfernt. Automatische Datensicherungen werden rollierend überschrieben
                 (tägliche Sicherungen nach 7 Tagen, wöchentliche nach 4 Wochen). Manuelle Sicherungen legt der
                 Auftragnehmer nur im Einzelfall an und löscht sie nach Zweckerfüllung. Bis zum Überschreiben
@@ -569,22 +561,20 @@
                 und wöchentlich (4 Wochen rollierend), gespeichert in Frankreich.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">3.2</span>
-            <p>Überwachung: Fehlerüberwachung über Monitoring-Dienst (Anlage 2); <mark
-                    class="avv-todo">[Verfügbarkeitsüberwachung – bestätigen]</mark>.</p>
+            <p>Überwachung: Fehlerüberwachung über Monitoring-Dienst (Anlage 2); darüber hinaus Überwachung der
+                Verfügbarkeit im Rahmen des Betriebs.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">3.3</span>
-            <p>Schwachstellenmanagement: <mark class="avv-todo">[Abhängigkeiten werden regelmäßig aktualisiert
-                    und auf bekannte Schwachstellen geprüft (z. B. mit pip-audit) – Intervall angeben]</mark>.
-            </p>
+            <p>Schwachstellenmanagement: Abhängigkeiten werden regelmäßig aktualisiert und auf bekannte
+                Schwachstellen geprüft; Sicherheitsupdates werden zeitnah eingespielt.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">3.4</span>
-            <p>Wiederherstellung und Notfall: <mark class="avv-todo">[Verfahren zur Wiederherstellung aus
-                    Sicherungen beschrieben und getestet – bestätigen]</mark>. Meldeprozess bei
-                Datenschutzverletzungen nach § 9.</p>
+            <p>Wiederherstellung und Notfall: Die Wiederherstellung aus den Sicherungen des Hosters ist
+                möglich. Meldeprozess bei Datenschutzverletzungen nach § 9.</p>
         </div>
         <h3>4. Löschkonzept</h3>
         <div class="avv-clause"><span class="avv-num">4.1</span>
-            <p>Eine automatisierte Löschroutine entfernt 60 Tage nach Sperrung eines Kontos die Arbeitszeit-,
+            <p>Eine automatisierte Löschroutine entfernt 90 Tage nach Sperrung eines Kontos die Arbeitszeit-,
                 Urlaubs- und Verlaufsdaten, offene Einladungen sowie gespeicherte E-Mail-Verifizierungsdaten und
                 anonymisiert die Nutzer- und Profildaten.</p>
         </div>
@@ -595,9 +585,9 @@
                 Vertraulichkeit.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">5.2</span>
-            <p>Mobiles Arbeiten: Einsatz ausschließlich dienstlich genutzter Geräte mit <mark
-                    class="avv-todo">[Festplattenverschlüsselung, Bildschirmsperre, aktuellen Sicherheitsupdates
-                    – bestätigen]</mark>; Produktivdaten werden nicht lokal gespeichert.</p>
+            <p>Mobiles Arbeiten: Einsatz ausschließlich dienstlich genutzter Geräte, die nach dem Stand der
+                Technik gegen unbefugten Zugriff gesichert und aktuell gehalten werden; Produktivdaten werden
+                nicht lokal gespeichert.</p>
         </div>
         <h2 class="avv-annex">Anlage 2 – Gegenwärtige Unterauftragsverarbeiter</h2>
         <p>Der Auftragnehmer setzt zum Zeitpunkt des Vertragsschlusses folgende Unterauftragsverarbeiter ein:
