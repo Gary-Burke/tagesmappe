@@ -159,7 +159,7 @@
 
         <!-- Sub Navbar -->
         <div class="sub-nav"
-            {% if request.user.userprofile.account.account_status == "trial" %}style='background-color: #eef7fc;'
+            {% if request.user.userprofile.account.account_status == "trial" %}style='background-color: var(--secondary-color);'
             {% endif %}>
             <div class="container">
                 <div class="d-flex flex-row flex-wrap justify-content-end align-items-center">
@@ -245,7 +245,7 @@
     {% endif %}
 
     <!-- Main section -->
-    <main class="flex-grow-1">
+    <main class="flex-grow-1 {% if request.user.userprofile.account.account_status == 'trial' %}main-free{% endif %}">
         {% if user.is_authenticated %}
         <!-- Side Navbar -->
         <aside class="list-group side-nav border-end rounded-0">

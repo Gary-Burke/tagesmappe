@@ -37,8 +37,12 @@ h3 {
 
 main {
     /* Compensate for fixed navbar */
-    padding-top: 7.188rem;
+    padding-top: 5.8rem;
     background-color: var(--light-color);
+}
+
+.main-free {
+    padding-top: 7.5rem;
 }
 
 .table {
@@ -276,9 +280,8 @@ footer ul {
 
 /* Small screen sizes - 360px up*/
 @media screen and (min-width: 360px) {
-    main {
-        padding-top: 5.7rem;
-        /* Compensate for fixed navbar */
+    .main-free {
+        padding-top: 6rem;
     }
 }
 
