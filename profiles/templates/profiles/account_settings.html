@@ -21,32 +21,49 @@
 
 {% block content %}
 <section class="container">
-    <div class="mx-auto account" style="width: fit-content;">
-        <h1 class="mb-4 h2">{% trans "Mein Konto" %}</h1>
+    <div class="mx-auto account" style="max-width: fit-content;">
+        <h1 class="mb-5 h2">{% trans "Mein Konto" %}</h1>
 
         {% if account.account_status == "active" %}
-        <div class="d-flex flex-row flex-nowrap ms-3">
-            <div class="text-start w-auto">
-                <p>{% trans "Abo-Plan:" %}</p>
-                <p>{% trans "Lizenzen (max):" %}</p>
-                <p>{% trans "Monatlicher Beitrag<br>(zzgl. MwSt.):" %}</p>
-                <p>{% trans "Nächste Abrechnung:" %}</p>
-            </div>
+        <div class="table-responsive">
+            <table class="table table-custom">
+                <tbody>
+                    <tr>
+                        <td>{% trans "Abo-Plan:" %}</td>
+                        <td class="fw-semibold">{{ account.subscription_plan.display_name }}</td>
+                    </tr>
+                    <tr>
+                        <td>{% trans "Mitarbeiter (max):" %}</td>
+                        <td class="fw-semibold">{{ account.subscription_plan.max_seats }}</td>
+                    </tr>
+                    <tr>
+                        <td>{% trans "Monatlicher Beitrag (zzgl. MwSt.):" %}</td>
+                        <td class="fw-semibold">{{ account.subscription_plan.price_eur }} €</td>
+                    </tr>
+                    <tr>
+                        <td>{% trans "Nächste Abrechnung:" %}</td>
+                        <td class="fw-semibold">{{ account.current_period_end|date:"d.m.Y" }}</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <a href="{{ avv }}" target="_blank"
+                                class="text-decoration-none">{% trans "Auftragsverarbeitungsvertrag (AVV)" %}<i
+                                    class="fa-solid fa-up-right-from-square ms-1"></i></a>
+                        </td>
+                        <td></td>
+                    </tr>
 
-            <div class="text-start w-auto ms-3">
-                <p>{{ account.subscription_plan.display_name }}</p>
-                <p>{{ account.subscription_plan.max_seats }}</p>
-                <p>{{ account.subscription_plan.price_eur }} €</p>
-                <p><br>{{ account.current_period_end|date:"d.m.Y" }}</p>
-            </div>
+                </tbody>
+            </table>
         </div>
 
         <!-- Buttons -->
-        <div class="d-flex flex-column justify-content-start ms-3 mt-3" style="max-width: 16rem;">
-            <a href="{% url 'pricing' %}" class="button button-primary mt-3 text-center">{% trans "Plan ändern" %}</a>
+        <div class="d-flex flex-column justify-content-start mt-4">
+            <a href="{% url 'pricing' %}"
+                class="button button-primary mt-3 text-center">{% trans "Abo-Plan ändern" %}</a>
             <a href="{% url 'billing_portal' %}" rel="noopener" target="_blank"
                 class="button button-primary mt-3 text-center">{% trans "Zahlungsdaten ändern" %} <i
-                    class="fa-solid fa-up-right-from-square ms-2"></i></a>
+                    class="fa-solid fa-up-right-from-square ms-1"></i></a>
             <button type="button" class="button btn btn-outline-danger border-2 mt-3"
                 id="cancel-account-button">{% trans "Abo kündigen" %}</button>
         </div>
@@ -78,7 +95,8 @@
         </div>
 
         <!-- Buttons -->
-         <a href="{% url 'pricing' %}" class="button button-save button-primary mt-3 ms-3 px-4">{% trans "Jetzt abonnieren" %}</a>        
+        <a href="{% url 'pricing' %}"
+            class="button button-save button-primary mt-3 ms-3 px-4">{% trans "Jetzt abonnieren" %}</a>
         {% endif %}
 
         <!-- Delete Modal -->

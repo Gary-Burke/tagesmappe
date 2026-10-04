@@ -43,6 +43,22 @@
     cursor: not-allowed;
 }
 
+/* Account Settings Page */
+
+.table-custom {
+    --bs-table-bg: transparent;
+}
+
+.account i {
+    font-size: 0.8rem;
+    position: relative;
+    bottom: 0.1rem;
+}
+
+.account table a {
+    color: var(--dark-color);
+}
+
 /* ----- Media Queries ----- */
 
 

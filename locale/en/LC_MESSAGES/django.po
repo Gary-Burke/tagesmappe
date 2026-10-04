@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-04 17:22+0200\n"
+"POT-Creation-Date: 2026-10-04 20:26+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -429,7 +429,7 @@ msgstr "Do you really want to cancel your request?"
 #: .\attendance\templates\attendance\leave_summary.html:172
 #: .\billing\templates\billing\checkout.html:13
 #: .\business\templates\business\seat_management.html:210
-#: .\profiles\templates\profiles\account_settings.html:97
+#: .\profiles\templates\profiles\account_settings.html:115
 #: .\profiles\templates\profiles\pricing.html:106
 #: .\profiles\templates\profiles\userprofile.html:33
 #: .\templates\account\password_reset_from_key.html:39
@@ -806,7 +806,7 @@ msgstr "Maximum number of seats:"
 #: .\billing\templates\billing\emails\order_confirm_body.txt:8
 #: .\billing\templates\billing\emails\subscription_reactivated_body.txt:8
 #: .\billing\templates\billing\emails\subscription_updated_body.txt:8
-#: .\profiles\templates\profiles\account_settings.html:33
+#: .\profiles\templates\profiles\account_settings.html:44
 msgid "Nächste Abrechnung:"
 msgstr "Next billing date:"
 
@@ -849,7 +849,7 @@ msgstr "Payment failed: action required"
 
 #: .\billing\templates\billing\emails\subscription_cancelled_body.html:94
 #: .\billing\templates\billing\emails\subscription_cancelled_body.txt:3
-#: .\profiles\templates\profiles\account_settings.html:57
+#: .\profiles\templates\profiles\account_settings.html:74
 msgid "Ihr Abonnement wurde gekündigt."
 msgstr "Your subscription has been cancelled."
 
@@ -860,7 +860,7 @@ msgid "Sie haben bis zum %(due_date)s weiterhin Zugang zu Tagesmappe."
 msgstr "You will continue to have access to Tagesmappe until %(due_date)s."
 
 #: .\billing\templates\billing\emails\subscription_cancelled_body.html:106
-#: .\profiles\templates\profiles\account_settings.html:61
+#: .\profiles\templates\profiles\account_settings.html:78
 #: .\profiles\templates\profiles\pricing.html:55
 msgid "Abo reaktivieren"
 msgstr "Reactivate subscription"
@@ -1777,33 +1777,38 @@ msgstr ""
 msgid "Mein Konto"
 msgstr "My Account"
 
-#: .\profiles\templates\profiles\account_settings.html:30
-#: .\profiles\templates\profiles\account_settings.html:68
+#: .\profiles\templates\profiles\account_settings.html:32
+#: .\profiles\templates\profiles\account_settings.html:85
 msgid "Abo-Plan:"
 msgstr "Subscription plan:"
 
-#: .\profiles\templates\profiles\account_settings.html:31
-msgid "Lizenzen (max):"
-msgstr "Licenses (max):"
+#: .\profiles\templates\profiles\account_settings.html:36
+#: .\profiles\templates\profiles\account_settings.html:86
+msgid "Mitarbeiter (max):"
+msgstr "Employees (max):"
 
-#: .\profiles\templates\profiles\account_settings.html:32
-msgid "Monatlicher Beitrag<br>(zzgl. MwSt.):"
-msgstr "Monthly fee<br>(excl. VAT):"
+#: .\profiles\templates\profiles\account_settings.html:40
+msgid "Monatlicher Beitrag (zzgl. MwSt.):"
+msgstr "Monthly fee (excl. VAT):"
 
-#: .\profiles\templates\profiles\account_settings.html:46
-msgid "Plan ändern"
+#: .\profiles\templates\profiles\account_settings.html:50
+msgid "Auftragsverarbeitungsvertrag (AVV)"
+msgstr "Data Processing Agreement (DPA)"
+
+#: .\profiles\templates\profiles\account_settings.html:63
+msgid "Abo-Plan ändern"
 msgstr "Change plan"
 
-#: .\profiles\templates\profiles\account_settings.html:48
+#: .\profiles\templates\profiles\account_settings.html:65
 msgid "Zahlungsdaten ändern"
 msgstr "Change payment details"
 
-#: .\profiles\templates\profiles\account_settings.html:51
-#: .\profiles\templates\profiles\account_settings.html:89
+#: .\profiles\templates\profiles\account_settings.html:68
+#: .\profiles\templates\profiles\account_settings.html:107
 msgid "Abo kündigen"
 msgstr "Cancel subscription"
 
-#: .\profiles\templates\profiles\account_settings.html:59
+#: .\profiles\templates\profiles\account_settings.html:76
 #, python-format
 msgid ""
 "Sie haben bis zum Ende des Abrechnungszeitraums weiterhin Zugang: "
@@ -1812,28 +1817,24 @@ msgstr ""
 "You will continue to have access until the end of the billing period: "
 "%(end_date)s"
 
-#: .\profiles\templates\profiles\account_settings.html:69
-msgid "Mitarbeiter (max):"
-msgstr "Employees (max):"
-
-#: .\profiles\templates\profiles\account_settings.html:70
+#: .\profiles\templates\profiles\account_settings.html:87
 msgid "Gültig bis:"
 msgstr "Valid until:"
 
-#: .\profiles\templates\profiles\account_settings.html:74
+#: .\profiles\templates\profiles\account_settings.html:91
 msgid "Kostenlose Testversion"
 msgstr "Free trial"
 
-#: .\profiles\templates\profiles\account_settings.html:81
+#: .\profiles\templates\profiles\account_settings.html:99
 #: .\profiles\templates\profiles\pricing.html:63 .\templates\base.html:182
 msgid "Jetzt abonnieren"
 msgstr "Subscribe now"
 
-#: .\profiles\templates\profiles\account_settings.html:93
+#: .\profiles\templates\profiles\account_settings.html:111
 msgid "Möchten Sie Ihr Abonnement wirklich kündigen?"
 msgstr "Do you really want to cancel your subscription?"
 
-#: .\profiles\templates\profiles\account_settings.html:100
+#: .\profiles\templates\profiles\account_settings.html:118
 msgid "Kündigen"
 msgstr "Cancel subscription"
 
@@ -3295,5 +3296,3 @@ msgstr "Current"
 msgid "Sign Out Other Sessions"
 msgstr "Sign Out Other Sessions"
 
-#~ msgid "Organization"
-#~ msgstr "Organization"
