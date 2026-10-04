@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-04 09:22+0200\n"
+"POT-Creation-Date: 2026-10-04 17:22+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -267,7 +267,7 @@ msgstr "Absence request from %(profile_name)s %(profile_surname)s"
 #: .\attendance\templates\attendance\working_hours.html:145
 #: .\attendance\templates\attendance\working_hours.html:147
 #: .\attendance\templates\attendance\working_hours_detail.html:129
-#: .\business\templates\business\business_details.html:36
+#: .\business\templates\business\business_details.html:37
 #: .\business\templates\business\employee_leave_agreement.html:33
 #: .\business\templates\business\leave_agreements.html:58
 #: .\business\templates\business\seat_management.html:191
@@ -276,7 +276,7 @@ msgstr "Back"
 
 #: .\attendance\templates\attendance\employee_leave_request.html:41
 #: .\attendance\templates\attendance\working_hours.html:149
-#: .\business\templates\business\business_details.html:37
+#: .\business\templates\business\business_details.html:38
 #: .\business\templates\business\employee_leave_agreement.html:34
 #: .\profiles\templates\profiles\userprofile.html:34
 msgid "Speichern"
@@ -459,7 +459,7 @@ msgstr "Today"
 
 #: .\attendance\templates\attendance\team_calendar.html:64
 #: .\attendance\templates\attendance\team_hours_overview.html:59
-#: .\attendance\templates\attendance\team_hours_overview.html:93
+#: .\attendance\templates\attendance\team_hours_overview.html:92
 msgid "Mitarbeiter"
 msgstr "Employees"
 
@@ -513,7 +513,7 @@ msgstr "Weekend (not working)"
 msgid "Gesamte Arbeitsstunden (mit Urlaub und Krankheitstage)"
 msgstr "Total working hours (including leave and sick days)"
 
-#: .\attendance\templates\attendance\team_hours_overview.html:89
+#: .\attendance\templates\attendance\team_hours_overview.html:88
 msgid "Gesamte Arbeitsstunden (ohne Urlaub und Krankheitstage)"
 msgstr "Total working hours (excluding leave and sick days)"
 
@@ -670,9 +670,9 @@ msgid ""
 msgstr ""
 "<strong>Please note</strong> that all your data will be deleted from our "
 "servers after 90 days. If you would like to receive a copy of your account "
-"data (e.g., to transfer it to another service or for your records), you "
-"must request it in writing via email to support@tagesmappe.de before "
-"the 90-day period expires."
+"data (e.g., to transfer it to another service or for your records), you must "
+"request it in writing via email to support@tagesmappe.de before the 90-day "
+"period expires."
 
 #: .\billing\templates\billing\emails\access_ended_body.html:112
 msgid "Jetzt erneut abonnieren"
@@ -693,9 +693,9 @@ msgid ""
 msgstr ""
 "<strong>Please note</strong> that all your data will be deleted from our "
 "servers after 90 days. If you would like to receive a copy of your account "
-"data (e.g., to transfer it to another service or for your records), you "
-"must request it in writing via email to support@tagesmappe.de before "
-"the 90-day period expires."
+"data (e.g., to transfer it to another service or for your records), you must "
+"request it in writing via email to support@tagesmappe.de before the 90-day "
+"period expires."
 
 #: .\billing\templates\billing\emails\access_ended_body.txt:8
 #: .\billing\templates\billing\emails\order_confirm_body.txt:10
@@ -1021,8 +1021,10 @@ msgid "Business details"
 msgstr "Business details"
 
 #: .\business\templates\business\business_dashboard.html:24
-msgid "Organization"
-msgstr "Organization"
+#: .\pages\templates\pages\dashboard.html:71 .\templates\base.html:110
+#: .\templates\base.html:278
+msgid "Unternehmen"
+msgstr "Company"
 
 #: .\business\templates\business\business_dashboard.html:32
 #: .\business\templates\business\business_details.html:29
@@ -1196,11 +1198,6 @@ msgstr "Hello %(user)s"
 #: .\templates\base.html:273
 msgid "Mein Profil"
 msgstr "My Profile"
-
-#: .\pages\templates\pages\dashboard.html:71 .\templates\base.html:110
-#: .\templates\base.html:278
-msgid "Unternehmen"
-msgstr "Company"
 
 #: .\pages\templates\pages\dashboard.html:78 .\templates\base.html:135
 #: .\templates\base.html:282
@@ -3297,3 +3294,6 @@ msgstr "Current"
 #: .\templates\usersessions\usersession_list.html:72
 msgid "Sign Out Other Sessions"
 msgstr "Sign Out Other Sessions"
+
+#~ msgid "Organization"
+#~ msgstr "Organization"

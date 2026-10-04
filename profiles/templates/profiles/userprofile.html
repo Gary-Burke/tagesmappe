@@ -23,13 +23,13 @@
 {% block content %}
 
 <!-- User Profile -->
-<section class="container mb-5">
+<section class="container">
     <div class="mx-auto userprofile" style="width: fit-content;">
         <h1 class="mb-4 h2">{% trans "Mein Profil" %}</h1>
         <form method="post" id="userprofile" class="ms-2">
             {{ form|crispy }}
             {% csrf_token %}
-            <div class="d-flex flex-row flex-wrap justify-content-end mb-3">
+            <div class="d-flex flex-row flex-wrap justify-content-end">
                 <a href="{% url 'dashboard' %}" class="button button-cancel mt-4">{% trans "Abbrechen" %}</a>
                 <button type="submit" class="button button-primary ms-2 ms-sm-3 mt-4">{% trans "Speichern" %}</button>
             </div>

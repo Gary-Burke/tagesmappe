@@ -21,7 +21,7 @@
 {% endblock %}
 
 {% block content %}
-<section class="container-lg px-xl-5 px-xxl-0 mb-5">
+<section class="container-lg px-xl-5 px-xxl-0">
     <div class="row justify-content-center hours-overview">
         <form action="#">
             <!-- Week navigation -->
@@ -84,7 +84,6 @@
         </div>
 
         <!-- Working Hours Table -->
-
         <div class=" table-responsive col-xxl-10 mt-4">
             <p class="my-3 mt-4 h5">{% trans "Gesamte Arbeitsstunden (ohne Urlaub und Krankheitstage)" %}</p>
             <table class="table table-hover table-bordered border-secondary-subtle table-striped">
@@ -115,12 +114,12 @@
                     </tr>
                     {% endfor %}
                 </tbody>
-
             </table>
-            <div class="d-flex flex-row justify-content-end my-3">
-                <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
-                <a href="{% url 'dashboard' %}" class="button button-primary mx-3 mt-3">{% trans "Dashboard" %}</a>
-            </div>
+        </div>
+
+        <div class="d-flex flex-row col-xxl-10 justify-content-end mt-5">
+            <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
+            <a href="{% url 'dashboard' %}" class="button button-primary mx-3">{% trans "Dashboard" %}</a>
         </div>
 
     </div>

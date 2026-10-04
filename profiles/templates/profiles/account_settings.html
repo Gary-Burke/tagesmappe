@@ -20,7 +20,7 @@
 {% endblock %}
 
 {% block content %}
-<section class="container mb-5">
+<section class="container">
     <div class="mx-auto account" style="width: fit-content;">
         <h1 class="mb-4 h2">{% trans "Mein Konto" %}</h1>
 
@@ -42,7 +42,7 @@
         </div>
 
         <!-- Buttons -->
-        <div class="d-flex flex-column justify-content-start ms-3" style="max-width: 16rem;">
+        <div class="d-flex flex-column justify-content-start ms-3 mt-3" style="max-width: 16rem;">
             <a href="{% url 'pricing' %}" class="button button-primary mt-3 text-center">{% trans "Plan ändern" %}</a>
             <a href="{% url 'billing_portal' %}" rel="noopener" target="_blank"
                 class="button button-primary mt-3 text-center">{% trans "Zahlungsdaten ändern" %} <i
@@ -78,7 +78,7 @@
         </div>
 
         <!-- Buttons -->
-         <a href="{% url 'pricing' %}" class="button button-save button-primary my-2 ms-3 px-4">{% trans "Jetzt abonnieren" %}</a>        
+         <a href="{% url 'pricing' %}" class="button button-save button-primary mt-3 ms-3 px-4">{% trans "Jetzt abonnieren" %}</a>        
         {% endif %}
 
         <!-- Delete Modal -->
