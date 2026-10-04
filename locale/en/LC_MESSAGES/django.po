@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-02 07:44+0200\n"
+"POT-Creation-Date: 2026-10-04 09:22+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -140,7 +140,7 @@ msgstr "Please sign in to your account to approve or reject this request."
 
 #: .\attendance\templates\attendance\emails\leave_request_body.html:136
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:144
-#: .\billing\templates\billing\emails\access_ended_body.html:108
+#: .\billing\templates\billing\emails\access_ended_body.html:118
 #: .\billing\templates\billing\emails\order_confirm_body.html:156
 #: .\billing\templates\billing\emails\payment_failed_body.html:112
 #: .\billing\templates\billing\emails\subscription_cancelled_body.html:112
@@ -154,8 +154,8 @@ msgstr "If you have any questions, you can reach us at any time at"
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:12
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:150
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:13
-#: .\billing\templates\billing\emails\access_ended_body.html:114
-#: .\billing\templates\billing\emails\access_ended_body.txt:7
+#: .\billing\templates\billing\emails\access_ended_body.html:124
+#: .\billing\templates\billing\emails\access_ended_body.txt:10
 #: .\billing\templates\billing\emails\non_german_billing_rejected_body.html:113
 #: .\billing\templates\billing\emails\non_german_billing_rejected_body.txt:9
 #: .\billing\templates\billing\emails\order_confirm_body.html:162
@@ -177,8 +177,8 @@ msgstr "Kind regards"
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:13
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:151
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:14
-#: .\billing\templates\billing\emails\access_ended_body.html:115
-#: .\billing\templates\billing\emails\access_ended_body.txt:8
+#: .\billing\templates\billing\emails\access_ended_body.html:125
+#: .\billing\templates\billing\emails\access_ended_body.txt:11
 #: .\billing\templates\billing\emails\non_german_billing_rejected_body.html:114
 #: .\billing\templates\billing\emails\non_german_billing_rejected_body.txt:10
 #: .\billing\templates\billing\emails\order_confirm_body.html:163
@@ -285,8 +285,8 @@ msgstr "Save"
 #: .\attendance\templates\attendance\leave_dashboard.html:29
 #: .\attendance\templates\attendance\working_hours.html:73
 #: .\attendance\templates\attendance\working_hours_detail.html:75
-#: .\pages\templates\pages\dashboard.html:56 .\templates\base.html:97
-#: .\templates\base.html:101 .\templates\base.html:262
+#: .\pages\templates\pages\dashboard.html:56 .\templates\base.html:98
+#: .\templates\base.html:102 .\templates\base.html:269
 msgid "Abwesenheit"
 msgstr "Absence"
 
@@ -323,7 +323,7 @@ msgstr "Team Calendar"
 #: .\business\templates\business\business_dashboard.html:52
 #: .\business\templates\business\leave_agreements.html:59
 #: .\business\templates\business\seat_management.html:192
-#: .\templates\base.html:91 .\templates\base.html:248
+#: .\templates\base.html:92 .\templates\base.html:255
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -430,7 +430,7 @@ msgstr "Do you really want to cancel your request?"
 #: .\billing\templates\billing\checkout.html:13
 #: .\business\templates\business\seat_management.html:210
 #: .\profiles\templates\profiles\account_settings.html:97
-#: .\profiles\templates\profiles\pricing.html:88
+#: .\profiles\templates\profiles\pricing.html:106
 #: .\profiles\templates\profiles\userprofile.html:33
 #: .\templates\account\password_reset_from_key.html:39
 msgid "Abbrechen"
@@ -445,8 +445,8 @@ msgstr "Cancel request"
 #: .\attendance\templates\attendance\working_hours.html:72
 #: .\attendance\templates\attendance\working_hours_detail.html:74
 #: .\pages\templates\pages\dashboard.html:41
-#: .\pages\templates\pages\dashboard.html:48 .\templates\base.html:92
-#: .\templates\base.html:253 .\templates\base.html:257
+#: .\pages\templates\pages\dashboard.html:48 .\templates\base.html:93
+#: .\templates\base.html:260 .\templates\base.html:264
 msgid "Arbeitszeit"
 msgstr "Working hours"
 
@@ -468,7 +468,7 @@ msgid "Keine aktiven Mitarbeiter gefunden."
 msgstr "No active employees found."
 
 #: .\attendance\templates\attendance\team_calendar.html:99
-#: .\attendance\views.py:921
+#: .\attendance\views.py:934
 msgid "U"
 msgstr "L"
 
@@ -477,7 +477,7 @@ msgid "Urlaub ganztägig"
 msgstr "Full-day leave"
 
 #: .\attendance\templates\attendance\team_calendar.html:100
-#: .\attendance\views.py:924
+#: .\attendance\views.py:937
 msgid "H"
 msgstr "½"
 
@@ -486,22 +486,22 @@ msgid "Urlaub halbtägig"
 msgstr "Half-day leave"
 
 #: .\attendance\templates\attendance\team_calendar.html:101
-#: .\attendance\views.py:913
+#: .\attendance\views.py:926
 msgid "F"
 msgstr "H"
 
 #: .\attendance\templates\attendance\team_calendar.html:101
-#: .\attendance\views.py:914
+#: .\attendance\views.py:927
 msgid "Feiertag"
 msgstr "Public holiday"
 
 #: .\attendance\templates\attendance\team_calendar.html:102
-#: .\attendance\views.py:918
+#: .\attendance\views.py:931
 msgid "K"
 msgstr "S"
 
 #: .\attendance\templates\attendance\team_calendar.html:103
-#: .\attendance\views.py:931
+#: .\attendance\views.py:944
 msgid "W"
 msgstr "W"
 
@@ -596,11 +596,11 @@ msgstr ""
 msgid "Ihre Arbeitszeit wurde gespeichert."
 msgstr "Your working hours have been saved."
 
-#: .\attendance\views.py:555 .\attendance\views.py:1100
+#: .\attendance\views.py:555 .\attendance\views.py:1113
 msgid "Das Enddatum muss nach dem Startdatum liegen"
 msgstr "The end date must be after the start date"
 
-#: .\attendance\views.py:566 .\attendance\views.py:1112
+#: .\attendance\views.py:566 .\attendance\views.py:1125
 msgid ""
 "Ihr Antrag überschneidet sich mit einem bestehenden Urlaubsantrag. Bitte "
 "wählen Sie einen anderen Zeitraum."
@@ -612,23 +612,23 @@ msgstr ""
 msgid "Ihr Urlaubsantrag wurde abgesendet."
 msgstr "Your leave request has been submitted."
 
-#: .\attendance\views.py:1017
+#: .\attendance\views.py:1030
 msgid "Der Antrag wurde aktualisiert."
 msgstr "The request has been updated."
 
-#: .\attendance\views.py:1054
+#: .\attendance\views.py:1067
 msgid "Dieser Antrag kann nicht mehr abgesagt werden."
 msgstr "This request can no longer be cancelled."
 
-#: .\attendance\views.py:1060
+#: .\attendance\views.py:1073
 msgid "Ihr Antrag wurde abgesagt."
 msgstr "Your request has been cancelled."
 
-#: .\attendance\views.py:1086
+#: .\attendance\views.py:1099
 msgid "Dieser Antrag kann nicht mehr geändert werden."
 msgstr "This request can no longer be changed."
 
-#: .\attendance\views.py:1126
+#: .\attendance\views.py:1139
 msgid "Ihr Antrag wurde aktualisiert."
 msgstr "Your request has been updated."
 
@@ -653,14 +653,28 @@ msgstr "Your payment was not processed. Please try again."
 msgid "Zurück zur Preisübersicht"
 msgstr "Back to pricing"
 
-#: .\billing\templates\billing\emails\access_ended_body.html:94
+#: .\billing\templates\billing\emails\access_ended_body.html:95
 #: .\billing\templates\billing\emails\access_ended_body.txt:3
 msgid ""
 "Ihr Abonnement bei Tagesmappe wurde beendet und Ihr Konto wurde gesperrt."
 msgstr ""
 "Your Tagesmappe subscription has ended and your account has been locked."
 
-#: .\billing\templates\billing\emails\access_ended_body.html:102
+#: .\billing\templates\billing\emails\access_ended_body.html:99
+msgid ""
+"<strong>Bitte beachten Sie</strong>, dass alle Ihre Daten nach 90 Tagen von "
+"unseren Servern gelöscht werden. Wenn Sie eine Kopie Ihrer Auftragsdaten "
+"erhalten möchten (z. B. zur Übertragung an einen anderen Dienst oder zur "
+"Aufbewahrung), müssen Sie diese in Textform per E-Mail, bevor die 90-Tage-"
+"Frist an support@tagesmappe.de anfordern."
+msgstr ""
+"<strong>Please note</strong> that all your data will be deleted from our "
+"servers after 90 days. If you would like to receive a copy of your account "
+"data (e.g., to transfer it to another service or for your records), you "
+"must request it in writing via email to support@tagesmappe.de before "
+"the 90-day period expires."
+
+#: .\billing\templates\billing\emails\access_ended_body.html:112
 msgid "Jetzt erneut abonnieren"
 msgstr "Subscribe again now"
 
@@ -669,7 +683,21 @@ msgid ""
 "Sie können Ihr Abonnement jederzeit über unsere Preisseite erneut aktivieren:"
 msgstr "You can reactivate your subscription at any time via our pricing page:"
 
-#: .\billing\templates\billing\emails\access_ended_body.txt:5
+#: .\billing\templates\billing\emails\access_ended_body.txt:6
+msgid ""
+"Bitte beachten Sie, dass alle Ihre Daten nach 90 Tagen von unseren Servern "
+"gelöscht werden. Wenn Sie eine Kopie Ihrer Auftragsdaten erhalten möchten "
+"(z. B. zur Übertragung an einen anderen Dienst oder zur Aufbewahrung), "
+"müssen Sie diese in Textform per E‑Mail, bevor die 90‑Tage-Frist an "
+"support@tagesmappe.de anfordern."
+msgstr ""
+"<strong>Please note</strong> that all your data will be deleted from our "
+"servers after 90 days. If you would like to receive a copy of your account "
+"data (e.g., to transfer it to another service or for your records), you "
+"must request it in writing via email to support@tagesmappe.de before "
+"the 90-day period expires."
+
+#: .\billing\templates\billing\emails\access_ended_body.txt:8
 #: .\billing\templates\billing\emails\order_confirm_body.txt:10
 #: .\billing\templates\billing\emails\payment_failed_body.txt:7
 #: .\billing\templates\billing\emails\subscription_cancelled_body.txt:7
@@ -833,7 +861,7 @@ msgstr "You will continue to have access to Tagesmappe until %(due_date)s."
 
 #: .\billing\templates\billing\emails\subscription_cancelled_body.html:106
 #: .\profiles\templates\profiles\account_settings.html:61
-#: .\profiles\templates\profiles\pricing.html:41
+#: .\profiles\templates\profiles\pricing.html:55
 msgid "Abo reaktivieren"
 msgstr "Reactivate subscription"
 
@@ -869,7 +897,7 @@ msgstr "Your Tagesmappe account plan has been updated."
 msgid "Ihr Tarif wurde aktualisiert"
 msgstr "Your plan has been updated"
 
-#: .\billing\views.py:230
+#: .\billing\views.py:232
 msgid ""
 "Dieser Dienst ist aktuell nur für Unternehmen mit Sitz in Deutschland "
 "verfügbar. Ihre Zahlung wurde storniert und erstattet."
@@ -877,26 +905,26 @@ msgstr ""
 "This service is currently only available to companies based in Germany. Your "
 "payment has been cancelled and refunded."
 
-#: .\billing\views.py:285
+#: .\billing\views.py:286
 msgid "Für Ihr Konto wurde noch kein Stripe-Kunde angelegt."
 msgstr "No Stripe customer has been created for your account yet."
 
-#: .\billing\views.py:300
+#: .\billing\views.py:301
 msgid ""
 "Das Kundenportal konnte nicht geöffnet werden. Bitte versuchen Sie es erneut "
 "oder kontaktieren Sie den Support."
 msgstr ""
 "The customer portal could not be opened. Please try again or contact support."
 
-#: .\billing\views.py:331 .\billing\views.py:429
+#: .\billing\views.py:333 .\billing\views.py:445
 msgid "Kein aktives Abonnement gefunden."
 msgstr "No active subscription found."
 
-#: .\billing\views.py:334 .\billing\views.py:432
+#: .\billing\views.py:336 .\billing\views.py:448
 msgid "Kein Stripe-Abonnement verknüpft."
 msgstr "No Stripe subscription linked."
 
-#: .\billing\views.py:353
+#: .\billing\views.py:357
 #, python-format
 msgid ""
 "Ihr Abonnement wurde gekündigt. Sie haben bis zum %(date)s weiterhin Zugang "
@@ -905,26 +933,34 @@ msgstr ""
 "Your subscription has been cancelled. You will continue to have access to "
 "Tagesmappe until %(date)s."
 
-#: .\billing\views.py:366
+#: .\billing\views.py:369
+msgid ""
+"Ihr Abonnement wurde gekündigt. Sie haben bis zum Ende des aktuellen "
+"Abrechnungszeitraums weiterhin Zugang zu Tagesmappe."
+msgstr ""
+"Your subscription has been cancelled. You will continue to have access to "
+"Tagesmappe until the end of the current billing period."
+
+#: .\billing\views.py:381
 msgid ""
 "Bei der Kündigung ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut "
 "oder kontaktieren Sie den Support."
 msgstr ""
 "An error occurred during cancellation. Please try again or contact support."
 
-#: .\billing\views.py:407
+#: .\billing\views.py:423
 msgid "Kein Plan ausgewählt."
 msgstr "No plan selected."
 
-#: .\billing\views.py:412
+#: .\billing\views.py:428
 msgid "Ungültiger Plan."
 msgstr "Invalid plan."
 
-#: .\billing\views.py:444
+#: .\billing\views.py:460
 msgid "Sie nutzen diesen Plan bereits."
 msgstr "You are already on this plan."
 
-#: .\billing\views.py:456
+#: .\billing\views.py:475
 #, python-format
 msgid ""
 "Der Plan \"%(plan_name)s\" unterstützt maximal %(max_seats)s Nutzer, Sie "
@@ -935,7 +971,7 @@ msgstr ""
 "you currently have %(active_seats)s active users. Please deactivate users "
 "before downgrading."
 
-#: .\billing\views.py:495
+#: .\billing\views.py:514
 msgid ""
 "Bei der Planänderung ist ein Fehler aufgetreten. Bitte versuchen Sie es "
 "erneut oder kontaktieren Sie den Support."
@@ -943,13 +979,13 @@ msgstr ""
 "An error occurred while changing the plan. Please try again or contact "
 "support."
 
-#: .\billing\views.py:507
+#: .\billing\views.py:526
 msgid ""
 "Bei der Planänderung ist ein Fehler aufgetreten. Bitte kontaktieren Sie den "
 "Support."
 msgstr "An error occurred while changing the plan. Please contact support."
 
-#: .\billing\views.py:516
+#: .\billing\views.py:535
 #, python-format
 msgid ""
 "Ihr Abonnement wurde reaktiviert und auf \"%(plan_name)s\" eingestellt. "
@@ -959,7 +995,7 @@ msgstr ""
 "Your subscription has been reactivated and set to \"%(plan_name)s\". Any "
 "credits or additional charges will be reflected on your next invoice."
 
-#: .\billing\views.py:525
+#: .\billing\views.py:544
 #, python-format
 msgid ""
 "Ihr Plan wurde auf \"%(plan_name)s\" geändert. Etwaige Gutschriften oder "
@@ -1156,24 +1192,24 @@ msgid "Hallo %(user)s"
 msgstr "Hello %(user)s"
 
 #: .\pages\templates\pages\dashboard.html:63
-#: .\profiles\templates\profiles\userprofile.html:28 .\templates\base.html:106
-#: .\templates\base.html:266
+#: .\profiles\templates\profiles\userprofile.html:28 .\templates\base.html:107
+#: .\templates\base.html:273
 msgid "Mein Profil"
 msgstr "My Profile"
 
-#: .\pages\templates\pages\dashboard.html:71 .\templates\base.html:109
-#: .\templates\base.html:271
+#: .\pages\templates\pages\dashboard.html:71 .\templates\base.html:110
+#: .\templates\base.html:278
 msgid "Unternehmen"
 msgstr "Company"
 
-#: .\pages\templates\pages\dashboard.html:78 .\templates\base.html:134
-#: .\templates\base.html:275
+#: .\pages\templates\pages\dashboard.html:78 .\templates\base.html:135
+#: .\templates\base.html:282
 msgid "Konto"
 msgstr "Account"
 
 #: .\pages\templates\pages\help.html:4 .\pages\templates\pages\help.html:41
-#: .\templates\account\account_inactive.html:21 .\templates\base.html:116
-#: .\templates\base.html:123 .\templates\base.html:284
+#: .\templates\account\account_inactive.html:21 .\templates\base.html:117
+#: .\templates\base.html:124 .\templates\base.html:291
 msgid "Hilfe"
 msgstr "Help"
 
@@ -1664,7 +1700,7 @@ msgstr "Watch demo"
 
 #: .\pages\templates\pages\index.html:122
 #: .\pages\templates\pages\index.html:124
-#: .\profiles\templates\profiles\pricing.html:59
+#: .\profiles\templates\profiles\pricing.html:74
 msgid "Arbeitszeiterfassung"
 msgstr "Time tracking"
 
@@ -1740,7 +1776,7 @@ msgstr ""
 "Tagesmappe."
 
 #: .\profiles\templates\profiles\account_settings.html:25
-#: .\templates\base.html:141
+#: .\templates\base.html:142
 msgid "Mein Konto"
 msgstr "My Account"
 
@@ -1792,7 +1828,7 @@ msgid "Kostenlose Testversion"
 msgstr "Free trial"
 
 #: .\profiles\templates\profiles\account_settings.html:81
-#: .\profiles\templates\profiles\pricing.html:49 .\templates\base.html:178
+#: .\profiles\templates\profiles\pricing.html:63 .\templates\base.html:182
 msgid "Jetzt abonnieren"
 msgstr "Subscribe now"
 
@@ -1917,8 +1953,8 @@ msgstr ""
 "I declare that I am acquiring this software exclusively for commercial or "
 "self-employed professional purposes (B2B).*"
 
-#: .\profiles\templates\profiles\pricing.html:5 .\templates\base.html:115
-#: .\templates\base.html:122 .\templates\base.html:280
+#: .\profiles\templates\profiles\pricing.html:5 .\templates\base.html:116
+#: .\templates\base.html:123 .\templates\base.html:287
 msgid "Preise"
 msgstr "Pricing"
 
@@ -1930,121 +1966,121 @@ msgstr ""
 "Transparent pricing for Tagesmappe: time tracking and leave management for "
 "small teams. Try it for free now."
 
-#: .\profiles\templates\profiles\pricing.html:29
+#: .\profiles\templates\profiles\pricing.html:40
 msgid "Tagesmappe ist derzeit nur in Deutschland verfügbar."
 msgstr "Tagesmappe is currently only available in Germany."
 
-#: .\profiles\templates\profiles\pricing.html:35
+#: .\profiles\templates\profiles\pricing.html:47
 msgid "/ Monat"
 msgstr "/ month"
 
-#: .\profiles\templates\profiles\pricing.html:36
+#: .\profiles\templates\profiles\pricing.html:48
 #, python-format
 msgid "Bis zu <span class=\"fw-bold fs-5\">%(seats)s</span> Mitarbeiter"
 msgstr "Up to <span class=\"fw-bold fs-5\">%(seats)s</span> employees"
 
-#: .\profiles\templates\profiles\pricing.html:43
+#: .\profiles\templates\profiles\pricing.html:57
 msgid "Aktueller Plan"
 msgstr "Current plan"
 
-#: .\profiles\templates\profiles\pricing.html:47
-#: .\profiles\templates\profiles\pricing.html:92
+#: .\profiles\templates\profiles\pricing.html:61
+#: .\profiles\templates\profiles\pricing.html:110
 msgid "Plan wechseln"
 msgstr "Switch plan"
 
-#: .\profiles\templates\profiles\pricing.html:51
+#: .\profiles\templates\profiles\pricing.html:65
 msgid "Kostenlos Testen"
 msgstr "Try for free"
 
-#: .\profiles\templates\profiles\pricing.html:55
+#: .\profiles\templates\profiles\pricing.html:69
 #, fuzzy
 #| msgid "Abo monatlich kundbar"
 msgid "Abo monatlich kündbar"
 msgstr "Cancel monthly"
 
-#: .\profiles\templates\profiles\pricing.html:58
+#: .\profiles\templates\profiles\pricing.html:72
 #, python-format
 msgid "Sie plus %(seats)s Mitarbeiter"
 msgstr "You plus %(seats)s employees"
 
-#: .\profiles\templates\profiles\pricing.html:60
+#: .\profiles\templates\profiles\pricing.html:75
 msgid "Urlaubsverwaltung"
 msgstr "Leave management"
 
-#: .\profiles\templates\profiles\pricing.html:61
+#: .\profiles\templates\profiles\pricing.html:76
 msgid "Krankheitstageverwaltung"
 msgstr "Sick day management"
 
-#: .\profiles\templates\profiles\pricing.html:67
+#: .\profiles\templates\profiles\pricing.html:82
 msgid "Preise und Pläne sind im Moment nicht verfügbar"
 msgstr "Prices and plans are currently unavailable"
 
-#: .\profiles\templates\profiles\pricing.html:69
+#: .\profiles\templates\profiles\pricing.html:84
 msgid ""
 "Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren <a "
 "href=\"/help/\">Support</a>."
 msgstr "Please try again later or contact our <a href=\"/help/\">support</a>."
 
-#: .\profiles\templates\profiles\pricing.html:80
+#: .\profiles\templates\profiles\pricing.html:95
 msgid "Plan wechseln?"
 msgstr "Switch plan?"
 
-#: .\profiles\templates\profiles\pricing.html:84
+#: .\profiles\templates\profiles\pricing.html:99
 msgid "Möchten Sie wirklich Ihren Plan wechseln?"
 msgstr "Do you really want to switch your plan?"
 
-#: .\profiles\templates\profiles\pricing.html:85
+#: .\profiles\templates\profiles\pricing.html:101
 msgid ""
 "Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten "
 "Rechnung berücksichtigt."
 msgstr ""
 "Any credits or additional charges will be reflected on your next invoice."
 
-#: .\profiles\views.py:191 .\profiles\views.py:577
+#: .\profiles\views.py:202 .\profiles\views.py:589
 msgid "Ihr Konto wurde erfolgreich erstellt."
 msgstr "Your account has been created successfully."
 
-#: .\profiles\views.py:242
+#: .\profiles\views.py:253
 msgid "Ihre Daten wurden aktualisiert."
 msgstr "Your data has been updated."
 
-#: .\profiles\views.py:250
+#: .\profiles\views.py:261
 msgid ""
 "Sie sind bereits angemeldet. Bitte melden Sie sich ab, um eine Einladung "
 "anzunehmen."
 msgstr "You are already signed in. Please sign out to accept an invitation."
 
-#: .\profiles\views.py:259
+#: .\profiles\views.py:270
 msgid "Diese Einladung wurde bereits angenommen."
 msgstr "This invitation has already been accepted."
 
-#: .\profiles\views.py:261
+#: .\profiles\views.py:272
 msgid ""
 "Diese Einladung wurde widerrufen. Bitte wenden Sie sich an Ihren Arbeitgeber."
 msgstr "This invitation has been revoked. Please contact your employer."
 
-#: .\profiles\views.py:264
+#: .\profiles\views.py:275
 msgid ""
 "Diese Einladung ist abgelaufen. Bitte wenden Sie sich an Ihren Arbeitgeber."
 msgstr "This invitation has expired. Please contact your employer."
 
-#: .\profiles\views.py:318
+#: .\profiles\views.py:329
 msgid "Bitte geben Sie eine E-Mail-Adresse ein."
 msgstr "Please enter an email address."
 
-#: .\profiles\views.py:325
+#: .\profiles\views.py:336
 msgid "Bitte geben Sie eine gültige E-Mail-Adresse ein."
 msgstr "Please enter a valid email address."
 
-#: .\profiles\views.py:331
+#: .\profiles\views.py:342
 msgid "Sie haben die maximale Anzahl an Mitarbeiterplätzen erreicht."
 msgstr "You have reached the maximum number of employee seats."
 
-#: .\profiles\views.py:350
+#: .\profiles\views.py:361
 msgid "Diese E-Mail-Adresse ist bereits mit Ihrem Konto verknüpft."
 msgstr "This email address is already linked to your account."
 
-#: .\profiles\views.py:359
+#: .\profiles\views.py:370
 msgid ""
 "Diese E-Mail-Adresse ist bereits einem anderen Konto zugeordnet. Bitte "
 "kontaktieren Sie unseren Support."
@@ -2052,22 +2088,22 @@ msgstr ""
 "This email address is already assigned to another account. Please contact "
 "our support."
 
-#: .\profiles\views.py:372
+#: .\profiles\views.py:383
 #, python-brace-format
 msgid "An {email} wurde bereits eine Einladung gesendet."
 msgstr "An invitation has already been sent to {email}."
 
-#: .\profiles\views.py:431
+#: .\profiles\views.py:442
 msgid ""
 "Die Einladung konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
 msgstr "The invitation could not be sent. Please try again."
 
-#: .\profiles\views.py:438
+#: .\profiles\views.py:449
 #, python-brace-format
 msgid "Einladung an {email} wurde gesendet."
 msgstr "Invitation to {email} has been sent."
 
-#: .\profiles\views.py:485 .\profiles\views.py:501
+#: .\profiles\views.py:496 .\profiles\views.py:512
 #, python-brace-format
 msgid ""
 "{email} wurde reaktiviert, aber die E-Mail zum Zurücksetzen des Passworts "
@@ -2077,28 +2113,28 @@ msgstr ""
 "{email} has been reactivated, but the password reset email could not be "
 "sent. Please ask the person to sign in via 'Forgot password'."
 
-#: .\profiles\views.py:493
+#: .\profiles\views.py:504
 #, python-brace-format
 msgid ""
 "{email} wurde reaktiviert und erhält eine E-Mail zum Zurücksetzen des "
 "Passworts."
 msgstr "{email} has been reactivated and will receive a password reset email."
 
-#: .\profiles\views.py:527
+#: .\profiles\views.py:538
 #, python-brace-format
 msgid "Einladung für {email} wurde widerrufen."
 msgstr "Invitation for {email} has been revoked."
 
-#: .\profiles\views.py:532
+#: .\profiles\views.py:543
 msgid "Diese Einladung kann nicht widerrufen werden."
 msgstr "This invitation cannot be revoked."
 
-#: .\profiles\views.py:620
+#: .\profiles\views.py:632
 #, python-brace-format
 msgid "{email} wurde bereits entfernt."
 msgstr "{email} has already been removed."
 
-#: .\profiles\views.py:643
+#: .\profiles\views.py:655
 #, python-brace-format
 msgid ""
 "{email} wurde entfernt. Arbeitszeit- und Urlaubsdaten bleiben für Berichte "
@@ -2381,7 +2417,7 @@ msgstr "Sign Up"
 
 #: .\templates\account\login.html:14 .\templates\account\login.html:37
 #: .\templates\account\password_reset_from_key_done.html:23
-#: .\templates\base.html:150
+#: .\templates\base.html:151
 msgid "Anmelden"
 msgstr "Sign In"
 
@@ -2395,7 +2431,7 @@ msgstr ""
 "up%(end_link)s first."
 
 #: .\templates\account\logout.html:5 .\templates\account\logout.html:11
-#: .\templates\account\logout.html:20 .\templates\base.html:148
+#: .\templates\account\logout.html:20 .\templates\base.html:149
 msgid "Abmelden"
 msgstr "Sign Out"
 
@@ -2539,7 +2575,7 @@ msgid "Passwort festlegen"
 msgstr "Set Password"
 
 #: .\templates\account\signup.html:6 .\templates\account\signup.html:16
-#: .\templates\account\signup.html:39 .\templates\base.html:151
+#: .\templates\account\signup.html:39 .\templates\base.html:152
 msgid "Registrieren"
 msgstr "Sign Up"
 
@@ -2642,30 +2678,30 @@ msgstr "Sign Out"
 msgid "Sign In"
 msgstr "Sign In"
 
-#: .\templates\base.html:167
+#: .\templates\base.html:171
 msgid "Letzter Tag"
 msgstr "Last day"
 
-#: .\templates\base.html:169
+#: .\templates\base.html:173
 #, python-format
 msgid "Noch %(counter)s Tag"
 msgid_plural "Noch %(counter)s Tage"
 msgstr[0] "%(counter)s day left"
 msgstr[1] "%(counter)s days left"
 
-#: .\templates\base.html:302
+#: .\templates\base.html:307
 msgid "Datenschutzerklärung"
 msgstr "Privacy Policy"
 
-#: .\templates\base.html:305
+#: .\templates\base.html:310
 msgid "AGB"
 msgstr "Terms and Conditions"
 
-#: .\templates\base.html:308
+#: .\templates\base.html:313
 msgid "Impressum"
 msgstr "Legal Notice"
 
-#: .\templates\base.html:312
+#: .\templates\base.html:316
 msgid "Kontakt"
 msgstr "Contact"
 
