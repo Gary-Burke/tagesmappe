@@ -1,5 +1,9 @@
 /* dashboard */
 
+.dashboard .icons {
+    margin-top: 3rem;
+}
+
 .dashboard .icons i {
     font-size: 4rem;
 }
@@ -17,6 +21,11 @@
     margin-top: 1rem;
     margin-bottom: 0;
 }
+
+.dash-bottom {
+    margin-top: 4rem;
+}
+
 /* ----- Seat Management ----- */
 
 .seats {
@@ -55,15 +64,43 @@
 
 /* ----- Media Queries ----- */
 
-/* XX-Large screen sizes - 1400px up*/
-@media screen and (min-width: 1400px) {
 
-    .dashboard,    
-    .employee-leave-agreement,
-    .leave-agreements,
-    .seat-management,
-    .business-details {        
-        padding-right: 9rem;
+/* Small screen sizes - 576px down*/
+@media screen and (max-width: 576px) {
+    .dashboard {
+        width: 100%;
+        padding: 0 0.75rem;
     }
 }
 
+/* Smaller screen sizes - 576px up*/
+@media screen and (min-width: 576px) and (max-width: 767px) {
+    .dashboard {
+        width: 100%;
+        max-width: 540px;
+        padding: 0 0.75rem;
+    }
+}
+
+/* Large screen sizes - 992px up */
+@media screen and (min-width: 992px) {
+    .dashboard .icons {
+        margin-top: 4rem;
+    }
+
+    .dash-bottom {
+        margin-top: 5rem;
+    }
+}
+
+/* XX-Large screen sizes - 1400px up*/
+@media screen and (min-width: 1400px) {
+
+    .dashboard,
+    .employee-leave-agreement,
+    .leave-agreements,
+    .seat-management,
+    .business-details {
+        padding-right: 9rem;
+    }
+}

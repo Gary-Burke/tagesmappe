@@ -40,10 +40,14 @@
 
 .hours-overview table {
     box-shadow:
-        0 0 8px 6px rgba(0, 0, 0, 0.05);        
+        0 0 8px 6px rgba(0, 0, 0, 0.05);
 }
 
 /* ----- Leave dashboard ----- */
+
+.leave-dashboard .icons {
+    margin-top: 3rem;
+}
 
 .leave-dashboard .icons i {
     font-size: 4rem;
@@ -70,6 +74,9 @@
     width: 1rem;
 }
 
+.dash-bottom {
+    margin-top: 4rem;
+}
 
 /* ----- Leave Summary ----- */
 
@@ -233,6 +240,23 @@
 
 /* Media Queries*/
 
+/* Small screen sizes - 576px down*/
+@media screen and (max-width: 576px) {
+    .leave-dashboard {
+        width: 100%;
+        padding: 0 0.75rem;
+    }
+}
+
+/* Smaller screen sizes - 576px up*/
+@media screen and (min-width: 576px) and (max-width: 767px) {
+    .leave-dashboard {
+        width: 100%;
+        max-width: 540px;
+        padding: 0 0.75rem;
+    }
+}
+
 /* Medium screen sizes - 576px up*/
 @media screen and (min-width: 576px) {
 
@@ -257,6 +281,17 @@
 
     .fade-element.show {
         transform: scaleX(1);
+    }
+}
+
+/* Large screen sizes - 992px up */
+@media screen and (min-width: 992px) {
+    .leave-dashboard .icons {
+        margin-top: 4rem;
+    }
+
+    .dash-bottom {
+        margin-top: 5rem;
     }
 }
 

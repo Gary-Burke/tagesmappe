@@ -20,27 +20,27 @@
 {% endblock %}
 
 {% block content %}
-<section class="mx-auto col-11 col-xl-9 text-center dashboard">
+<section class="mx-auto col-md-10 col-lg-9 text-center dashboard">
   <h1>{% trans "Unternehmen" %}</h1>
 
   <!-- dashboard Icons -->
-  <div class="d-flex flex-wrap justify-content-center mt-3 mt-md-4 icons">
+  <div class="d-flex flex-wrap justify-content-center gap-4 gap-lg-5 icons">
 
-    <div class="p-3 m-3 mx-lg-4">
+    <div class="p-2">
       <a href="{% url 'business_details' %}">
         <i class="fa-solid fa-landmark"></i>
         <p>{% trans "Unternehmensdetails" %}</p>
       </a>
     </div>
 
-    <div class="p-3 m-3 mx-lg-4">
+    <div class="p-2">
       <a href="{% url 'seat_management' %}">
         <i class="fa-solid fa-users"></i>
         <p>{% trans "Mitarbeiterverwaltung" %}</p>
       </a>
     </div>
 
-    <div class="p-3 m-3 mx-lg-4">
+    <div class="p-2">
       <a href="{% url 'leave_agreements' %}">
         <i class="fa-solid fa-file-contract"></i>
         <p>{% trans "Urlaubsvereinbarungen" %}</p>
@@ -48,7 +48,7 @@
     </div>
   </div>
 
-  <div class="d-flex flex-row justify-content-center mt-4">
+  <div class="d-flex flex-row justify-content-center dash-bottom">
     <a href="{% url 'dashboard' %}" class="button button-primary">{% trans "Dashboard" %}</a>
   </div>
 </section>

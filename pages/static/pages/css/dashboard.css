@@ -1,5 +1,9 @@
 /* dashboard */
 
+.dashboard .icons {
+    margin-top: 3rem;
+}
+
 .dashboard .icons i {
     font-size: 4rem;
 }
@@ -61,4 +65,31 @@
     font-size: 0.8rem;
     position: relative;
     bottom: 0.1rem;
+}
+
+
+/* ----- Media Queries ----- */
+
+/* Small screen sizes - 576px down*/
+@media screen and (max-width: 576px) {
+    .dashboard {
+        width: 100%;
+        padding: 0 0.75rem;
+    }
+}
+
+/* Smaller screen sizes - 576px up*/
+@media screen and (min-width: 576px) and (max-width: 767px) {
+    .dashboard {
+        width: 100%;
+        max-width: 540px;
+        padding: 0 0.75rem;
+    }
+}
+
+/* Large screen sizes - 992px up */
+@media screen and (min-width: 992px) {
+    .dashboard .icons {
+        margin-top: 4rem;
+    }
 }
