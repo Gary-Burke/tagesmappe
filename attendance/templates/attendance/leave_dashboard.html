@@ -45,7 +45,7 @@
             </a>
         </div>
 
-        {% if user.userprofile.role == "owner" %}
+        {% if request.user.userprofile.role == "owner" %}
         <div class="p-2" style="min-width: 9.4rem;">
             <a href="{% url 'team_leave_requests' %}" {% if leave_to_approve %}class="position-relative"
                 style="bottom: 1rem;" {% endif %}>
