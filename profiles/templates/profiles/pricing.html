@@ -66,14 +66,17 @@
                 {% endif %}
 
                 <p class="error-msg"></p>
+                {% if request.user.is_authenticated %}
                 <p class="text-center"><small>* {% trans "Abo monatlich kündbar" %}</small></p>
+                {% else %}
+                <p class="text-center"><small>* {% trans "Keine Zahlungsangaben erforderlich" %}</small></p>
+                {% endif %}
                 <hr>
                 <ul class="list-unstyled">
                     <li><span class="me-2">&#10004;</span>{% blocktrans trimmed with seats=plan.max_seats %}Sie plus
                         {{ seats }} Mitarbeiter{% endblocktrans %}</li>
                     <li><span class="me-2">&#10004;</span>{% trans "Arbeitszeiterfassung" %}</li>
-                    <li><span class="me-2">&#10004;</span>{% trans "Urlaubsverwaltung" %}</li>
-                    <li><span class="me-2">&#10004;</span>{% trans "Krankheitstageverwaltung" %}</li>
+                    <li><span class="me-2">&#10004;</span>{% trans "Urlaubsverwaltung" %}</li>                    
                 </ul>
             </div>
         </div>

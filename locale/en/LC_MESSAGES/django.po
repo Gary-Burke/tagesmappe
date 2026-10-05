@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-04 20:26+0200\n"
+"POT-Creation-Date: 2026-10-05 09:20+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -285,8 +285,8 @@ msgstr "Save"
 #: .\attendance\templates\attendance\leave_dashboard.html:29
 #: .\attendance\templates\attendance\working_hours.html:73
 #: .\attendance\templates\attendance\working_hours_detail.html:75
-#: .\pages\templates\pages\dashboard.html:56 .\templates\base.html:98
-#: .\templates\base.html:102 .\templates\base.html:269
+#: .\pages\templates\pages\dashboard.html:56 .\templates\base.html:104
+#: .\templates\base.html:108 .\templates\base.html:272
 msgid "Abwesenheit"
 msgstr "Absence"
 
@@ -323,7 +323,7 @@ msgstr "Team Calendar"
 #: .\business\templates\business\business_dashboard.html:52
 #: .\business\templates\business\leave_agreements.html:59
 #: .\business\templates\business\seat_management.html:192
-#: .\templates\base.html:92 .\templates\base.html:255
+#: .\templates\base.html:92 .\templates\base.html:258
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -430,7 +430,7 @@ msgstr "Do you really want to cancel your request?"
 #: .\billing\templates\billing\checkout.html:13
 #: .\business\templates\business\seat_management.html:210
 #: .\profiles\templates\profiles\account_settings.html:115
-#: .\profiles\templates\profiles\pricing.html:106
+#: .\profiles\templates\profiles\pricing.html:109
 #: .\profiles\templates\profiles\userprofile.html:33
 #: .\templates\account\password_reset_from_key.html:39
 msgid "Abbrechen"
@@ -445,8 +445,8 @@ msgstr "Cancel request"
 #: .\attendance\templates\attendance\working_hours.html:72
 #: .\attendance\templates\attendance\working_hours_detail.html:74
 #: .\pages\templates\pages\dashboard.html:41
-#: .\pages\templates\pages\dashboard.html:48 .\templates\base.html:93
-#: .\templates\base.html:260 .\templates\base.html:264
+#: .\pages\templates\pages\dashboard.html:48 .\templates\base.html:96
+#: .\templates\base.html:98 .\templates\base.html:263 .\templates\base.html:267
 msgid "Arbeitszeit"
 msgstr "Working hours"
 
@@ -1021,8 +1021,8 @@ msgid "Business details"
 msgstr "Business details"
 
 #: .\business\templates\business\business_dashboard.html:24
-#: .\pages\templates\pages\dashboard.html:71 .\templates\base.html:110
-#: .\templates\base.html:278
+#: .\pages\templates\pages\dashboard.html:71 .\templates\base.html:116
+#: .\templates\base.html:281
 msgid "Unternehmen"
 msgstr "Company"
 
@@ -1194,19 +1194,19 @@ msgid "Hallo %(user)s"
 msgstr "Hello %(user)s"
 
 #: .\pages\templates\pages\dashboard.html:63
-#: .\profiles\templates\profiles\userprofile.html:28 .\templates\base.html:107
-#: .\templates\base.html:273
+#: .\profiles\templates\profiles\userprofile.html:28 .\templates\base.html:113
+#: .\templates\base.html:276
 msgid "Mein Profil"
 msgstr "My Profile"
 
-#: .\pages\templates\pages\dashboard.html:78 .\templates\base.html:135
-#: .\templates\base.html:282
+#: .\pages\templates\pages\dashboard.html:78 .\templates\base.html:144
+#: .\templates\base.html:285
 msgid "Konto"
 msgstr "Account"
 
 #: .\pages\templates\pages\help.html:4 .\pages\templates\pages\help.html:41
-#: .\templates\account\account_inactive.html:21 .\templates\base.html:117
-#: .\templates\base.html:124 .\templates\base.html:291
+#: .\templates\account\account_inactive.html:21 .\templates\base.html:125
+#: .\templates\base.html:132 .\templates\base.html:294
 msgid "Hilfe"
 msgstr "Help"
 
@@ -1653,8 +1653,8 @@ msgstr "Simplify work."
 
 #: .\pages\templates\pages\index.html:59
 msgid ""
-"Tagesmappe hilft Ihrem Team dabei, Arbeitszeiten zu erfassen und Urlaubstage "
-"zu verwalten."
+"Tagesmappe hilft Ihrem Team, Arbeitszeiten zu erfassen und Urlaubstage zu "
+"verwalten."
 msgstr "Tagesmappe helps your team track working hours and manage leave days."
 
 #: .\pages\templates\pages\index.html:62
@@ -1697,7 +1697,7 @@ msgstr "Watch demo"
 
 #: .\pages\templates\pages\index.html:122
 #: .\pages\templates\pages\index.html:124
-#: .\profiles\templates\profiles\pricing.html:74
+#: .\profiles\templates\profiles\pricing.html:78
 msgid "Arbeitszeiterfassung"
 msgstr "Time tracking"
 
@@ -1773,7 +1773,7 @@ msgstr ""
 "Tagesmappe."
 
 #: .\profiles\templates\profiles\account_settings.html:25
-#: .\templates\base.html:142
+#: .\templates\base.html:118
 msgid "Mein Konto"
 msgstr "My Account"
 
@@ -1826,7 +1826,7 @@ msgid "Kostenlose Testversion"
 msgstr "Free trial"
 
 #: .\profiles\templates\profiles\account_settings.html:99
-#: .\profiles\templates\profiles\pricing.html:63 .\templates\base.html:182
+#: .\profiles\templates\profiles\pricing.html:63 .\templates\base.html:184
 msgid "Jetzt abonnieren"
 msgstr "Subscribe now"
 
@@ -1951,8 +1951,8 @@ msgstr ""
 "I declare that I am acquiring this software exclusively for commercial or "
 "self-employed professional purposes (B2B).*"
 
-#: .\profiles\templates\profiles\pricing.html:5 .\templates\base.html:116
-#: .\templates\base.html:123 .\templates\base.html:287
+#: .\profiles\templates\profiles\pricing.html:5 .\templates\base.html:124
+#: .\templates\base.html:131 .\templates\base.html:290
 msgid "Preise"
 msgstr "Pricing"
 
@@ -1982,7 +1982,7 @@ msgid "Aktueller Plan"
 msgstr "Current plan"
 
 #: .\profiles\templates\profiles\pricing.html:61
-#: .\profiles\templates\profiles\pricing.html:110
+#: .\profiles\templates\profiles\pricing.html:113
 msgid "Plan wechseln"
 msgstr "Switch plan"
 
@@ -1990,44 +1990,42 @@ msgstr "Switch plan"
 msgid "Kostenlos Testen"
 msgstr "Try for free"
 
-#: .\profiles\templates\profiles\pricing.html:69
-#, fuzzy
-#| msgid "Abo monatlich kundbar"
+#: .\profiles\templates\profiles\pricing.html:70
 msgid "Abo monatlich kündbar"
 msgstr "Cancel monthly"
 
 #: .\profiles\templates\profiles\pricing.html:72
+msgid "Keine Zahlungsangaben erforderlich"
+msgstr "No payment information needed"
+
+#: .\profiles\templates\profiles\pricing.html:76
 #, python-format
 msgid "Sie plus %(seats)s Mitarbeiter"
 msgstr "You plus %(seats)s employees"
 
-#: .\profiles\templates\profiles\pricing.html:75
+#: .\profiles\templates\profiles\pricing.html:79
 msgid "Urlaubsverwaltung"
 msgstr "Leave management"
 
-#: .\profiles\templates\profiles\pricing.html:76
-msgid "Krankheitstageverwaltung"
-msgstr "Sick day management"
-
-#: .\profiles\templates\profiles\pricing.html:82
+#: .\profiles\templates\profiles\pricing.html:85
 msgid "Preise und Pläne sind im Moment nicht verfügbar"
 msgstr "Prices and plans are currently unavailable"
 
-#: .\profiles\templates\profiles\pricing.html:84
+#: .\profiles\templates\profiles\pricing.html:87
 msgid ""
 "Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren <a "
 "href=\"/help/\">Support</a>."
 msgstr "Please try again later or contact our <a href=\"/help/\">support</a>."
 
-#: .\profiles\templates\profiles\pricing.html:95
+#: .\profiles\templates\profiles\pricing.html:98
 msgid "Plan wechseln?"
 msgstr "Switch plan?"
 
-#: .\profiles\templates\profiles\pricing.html:99
+#: .\profiles\templates\profiles\pricing.html:102
 msgid "Möchten Sie wirklich Ihren Plan wechseln?"
 msgstr "Do you really want to switch your plan?"
 
-#: .\profiles\templates\profiles\pricing.html:101
+#: .\profiles\templates\profiles\pricing.html:104
 msgid ""
 "Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten "
 "Rechnung berücksichtigt."
@@ -2415,7 +2413,7 @@ msgstr "Sign Up"
 
 #: .\templates\account\login.html:14 .\templates\account\login.html:37
 #: .\templates\account\password_reset_from_key_done.html:23
-#: .\templates\base.html:151
+#: .\templates\base.html:153
 msgid "Anmelden"
 msgstr "Sign In"
 
@@ -2429,7 +2427,7 @@ msgstr ""
 "up%(end_link)s first."
 
 #: .\templates\account\logout.html:5 .\templates\account\logout.html:11
-#: .\templates\account\logout.html:20 .\templates\base.html:149
+#: .\templates\account\logout.html:20 .\templates\base.html:151
 msgid "Abmelden"
 msgstr "Sign Out"
 
@@ -2573,7 +2571,7 @@ msgid "Passwort festlegen"
 msgstr "Set Password"
 
 #: .\templates\account\signup.html:6 .\templates\account\signup.html:16
-#: .\templates\account\signup.html:39 .\templates\base.html:152
+#: .\templates\account\signup.html:39 .\templates\base.html:154
 msgid "Registrieren"
 msgstr "Sign Up"
 
@@ -2676,30 +2674,30 @@ msgstr "Sign Out"
 msgid "Sign In"
 msgstr "Sign In"
 
-#: .\templates\base.html:171
+#: .\templates\base.html:173
 msgid "Letzter Tag"
 msgstr "Last day"
 
-#: .\templates\base.html:173
+#: .\templates\base.html:175
 #, python-format
 msgid "Noch %(counter)s Tag"
 msgid_plural "Noch %(counter)s Tage"
 msgstr[0] "%(counter)s day left"
 msgstr[1] "%(counter)s days left"
 
-#: .\templates\base.html:307
+#: .\templates\base.html:310
 msgid "Datenschutzerklärung"
 msgstr "Privacy Policy"
 
-#: .\templates\base.html:310
+#: .\templates\base.html:313
 msgid "AGB"
 msgstr "Terms and Conditions"
 
-#: .\templates\base.html:313
+#: .\templates\base.html:316
 msgid "Impressum"
 msgstr "Legal Notice"
 
-#: .\templates\base.html:316
+#: .\templates\base.html:319
 msgid "Kontakt"
 msgstr "Contact"
 
@@ -3296,3 +3294,5 @@ msgstr "Current"
 msgid "Sign Out Other Sessions"
 msgstr "Sign Out Other Sessions"
 
+#~ msgid "Krankheitstageverwaltung"
+#~ msgstr "Sick day management"
