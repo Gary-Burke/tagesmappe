@@ -52,9 +52,18 @@
                 </h3>
                 <div id="was-ist-tagesmappe-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        <p>{% blocktrans trimmed %}Seit dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022 (<a href="https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/" target="_blank" rel="noopener">Az. 1 ABR 22/21 <i class="fa-solid fa-up-right-from-square"></i></a>) steht fest, dass <u>Arbeitgeber verpflichtet sind</u>, die Arbeitszeiten ihrer Arbeitnehmer zu erfassen.{% endblocktrans %}</p>
-                        <p>{% blocktrans trimmed %}<strong>Tagesmappe</strong> wurde genau aus diesem Grund entwickelt: eine digitale Lösung, mit der Arbeitgeber die Arbeitszeiten ihrer Mitarbeiter einfach, günstig und sicher erfassen.{% endblocktrans %}</p>
-                        <p class="mb-0">{% trans "Tagesmappe ist weder ein Tool zur Leistungserfassung von Mitarbeitern noch eine HR- und Lohnabrechnungssoftware. Unser Schwerpunkt liegt darauf, die Arbeitszeiten aller Mitarbeiter zu erfassen und Teams die mühelose Verwaltung von Urlaub zu ermöglichen." %}</p>
+                        <p>{% blocktrans trimmed with court_url="https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/" %}Seit
+                            dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022 (<a href="{{ court_url }}"
+                                target="_blank" rel="noopener">Az. 1 ABR 22/21 <i
+                                    class="fa-solid fa-up-right-from-square"></i></a>) steht fest, dass <u>Arbeitgeber
+                                verpflichtet sind</u>, die Arbeitszeiten ihrer Arbeitnehmer zu
+                            erfassen.{% endblocktrans %}</p>
+                        <p>{% blocktrans trimmed %}<strong>Tagesmappe</strong> wurde genau aus diesem Grund entwickelt:
+                            eine digitale Lösung, mit der Arbeitgeber die Arbeitszeiten ihrer Mitarbeiter einfach,
+                            günstig und sicher erfassen.{% endblocktrans %}</p>
+                        <p class="mb-0">
+                            {% trans "Tagesmappe ist weder ein Tool zur Leistungserfassung von Mitarbeitern noch eine HR- und Lohnabrechnungssoftware. Unser Schwerpunkt liegt darauf, die Arbeitszeiten aller Mitarbeiter zu erfassen und Teams die mühelose Verwaltung von Urlaub zu ermöglichen." %}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -69,8 +78,12 @@
                     <div class="accordion-body">
                         <p>{% trans "Sie können gerne eine kurze Demo auf YouTube anschauen:" %}</p>
                         <ul class="mb-0">
-                            <li><a href="https://youtu.be/HJ8gQuakyEc" target="_blank" rel="noopener">{% trans "Deutsch" %}<i class="fa-solid fa-up-right-from-square ms-1"></i></a></li>
-                            <li><a href="https://youtu.be/4LuB2WqLy_U" target="_blank" rel="noopener">{% trans "Englisch" %}<i class="fa-solid fa-up-right-from-square ms-1"></i></a></li>
+                            <li><a href="https://youtu.be/HJ8gQuakyEc" target="_blank"
+                                    rel="noopener">{% trans "Deutsch" %}<i
+                                        class="fa-solid fa-up-right-from-square ms-1"></i></a></li>
+                            <li><a href="https://youtu.be/4LuB2WqLy_U" target="_blank"
+                                    rel="noopener">{% trans "Englisch" %}<i
+                                        class="fa-solid fa-up-right-from-square ms-1"></i></a></li>
                         </ul>
                     </div>
                 </div>
@@ -118,7 +131,9 @@
                 </h3>
                 <div id="wochenenden-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        {% blocktrans trimmed %}Auf der Seite <a href="#" data-user-id="{{ user_id }}">Mein Profil</a> können Sie angeben, ob Sie am Wochenende arbeiten. Ist dies nicht der Fall, blendet der Arbeitszeiterfasser die Wochenenden automatisch aus.{% endblocktrans %}
+                        {% blocktrans trimmed %}Auf der Seite <a href="#" data-user-id="{{ user_id }}">Mein Profil</a>
+                        können Sie angeben, ob Sie am Wochenende arbeiten. Ist dies nicht der Fall, blendet der
+                        Arbeitszeiterfasser die Wochenenden automatisch aus.{% endblocktrans %}
                     </div>
                 </div>
             </div>
@@ -131,7 +146,9 @@
                 </h3>
                 <div id="feiertage-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        {% blocktrans trimmed %}Auf der Seite <a href="#" data-user-id="{{ user_id }}">Mein Profil</a> können Sie angeben, in welchem Bundesland Sie arbeiten. Die Feiertage werden automatisch pro Bundesland zugeordnet.{% endblocktrans %}
+                        {% blocktrans trimmed %}Auf der Seite <a href="#" data-user-id="{{ user_id }}">Mein Profil</a>
+                        können Sie angeben, in welchem Bundesland Sie arbeiten. Die Feiertage werden automatisch pro
+                        Bundesland zugeordnet.{% endblocktrans %}
                     </div>
                 </div>
             </div>
@@ -144,8 +161,11 @@
                 </h3>
                 <div id="arbeitszeit-korrigieren-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        <p>{% trans "Solange Sie nur die Ankunftszeit gespeichert haben, können Sie den Eintrag noch ändern. Sobald die Abgangszeit gespeichert ist, gilt der Tag als abgeschlossen und kann nicht mehr geändert werden. Bitte prüfen Sie Ihre Angaben deshalb vor dem Speichern der Abgangszeit." %}</p>
-                        <p class="mb-0">{% blocktrans trimmed %}Wenn sich trotzdem ein Fehler eingeschlichen hat, wenden Sie sich bitte an <a href="mailto:support@tagesmappe.de">support@tagesmappe.de</a>.{% endblocktrans %}</p>
+                        <p>{% trans "Solange Sie nur die Ankunftszeit gespeichert haben, können Sie den Eintrag noch ändern. Sobald die Abgangszeit gespeichert ist, gilt der Tag als abgeschlossen und kann nicht mehr geändert werden. Bitte prüfen Sie Ihre Angaben deshalb vor dem Speichern der Abgangszeit." %}
+                        </p>
+                        <p class="mb-0">
+                            {% trans "Wenn sich trotzdem ein Fehler eingeschlichen hat, wenden Sie sich bitte an" %} <a
+                                href="mailto:support@tagesmappe.de">support@tagesmappe.de</a>.</p>
                     </div>
                 </div>
             </div>
@@ -171,8 +191,11 @@
                 </h3>
                 <div id="urlaub-aendern-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        <p>{% trans "Ja, solange der Antrag ausstehend oder genehmigt ist. Sie finden Ihre Anträge im Bereich „Abwesenheit“." %}</p>
-                        <p class="mb-0">{% trans "Wenn Sie einen bereits genehmigten Antrag ändern, muss der Inhaber ihn erneut genehmigen. Abgeschlossene Anträge (deren Enddatum in der Vergangenheit liegt) können nicht mehr geändert werden." %}</p>
+                        <p>{% trans "Ja, solange der Antrag ausstehend oder genehmigt ist. Sie finden Ihre Anträge im Bereich „Abwesenheit“." %}
+                        </p>
+                        <p class="mb-0">
+                            {% trans "Wenn Sie einen bereits genehmigten Antrag ändern, muss der Inhaber ihn erneut genehmigen. Abgeschlossene Anträge (deren Enddatum in der Vergangenheit liegt) können nicht mehr geändert werden." %}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -185,7 +208,8 @@
                 </h3>
                 <div id="urlaubstage-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        <p>{% trans "Feiertage in Ihrem Bundesland werden nicht als Urlaubstage abgezogen. Das Gleiche gilt für Wochenenden, sofern Sie in Ihrem Profil angegeben haben, dass Sie nicht am Wochenende arbeiten." %}</p>
+                        <p>{% trans "Feiertage in Ihrem Bundesland werden nicht als Urlaubstage abgezogen. Das Gleiche gilt für Wochenenden, sofern Sie in Ihrem Profil angegeben haben, dass Sie nicht am Wochenende arbeiten." %}
+                        </p>
                         <p class="mb-0">{% trans "Ein halber Tag zählt als 0,5 Urlaubstage." %}</p>
                     </div>
                 </div>
@@ -218,7 +242,9 @@
                 </h3>
                 <div id="mitarbeiter-hinzufuegen-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        {% blocktrans trimmed %}Gehen Sie zu <a href="{{ seat_management_url }}">Mitarbeiterverwaltung</a> und senden Sie jedem Mitarbeiter eine Einladung an dessen E-Mail-Adresse. Die Einladung ist 7 Tage gültig.{% endblocktrans %}
+                        {% blocktrans trimmed %}Gehen Sie zu <a
+                            href="{{ seat_management_url }}">Mitarbeiterverwaltung</a> und senden Sie jedem Mitarbeiter
+                        eine Einladung an dessen E-Mail-Adresse. Die Einladung ist 7 Tage gültig.{% endblocktrans %}
                     </div>
                 </div>
             </div>
@@ -231,9 +257,15 @@
                 </h3>
                 <div id="mitarbeiter-entfernen-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        <p>{% blocktrans trimmed %}Ja. Über die Seite <a href="{{ seat_management_url }}">Mitarbeiterverwaltung</a> können Sie einen aktiven Mitarbeiter jederzeit entfernen und eine ausstehende Einladung widerrufen.{% endblocktrans %}</p>
-                        <p>{% trans "Ein entfernter Mitarbeiter kann sich nicht mehr anmelden und sein Platz wird frei. Seine Arbeitszeit- und Urlaubsdaten bleiben für Berichte erhalten. Noch ausstehende Urlaubsanträge werden abgelehnt." %}</p>
-                        <p class="mb-0">{% trans "Um einen entfernten Mitarbeiter wieder zu aktivieren, laden Sie dieselbe E-Mail-Adresse erneut ein. Alle bisherigen Daten sind dann wieder verfügbar, und die Person erhält eine E-Mail zum Festlegen eines neuen Passworts." %}</p>
+                        <p>{% blocktrans trimmed %}Ja. Über die Seite <a
+                                href="{{ seat_management_url }}">Mitarbeiterverwaltung</a> können Sie einen aktiven
+                            Mitarbeiter jederzeit entfernen und eine ausstehende Einladung
+                            widerrufen.{% endblocktrans %}</p>
+                        <p>{% trans "Ein entfernter Mitarbeiter kann sich nicht mehr anmelden und sein Platz wird frei. Seine Arbeitszeit- und Urlaubsdaten bleiben für Berichte erhalten. Noch ausstehende Urlaubsanträge werden abgelehnt." %}
+                        </p>
+                        <p class="mb-0">
+                            {% trans "Um einen entfernten Mitarbeiter wieder zu aktivieren, laden Sie dieselbe E-Mail-Adresse erneut ein. Alle bisherigen Daten sind dann wieder verfügbar, und die Person erhält eine E-Mail zum Festlegen eines neuen Passworts." %}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -246,7 +278,9 @@
                 </h3>
                 <div id="unternehmensdetails-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        {% blocktrans trimmed %}Auf der Seite <a href="{{ business_details_url }}">Unternehmensdetails</a> können Sie die Angaben zu Ihrem Unternehmen vervollständigen.{% endblocktrans %}
+                        {% blocktrans trimmed %}Auf der Seite <a
+                            href="{{ business_details_url }}">Unternehmensdetails</a> können Sie die Angaben zu Ihrem
+                        Unternehmen vervollständigen.{% endblocktrans %}
                     </div>
                 </div>
             </div>
@@ -259,7 +293,10 @@
                 </h3>
                 <div id="urlaubsanspruch-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        {% blocktrans trimmed %}Auf der Seite <a href="{{ leave_agreements_url }}">Urlaubsvereinbarungen</a> können Sie für jeden Mitarbeiter den Urlaubsansatz (Urlaub im Eintrittsjahr, anteilig) und den jährlichen Urlaubsanspruch festlegen.{% endblocktrans %}
+                        {% blocktrans trimmed %}Auf der Seite <a
+                            href="{{ leave_agreements_url }}">Urlaubsvereinbarungen</a> können Sie für jeden Mitarbeiter
+                        den Urlaubsansatz (Urlaub im Eintrittsjahr, anteilig) und den jährlichen Urlaubsanspruch
+                        festlegen.{% endblocktrans %}
                     </div>
                 </div>
             </div>
@@ -272,7 +309,10 @@
                 </h3>
                 <div id="urlaub-genehmigen-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        {% blocktrans trimmed %}Offene Anträge finden Sie unter <a href="{{ team_leave_requests_url }}">Urlaubsanträge</a>. Solange Anträge auf Ihre Entscheidung warten, zeigt das Menü neben „Abwesenheit“ einen Hinweispunkt. Sie erhalten außerdem eine E-Mail bei jedem neuen Antrag.{% endblocktrans %}
+                        {% blocktrans trimmed %}Offene Anträge finden Sie unter <a
+                            href="{{ team_leave_requests_url }}">Urlaubsanträge</a>. Solange Anträge auf Ihre
+                        Entscheidung warten, zeigt das Menü neben „Abwesenheit“ einen Hinweispunkt. Sie erhalten
+                        außerdem eine E-Mail bei jedem neuen Antrag.{% endblocktrans %}
                     </div>
                 </div>
             </div>
@@ -285,8 +325,12 @@
                 </h3>
                 <div id="testphase-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        <p>{% blocktrans trimmed with days=trial_days seats=trial_max_seats %}Sie können Tagesmappe {{ days }} Tage lang testen, mit bis zu {{ seats }} Mitarbeiterplätzen.{% endblocktrans %}</p>
-                        <p class="mb-0">{% blocktrans trimmed %}Nach Ablauf der Testphase wird Ihr Zugang gesperrt, bis Sie auf der Seite <a href="{{ pricing_url }}">Preise</a> einen Plan wählen.{% endblocktrans %}</p>
+                        <p>{% blocktrans trimmed with days=trial_days seats=trial_max_seats %}Sie können Tagesmappe
+                            {{ days }} Tage lang testen, mit bis zu {{ seats }} Mitarbeiterplätzen.{% endblocktrans %}
+                        </p>
+                        <p class="mb-0">{% blocktrans trimmed %}Nach Ablauf der Testphase wird Ihr Zugang gesperrt, bis
+                            Sie auf der Seite <a href="{{ pricing_url }}">Preise</a> einen Plan
+                            wählen.{% endblocktrans %}</p>
                     </div>
                 </div>
             </div>
@@ -299,8 +343,13 @@
                 </h3>
                 <div id="plan-aendern-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        <p>{% blocktrans trimmed %}Unter <a href="{{ account_settings_url }}">Mein Konto</a> können Sie Ihren Plan wechseln und Ihre Zahlungsdaten im Kundenportal verwalten. Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten Rechnung berücksichtigt.{% endblocktrans %}</p>
-                        <p class="mb-0">{% trans "Beim Wechsel auf einen kleineren Plan darf die Zahl Ihrer aktiven Mitarbeiter die Grenze des neuen Plans nicht überschreiten. Entfernen Sie in diesem Fall zuerst Mitarbeiter." %}</p>
+                        <p>{% blocktrans trimmed %}Unter <a href="{{ account_settings_url }}">Mein Konto</a> können Sie
+                            Ihren Plan wechseln und Ihre Zahlungsdaten im Kundenportal verwalten. Etwaige Gutschriften
+                            oder zusätzliche Kosten werden auf Ihrer nächsten Rechnung
+                            berücksichtigt.{% endblocktrans %}</p>
+                        <p class="mb-0">
+                            {% trans "Beim Wechsel auf einen kleineren Plan darf die Zahl Ihrer aktiven Mitarbeiter die Grenze des neuen Plans nicht überschreiten. Entfernen Sie in diesem Fall zuerst Mitarbeiter." %}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -313,7 +362,9 @@
                 </h3>
                 <div id="kuendigen-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        {% blocktrans trimmed %}Sie können unter <a href="{{ account_settings_url }}">Mein Konto</a> kündigen. Sie behalten den Zugang bis zum Ende des bereits bezahlten Zeitraums. Bis dahin können Sie die Kündigung wieder aufheben, indem Sie einen Plan wählen.{% endblocktrans %}
+                        {% blocktrans trimmed %}Sie können unter <a href="{{ account_settings_url }}">Mein Konto</a>
+                        kündigen. Sie behalten den Zugang bis zum Ende des bereits bezahlten Zeitraums. Bis dahin können
+                        Sie die Kündigung wieder aufheben, indem Sie einen Plan wählen.{% endblocktrans %}
                     </div>
                 </div>
             </div>
@@ -326,7 +377,7 @@
                 </h3>
                 <div id="daten-nach-sperrung-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        {% trans "Ein gesperrtes Konto können Sie innerhalb von 60 Tagen jederzeit durch die Wahl eines Plans wieder freischalten. Danach werden die Arbeitszeit- und Urlaubsdaten sowie die personenbezogenen Angaben Ihres Kontos gelöscht." %}
+                        {% trans "Ein gesperrtes Konto können Sie innerhalb von 90 Tagen jederzeit durch die Wahl eines Plans wieder freischalten. Danach werden die Arbeitszeit- und Urlaubsdaten sowie die personenbezogenen Angaben Ihres Kontos gelöscht." %}
                     </div>
                 </div>
             </div>

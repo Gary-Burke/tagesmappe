@@ -4,7 +4,7 @@
 
 {% blocktrans trimmed with due_date=account.current_period_end|date:"d.m.y" %}Sie haben bis zum {{ due_date }} weiterhin Zugang zu Tagesmappe.{% endblocktrans %}
 
-{% trans "Bei Fragen erreichen Sie uns jederzeit unter support@tagesmappe.de" %}
+{% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} support@tagesmappe.de
 
 {% trans "Mit freundlichen Grüßen" %}
 {% trans "Ihr Tagesmappe-Team" %}

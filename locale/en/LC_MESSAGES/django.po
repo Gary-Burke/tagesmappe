@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-05 09:20+0200\n"
+"POT-Creation-Date: 2026-10-05 12:59+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -139,13 +139,21 @@ msgid ""
 msgstr "Please sign in to your account to approve or reject this request."
 
 #: .\attendance\templates\attendance\emails\leave_request_body.html:136
+#: .\attendance\templates\attendance\emails\leave_request_body.txt:10
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:144
+#: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:11
 #: .\billing\templates\billing\emails\access_ended_body.html:118
+#: .\billing\templates\billing\emails\access_ended_body.txt:8
 #: .\billing\templates\billing\emails\order_confirm_body.html:156
+#: .\billing\templates\billing\emails\order_confirm_body.txt:10
 #: .\billing\templates\billing\emails\payment_failed_body.html:112
+#: .\billing\templates\billing\emails\payment_failed_body.txt:7
 #: .\billing\templates\billing\emails\subscription_cancelled_body.html:112
+#: .\billing\templates\billing\emails\subscription_cancelled_body.txt:7
 #: .\billing\templates\billing\emails\subscription_reactivated_body.html:161
+#: .\billing\templates\billing\emails\subscription_reactivated_body.txt:11
 #: .\billing\templates\billing\emails\subscription_updated_body.html:161
+#: .\billing\templates\billing\emails\subscription_updated_body.txt:11
 #: .\profiles\templates\profiles\emails\invite_email_body.html:130
 msgid "Bei Fragen erreichen Sie uns jederzeit unter"
 msgstr "If you have any questions, you can reach us at any time at"
@@ -195,15 +203,6 @@ msgstr "Kind regards"
 #: .\profiles\templates\profiles\emails\invite_email_body.txt:9
 msgid "Ihr Tagesmappe-Team"
 msgstr "Your Tagesmappe Team"
-
-#: .\attendance\templates\attendance\emails\leave_request_body.txt:10
-#: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:11
-msgid ""
-"Sollten Sie Fragen oder Anliegen haben, senden Sie uns bitte eine E-Mail an "
-"support@tagesmappe.de"
-msgstr ""
-"If you have any questions or concerns, please send us an email at "
-"support@tagesmappe.de"
 
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:95
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:1
@@ -432,7 +431,7 @@ msgstr "Do you really want to cancel your request?"
 #: .\profiles\templates\profiles\account_settings.html:115
 #: .\profiles\templates\profiles\pricing.html:109
 #: .\profiles\templates\profiles\userprofile.html:33
-#: .\templates\account\password_reset_from_key.html:39
+#: .\templates\account\password_reset_from_key.html:37
 msgid "Abbrechen"
 msgstr "Cancel"
 
@@ -661,18 +660,19 @@ msgstr ""
 "Your Tagesmappe subscription has ended and your account has been locked."
 
 #: .\billing\templates\billing\emails\access_ended_body.html:99
+#, python-format
 msgid ""
 "<strong>Bitte beachten Sie</strong>, dass alle Ihre Daten nach 90 Tagen von "
 "unseren Servern gelöscht werden. Wenn Sie eine Kopie Ihrer Auftragsdaten "
 "erhalten möchten (z. B. zur Übertragung an einen anderen Dienst oder zur "
 "Aufbewahrung), müssen Sie diese in Textform per E-Mail, bevor die 90-Tage-"
-"Frist an support@tagesmappe.de anfordern."
+"Frist an %(email)s anfordern."
 msgstr ""
 "<strong>Please note</strong> that all your data will be deleted from our "
 "servers after 90 days. If you would like to receive a copy of your account "
 "data (e.g., to transfer it to another service or for your records), you must "
-"request it in writing via email to support@tagesmappe.de before the 90-day "
-"period expires."
+"request it in writing via email to %(email)s before the 90-day period "
+"expires."
 
 #: .\billing\templates\billing\emails\access_ended_body.html:112
 msgid "Jetzt erneut abonnieren"
@@ -684,29 +684,18 @@ msgid ""
 msgstr "You can reactivate your subscription at any time via our pricing page:"
 
 #: .\billing\templates\billing\emails\access_ended_body.txt:6
+#, python-format
 msgid ""
 "Bitte beachten Sie, dass alle Ihre Daten nach 90 Tagen von unseren Servern "
 "gelöscht werden. Wenn Sie eine Kopie Ihrer Auftragsdaten erhalten möchten "
 "(z. B. zur Übertragung an einen anderen Dienst oder zur Aufbewahrung), "
 "müssen Sie diese in Textform per E‑Mail, bevor die 90‑Tage-Frist an "
-"support@tagesmappe.de anfordern."
+"%(email)s anfordern."
 msgstr ""
-"<strong>Please note</strong> that all your data will be deleted from our "
-"servers after 90 days. If you would like to receive a copy of your account "
-"data (e.g., to transfer it to another service or for your records), you must "
-"request it in writing via email to support@tagesmappe.de before the 90-day "
-"period expires."
-
-#: .\billing\templates\billing\emails\access_ended_body.txt:8
-#: .\billing\templates\billing\emails\order_confirm_body.txt:10
-#: .\billing\templates\billing\emails\payment_failed_body.txt:7
-#: .\billing\templates\billing\emails\subscription_cancelled_body.txt:7
-#: .\billing\templates\billing\emails\subscription_reactivated_body.txt:11
-#: .\billing\templates\billing\emails\subscription_updated_body.txt:11
-msgid "Bei Fragen erreichen Sie uns jederzeit unter support@tagesmappe.de"
-msgstr ""
-"If you have any questions, you can reach us at any time at "
-"support@tagesmappe.de"
+"Please note that all your data will be deleted from our servers after 90 "
+"days. If you would like to receive a copy of your account data (e.g., to "
+"transfer it to another service or for your records), you must request it in "
+"writing via email to %(email)s before the 90-day period expires."
 
 #: .\billing\templates\billing\emails\access_ended_subject.txt:1
 msgid "Ihr Abonnement ist abgelaufen"
@@ -1205,7 +1194,7 @@ msgid "Konto"
 msgstr "Account"
 
 #: .\pages\templates\pages\help.html:4 .\pages\templates\pages\help.html:41
-#: .\templates\account\account_inactive.html:21 .\templates\base.html:125
+#: .\templates\account\account_inactive.html:18 .\templates\base.html:125
 #: .\templates\base.html:132 .\templates\base.html:294
 msgid "Hilfe"
 msgstr "Help"
@@ -1227,20 +1216,21 @@ msgid "Was ist Tagesmappe?"
 msgstr "What is Tagesmappe?"
 
 #: .\pages\templates\pages\help.html:55
+#, python-format
 msgid ""
 "Seit dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022 (<a "
-"href=\"https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/\" "
-"target=\"_blank\" rel=\"noopener\">Az. 1 ABR 22/21 <i class=\"fa-solid fa-up-"
-"right-from-square\"></i></a>) steht fest, dass <u>Arbeitgeber verpflichtet "
-"sind</u>, die Arbeitszeiten ihrer Arbeitnehmer zu erfassen."
+"href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Az. 1 ABR 22/21 <i "
+"class=\"fa-solid fa-up-right-from-square\"></i></a>) steht fest, dass "
+"<u>Arbeitgeber verpflichtet sind</u>, die Arbeitszeiten ihrer Arbeitnehmer "
+"zu erfassen."
 msgstr ""
 "Since the decision of the Federal Labour Court of 13 September 2022 (<a "
-"href=\"https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/\" "
-"target=\"_blank\" rel=\"noopener\">Case no. 1 ABR 22/21 <i class=\"fa-solid "
-"fa-up-right-from-square\"></i></a>), it has been established that "
-"<u>employers are obliged</u> to record their employees' working hours."
+"href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Case no. 1 ABR "
+"22/21 <i class=\"fa-solid fa-up-right-from-square\"></i></a>), it has been "
+"established that <u>employers are obliged</u> to record their employees' "
+"working hours."
 
-#: .\pages\templates\pages\help.html:56
+#: .\pages\templates\pages\help.html:61
 msgid ""
 "<strong>Tagesmappe</strong> wurde genau aus diesem Grund entwickelt: eine "
 "digitale Lösung, mit der Arbeitgeber die Arbeitszeiten ihrer Mitarbeiter "
@@ -1250,7 +1240,7 @@ msgstr ""
 "solution that allows employers to record their employees' working hours "
 "simply, affordably and securely."
 
-#: .\pages\templates\pages\help.html:57
+#: .\pages\templates\pages\help.html:65
 msgid ""
 "Tagesmappe ist weder ein Tool zur Leistungserfassung von Mitarbeitern noch "
 "eine HR- und Lohnabrechnungssoftware. Unser Schwerpunkt liegt darauf, die "
@@ -1261,27 +1251,27 @@ msgstr ""
 "payroll software. Our focus is on recording the working hours of all "
 "employees and enabling teams to manage leave effortlessly."
 
-#: .\pages\templates\pages\help.html:66
+#: .\pages\templates\pages\help.html:75
 msgid "Kann ich mir eine kurze Demo zu diesem Programm ansehen?"
 msgstr "Can I watch a short demo of this program?"
 
-#: .\pages\templates\pages\help.html:70
+#: .\pages\templates\pages\help.html:79
 msgid "Sie können gerne eine kurze Demo auf YouTube anschauen:"
 msgstr "You are welcome to watch a short demo on YouTube:"
 
-#: .\pages\templates\pages\help.html:72 .\pages\templates\pages\index.html:92
+#: .\pages\templates\pages\help.html:82 .\pages\templates\pages\index.html:92
 msgid "Deutsch"
 msgstr "German"
 
-#: .\pages\templates\pages\help.html:73 .\pages\templates\pages\index.html:93
+#: .\pages\templates\pages\help.html:85 .\pages\templates\pages\index.html:93
 msgid "Englisch"
 msgstr "English"
 
-#: .\pages\templates\pages\help.html:83
+#: .\pages\templates\pages\help.html:96
 msgid "Wie ändere ich die Sprache?"
 msgstr "How do I change the language?"
 
-#: .\pages\templates\pages\help.html:87
+#: .\pages\templates\pages\help.html:100
 msgid ""
 "Oben rechts können Sie zwischen Deutsch und English wechseln. Wenn Sie "
 "angemeldet sind, wird Ihre Auswahl gespeichert und auch für E-Mails von "
@@ -1290,11 +1280,11 @@ msgstr ""
 "You can switch between German and English at the top right. If you are "
 "signed in, your choice is saved and is also used for emails from Tagesmappe."
 
-#: .\pages\templates\pages\help.html:96
+#: .\pages\templates\pages\help.html:109
 msgid "Ich habe mein Passwort vergessen."
 msgstr "I forgot my password."
 
-#: .\pages\templates\pages\help.html:100
+#: .\pages\templates\pages\help.html:113
 msgid ""
 "Klicken Sie auf der Anmeldeseite auf „Passwort vergessen“. Sie erhalten dann "
 "eine E-Mail, mit der Sie ein neues Passwort festlegen können."
@@ -1302,15 +1292,15 @@ msgstr ""
 "On the sign-in page, click “Forgot password”. You will then receive an email "
 "that allows you to set a new password."
 
-#: .\pages\templates\pages\help.html:110
+#: .\pages\templates\pages\help.html:123
 msgid "Arbeitszeit und Urlaub"
 msgstr "Working time and leave"
 
-#: .\pages\templates\pages\help.html:117
+#: .\pages\templates\pages\help.html:130
 msgid "In meiner Arbeitszeiterfassung werden die Wochenenden nicht angezeigt."
 msgstr "Weekends are not shown in my time tracking."
 
-#: .\pages\templates\pages\help.html:121
+#: .\pages\templates\pages\help.html:134
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"#\" data-user-id=\"%(user_id)s\">Mein Profil</a> "
@@ -1321,11 +1311,11 @@ msgstr ""
 "can specify whether you work on weekends. If you do not, the time tracker "
 "automatically hides weekends."
 
-#: .\pages\templates\pages\help.html:130
+#: .\pages\templates\pages\help.html:145
 msgid "Feiertage fehlen oder werden falsch angezeigt."
 msgstr "Public holidays are missing or displayed incorrectly."
 
-#: .\pages\templates\pages\help.html:134
+#: .\pages\templates\pages\help.html:149
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"#\" data-user-id=\"%(user_id)s\">Mein Profil</a> "
@@ -1336,12 +1326,12 @@ msgstr ""
 "can specify which federal state you work in. Public holidays are assigned "
 "automatically per federal state."
 
-#: .\pages\templates\pages\help.html:143
+#: .\pages\templates\pages\help.html:160
 msgid ""
 "Ich habe mich bei meiner Arbeitszeit vertippt. Kann ich einen Eintrag ändern?"
 msgstr "I made a typo in my working hours. Can I change an entry?"
 
-#: .\pages\templates\pages\help.html:147
+#: .\pages\templates\pages\help.html:164
 msgid ""
 "Solange Sie nur die Ankunftszeit gespeichert haben, können Sie den Eintrag "
 "noch ändern. Sobald die Abgangszeit gespeichert ist, gilt der Tag als "
@@ -1353,19 +1343,16 @@ msgstr ""
 "completed and can no longer be changed. Please therefore check your entries "
 "before saving the departure time."
 
-#: .\pages\templates\pages\help.html:148
+#: .\pages\templates\pages\help.html:167
 msgid ""
-"Wenn sich trotzdem ein Fehler eingeschlichen hat, wenden Sie sich bitte an "
-"<a href=\"mailto:support@tagesmappe.de\">support@tagesmappe.de</a>."
-msgstr ""
-"If an error has crept in anyway, please contact <a "
-"href=\"mailto:support@tagesmappe.de\">support@tagesmappe.de</a>."
+"Wenn sich trotzdem ein Fehler eingeschlichen hat, wenden Sie sich bitte an"
+msgstr "If an error has crept in anyway, please contact"
 
-#: .\pages\templates\pages\help.html:157
+#: .\pages\templates\pages\help.html:177
 msgid "Wie beantrage ich Urlaub oder melde mich krank?"
 msgstr "How do I request leave or report sick?"
 
-#: .\pages\templates\pages\help.html:161
+#: .\pages\templates\pages\help.html:181
 msgid ""
 "Öffnen Sie den Bereich „Abwesenheit“ und stellen Sie einen Antrag. Wählen "
 "Sie dabei die Kategorie (Jahresurlaub, Sonderurlaub oder Krankmeldung), den "
@@ -1378,11 +1365,11 @@ msgstr ""
 "full or half day. The owner approves or rejects the request, and you will be "
 "notified of the decision by email."
 
-#: .\pages\templates\pages\help.html:170
+#: .\pages\templates\pages\help.html:190
 msgid "Kann ich einen Antrag ändern oder zurückziehen?"
 msgstr "Can I change or withdraw a request?"
 
-#: .\pages\templates\pages\help.html:174
+#: .\pages\templates\pages\help.html:194
 msgid ""
 "Ja, solange der Antrag ausstehend oder genehmigt ist. Sie finden Ihre "
 "Anträge im Bereich „Abwesenheit“."
@@ -1390,7 +1377,7 @@ msgstr ""
 "Yes, as long as the request is pending or approved. You can find your "
 "requests in the “Absence” section."
 
-#: .\pages\templates\pages\help.html:175
+#: .\pages\templates\pages\help.html:197
 msgid ""
 "Wenn Sie einen bereits genehmigten Antrag ändern, muss der Inhaber ihn "
 "erneut genehmigen. Abgeschlossene Anträge (deren Enddatum in der "
@@ -1399,11 +1386,11 @@ msgstr ""
 "If you change an already approved request, the owner must approve it again. "
 "Completed requests (whose end date is in the past) can no longer be changed."
 
-#: .\pages\templates\pages\help.html:184
+#: .\pages\templates\pages\help.html:207
 msgid "Wie werden meine Urlaubstage gezählt?"
 msgstr "How are my leave days counted?"
 
-#: .\pages\templates\pages\help.html:188
+#: .\pages\templates\pages\help.html:211
 msgid ""
 "Feiertage in Ihrem Bundesland werden nicht als Urlaubstage abgezogen. Das "
 "Gleiche gilt für Wochenenden, sofern Sie in Ihrem Profil angegeben haben, "
@@ -1413,15 +1400,15 @@ msgstr ""
 "same applies to weekends, provided you have indicated in your profile that "
 "you do not work on weekends."
 
-#: .\pages\templates\pages\help.html:189
+#: .\pages\templates\pages\help.html:213
 msgid "Ein halber Tag zählt als 0,5 Urlaubstage."
 msgstr "A half day counts as 0.5 leave days."
 
-#: .\pages\templates\pages\help.html:198
+#: .\pages\templates\pages\help.html:222
 msgid "Was passiert mit meinem Resturlaub am Jahresende?"
 msgstr "What happens to my remaining leave at the end of the year?"
 
-#: .\pages\templates\pages\help.html:202
+#: .\pages\templates\pages\help.html:226
 msgid ""
 "Nicht genommener Jahresurlaub wird ins nächste Jahr übertragen. Der "
 "übertragene Urlaub muss bis zum 31. März genommen werden, danach verfällt "
@@ -1433,15 +1420,15 @@ msgstr ""
 "in the “Absence” section shows your entitlement, carried-over days and "
 "remaining days."
 
-#: .\pages\templates\pages\help.html:210
+#: .\pages\templates\pages\help.html:234
 msgid "Für Inhaber"
 msgstr "For owners"
 
-#: .\pages\templates\pages\help.html:217
+#: .\pages\templates\pages\help.html:241
 msgid "Wie füge ich meine Mitarbeiter hinzu?"
 msgstr "How do I add my employees?"
 
-#: .\pages\templates\pages\help.html:221
+#: .\pages\templates\pages\help.html:245
 #, python-format
 msgid ""
 "Gehen Sie zu <a href=\"%(seat_management_url)s\">Mitarbeiterverwaltung</a> "
@@ -1452,11 +1439,11 @@ msgstr ""
 "employee an invitation to their email address. The invitation is valid for 7 "
 "days."
 
-#: .\pages\templates\pages\help.html:230
+#: .\pages\templates\pages\help.html:256
 msgid "Kann ich einen Mitarbeiter aus Tagesmappe entfernen?"
 msgstr "Can I remove an employee from Tagesmappe?"
 
-#: .\pages\templates\pages\help.html:234
+#: .\pages\templates\pages\help.html:260
 #, python-format
 msgid ""
 "Ja. Über die Seite <a "
@@ -1467,7 +1454,7 @@ msgstr ""
 "Yes. On the <a href=\"%(seat_management_url)s\">Seat management</a> page you "
 "can remove an active employee or revoke a pending invitation at any time."
 
-#: .\pages\templates\pages\help.html:235
+#: .\pages\templates\pages\help.html:264
 msgid ""
 "Ein entfernter Mitarbeiter kann sich nicht mehr anmelden und sein Platz wird "
 "frei. Seine Arbeitszeit- und Urlaubsdaten bleiben für Berichte erhalten. "
@@ -1477,7 +1464,7 @@ msgstr ""
 "again. Their working time and leave data is retained for reports. Any "
 "pending leave requests are rejected."
 
-#: .\pages\templates\pages\help.html:236
+#: .\pages\templates\pages\help.html:267
 msgid ""
 "Um einen entfernten Mitarbeiter wieder zu aktivieren, laden Sie dieselbe E-"
 "Mail-Adresse erneut ein. Alle bisherigen Daten sind dann wieder verfügbar, "
@@ -1487,11 +1474,11 @@ msgstr ""
 "previous data will then be available again, and the person will receive an "
 "email to set a new password."
 
-#: .\pages\templates\pages\help.html:245
+#: .\pages\templates\pages\help.html:277
 msgid "Wo kann ich die Angaben zu meinem Unternehmen vervollständigen?"
 msgstr "Where can I complete my company details?"
 
-#: .\pages\templates\pages\help.html:249
+#: .\pages\templates\pages\help.html:281
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"%(business_details_url)s\">Unternehmensdetails</a> "
@@ -1500,11 +1487,11 @@ msgstr ""
 "On the <a href=\"%(business_details_url)s\">Business details</a> page you "
 "can complete your company information."
 
-#: .\pages\templates\pages\help.html:258
+#: .\pages\templates\pages\help.html:292
 msgid "Wie lege ich den Urlaubsanspruch meiner Mitarbeiter fest?"
 msgstr "How do I set my employees' leave entitlement?"
 
-#: .\pages\templates\pages\help.html:262
+#: .\pages\templates\pages\help.html:296
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"%(leave_agreements_url)s\">Urlaubsvereinbarungen</a> "
@@ -1515,11 +1502,11 @@ msgstr ""
 "can set the initial leave allowance (leave in the year of joining, pro rata) "
 "and the annual leave entitlement for each employee."
 
-#: .\pages\templates\pages\help.html:271
+#: .\pages\templates\pages\help.html:308
 msgid "Wo genehmige ich Urlaubsanträge?"
 msgstr "Where do I approve leave requests?"
 
-#: .\pages\templates\pages\help.html:275
+#: .\pages\templates\pages\help.html:312
 #, python-format
 msgid ""
 "Offene Anträge finden Sie unter <a "
@@ -1532,11 +1519,11 @@ msgstr ""
 "awaiting your decision, the menu shows a notification dot next to “Absence”. "
 "You also receive an email for each new request."
 
-#: .\pages\templates\pages\help.html:284
+#: .\pages\templates\pages\help.html:324
 msgid "Wie funktioniert die Testphase?"
 msgstr "How does the trial period work?"
 
-#: .\pages\templates\pages\help.html:288
+#: .\pages\templates\pages\help.html:328
 #, python-format
 msgid ""
 "Sie können Tagesmappe %(days)s Tage lang testen, mit bis zu %(seats)s "
@@ -1545,7 +1532,7 @@ msgstr ""
 "You can try Tagesmappe for %(days)s days, with up to %(seats)s employee "
 "seats."
 
-#: .\pages\templates\pages\help.html:289
+#: .\pages\templates\pages\help.html:331
 #, python-format
 msgid ""
 "Nach Ablauf der Testphase wird Ihr Zugang gesperrt, bis Sie auf der Seite <a "
@@ -1554,11 +1541,11 @@ msgstr ""
 "After the trial period ends, your access will be blocked until you choose a "
 "plan on the <a href=\"%(pricing_url)s\">Pricing</a> page."
 
-#: .\pages\templates\pages\help.html:298
+#: .\pages\templates\pages\help.html:342
 msgid "Wie ändere ich meinen Plan oder meine Zahlungsdaten?"
 msgstr "How do I change my plan or payment details?"
 
-#: .\pages\templates\pages\help.html:302
+#: .\pages\templates\pages\help.html:346
 #, python-format
 msgid ""
 "Unter <a href=\"%(account_settings_url)s\">Mein Konto</a> können Sie Ihren "
@@ -1570,7 +1557,7 @@ msgstr ""
 "your plan and manage your payment details in the customer portal. Any "
 "credits or additional charges will be reflected on your next invoice."
 
-#: .\pages\templates\pages\help.html:303
+#: .\pages\templates\pages\help.html:351
 msgid ""
 "Beim Wechsel auf einen kleineren Plan darf die Zahl Ihrer aktiven "
 "Mitarbeiter die Grenze des neuen Plans nicht überschreiten. Entfernen Sie in "
@@ -1579,11 +1566,11 @@ msgstr ""
 "When switching to a smaller plan, the number of your active employees must "
 "not exceed the limit of the new plan. In that case, remove employees first."
 
-#: .\pages\templates\pages\help.html:312
+#: .\pages\templates\pages\help.html:361
 msgid "Wie kündige ich mein Abonnement?"
 msgstr "How do I cancel my subscription?"
 
-#: .\pages\templates\pages\help.html:316
+#: .\pages\templates\pages\help.html:365
 #, python-format
 msgid ""
 "Sie können unter <a href=\"%(account_settings_url)s\">Mein Konto</a> "
@@ -1595,25 +1582,25 @@ msgstr ""
 "You keep access until the end of the period already paid for. Until then, "
 "you can undo the cancellation by choosing a plan."
 
-#: .\pages\templates\pages\help.html:325
+#: .\pages\templates\pages\help.html:376
 msgid "Was passiert mit meinen Daten, wenn mein Zugang gesperrt ist?"
 msgstr "What happens to my data if my access is blocked?"
 
-#: .\pages\templates\pages\help.html:329
+#: .\pages\templates\pages\help.html:380
 msgid ""
-"Ein gesperrtes Konto können Sie innerhalb von 60 Tagen jederzeit durch die "
+"Ein gesperrtes Konto können Sie innerhalb von 90 Tagen jederzeit durch die "
 "Wahl eines Plans wieder freischalten. Danach werden die Arbeitszeit- und "
 "Urlaubsdaten sowie die personenbezogenen Angaben Ihres Kontos gelöscht."
 msgstr ""
-"A blocked account can be reactivated at any time within 60 days by choosing "
+"A blocked account can be reactivated at any time within 90 days by choosing "
 "a plan. After that, the working time and leave data as well as the personal "
 "data of your account will be deleted."
 
-#: .\pages\templates\pages\help.html:338
+#: .\pages\templates\pages\help.html:389
 msgid "Kann ich Tagesmappe auch außerhalb von Deutschland abonnieren?"
 msgstr "Can I subscribe to Tagesmappe from outside Germany?"
 
-#: .\pages\templates\pages\help.html:342
+#: .\pages\templates\pages\help.html:393
 msgid ""
 "Nein, aktuell ist Tagesmappe nur für Unternehmen mit Sitz in Deutschland "
 "verfügbar. Die Rechnungsadresse wird bei der Bezahlung geprüft. Bei einer "
@@ -1623,11 +1610,11 @@ msgstr ""
 "The billing address is checked at payment. If the address is outside "
 "Germany, the payment is cancelled and refunded."
 
-#: .\pages\templates\pages\help.html:352
+#: .\pages\templates\pages\help.html:403
 msgid "Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an "
 msgstr "If your question has not been answered here, please contact "
 
-#: .\pages\templates\pages\help.html:354
+#: .\pages\templates\pages\help.html:405
 msgid "Bei allgemeinen Anfragen wenden Sie sich bitte an "
 msgstr "For general enquiries, please contact "
 
@@ -2140,11 +2127,11 @@ msgstr ""
 "reports."
 
 #: .\templates\account\account_inactive.html:7
-#: .\templates\account\account_inactive.html:15
+#: .\templates\account\account_inactive.html:13
 msgid "Konto inaktiv"
 msgstr "Account inactive"
 
-#: .\templates\account\account_inactive.html:19
+#: .\templates\account\account_inactive.html:16
 msgid "Dieses Konto ist inaktiv."
 msgstr "This account is inactive."
 
@@ -2369,11 +2356,11 @@ msgid "Unknown Account"
 msgstr "Unknown Account"
 
 #: .\templates\account\email_confirm.html:8
-#: .\templates\account\email_confirm.html:17
+#: .\templates\account\email_confirm.html:16
 msgid "E-Mail-Adresse bestätigen"
 msgstr "Confirm Email Address"
 
-#: .\templates\account\email_confirm.html:24
+#: .\templates\account\email_confirm.html:23
 #, python-format
 msgid ""
 "Bitte bestätigen Sie, dass <a href=\"mailto:%(email)s\">%(email)s</a> die E-"
@@ -2382,11 +2369,11 @@ msgstr ""
 "Please confirm that <a href=\"mailto:%(email)s\">%(email)s</a> is an email "
 "address for user %(user_display)s."
 
-#: .\templates\account\email_confirm.html:35
+#: .\templates\account\email_confirm.html:34
 msgid "Bestätigen"
 msgstr "Confirm"
 
-#: .\templates\account\email_confirm.html:41
+#: .\templates\account\email_confirm.html:40
 #, python-format
 msgid ""
 "Die E-mail %(email)s kann nicht bestätigt werden, da sie bereits von einem "
@@ -2395,7 +2382,7 @@ msgstr ""
 "Unable to confirm %(email)s because it is already confirmed by a different "
 "account."
 
-#: .\templates\account\email_confirm.html:48
+#: .\templates\account\email_confirm.html:47
 #, python-format
 msgid ""
 "Dieser Bestätigungslink in der E-Mail ist abgelaufen oder ungültig. Bitte "
@@ -2411,13 +2398,13 @@ msgstr ""
 msgid "Sign Up"
 msgstr "Sign Up"
 
-#: .\templates\account\login.html:14 .\templates\account\login.html:37
-#: .\templates\account\password_reset_from_key_done.html:23
+#: .\templates\account\login.html:14 .\templates\account\login.html:39
+#: .\templates\account\password_reset_from_key_done.html:22
 #: .\templates\base.html:153
 msgid "Anmelden"
 msgstr "Sign In"
 
-#: .\templates\account\login.html:25
+#: .\templates\account\login.html:26
 #, python-format
 msgid ""
 "Falls Sie noch kein Konto erstellt haben, sollten Sie sich zuerst "
@@ -2506,7 +2493,7 @@ msgstr "Your primary email address must be verified."
 
 #: .\templates\account\password_reset.html:6
 #: .\templates\account\password_reset.html:13
-#: .\templates\account\password_reset.html:24
+#: .\templates\account\password_reset.html:25
 #: .\templates\account\password_reset_done.html:8
 #: .\templates\account\password_reset_done.html:17
 msgid "Passwort zurücksetzen"
@@ -2521,7 +2508,7 @@ msgstr ""
 "Forgotten your password? Enter your email address below, and we'll send you "
 "an email allowing you to reset it."
 
-#: .\templates\account\password_reset.html:26
+#: .\templates\account\password_reset.html:27
 msgid ""
 "Bitte kontaktieren Sie uns, falls Sie Probleme beim Zurücksetzen Ihres "
 "Passworts haben sollten."
@@ -2537,18 +2524,18 @@ msgstr ""
 "spam folder. Otherwise, please contact us if you do not receive it within a "
 "few minutes."
 
-#: .\templates\account\password_reset_from_key.html:18
+#: .\templates\account\password_reset_from_key.html:17
 msgid "Ungültiges Token"
 msgstr "Bad Token"
 
-#: .\templates\account\password_reset_from_key.html:20
-#: .\templates\account\password_reset_from_key.html:41
+#: .\templates\account\password_reset_from_key.html:19
+#: .\templates\account\password_reset_from_key.html:39
 #: .\templates\account\password_reset_from_key_done.html:7
-#: .\templates\account\password_reset_from_key_done.html:17
+#: .\templates\account\password_reset_from_key_done.html:16
 msgid "Passwort ändern"
 msgstr "Change Password"
 
-#: .\templates\account\password_reset_from_key.html:28
+#: .\templates\account\password_reset_from_key.html:26
 #, python-format
 msgid ""
 "Der Link zum Zurücksetzen des Passworts war ungültig, möglicherweise weil er "
@@ -2560,22 +2547,22 @@ msgstr ""
 "used. Please request a <a href=\"%(passwd_reset_url)s\">new password reset</"
 "a>."
 
-#: .\templates\account\password_reset_from_key_done.html:20
+#: .\templates\account\password_reset_from_key_done.html:19
 msgid "Ihr Passwort wurde nun geändert."
 msgstr "Your password is now changed."
 
 #: .\templates\account\password_set.html:7
-#: .\templates\account\password_set.html:15
-#: .\templates\account\password_set.html:27
+#: .\templates\account\password_set.html:14
+#: .\templates\account\password_set.html:26
 msgid "Passwort festlegen"
 msgstr "Set Password"
 
-#: .\templates\account\signup.html:6 .\templates\account\signup.html:16
-#: .\templates\account\signup.html:39 .\templates\base.html:154
+#: .\templates\account\signup.html:6 .\templates\account\signup.html:13
+#: .\templates\account\signup.html:34 .\templates\base.html:154
 msgid "Registrieren"
 msgstr "Sign Up"
 
-#: .\templates\account\signup.html:27
+#: .\templates\account\signup.html:22
 #, python-format
 msgid ""
 "Sie haben bereits ein Konto? Dann können Sie sich bitte "
@@ -2604,11 +2591,11 @@ msgstr ""
 "email address so you can receive notifications, reset your password, etc."
 
 #: .\templates\account\verification_sent.html:7
-#: .\templates\account\verification_sent.html:16
+#: .\templates\account\verification_sent.html:15
 msgid "Bestätigen Sie Ihre E-Mail-Adresse"
 msgstr "Verify Your Email Address"
 
-#: .\templates\account\verification_sent.html:21
+#: .\templates\account\verification_sent.html:18
 msgid ""
 "Wir haben Ihnen eine E-Mail zur Bestätigung gesendet. Folgen Sie dem darin "
 "enthaltenen Link, um den Anmeldevorgang abzuschließen."
@@ -2616,7 +2603,7 @@ msgstr ""
 "We have sent an email to you for verification. Follow the link provided to "
 "finalize the signup process."
 
-#: .\templates\account\verification_sent.html:28
+#: .\templates\account\verification_sent.html:24
 msgid ""
 "Falls Sie die Bestätigungs-E-Mail nicht in Ihrem Posteingang finden, "
 "überprüfen Sie bitte Ihren Spam-Ordner. Bitte kontaktieren Sie uns, falls "
@@ -3293,6 +3280,3 @@ msgstr "Current"
 #: .\templates\usersessions\usersession_list.html:72
 msgid "Sign Out Other Sessions"
 msgstr "Sign Out Other Sessions"
-
-#~ msgid "Krankheitstageverwaltung"
-#~ msgstr "Sick day management"

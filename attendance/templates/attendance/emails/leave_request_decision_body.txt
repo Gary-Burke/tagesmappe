@@ -8,7 +8,7 @@
 
 {{ site_url }}{% url 'leave_summary' %}
 
-{% trans "Sollten Sie Fragen oder Anliegen haben, senden Sie uns bitte eine E-Mail an support@tagesmappe.de" %}
+{% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} support@tagesmappe.de
 
 {% trans "Mit freundlichen Grüßen" %}
 {% trans "Ihr Tagesmappe-Team" %}

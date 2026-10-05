@@ -4,7 +4,7 @@
 
 {% trans "Ihr Konto befindet sich nun in der Kulanzfrist und bleibt vorübergehend aktiv, bis das Problem behoben ist." %}
 {% trans "Bitte überprüfen Sie Ihre Zahlungsdaten oder Ihren Tarif über unsere Preisseite:" %} {{ site_url }}{% url 'pricing' %}
-{% trans "Bei Fragen erreichen Sie uns jederzeit unter support@tagesmappe.de" %}
+{% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} support@tagesmappe.de
 
 {% trans "Mit freundlichen Grüßen" %}
 {% trans "Ihr Tagesmappe-Team" %}

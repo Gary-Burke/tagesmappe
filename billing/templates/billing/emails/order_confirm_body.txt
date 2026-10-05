@@ -7,7 +7,7 @@
 {% trans "Maximale Anzahl an Plätzen:" %} {{ account.subscription_plan.max_seats }}
 {% trans "Nächste Abrechnung:" %} {{ account.current_period_end|date:"d.m.y" }}
 
-{% trans "Bei Fragen erreichen Sie uns jederzeit unter support@tagesmappe.de" %}
+{% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} support@tagesmappe.de
 
 {% trans "Mit freundlichen Grüßen" %}
 {% trans "Ihr Tagesmappe-Team" %}

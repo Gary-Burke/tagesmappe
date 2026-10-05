@@ -7,7 +7,7 @@
 
 {% trans "Bitte melden Sie sich bei Ihrem Konto an, um diese Anfrage zu genehmigen oder abzulehnen." %} {{ site_url }}{% url 'team_leave_requests' %}
 
-{% trans "Sollten Sie Fragen oder Anliegen haben, senden Sie uns bitte eine E-Mail an support@tagesmappe.de" %}
+{% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} support@tagesmappe.de
 
 {% trans "Mit freundlichen Grüßen" %}
 {% trans "Ihr Tagesmappe-Team" %}
