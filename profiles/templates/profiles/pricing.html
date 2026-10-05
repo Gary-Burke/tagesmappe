@@ -36,8 +36,7 @@
 {% block content %}
 
 <section class="container">
-    <div class="row justify-content-center pricing">
-        <p class="text-center my-1 small">* {% trans "Tagesmappe ist derzeit nur in Deutschland verfügbar." %}</p>
+    <div class="row justify-content-center pricing">        
         {% if pricing_list %}
         {% for plan in pricing_list %}
         <div class="card" id="{{ plan.plan_key }}">
@@ -88,6 +87,7 @@
             <a href="/help/">Support</a>.{% endblocktrans %}
         </p>
         {% endif %}
+        <p class="text-center mt-3 small">* {% trans "Tagesmappe ist derzeit nur in Deutschland verfügbar." %}</p>
     </div>
 
     <!-- Change Plan Modal -->
