@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("[data-id='remaining-days']").forEach(element => {
         let remainingDays = element.innerHTML;
         remainingDays = remainingDays.replace(",", ".");
-        remainingDays = Number(remainingDays)
+        remainingDays = Number(remainingDays);
 
         if (remainingDays < 0) {
             element.classList.add("text-danger", "fw-semibold");
