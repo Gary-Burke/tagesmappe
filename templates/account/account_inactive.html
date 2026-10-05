@@ -10,15 +10,12 @@
 <div class="container">
     <div class="row">
         <div class="col-md-8 offset-md-2">
-
-            {% element h2 %}
-            {% translate "Konto inaktiv" %}
-            {% endelement %}
+            <h1 class="h2 mb-4">{% translate "Konto inaktiv" %}</h1>
 
             {% element p %}
             {% translate "Dieses Konto ist inaktiv." %}
             {% endelement %}
-            <a href="{% url 'help' %}" class="button button-primary my-2">{% translate "Hilfe" %}</a>
+            <a href="{% url 'help' %}" class="button button-primary mt-3">{% translate "Hilfe" %}</a>
 
         </div>
     </div>

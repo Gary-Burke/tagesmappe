@@ -8,7 +8,7 @@
 <div class="container">
     <div class="row">
         <div class="col-md-8 offset-md-2">
-            <h2>{% trans "Abmelden" %}</h2>
+            <h1 class="h2 mb-4">{% trans "Abmelden" %}</h1>
 
             <p class="my-2">{% trans 'Möchten Sie sich wirklich abmelden?' %}</p>
 
@@ -17,7 +17,7 @@
                 {% if redirect_field_value %}
                 <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
                 {% endif %}
-                <button class="button-primary my-2 button" type="submit">{% trans 'Abmelden' %}</button>
+                <button class="button-primary mt-3 button" type="submit">{% trans 'Abmelden' %}</button>
             </form>
         </div>
     </div>

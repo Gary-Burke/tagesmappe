@@ -13,9 +13,8 @@
     <div class="row">
         <div class="col col-md-8 col-lg-6 offset-md-2">
 
-            {% element h2 %}
-            {% trans "E-Mail-Adresse bestätigen" %}
-            {% endelement %}
+            <h1 class="h2 mb-4">{% trans "E-Mail-Adresse bestätigen" %}</h1>
+
             {% if confirmation %}
             {% user_display confirmation.email_address.user as user_display %}
             {% if can_confirm %}
@@ -45,8 +44,8 @@
             {% else %}
             {% url 'account_email' as email_url %}
             {% element p %}
-            {% blocktrans trimmed %}Dieser Bestätigungslink in der E-Mail ist abgelaufen oder ungültig. Bitte senden Sie eine <a
-                href="{{ email_url }}">neue Anfrage zur Bestätigung per E-Mail.</a>.{% endblocktrans %}
+            {% blocktrans trimmed %}Dieser Bestätigungslink in der E-Mail ist abgelaufen oder ungültig. Bitte senden Sie
+            eine <a href="{{ email_url }}">neue Anfrage zur Bestätigung per E-Mail.</a>.{% endblocktrans %}
             {% endelement %}
             {% endif %}
         </div>
