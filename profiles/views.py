@@ -11,6 +11,13 @@ from business.utils import owner_required
 from business.forms import BusinessDetailsForm
 from legal.forms import ConsentForm, EmployeeConsentForm
 from legal.models import ConsentRecord
+from legal.utils import (
+    B2B_TEXT,
+    LegalTextError,
+    fetch_current_hashes,
+    make_legal_token,
+    resolve_consent_hashes,
+)
 from billing.models import SubscriptionPlan
 
 from .forms import UserProfileForm
@@ -135,8 +142,39 @@ DOCUMENT_URLS = {
     'agb': 'www.tagesmappe.de/agb',
     'gdpr': 'www.tagesmappe.de/privacy-policy',
     'avv': 'www.tagesmappe.de/avv',
-    'b2b': 'www.tagesmappe.de/static/images/b2b.png',
+    'b2b': 'www.tagesmappe.de/profiles/onboarding/',
 }
+
+
+def _get_legal_token(request):
+    """Signed token with the hashes of the legal texts shown on this page."""
+    try:
+        return make_legal_token(fetch_current_hashes())
+    except LegalTextError:
+        logger.error("Could not fetch legal texts for consent page",
+                     exc_info=True)
+        messages.error(
+            request,
+            _("Die rechtlichen Texte konnten gerade nicht geladen werden. "
+              "Bitte versuchen Sie es in einigen Minuten erneut.")
+        )
+        return ""
+
+
+def _resolve_document_hashes(request, doc_types):
+    """Returns {doc_type: hash}, or None if the page can't be verified."""
+    try:
+        return resolve_consent_hashes(
+            request.POST.get("legal_token", ""), doc_types)
+    except LegalTextError:
+        logger.error("Could not verify legal texts on consent POST",
+                     exc_info=True)
+        messages.error(
+            request,
+            _("Die rechtlichen Texte konnten nicht verifiziert werden. "
+              "Bitte laden Sie die Seite neu und versuchen Sie es erneut.")
+        )
+        return None
 
 
 @login_required
@@ -155,7 +193,12 @@ def onboarding(request):
         business_details_form = BusinessDetailsForm(request.POST)
         profile_form = UserProfileForm(request.POST)
 
+        document_hashes = None
         if consent_form.is_valid() and business_details_form.is_valid() and profile_form.is_valid():  # noqa
+            document_hashes = _resolve_document_hashes(
+                request, documents.keys())
+
+        if document_hashes is not None:
             with transaction.atomic():
                 ip_address = _get_client_ip(request)
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
@@ -170,6 +213,7 @@ def onboarding(request):
                         user_profile=profile,
                         document_type=doc_type,
                         document_url=doc_url,
+                        document_hash=document_hashes[doc_type],
                         ip_address=ip_address,
                         user_agent=user_agent,
                     )
@@ -215,6 +259,8 @@ def onboarding(request):
         "business_details_form": business_details_form,
         "documents": documents,
         'profile_form': profile_form,
+        'legal_token': _get_legal_token(request),
+        'b2b_text': B2B_TEXT,
     }
 
     return render(request, template, context)
@@ -548,6 +594,7 @@ def revoke_invite(request, token):
 @login_required
 def employee_consent(request):
     profile = request.user.userprofile
+    template = 'profiles/employee_consent.html'
 
     if profile.role != UserProfile.Role.STAFF:
         return redirect('dashboard')
@@ -562,7 +609,12 @@ def employee_consent(request):
         consent_form = EmployeeConsentForm(request.POST)
         profile_form = UserProfileForm(request.POST)
 
+        document_hashes = None
         if consent_form.is_valid() and profile_form.is_valid():
+            document_hashes = _resolve_document_hashes(
+                request, documents.keys())
+
+        if document_hashes is not None:
             with transaction.atomic():
                 ip_address = _get_client_ip(request)
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
@@ -578,6 +630,7 @@ def employee_consent(request):
                         document_type=doc_type,
                         document_url=doc_url,
                         ip_address=ip_address,
+                        document_hash=document_hashes[doc_type],
                         user_agent=user_agent,
                     )
 
@@ -593,11 +646,14 @@ def employee_consent(request):
         consent_form = EmployeeConsentForm()
         profile_form = UserProfileForm()
 
-    return render(request, 'profiles/employee_consent.html', {
+    context = {
         'consent_form': consent_form,
         'documents': documents,
         'profile_form': profile_form,
-    })
+        'legal_token': _get_legal_token(request),
+    }
+
+    return render(request, template, context)
 
 
 @login_required

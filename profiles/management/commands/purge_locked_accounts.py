@@ -2,33 +2,29 @@
 import logging
 import datetime
 
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from allauth.account.models import EmailAddress
-
-from profiles.models import (
-    Account, Invitation,
-    SubdivisionHistory, WorkWeekendsHistory,
-)
-from attendance.models import Leave, EmployeeLeaveYear, WorkingHours
+from legal.models import ConsentArchive, ConsentRecord
+from profiles.models import Account, Invitation
 
 logger = logging.getLogger(__name__)
-
-# How long an account stays LOCKED before its data is purged.
-LOCKED_PERIOD_DAYS = 90
 
 
 class Command(BaseCommand):
     help = (
-        "Anonymizes and deletes personal data for accounts that have "
-        "been LOCKED for longer than the grace period. Intended to run "
-        "daily via a scheduled task (e.g. Scalingo Scheduler)."
+        "Archives consent proof, then deletes personal data for accounts "
+        "that have been LOCKED for longer than the grace period, and "
+        "removes consent archive rows past their retention period. "
+        "Intended to run daily via a scheduled task (e.g. Scalingo "
+        "Scheduler)."
     )
 
     def handle(self, *args, **options):
-        cutoff = timezone.now() - datetime.timedelta(days=LOCKED_PERIOD_DAYS)
+        cutoff = timezone.now() - datetime.timedelta(
+            days=settings.LOCKED_PERIOD_DAYS)
 
         accounts = Account.objects.filter(
             account_status=Account.Status.LOCKED,
@@ -51,6 +47,22 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(f"Purged {purged_count} account(s)."))
 
+        try:
+            deleted = self._cleanup_consent_archive()
+            self.stdout.write(self.style.SUCCESS(
+                f"Deleted {deleted} expired consent archive row(s)."))
+        except Exception:
+            logger.error("Failed to clean up consent archive", exc_info=True)
+
+    def _cleanup_consent_archive(self):
+        # The deletion date is computed here, not stored, so a changed
+        # CONSENT_ARCHIVE_RETENTION_DAYS also applies to existing rows.
+        cutoff = timezone.now() - datetime.timedelta(
+            days=settings.CONSENT_ARCHIVE_RETENTION_DAYS)
+        deleted, _details = ConsentArchive.objects.filter(
+            account_locked_at__lte=cutoff).delete()
+        return deleted
+
     def _purge_account(self, account_id):
         with transaction.atomic():
             # Lock and re-check: an account could have been reactivated
@@ -63,7 +75,8 @@ class Command(BaseCommand):
             if account.data_purged_at is not None:
                 return False  # already purged, guard against double-run
             if not account.locked_at or account.locked_at > (
-                timezone.now() - datetime.timedelta(days=LOCKED_PERIOD_DAYS)
+                timezone.now() - datetime.timedelta(
+                    days=settings.LOCKED_PERIOD_DAYS)
             ):
                 return False  # grace period not actually elapsed
 
@@ -80,8 +93,8 @@ class Command(BaseCommand):
                 business_details.local_tax_id = "Gelöscht"
                 business_details.save()
 
-            for profile in account.user_profiles.all():
-                self._purge_user_profile(profile)
+            for profile in list(account.user_profiles.select_related("user")):
+                self._purge_user_profile(profile, account)
 
             account.data_purged_at = timezone.now()
             account.save()
@@ -89,37 +102,30 @@ class Command(BaseCommand):
         logger.info(f"Account {account_id} purged of personal data")
         return True
 
-    def _purge_user_profile(self, profile):
-        # Delete attendance data outright, per current policy.
-        Leave.objects.filter(user_profile=profile).delete()
-        EmployeeLeaveYear.objects.filter(user_profile=profile).delete()
-        WorkingHours.objects.filter(user_profile=profile).delete()
-        SubdivisionHistory.objects.filter(user_profile=profile).delete()
-        WorkWeekendsHistory.objects.filter(user_profile=profile).delete()
-
-        # NOTE: ConsentRecord is intentionally left untouched — it is
-        # proof of consent (document_type, consented_at) and its FK to
-        # UserProfile is on_delete=PROTECT, so this profile row must be
-        # anonymized, never deleted, while consent records reference it.
-
-        # django-allauth stores its own EmailAddress record(s) for this
-        # user (the real, verified email — separate from user.email,
-        # which we overwrite below). Deleting it also cascades to any
-        # EmailConfirmation rows, since that FK is on_delete=CASCADE.
-        EmailAddress.objects.filter(user=profile.user).delete()
-
-        profile.first_name = "Gelöscht"
-        profile.last_name = ""
-        profile.subdivision = ""
-        profile.is_active = False
-        profile.save()
-
+    def _purge_user_profile(self, profile, account):
         user = profile.user
-        placeholder = f"deleted-user-{profile.pk}@deleted.tagesmappe.de"
-        user.first_name = ""
-        user.last_name = ""
-        user.email = placeholder
-        user.username = placeholder
-        user.is_active = False
-        user.set_unusable_password()
-        user.save()
+
+        # 1. Keep proof of consent, tied to the real email. ConsentArchive
+        #    has no foreign keys, so it survives the deletions below.
+        consent_records = ConsentRecord.objects.filter(user_profile=profile)
+        ConsentArchive.objects.bulk_create([
+            ConsentArchive(
+                email=user.email,
+                ip_address=record.ip_address,
+                document_type=record.document_type,
+                document_hash=record.document_hash,
+                consented_at=record.consented_at,
+                account_locked_at=account.locked_at,
+            )
+            for record in consent_records
+        ])
+
+        # 2. ConsentRecord.user_profile is on_delete=PROTECT, so these
+        #    rows must be deleted before the profile can be.
+        consent_records.delete()
+
+        # 3. Cascades to UserProfile, Leave, EmployeeLeaveYear,
+        #    WorkingHours, SubdivisionHistory, WorkWeekendsHistory and
+        #    allauth's EmailAddress (verify once with the count dict that
+        #    user.delete() returns, see handoff notes).
+        user.delete()

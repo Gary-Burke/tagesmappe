@@ -316,6 +316,21 @@ STRIPE_WH_SECRET = os.environ.get('STRIPE_WH_SECRET', '')
 TRIAL_DAYS = 30
 TRIAL_MAX_SEATS = 3
 
+# Legal texts maintained by IT-Recht Kanzlei. Fetched server-side to hash
+# and archive them (see legal/utils.py). Never build these from user input.
+LEGAL_TEXT_URLS = {
+    "agb": "https://itrk.legal/1CZZ.bu.1ckR-iframe.html",
+    "gdpr": "https://itrk.legal/1CZZ.bg.1ckR-iframe.html",
+}
+
+
+# How long an account stays LOCKED before its data is purged.
+LOCKED_PERIOD_DAYS = 30
+
+# PLACEHOLDER - retention period and start of the clock must be confirmed
+# by a lawyer / Datenschutzbeauftragter. Counted from Account.locked_at.
+CONSENT_ARCHIVE_RETENTION_DAYS = 6 * 365
+
 # Maintenance mode profiles/middleware.py
 MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", "").lower() == "true"
 

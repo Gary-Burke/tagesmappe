@@ -17,6 +17,7 @@
 
             <form method="post" id="consent-form" class="ms-2">
                 {% csrf_token %}
+                <input type="hidden" name="legal_token" value="{{ legal_token }}">
 
                 <div style="max-width: 400px;">
                     {{ profile_form|crispy }}

@@ -120,8 +120,12 @@ class UserProfile(models.Model):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._original_subdivision = self.subdivision
-        self._original_work_weekends = self.work_weekends
+        # Read from __dict__, not via attribute access: with .only()/.defer()
+        # (e.g. Django's delete collector) these fields are deferred, and
+        # reading them here triggers refresh_from_db -> __init__ -> endless
+        # recursion. None = "not loaded"; save() then skips the change check.
+        self._original_subdivision = self.__dict__.get("subdivision")
+        self._original_work_weekends = self.__dict__.get("work_weekends")
 
     def get_subdivision_on(self, as_of_date):
         """
@@ -165,10 +169,14 @@ class UserProfile(models.Model):
     def save(self, *args, **kwargs):
         is_new = self.pk is None
         subdivision_changed = (
-            not is_new and self.subdivision != self._original_subdivision
+            not is_new
+            and self._original_subdivision is not None
+            and self.subdivision != self._original_subdivision
         )
         work_weekends_changed = (
-            not is_new and self.work_weekends != self._original_work_weekends
+            not is_new
+            and self._original_work_weekends is not None
+            and self.work_weekends != self._original_work_weekends
         )
         super().save(*args, **kwargs)
 

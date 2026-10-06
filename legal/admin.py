@@ -1,6 +1,10 @@
 # legal/admin.py
 from django.contrib import admin
-from .models import ConsentRecord
+from .models import (
+    ConsentRecord,
+    LegalTextSnapshot,
+    ConsentArchive,
+)
 
 
 @admin.register(ConsentRecord)
@@ -11,6 +15,7 @@ class ConsentRecordAdmin(admin.ModelAdmin):
         "get_last_name",
         "get_email",
         "document_type",
+        "document_hash",
         "consented_at",
     )
     list_filter = ("document_type",)
@@ -33,3 +38,40 @@ class ConsentRecordAdmin(admin.ModelAdmin):
     @admin.display(description="Email", ordering="user_profile__user__email")
     def get_email(self, obj):
         return obj.user_profile.user.email
+
+
+@admin.register(LegalTextSnapshot)
+class LegalTextSnapshotAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "doc_type",
+        "text_hash",
+        "first_seen",
+    )
+    list_filter = ("doc_type",)
+    search_fields = ("text_hash",)
+
+
+@admin.register(ConsentArchive)
+class ConsentArchiveAdmin(admin.ModelAdmin):
+    list_display = (
+        "email",
+        "document_type",
+        "consented_at",
+        "account_locked_at",
+        "archived_at",
+    )
+    list_filter = ("document_type",)
+    search_fields = ("email", "document_type", "document_hash")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser

@@ -20,9 +20,8 @@
                 {{ business_details_form|crispy }}
                 {{ profile_form|crispy }}
             </div>
-
-
             {% csrf_token %}
+            <input type="hidden" name="legal_token" value="{{ legal_token }}">
 
             <!-- AGB -->
             <div class="mt-4 mb-2">
@@ -80,8 +79,7 @@
                     <input class="form-check-input" type="checkbox" name="b2b" id="id_b2b"
                         {% if consent_form.b2b.value %}checked{% endif %} required>
                     <label class="form-check-label small" for="id_b2b">
-                        {% blocktrans trimmed %}Ich erkläre, dass ich diese Software ausschließlich für gewerbliche oder
-                        selbstständige berufliche Zwecke (B2B) erwerbe.*{% endblocktrans %}
+                        {{ b2b_text }}
                     </label>
                 </div>
                 {% if consent_form.b2b.errors %}
