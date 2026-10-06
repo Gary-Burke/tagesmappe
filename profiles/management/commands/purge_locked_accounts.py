@@ -77,6 +77,7 @@ class Command(BaseCommand):
             business_details = getattr(account, 'business_details', None)
             if business_details:
                 business_details.name = "Gelöschtes Unternehmen"
+                business_details.local_tax_id = "Gelöscht"
                 business_details.save()
 
             for profile in account.user_profiles.all():
