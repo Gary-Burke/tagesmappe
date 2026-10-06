@@ -312,10 +312,6 @@ STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY', '')
 STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')
 STRIPE_WH_SECRET = os.environ.get('STRIPE_WH_SECRET', '')
 
-# Trial Period
-TRIAL_DAYS = 30
-TRIAL_MAX_SEATS = 3
-
 # Legal texts maintained by IT-Recht Kanzlei. Fetched server-side to hash
 # and archive them (see legal/utils.py). Never build these from user input.
 LEGAL_TEXT_URLS = {
@@ -323,6 +319,9 @@ LEGAL_TEXT_URLS = {
     "gdpr": "https://itrk.legal/1CZZ.bg.1ckR-iframe.html",
 }
 
+# Trial Period
+TRIAL_DAYS = 30
+TRIAL_MAX_SEATS = 3
 
 # How long an account stays LOCKED before its data is purged.
 # Update legal/templates/avv_text.html in case of any changes to this number !!

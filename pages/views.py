@@ -27,6 +27,8 @@ def help(request):
     template = "pages/help.html"
     context = {
         "locked_period_days": settings.LOCKED_PERIOD_DAYS,
+        "trial_days": settings.TRIAL_DAYS,
+        "trial_max_seats": settings.TRIAL_MAX_SEATS,
     }
     return render(request, template, context)
 
