@@ -325,9 +325,12 @@
         </div>
         <div class="avv-clause"><span class="avv-num">11.2</span>
             <p>Der Auftragnehmer löscht die Auftragsdaten von seinen Servern bzw. aus der Datenbank (soweit
-                erforderlich durch Anonymisierung) nach Ablauf von 90 Tagen nach der Sperrung des Kontos
-                (Beendigung des Abonnements), sofern nicht zuvor eine frühere Löschung angewiesen wurde. Der Personenbezug wird
-                dabei dauerhaft entfernt. Automatische Datensicherungen werden rollierend überschrieben
+                erforderlich durch Anonymisierung), sobald sie für die Zwecke, für die sie verarbeitet wurden,
+                nicht mehr notwendig sind, spätestens jedoch 30 Tage nach der Sperrung des
+                Kontos (Beendigung des Abonnements; „Löschfrist“), sofern nicht zuvor eine frühere Löschung
+                angewiesen wurde. Bis zum Ablauf der Löschfrist kann der Auftraggeber das Konto durch Wahl eines
+                Plans wieder freischalten oder eine Kopie seiner Auftragsdaten anfordern (Ziffer 11.1). Der
+                Personenbezug wird dabei dauerhaft entfernt. Automatische Datensicherungen werden rollierend überschrieben
                 (tägliche Sicherungen nach 7 Tagen, wöchentliche nach 4 Wochen). Manuelle Sicherungen legt der
                 Auftragnehmer nur im Einzelfall an und löscht sie nach Zweckerfüllung. Bis zum Überschreiben
                 erfolgt keine weitere Verarbeitung der Sicherungen außer ihrer Wiederherstellung bei
@@ -335,7 +338,8 @@
         </div>
         <div class="avv-clause"><span class="avv-num">11.3</span>
             <p>Eine Aufbewahrung über diese Fristen hinaus erfolgt nur, soweit Unions- oder mitgliedstaatliches
-                Recht sie vorschreibt. Die Daten sind dann in ihrer Verarbeitung einzuschränken.</p>
+                Recht sie vorschreibt oder soweit sie zur Geltendmachung, Ausübung oder Verteidigung von
+                Rechtsansprüchen erforderlich ist. Die Daten sind dann in ihrer Verarbeitung einzuschränken.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">11.4</span>
             <p>Der Auftragnehmer stellt sicher, dass Unterauftragsverarbeiter die Daten ebenfalls löschen, und
@@ -344,6 +348,10 @@
         <div class="avv-clause"><span class="avv-num">11.5</span>
             <p>Dokumentationen, die dem Nachweis der ordnungsgemäßen Verarbeitung dienen, darf der Auftragnehmer
                 entsprechend den jeweiligen Aufbewahrungsfristen auch über das Vertragsende hinaus aufbewahren.
+                Hierzu zählen insbesondere Nachweise über erteilte Zustimmungen (E-Mail-Adresse, IP-Adresse,
+                Zeitpunkt der Zustimmung, Dokumentart und Prüfsumme des akzeptierten Textes). Diese werden
+                gelöscht, sobald sie zur Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen nicht
+                mehr erforderlich sind.
             </p>
         </div>
         <h2>§ 12 Vergütung</h2>
@@ -451,8 +459,8 @@
         <div class="avv-clause"><span class="avv-num">1.5</span>
             <p>Datensparsamkeit und Anonymisierung: Keine Erfassung von Diagnosen oder Freitextfeldern zu
                 Abwesenheiten. Fehlerüberwachung mit deaktivierter Übermittlung von Standard-Personendaten;
-                Daten mit Gesundheitsbezug werden nicht an den Monitoring-Dienst übermittelt. Anonymisierung nach
-                Ablauf der Löschfrist (siehe Ziffer 4).</p>
+                Daten mit Gesundheitsbezug werden nicht an den Monitoring-Dienst übermittelt. Löschung bzw. Anonymisierung
+                nach Ablauf der Löschfrist (siehe Ziffer 4).</p>
         </div>
         <h3>2. Integrität</h3>
         <div class="avv-clause"><span class="avv-num">2.1</span>
@@ -486,9 +494,10 @@
         </div>
         <h3>4. Löschkonzept</h3>
         <div class="avv-clause"><span class="avv-num">4.1</span>
-            <p>Eine automatisierte Löschroutine entfernt 90 Tage nach Sperrung eines Kontos die Arbeitszeit-,
-                Urlaubs- und Verlaufsdaten, offene Einladungen sowie gespeicherte E-Mail-Verifizierungsdaten und
-                anonymisiert die Nutzer- und Profildaten.</p>
+            <p>Eine automatisierte Löschroutine entfernt nach Ablauf der Löschfrist (§ 11.2) die Arbeitszeit-,
+                Urlaubs- und Verlaufsdaten, offene Einladungen, gespeicherte E-Mail-Verifizierungsdaten sowie die
+                Nutzer- und Profildaten der Mitarbeiter und anonymisiert die Unternehmensdaten (Name und
+                Steuernummer).</p>
         </div>
         <h3>5. Überprüfung und Organisation</h3>
         <div class="avv-clause"><span class="avv-num">5.1</span>
