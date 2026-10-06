@@ -325,6 +325,7 @@ LEGAL_TEXT_URLS = {
 
 
 # How long an account stays LOCKED before its data is purged.
+# Update legal/templates/avv_text.html in case of any changes to this number !!
 LOCKED_PERIOD_DAYS = 30
 
 # PLACEHOLDER - retention period and start of the clock must be confirmed

@@ -1,6 +1,7 @@
 # pages/views.py
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.conf import settings
 
 # Create your views here.
 
@@ -18,7 +19,6 @@ def dashboard(request):
     template = "pages/dashboard.html"
     context = {
         "account": account,
-        "show_sidebar": True,
     }
     return render(request, template, context)
 
@@ -26,7 +26,7 @@ def dashboard(request):
 def help(request):
     template = "pages/help.html"
     context = {
-        "show_sidebar": True,
+        "locked_period_days": settings.LOCKED_PERIOD_DAYS,
     }
     return render(request, template, context)
 

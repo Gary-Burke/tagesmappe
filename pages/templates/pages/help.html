@@ -377,7 +377,10 @@
                 </h3>
                 <div id="daten-nach-sperrung-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        {% trans "Ein gesperrtes Konto können Sie innerhalb von 90 Tagen jederzeit durch die Wahl eines Plans wieder freischalten. Danach werden die Arbeitszeit- und Urlaubsdaten sowie die personenbezogenen Angaben Ihres Kontos gelöscht." %}
+                        {% blocktrans trimmed with days=locked_period_days %}Ein gesperrtes Konto können Sie innerhalb
+                        von {{ days }} Tagen jederzeit durch die Wahl eines Plans wieder freischalten. Danach werden die
+                        Arbeitszeit- und Urlaubsdaten sowie die personenbezogenen Angaben Ihres Kontos
+                        gelöscht.{% endblocktrans %}
                     </div>
                 </div>
             </div>

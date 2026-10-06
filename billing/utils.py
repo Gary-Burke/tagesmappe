@@ -113,6 +113,7 @@ def _send_account_email(account, template_name, log_label, **extra_context):
         "profile": profile,
         "account": account,
         "site_url": settings.SITE_URL,
+        "locked_period_days": settings.LOCKED_PERIOD_DAYS,
         **extra_context,
     }
 
