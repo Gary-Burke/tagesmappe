@@ -19,6 +19,8 @@ from .utils import (
     send_access_ended_email,
     send_subscription_reactivated_email,
     send_subscription_cancelled_email,
+    is_eu_address,
+    reject_non_eu_checkout,
 )
 
 from profiles.models import Account
@@ -107,21 +109,32 @@ def handle_checkout_complete(session):
         if account.account_status == Account.Status.ACTIVE:
             return
 
-        plan = get_plan_from_subscription(stripe_subscription_id)
-        if plan:
-            account.subscription_plan = plan
-        else:
+        if not is_eu_address(session):
             logger.warning(
-                f"Could not resolve plan for subscription "
-                f"{stripe_subscription_id} on account {account.id}"
+                f"Rejected non-EU checkout for account {account.id}"
             )
+            account.account_status = Account.Status.LOCKED
+            account.locked_at = timezone.now()
+            account.save()
+            # Under the row lock, same reasoning as views.complete().
+            reject_non_eu_checkout(session, account)
+            return
+        else:
+            plan = get_plan_from_subscription(stripe_subscription_id)
+            if plan:
+                account.subscription_plan = plan
+            else:
+                logger.warning(
+                    f"Could not resolve plan for subscription {stripe_subscription_id}"  # noqa
+                    f" on account {account.id}"
+                )
 
-        account.stripe_subscription_id = stripe_subscription_id
-        account.account_status = Account.Status.ACTIVE
-        account.subscription_start_date = datetime.datetime.fromtimestamp(
-            session.created, tz=datetime.timezone.utc
-        )  # Get timestamp directly from the Stripe session
-        account.save()
+            account.stripe_subscription_id = stripe_subscription_id
+            account.account_status = Account.Status.ACTIVE
+            account.subscription_start_date = datetime.datetime.fromtimestamp(
+                session.created, tz=datetime.timezone.utc
+            )  # Get timestamp directly from the Stripe session
+            account.save()
 
     logger.info(
         f"Account {account.id} activated via checkout.session.completed")
