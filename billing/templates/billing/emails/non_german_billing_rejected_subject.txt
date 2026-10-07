@@ -1,1 +1,0 @@
-{% load i18n %}{% blocktrans trimmed %}Ihre Zahlung wurde storniert{% endblocktrans %}

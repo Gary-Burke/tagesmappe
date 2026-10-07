@@ -25,72 +25,6 @@ def get_plan_from_subscription(stripe_subscription_id):
         return None
 
 
-def is_german_billing_address(session):
-    """
-    Returns True if the billing address collected at checkout is in
-    Germany. Requires billing_address_collection='required' on the
-    Checkout Session so customer_details.address is always populated.
-    """
-    customer_details = getattr(session, "customer_details", None)
-    address = (
-        getattr(customer_details, "address", None)
-        if customer_details else None
-    )
-    return bool(address and getattr(address, "country", None) == "DE")
-
-
-def reject_non_german_checkout(session, account):
-    """
-    Cancels the subscription created by this Checkout Session immediately
-    and refunds its first payment, then notifies the account owner.
-    Called when the billing address collected at checkout is outside
-    Germany — Tagesmappe is currently restricted to German businesses.
-    """
-    subscription_id = session.subscription
-    try:
-        subscription = client.v1.subscriptions.retrieve(subscription_id)
-        if subscription.status == "canceled":
-            logger.info(
-                f"Non-German subscription {subscription_id} on account "
-                f"{account.id} was already rejected; skipping."
-            )
-            return
-        latest_invoice_id = subscription.latest_invoice
-        client.v1.subscriptions.cancel(subscription_id)
-
-        if latest_invoice_id:
-            invoice = client.v1.invoices.retrieve(
-                latest_invoice_id,
-                params={"expand": ["payments.data.payment.payment_intent"]},
-            )
-            payment_intent_id = None
-            for invoice_payment in invoice.payments.data:
-                payment = invoice_payment.payment
-                if payment.type == "payment_intent" and payment.payment_intent:
-                    payment_intent_id = payment.payment_intent.id
-                    break
-
-            if payment_intent_id:
-                client.v1.refunds.create(
-                    params={"payment_intent": payment_intent_id}
-                )
-    except stripe.StripeError as e:
-        logger.error(
-            f"Failed to cancel/refund non-German subscription "
-            f"{subscription_id} on account {account.id}: {e}",
-            exc_info=True,
-        )
-
-    try:
-        send_non_german_billing_rejected_email(account)
-    except Exception as e:
-        logger.error(
-            f"Failed to send non-German billing rejected email for "
-            f"account {account.id}: {e}",
-            exc_info=True,
-        )
-
-
 def _get_owner_profile(account):
     profile = account.user_profiles.filter(
         role=UserProfile.Role.OWNER
@@ -194,14 +128,6 @@ def send_subscription_cancelled_email(account):
         account,
         template_name="subscription_cancelled",
         log_label="Subscription cancelled",
-    )
-
-
-def send_non_german_billing_rejected_email(account):
-    _send_account_email(
-        account,
-        template_name="non_german_billing_rejected",
-        log_label="Non-German billing rejected",
     )
 
 

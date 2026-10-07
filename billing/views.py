@@ -3,7 +3,6 @@ import stripe
 import json
 import logging
 import datetime
-from django.utils import timezone
 
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
@@ -21,8 +20,6 @@ from .utils import (
     get_plan_from_subscription,
     send_order_confirm_email,
     send_subscription_cancelled_email,
-    is_german_billing_address,
-    reject_non_german_checkout,
 )
 
 from profiles.models import Account, UserProfile
@@ -214,40 +211,24 @@ def complete(request):
                     # Verify this session belongs to the current user's account
                     if session.client_reference_id != str(account.id):
                         logger.warning(
-                            f"Session/account mismatch: user {request.user.id}'s account "  # noqa
-                            f"is {account.id}, but session client_reference_id is "  # noqa
+                            f"Session/account mismatch: user "
+                            f"{request.user.id}'s account is {account.id}, "
+                            f"but session client_reference_id is "
                             f"{session.client_reference_id}"
                         )
                         return redirect('pricing')
 
-                    if not is_german_billing_address(session):
-                        logger.warning(
-                            f"Rejected non-German checkout for account {account.id}"  # noqa
-                        )
-                        account.account_status = Account.Status.LOCKED
-                        account.locked_at = timezone.now()
-                        account.save()
-                        messages.error(
-                            request,
-                            _("Dieser Dienst ist aktuell nur für Unternehmen "
-                              "mit Sitz in Deutschland verfügbar. Ihre "
-                              "Zahlung wurde storniert und erstattet.")
-                        )
-                        # Runs under the row lock so a concurrent webhook
-                        # waits, then finds the subscription cancelled.
-                        reject_non_german_checkout(session, account)
-                    else:
-                        account.stripe_customer_id = session.customer
-                        account.stripe_subscription_id = session.subscription
-                        account.account_status = Account.Status.ACTIVE
-                        account.subscription_start_date = datetime.datetime.fromtimestamp(  # noqa
-                            session.created, tz=datetime.timezone.utc
-                        )  # Get timestamp directly from the Stripe session
-                        plan = get_plan_from_subscription(session.subscription)
-                        if plan:
-                            account.subscription_plan = plan
-                        account.save()
-                        should_send_email = True
+                    account.stripe_customer_id = session.customer
+                    account.stripe_subscription_id = session.subscription
+                    account.account_status = Account.Status.ACTIVE
+                    account.subscription_start_date = datetime.datetime.fromtimestamp(  # noqa
+                        session.created, tz=datetime.timezone.utc
+                    )  # Get timestamp directly from the Stripe session
+                    plan = get_plan_from_subscription(session.subscription)
+                    if plan:
+                        account.subscription_plan = plan
+                    account.save()
+                    should_send_email = True
         except Exception as e:
             logger.error(
                 f"Error updating account after checkout for user {request.user.id}: {e}")  # noqa
