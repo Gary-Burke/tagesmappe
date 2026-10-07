@@ -327,9 +327,10 @@ TRIAL_MAX_SEATS = 3
 # Update legal/templates/avv_text.html in case of any changes to this number !!
 LOCKED_PERIOD_DAYS = 30
 
-# PLACEHOLDER - retention period and start of the clock must be confirmed
-# by a lawyer / Datenschutzbeauftragter. Counted from Account.locked_at.
-CONSENT_ARCHIVE_RETENTION_DAYS = 6 * 365
+# Consent proof (ConsentArchive) is kept for 3 years. The clock starts on
+# 1 January of the year after Account.locked_at, see
+# purge_locked_accounts.consent_archive_cutoff().
+CONSENT_ARCHIVE_RETENTION_DAYS = 3 * 365
 
 # Maintenance mode profiles/middleware.py
 MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", "").lower() == "true"

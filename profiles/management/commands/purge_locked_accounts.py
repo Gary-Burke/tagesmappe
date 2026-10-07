@@ -8,18 +8,35 @@ from django.db import transaction
 from django.utils import timezone
 
 from legal.models import ConsentArchive, ConsentRecord
-from profiles.models import Account, Invitation
+from profiles.models import Account
 
 logger = logging.getLogger(__name__)
 
 
+def consent_archive_cutoff(now=None):
+    """
+    Archive rows with account_locked_at before this moment are expired.
+
+    The retention clock starts on 1 January of the year after the account
+    was locked and runs for settings.CONSENT_ARCHIVE_RETENTION_DAYS. A row
+    is therefore expired once 1 January of (its year + 1) plus the
+    retention days lies in the past, which comes down to: it was locked
+    before 1 January of the year of (now - retention days).
+    """
+    now = timezone.localtime(now or timezone.now())
+    threshold = now - datetime.timedelta(
+        days=settings.CONSENT_ARCHIVE_RETENTION_DAYS)
+    return timezone.make_aware(datetime.datetime(threshold.year, 1, 1))
+
+
 class Command(BaseCommand):
     help = (
-        "Archives consent proof, then deletes personal data for accounts "
-        "that have been LOCKED for longer than the grace period, and "
-        "removes consent archive rows past their retention period. "
-        "Intended to run daily via a scheduled task (e.g. Scalingo "
-        "Scheduler)."
+        "Archives consent proof, then deletes accounts that have been "
+        "LOCKED for longer than settings.LOCKED_PERIOD_DAYS completely "
+        "(all profiles and users, attendance data, business details and "
+        "the Account row itself), and removes consent archive rows past "
+        "their retention period. Intended to run daily via a scheduled "
+        "task (e.g. Scalingo Scheduler)."
     )
 
     def handle(self, *args, **options):
@@ -30,7 +47,6 @@ class Command(BaseCommand):
             account_status=Account.Status.LOCKED,
             locked_at__isnull=False,
             locked_at__lte=cutoff,
-            data_purged_at__isnull=True,
         )
 
         purged_count = 0
@@ -57,10 +73,8 @@ class Command(BaseCommand):
     def _cleanup_consent_archive(self):
         # The deletion date is computed here, not stored, so a changed
         # CONSENT_ARCHIVE_RETENTION_DAYS also applies to existing rows.
-        cutoff = timezone.now() - datetime.timedelta(
-            days=settings.CONSENT_ARCHIVE_RETENTION_DAYS)
         deleted, _details = ConsentArchive.objects.filter(
-            account_locked_at__lte=cutoff).delete()
+            account_locked_at__lt=consent_archive_cutoff()).delete()
         return deleted
 
     def _purge_account(self, account_id):
@@ -68,38 +82,30 @@ class Command(BaseCommand):
             # Lock and re-check: an account could have been reactivated
             # (new checkout) in the time between the query above and
             # this command reaching it.
-            account = Account.objects.select_for_update().get(pk=account_id)
+            account = Account.objects.select_for_update().filter(
+                pk=account_id).first()
 
+            if account is None:
+                return False  # already deleted by a parallel run
             if account.account_status != Account.Status.LOCKED:
                 return False
-            if account.data_purged_at is not None:
-                return False  # already purged, guard against double-run
             if not account.locked_at or account.locked_at > (
                 timezone.now() - datetime.timedelta(
                     days=settings.LOCKED_PERIOD_DAYS)
             ):
                 return False  # grace period not actually elapsed
 
-            # Pending invitations no longer make sense for a locked account
-            Invitation.objects.filter(account=account).delete()
-
-            # Business details: clear identifying contact/address info.
-            # Not treated as a financial record — Stripe holds the
-            # actual invoice/payment history, this is just contact data
-            # used to prefill Stripe customer creation.
-            business_details = getattr(account, 'business_details', None)
-            if business_details:
-                business_details.name = "Gelöschtes Unternehmen"
-                business_details.local_tax_id = "Gelöscht"
-                business_details.save()
-
+            # Users and profiles first: this archives and removes the
+            # consent records, which block deleting a profile (PROTECT).
             for profile in list(account.user_profiles.select_related("user")):
                 self._purge_user_profile(profile, account)
 
-            account.data_purged_at = timezone.now()
-            account.save()
+            # No placeholders, no anonymising: the Account row goes too.
+            # This cascades to BusinessDetails and Invitation. Stripe keeps
+            # the invoice/payment history on its side.
+            account.delete()
 
-        logger.info(f"Account {account_id} purged of personal data")
+        logger.info(f"Account {account_id} deleted completely")
         return True
 
     def _purge_user_profile(self, profile, account):
