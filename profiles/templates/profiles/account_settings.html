@@ -97,6 +97,15 @@
         <!-- Buttons -->
         <a href="{% url 'pricing' %}"
             class="button button-save button-primary mt-3 ms-3 px-4">{% trans "Jetzt abonnieren" %}</a>
+
+        {% elif account.account_status == 'locked' %}
+        <div class="mt-4 ms-3">
+            <p class="lead">
+                {% trans "Ihr Konto ist schreibgeschützt." %}
+            </p>
+            <p>{% blocktrans trimmed with days=locked_period_days %}Sie können Ihre Daten ansehen und exportieren. Wählen Sie innerhalb von {{ days }} Tagen nach der Sperrung einen Plan, um Ihre gesamte Historie zu behalten. Danach werden alle Daten endgültig gelöscht.{% endblocktrans %}</p>
+            <a href="{% url 'pricing' %}" class="button button-primary my-2">{% trans "Abo reaktivieren" %}</a>
+        </div>
         {% endif %}
 
         <!-- Data export -->

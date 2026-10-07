@@ -278,6 +278,7 @@ def account_settings(request):
     context = {
         "account": account,
         "free_seats": settings.TRIAL_MAX_SEATS,
+        "locked_period_days": settings.LOCKED_PERIOD_DAYS,
     }
     return render(request, template, context)
 

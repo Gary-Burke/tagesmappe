@@ -298,6 +298,14 @@
 
         <!-- content-wrapper -->
         <div {% if request.user.is_authenticated %}class="content-wrapper" {% endif %}>
+            {% if request.account_read_only %}
+            <div class="alert alert-warning text-center mx-3" role="alert">
+                {% trans "Ihr Konto ist schreibgeschützt. Sie können Ihre Daten ansehen und exportieren." %}
+                {% if request.user.userprofile.role == "owner" %}
+                <a href="{% url 'pricing' %}" class="alert-link">{% trans "Jetzt Plan wählen" %}</a>
+                {% endif %}
+            </div>
+            {% endif %}
             {% block content %}
             {% endblock content %}
         </div>

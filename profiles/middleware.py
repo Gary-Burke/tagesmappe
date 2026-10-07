@@ -54,11 +54,15 @@ class AccountAccessMiddleware:
     Enforces account_status-based access to the app:
 
     - Status.TRIAL past trial_end_date: locks the account (transitions
-      it to LOCKED) and redirects to pricing.
-    - Status.LOCKED: already in its terminal no-access state (reached
-      either via the trial check above, or via
-      handle_subscription_deleted once a cancelled subscription's
-      period actually ends) — redirected, no write needed.
+      it to LOCKED), then treats it like any other locked account.
+    - Status.LOCKED: read-only phase (until the purge after
+      settings.LOCKED_PERIOD_DAYS). Everyone in the account, owner and
+      staff, keeps full read access (GET/HEAD/OPTIONS) to view and
+      export their data, but any write (POST/PUT/PATCH/DELETE) is
+      blocked and redirected to the dashboard. The billing, pricing,
+      account (login/logout/password) and language paths stay open so
+      the owner can still subscribe again and retain the full history.
+      request.account_read_only is set for templates (banner).
 
     GRACE and ACTIVE are untouched: GRACE is an intentional grace
     period (per handle_payment_failed), ACTIVE is fully paid. CANCELLED
@@ -71,6 +75,8 @@ class AccountAccessMiddleware:
     user is guaranteed to already have an account — accounts still mid
     onboarding never reach this check.
     """
+    SAFE_METHODS = ('GET', 'HEAD', 'OPTIONS')
+
     ALLOWED_PATHS = [
         '/billing/',
         '/accounts/',   # covers AllAuth login, logout, signup, password reset
@@ -103,14 +109,6 @@ class AccountAccessMiddleware:
                 if not is_allowed:
                     account = profile.account
 
-                    if account.account_status == Account.Status.LOCKED:
-                        messages.info(
-                            request,
-                            _("Ihr Zugang wurde gesperrt. Bitte wählen Sie "
-                              "einen Plan, um Tagesmappe weiter zu nutzen.")
-                        )
-                        return redirect('pricing')
-
                     if (
                         account.account_status == Account.Status.TRIAL
                         and account.trial_end_date
@@ -135,12 +133,28 @@ class AccountAccessMiddleware:
                                 locked_account.locked_at = timezone.now()
                                 locked_account.save()
 
-                        messages.info(
-                            request,
-                            _("Ihre Testphase ist abgelaufen. Bitte wählen Sie"
-                              " einen Plan, um Tagesmappe weiter zu nutzen.")
-                        )
-                        return redirect('pricing')
+                            account = locked_account
+
+                        if account.account_status == Account.Status.LOCKED:
+                            messages.info(
+                                request,
+                                _("Ihre Testphase ist abgelaufen. Ihr Konto "
+                                  "ist jetzt schreibgeschützt. Bitte wählen "
+                                  "Sie einen Plan, um Tagesmappe weiter zu "
+                                  "nutzen.")
+                            )
+
+                    if account.account_status == Account.Status.LOCKED:
+                        request.account_read_only = True
+
+                        if request.method not in self.SAFE_METHODS:
+                            messages.warning(
+                                request,
+                                _("Ihr Konto ist schreibgeschützt. Bitte "
+                                  "wählen Sie einen Plan, um wieder "
+                                  "Änderungen vornehmen zu können.")
+                            )
+                            return redirect('dashboard')
 
         return self.get_response(request)
 
