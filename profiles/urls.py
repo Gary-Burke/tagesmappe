@@ -5,7 +5,7 @@ from . import views
 urlpatterns = [
     path("pricing/", views.PricingListView.as_view(), name="pricing"),
     path("onboarding/", views.onboarding, name="onboarding"),
-    path('employee-consent/', views.employee_consent, name='employee_consent'),
+    path('employee-onboard/', views.employee_onboard, name='employee_onboard'),
     path("account-settings/", views.account_settings, name="account_settings"),
     path('seats/', views.seat_management, name='seat_management'),
     path('set-language/', views.set_language, name='set_language'),

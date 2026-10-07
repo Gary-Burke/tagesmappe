@@ -65,7 +65,7 @@ def billing(request):
             else f"{request.user.userprofile.first_name} {request.user.userprofile.last_name}"  # noqa
         )
         local_tax_id = (
-            business_details.local_tax_id if business_details else None
+            business_details.local_tax_id.strip() if business_details.local_tax_id else None  # noqa
         )
         custom_fields = (
             [{"name": "Steuernummer", "value": local_tax_id}]

@@ -9,7 +9,7 @@ from django.core.validators import validate_email
 
 from business.utils import owner_required
 from business.forms import BusinessDetailsForm
-from legal.forms import ConsentForm, EmployeeConsentForm
+from legal.forms import ConsentForm
 from legal.models import ConsentRecord
 from legal.utils import (
     B2B_TEXT,
@@ -139,9 +139,9 @@ class PricingListView(ListView):
 
 
 DOCUMENT_URLS = {
-    'agb': 'www.tagesmappe.de/agb',
-    'gdpr': 'www.tagesmappe.de/privacy-policy',
-    'avv': 'www.tagesmappe.de/avv',
+    'agb': 'www.tagesmappe.de/agb/',
+    'gdpr': 'www.tagesmappe.de/privacy-policy/',
+    'avv': 'www.tagesmappe.de/avv/',
     'b2b': 'www.tagesmappe.de/profiles/onboarding/',
 }
 
@@ -238,7 +238,7 @@ def onboarding(request):
                 business = business_details_form.save(commit=False)
                 business.account = account
                 business.name = business.name.strip()
-                business.local_tax_id = business.local_tax_id.strip()
+                business.local_tax_id = (business.local_tax_id or "").strip()
                 business.save()
 
                 messages.success(
@@ -518,7 +518,7 @@ def _reactivate_employee(request, employee_profile):
     records automatically, since those FKs were never disturbed.
 
     has_consented is reset to False so the middleware routes them through
-    employee_consent again on next login (legal documents may have
+    employee_onboard again on next login (legal documents may have
     changed since they left).
     """
     user = employee_profile.user
@@ -592,65 +592,29 @@ def revoke_invite(request, token):
 
 
 @login_required
-def employee_consent(request):
+def employee_onboard(request):
     profile = request.user.userprofile
-    template = 'profiles/employee_consent.html'
+    template = 'profiles/employee_onboard.html'
 
     if profile.role != UserProfile.Role.STAFF:
         return redirect('dashboard')
-    if profile.has_consented:
-        return redirect('dashboard')
-
-    documents = {
-        doc_type: url_name for doc_type, url_name in DOCUMENT_URLS.items() if doc_type not in ("avv", "b2b")  # noqa
-    }
 
     if request.method == "POST":
-        consent_form = EmployeeConsentForm(request.POST)
-        profile_form = UserProfileForm(request.POST)
+        profile_form = UserProfileForm(request.POST, instance=profile)
 
-        document_hashes = None
-        if consent_form.is_valid() and profile_form.is_valid():
-            document_hashes = _resolve_document_hashes(
-                request, documents.keys())
+        if profile_form.is_valid():
+            profile.save()
 
-        if document_hashes is not None:
-            with transaction.atomic():
-                ip_address = _get_client_ip(request)
-                user_agent = request.META.get('HTTP_USER_AGENT', '')
-
-                profile.first_name = profile_form.cleaned_data["first_name"]
-                profile.last_name = profile_form.cleaned_data["last_name"]
-                profile.subdivision = profile_form.cleaned_data["subdivision"]
-                profile.work_weekends = profile_form.cleaned_data["work_weekends"]  # noqa
-
-                for doc_type, doc_url in documents.items():
-                    ConsentRecord.objects.create(
-                        user_profile=profile,
-                        document_type=doc_type,
-                        document_url=doc_url,
-                        ip_address=ip_address,
-                        document_hash=document_hashes[doc_type],
-                        user_agent=user_agent,
-                    )
-
-                profile.has_consented = True
-                profile.save()
-
-                messages.success(
-                    request,
-                    _("Ihr Konto wurde erfolgreich erstellt."))
+            messages.success(
+                request,
+                _("Ihr Konto wurde erfolgreich erstellt."))
 
             return redirect('dashboard')
     else:
-        consent_form = EmployeeConsentForm()
         profile_form = UserProfileForm()
 
     context = {
-        'consent_form': consent_form,
-        'documents': documents,
         'profile_form': profile_form,
-        'legal_token': _get_legal_token(request),
     }
 
     return render(request, template, context)

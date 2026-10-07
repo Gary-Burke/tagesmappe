@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% load i18n %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'profiles/css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <h1 class="h3 mb-4">{% trans "Willkommen bei Tagesmappe" %}</h1>
+
+            <form method="post" id="consent-form" class="ms-2" style="max-width: 400px;">
+                {% csrf_token %}
+                {{ profile_form|crispy }}
+                <button type="submit" class="button button-primary mt-3 ms-3" disabled>{% trans "Absenden" %}</button>
+            </form>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extras %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("consent-form");
+        const submitButton = form.querySelector('button[type="submit"]');
+
+        function checkForm() {
+            // checkValidity() verifies all required inputs and fields
+            submitButton.disabled = !form.checkValidity();
+        }
+
+        // Check whenever user types, selects, or checks something
+        form.addEventListener("input", checkForm);
+        form.addEventListener("change", checkForm);
+
+        // Initial state
+        checkForm();
+    });
+</script>
+{% endblock %}

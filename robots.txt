@@ -6,7 +6,7 @@ Disallow: /attendance/
 Disallow: /billing/
 Disallow: /dashboard/
 Disallow: /profiles/onboarding/
-Disallow: /profiles/employee-consent/
+Disallow: /profiles/employee-onboard/
 Disallow: /profiles/account-settings/
 Disallow: /profiles/seats/
 Disallow: /profiles/set-language/

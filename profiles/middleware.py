@@ -6,7 +6,7 @@ from django.db import transaction
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 
-from .models import Account
+from .models import Account, UserProfile
 
 
 class OnboardingMiddleware:
@@ -15,9 +15,10 @@ class OnboardingMiddleware:
     # any sub-path (e.g. /profiles/accept-invite/<uuid>/).
     ALLOWED_PATHS = [
         '/profiles/onboarding/',
-        '/profiles/employee-consent/',
+        '/profiles/employee-onboard/',
         '/profiles/accept-invite/',
         '/profiles/set-language/',
+        '/profiles/pricing/',
         '/billing/',
         '/accounts/',   # covers AllAuth login, logout, signup, password reset
         '/help/',
@@ -33,16 +34,17 @@ class OnboardingMiddleware:
     def __call__(self, request):
         if request.user.is_authenticated:
             profile = getattr(request.user, 'userprofile', None)
-            if profile:
-                is_allowed = any(
-                    request.path.startswith(p) for p in self.ALLOWED_PATHS
-                )
-                # No account yet → owner needs to complete onboarding
-                if not profile.account_id and not is_allowed and not request.user.is_superuser:  # noqa
+            if profile and not any(
+                request.path.startswith(p) for p in self.ALLOWED_PATHS
+            ):
+                if (profile.role == UserProfile.Role.OWNER
+                        and not profile.account_id
+                        and not request.user.is_superuser):
                     return redirect('onboarding')
-                # Has account but hasn't consented → staff needs to consent
-                if profile.account_id and not profile.has_consented and not is_allowed:  # noqa
-                    return redirect('employee_consent')
+                if (profile.role == UserProfile.Role.STAFF
+                        and profile.account_id
+                        and not profile.first_name):
+                    return redirect('employee_onboard')
         return self.get_response(request)
 
 
@@ -73,6 +75,7 @@ class AccountAccessMiddleware:
         '/accounts/',   # covers AllAuth login, logout, signup, password reset
         '/profiles/pricing/',
         '/profiles/set-language/',
+        '/profiles/employee-onboard/',
         '/help/',
         '/privacy-policy/',
         '/agb/',

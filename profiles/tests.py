@@ -23,6 +23,7 @@ from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
 from billing.models import SubscriptionPlan
 from business.models import BusinessDetails
 from legal.models import ConsentRecord
+from legal.utils import make_legal_token
 
 from .forms import UserProfileForm, get_subdivision_choices
 from .middleware import (
@@ -615,13 +616,13 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse("onboarding"))
 
-    def test_onboarding_middleware_redirects_staff_without_consent(self):
+    def test_onboarding_middleware_redirects_staff_without_first_name(self):
         account = self.make_account()
         user, _ = self.make_user_profile(
-            "needs-consent",
+            "needs-onboard",
             account=account,
             role=UserProfile.Role.STAFF,
-            has_consented=False,
+            first_name="",
         )
         request = self.factory.get("/dashboard/")
         request.user = user
@@ -629,7 +630,104 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         response = OnboardingMiddleware(ok_response)(request)
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("employee_consent"))
+        self.assertEqual(response.url, reverse("employee_onboard"))
+
+    def test_onboarding_middleware_redirects_staff_with_null_first_name(self):
+        account = self.make_account()
+        user, profile = self.make_user_profile(
+            "null-first-name",
+            account=account,
+            role=UserProfile.Role.STAFF,
+        )
+        UserProfile.objects.filter(pk=profile.pk).update(first_name=None)
+        user.refresh_from_db()
+        request = self.factory.get("/dashboard/")
+        request.user = user
+
+        response = OnboardingMiddleware(ok_response)(request)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("employee_onboard"))
+
+    def test_onboarding_middleware_does_not_redirect_staff_without_account(
+        self,
+    ):
+        user, _ = self.make_user_profile(
+            "staff-no-account",
+            account=None,
+            role=UserProfile.Role.STAFF,
+            first_name="",
+        )
+        request = self.factory.get("/dashboard/")
+        request.user = user
+
+        response = OnboardingMiddleware(ok_response)(request)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_onboarding_middleware_does_not_redirect_owner_without_first_name(
+        self,
+    ):
+        account = self.make_account()
+        user, _ = self.make_user_profile(
+            "owner-no-first-name",
+            account=account,
+            role=UserProfile.Role.OWNER,
+            first_name="",
+        )
+        request = self.factory.get("/dashboard/")
+        request.user = user
+
+        response = OnboardingMiddleware(ok_response)(request)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_onboarding_middleware_allows_pricing_path_without_account(self):
+        user, _ = self.make_user_profile(
+            "pricing-no-account",
+            account=None,
+            role=UserProfile.Role.OWNER,
+        )
+        request = self.factory.get("/profiles/pricing/")
+        request.user = user
+
+        response = OnboardingMiddleware(ok_response)(request)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_onboarding_middleware_allows_employee_onboard_path(self):
+        account = self.make_account()
+        user, _ = self.make_user_profile(
+            "onboard-path",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            first_name="",
+        )
+        request = self.factory.get("/profiles/employee-onboard/")
+        request.user = user
+
+        response = OnboardingMiddleware(ok_response)(request)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_onboarding_middleware_allows_other_allowed_paths_without_first_name(  # noqa
+        self,
+    ):
+        account = self.make_account()
+        user, _ = self.make_user_profile(
+            "allowed-no-name",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            first_name="",
+        )
+        for path in ("/help/", "/profiles/set-language/", "/accounts/logout/"):
+            with self.subTest(path=path):
+                request = self.factory.get(path)
+                request.user = user
+
+                response = OnboardingMiddleware(ok_response)(request)
+
+                self.assertEqual(response.status_code, 200)
 
     def test_onboarding_middleware_allows_onboarding_path_without_account(
         self,
@@ -657,13 +755,14 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
 
         self.assertEqual(response.status_code, 200)
 
-    def test_onboarding_middleware_lets_consented_staff_through(self):
+    def test_onboarding_middleware_lets_onboarded_staff_through(self):
         account = self.make_account()
         user, _ = self.make_user_profile(
-            "consented-staff",
+            "onboarded-staff",
             account=account,
             role=UserProfile.Role.STAFF,
-            has_consented=True,
+            first_name="Staff",
+            has_consented=False,
         )
         request = self.factory.get("/dashboard/")
         request.user = user
@@ -743,6 +842,23 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
                 response = AccountAccessMiddleware(ok_response)(request)
 
                 self.assertEqual(response.status_code, 200)
+
+    def test_account_access_middleware_allows_employee_onboard_when_locked(
+        self,
+    ):
+        account = self.make_account(status=Account.Status.LOCKED)
+        user, _ = self.make_user_profile(
+            "locked-onboard",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            first_name="",
+        )
+        request = self.factory.get("/profiles/employee-onboard/")
+        request.user = user
+
+        response = AccountAccessMiddleware(ok_response)(request)
+
+        self.assertEqual(response.status_code, 200)
 
     def test_account_access_middleware_allows_locked_account_on_allowed_path(  # noqa
         self,
@@ -1058,8 +1174,22 @@ class LanguageAndPricingViewTests(ProfilesTestMixin, TestCase):
 
 @FAST_TEST_SETTINGS
 class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
+    # Fake hashes for the IT-Recht texts (agb, gdpr). The real view fetches
+    # these over HTTP; tests must never hit the network.
+    LEGAL_HASHES = {"agb": "a" * 64, "gdpr": "b" * 64}
+
+    def setUp(self):
+        super().setUp()
+        patcher = patch(
+            "profiles.views.fetch_current_hashes",
+            return_value=self.LEGAL_HASHES,
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def onboarding_payload(self, **overrides):
         data = {
+            "legal_token": make_legal_token(self.LEGAL_HASHES),
             "agb": "on",
             "datenschutz": "on",
             "av_vertrag": "on",
@@ -1077,8 +1207,6 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
 
     def employee_payload(self, **overrides):
         data = {
-            "agb": "on",
-            "datenschutz": "on",
             "first_name": "Staff",
             "last_name": "Member",
             "work_weekends": "True",
@@ -1107,6 +1235,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         self.assertIn("consent_form", response.context)
         self.assertIn("business_details_form", response.context)
         self.assertIn("profile_form", response.context)
+        self.assertTrue(response.context["legal_token"])
 
     def test_onboarding_post_creates_account_business_and_consent_records(self):  # noqa
         user, profile = self.make_user_profile(
@@ -1139,6 +1268,36 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
                 "document_type", flat=True)),
             {"agb", "gdpr", "avv", "b2b"},
         )
+        hashes = dict(profile.consent_records.values_list(
+            "document_type", "document_hash"))
+        self.assertEqual(hashes["agb"], self.LEGAL_HASHES["agb"])
+        self.assertEqual(hashes["gdpr"], self.LEGAL_HASHES["gdpr"])
+        self.assertEqual(len(hashes["avv"]), 64)
+        self.assertEqual(len(hashes["b2b"]), 64)
+
+    def test_onboarding_without_valid_legal_token_creates_nothing(self):
+        user, profile = self.make_user_profile(
+            "onboarding-bad-token", account=None, has_consented=False)
+        self.login(user)
+
+        missing = self.client.post(
+            reverse("onboarding"),
+            self.onboarding_payload(legal_token=None),
+        )
+        tampered = self.client.post(
+            reverse("onboarding"),
+            self.onboarding_payload(legal_token="not-a-valid-token"),
+        )
+
+        profile.refresh_from_db()
+        self.assertEqual(missing.status_code, 200)
+        self.assertEqual(tampered.status_code, 200)
+        self.assertIn(
+            django_messages.ERROR, self.message_levels(missing))
+        self.assertIsNone(profile.account)
+        self.assertFalse(profile.has_consented)
+        self.assertEqual(Account.objects.count(), 0)
+        self.assertEqual(ConsentRecord.objects.count(), 0)
 
     def test_onboarding_starts_a_trial_ending_on_the_last_second_of_the_day(
         self,
@@ -1193,29 +1352,63 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(Account.objects.count(), 0)
         self.assertEqual(ConsentRecord.objects.count(), 0)
 
-    def test_onboarding_requires_tax_id_and_valid_subdivision(self):
+    def test_onboarding_allows_blank_tax_id(self):
+        user, profile = self.make_user_profile(
+            "onboarding-no-tax-id", account=None, has_consented=False)
+        self.login(user)
+
+        response = self.client.post(
+            reverse("onboarding"),
+            self.onboarding_payload(local_tax_id=""),
+        )
+
+        profile.refresh_from_db()
+        self.assertRedirects(
+            response, reverse("index"), fetch_redirect_response=False)
+        self.assertIsNotNone(profile.account)
+        self.assertFalse(profile.account.business_details.local_tax_id)
+
+    def test_onboarding_allows_tax_id_of_20_characters_but_not_21(self):
+        user, profile = self.make_user_profile(
+            "onboarding-tax-length", account=None, has_consented=False)
+        self.login(user)
+
+        too_long = self.client.post(
+            reverse("onboarding"),
+            self.onboarding_payload(local_tax_id="1" * 21),
+        )
+        profile.refresh_from_db()
+        self.assertEqual(too_long.status_code, 200)
+        self.assertIn(
+            "local_tax_id",
+            too_long.context["business_details_form"].errors,
+        )
+        self.assertIsNone(profile.account)
+
+        max_length = self.client.post(
+            reverse("onboarding"),
+            self.onboarding_payload(local_tax_id="1" * 20),
+        )
+        profile.refresh_from_db()
+        self.assertRedirects(
+            max_length, reverse("index"), fetch_redirect_response=False)
+        self.assertEqual(
+            profile.account.business_details.local_tax_id, "1" * 20)
+
+    def test_onboarding_rejects_invalid_subdivision(self):
         user, profile = self.make_user_profile(
             "onboarding-invalid", account=None, has_consented=False)
         self.login(user)
 
-        missing_tax_id = self.client.post(
-            reverse("onboarding"),
-            self.onboarding_payload(local_tax_id=""),
-        )
-        bad_subdivision = self.client.post(
+        response = self.client.post(
             reverse("onboarding"),
             self.onboarding_payload(subdivision="NOT-A-REGION"),
         )
 
         profile.refresh_from_db()
-        self.assertEqual(missing_tax_id.status_code, 200)
+        self.assertEqual(response.status_code, 200)
         self.assertIn(
-            "local_tax_id",
-            missing_tax_id.context["business_details_form"].errors,
-        )
-        self.assertEqual(bad_subdivision.status_code, 200)
-        self.assertIn(
-            "subdivision", bad_subdivision.context["profile_form"].errors)
+            "subdivision", response.context["profile_form"].errors)
         self.assertIsNone(profile.account)
         self.assertEqual(Account.objects.count(), 0)
 
@@ -1228,76 +1421,209 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
 
         self.assertRedirects(response, reverse("dashboard"))
 
-    def test_employee_consent_post_updates_staff_and_records_consent(self):
+    def test_employee_onboard_get_shows_profile_form_only(self):
         account = self.make_account()
-        user, profile = self.make_user_profile(
-            "employee-consent",
+        user, _ = self.make_user_profile(
+            "employee-onboard-get",
             account=account,
             role=UserProfile.Role.STAFF,
-            has_consented=False,
         )
         self.login(user)
 
+        response = self.client.get(reverse("employee_onboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "profiles/employee_onboard.html")
+        self.assertIn("profile_form", response.context)
+        self.assertNotIn("consent_form", response.context)
+
+    def test_employee_onboard_post_updates_existing_staff_profile(self):
+        account = self.make_account()
+        user, profile = self.make_user_profile(
+            "employee-onboard",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            first_name="",
+            last_name="",
+            subdivision="BE",
+            work_weekends=False,
+        )
+        self.login(user)
+        profile_count = UserProfile.objects.count()
+
         response = self.client.post(
-            reverse("employee_consent"), self.employee_payload())
+            reverse("employee_onboard"),
+            self.employee_payload(subdivision="BY"),
+        )
 
         profile.refresh_from_db()
         self.assertRedirects(response, reverse("dashboard"))
-        self.assertTrue(profile.has_consented)
+        # Regression: the form must update the existing profile, not try
+        # to insert a new one without a user (IntegrityError on user_id).
+        self.assertEqual(UserProfile.objects.count(), profile_count)
+        self.assertEqual(profile.user, user)
+        self.assertEqual(profile.account, account)
+        self.assertEqual(profile.role, UserProfile.Role.STAFF)
         self.assertEqual(profile.first_name, "Staff")
+        self.assertEqual(profile.last_name, "Member")
+        self.assertEqual(profile.subdivision, "BY")
         self.assertTrue(profile.work_weekends)
-        # Staff only consent to agb and gdpr (no avv / b2b)
-        self.assertEqual(profile.consent_records.count(), 2)
-        self.assertEqual(
-            set(profile.consent_records.values_list(
-                "document_type", flat=True)),
-            {"agb", "gdpr"},
-        )
+        self.assertEqual(profile.subdivision_history.first().subdivision, "BY")
 
-    def test_employee_consent_requires_agb_and_datenschutz(self):
+    def test_employee_onboard_does_not_create_consent_records(self):
         account = self.make_account()
         user, profile = self.make_user_profile(
-            "employee-no-agb",
+            "employee-no-consent-records",
             account=account,
             role=UserProfile.Role.STAFF,
-            has_consented=False,
+        )
+        self.login(user)
+
+        self.client.post(
+            reverse("employee_onboard"), self.employee_payload())
+
+        self.assertEqual(profile.consent_records.count(), 0)
+        self.assertEqual(ConsentRecord.objects.count(), 0)
+
+    def test_employee_onboard_rejects_invalid_subdivision(self):
+        account = self.make_account()
+        user, profile = self.make_user_profile(
+            "employee-bad-region",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            first_name="Before",
+            subdivision="BE",
         )
         self.login(user)
 
         response = self.client.post(
-            reverse("employee_consent"),
-            self.employee_payload(agb=None),
+            reverse("employee_onboard"),
+            self.employee_payload(subdivision="NOT-A-REGION"),
         )
 
         profile.refresh_from_db()
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(profile.has_consented)
-        self.assertEqual(profile.consent_records.count(), 0)
+        self.assertIn("subdivision", response.context["profile_form"].errors)
+        self.assertEqual(profile.first_name, "Before")
+        self.assertEqual(profile.subdivision, "BE")
 
-    def test_employee_consent_redirects_owners(self):
+    def test_employee_onboard_requires_names_and_weekend_choice(self):
+        account = self.make_account()
+        user, profile = self.make_user_profile(
+            "employee-missing-fields",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            first_name="Before",
+        )
+        self.login(user)
+
+        response = self.client.post(
+            reverse("employee_onboard"),
+            self.employee_payload(first_name=None, work_weekends=None),
+        )
+
+        profile.refresh_from_db()
+        errors = response.context["profile_form"].errors
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("first_name", errors)
+        self.assertIn("work_weekends", errors)
+        self.assertEqual(profile.first_name, "Before")
+
+    def test_staff_without_first_name_is_sent_to_employee_onboard(self):
         account = self.make_account()
         user, _ = self.make_user_profile(
-            "owner-consent",
+            "staff-redirected",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            first_name="",
+        )
+        self.login(user)
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertRedirects(
+            response,
+            reverse("employee_onboard"),
+            fetch_redirect_response=False,
+        )
+
+    def test_staff_can_reach_dashboard_after_employee_onboard(self):
+        account = self.make_account()
+        user, _ = self.make_user_profile(
+            "staff-onboard-flow",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            first_name="",
+        )
+        self.login(user)
+
+        self.client.post(
+            reverse("employee_onboard"), self.employee_payload())
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_staff_on_locked_account_can_onboard_without_redirect_loop(self):
+        account = self.make_account(
+            status=Account.Status.LOCKED, locked_at=timezone.now())
+        user, profile = self.make_user_profile(
+            "staff-locked-onboard",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            first_name="",
+        )
+        self.login(user)
+
+        # Dashboard -> onboarding first
+        response = self.client.get(reverse("dashboard"))
+        self.assertRedirects(
+            response,
+            reverse("employee_onboard"),
+            fetch_redirect_response=False,
+        )
+
+        # Onboarding page itself is reachable on a locked account
+        response = self.client.get(reverse("employee_onboard"))
+        self.assertEqual(response.status_code, 200)
+
+        # Completing it works, and the locked account then goes to pricing
+        response = self.client.post(
+            reverse("employee_onboard"), self.employee_payload())
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False)
+        profile.refresh_from_db()
+        self.assertEqual(profile.first_name, "Staff")
+
+        response = self.client.get(reverse("dashboard"))
+        self.assertRedirects(
+            response, reverse("pricing"), fetch_redirect_response=False)
+
+    def test_owner_without_account_is_sent_to_onboarding_not_employee_onboard(
+        self,
+    ):
+        user, _ = self.make_user_profile(
+            "owner-flow",
+            account=None,
+            role=UserProfile.Role.OWNER,
+            has_consented=False,
+        )
+        self.login(user)
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertRedirects(
+            response, reverse("onboarding"), fetch_redirect_response=False)
+
+    def test_employee_onboard_redirects_owners(self):
+        account = self.make_account()
+        user, _ = self.make_user_profile(
+            "owner-onboard",
             account=account,
             role=UserProfile.Role.OWNER,
         )
         self.login(user)
 
-        response = self.client.get(reverse("employee_consent"))
-
-        self.assertRedirects(response, reverse("dashboard"))
-
-    def test_employee_consent_redirects_staff_who_already_consented(self):
-        account = self.make_account()
-        user, _ = self.make_user_profile(
-            "staff-done",
-            account=account,
-            role=UserProfile.Role.STAFF,
-            has_consented=True,
-        )
-        self.login(user)
-
-        response = self.client.get(reverse("employee_consent"))
+        response = self.client.get(reverse("employee_onboard"))
 
         self.assertRedirects(response, reverse("dashboard"))
 
@@ -1726,7 +2052,6 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertRedirects(response, reverse("seat_management"))
         self.assertTrue(removed_user.is_active)
         self.assertTrue(removed_profile.is_active)
-        self.assertFalse(removed_profile.has_consented)
         reset_form.save.assert_called_once()
         self.assertFalse(
             Invitation.objects.filter(email="removed@example.com").exists())
