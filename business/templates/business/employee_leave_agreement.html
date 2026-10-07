@@ -27,11 +27,15 @@
 
         <form method="post" class="ms-2">
             {% csrf_token %}
-            {{ form|crispy }}
+            <fieldset {% if request.account_read_only %}disabled{% endif %}>
+                {{ form|crispy }}
+            </fieldset>
 
             <div class="d-flex flex-row flex-wrap justify-content-start">
                 <a href="{% url 'leave_agreements' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
+                {% if not request.account_read_only %}
                 <button type="submit" class="button button-primary ms-2 ms-sm-3 mt-3">{% trans "Speichern" %}</button>
+                {% endif %}
             </div>
 
             <p class="fs-6 mt-5" style="max-width: 440px;">{% blocktrans trimmed %}<strong>**Urlaubsansatz:</strong> Die Anzahl

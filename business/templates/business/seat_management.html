@@ -50,7 +50,11 @@
     <div class="card border-secondary-subtle mb-4">
         <div class="card-body">
             <h3 class="h6 card-title mb-3">{% trans "Mitarbeiter einladen" %}</h3>
-            {% if seats_available %}
+            {% if request.account_read_only %}
+            <p class="text-secondary mb-0">
+                {% trans "Ihr Konto ist schreibgeschützt. Einladungen sind erst nach der Wahl eines Plans wieder möglich." %}
+            </p>
+            {% elif seats_available %}
             <form method="POST">
                 {% csrf_token %}                
                     <input type="email" name="email" class="form-control" placeholder="mitarbeiter@beispiel.de" required
@@ -90,6 +94,7 @@
                     <td>{{ invite.created_at|date:"d.m.Y" }}</td>
                     <td>{{ invite.expires_at|date:"d.m.Y" }}</td>
                     <td class="text-center">
+                        {% if not request.account_read_only %}
                         <form method="POST" action="{% url 'revoke_invite' invite.token %}"
                             onsubmit="return confirm('{% blocktrans with email=invite.email|escapejs %}Einladung für {{ email }} wirklich widerrufen?{% endblocktrans %}')">
                             {% csrf_token %}
@@ -97,6 +102,7 @@
                                 {% trans "Widerrufen" %}
                             </button>
                         </form>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -132,6 +138,7 @@
 
                     <td>{{ member.created_at|date:"d.m.Y" }}</td>
                     <td class="text-center">
+                        {% if not request.account_read_only %}
                         <form method="POST">
                             {% csrf_token %}
                             <button type="submit" class="button btn btn-outline-danger remove-user"
@@ -139,6 +146,7 @@
                                 {% trans "Entfernen" %}
                             </button>
                         </form>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}

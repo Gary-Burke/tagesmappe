@@ -46,10 +46,14 @@
         <!-- Leave Request Form -->
         <form method="POST" id="leave-form">
             {% csrf_token %}
-            {{ leave_request_form|crispy }}
+            <fieldset {% if request.account_read_only %}disabled{% endif %}>
+                {{ leave_request_form|crispy }}
+            </fieldset>
             <div class="d-flex flex-row flex-wrap justify-content-end mt-5 mb-3">
                 <a href="{% url 'leave_dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
+                {% if not request.account_read_only %}
                 <button type="submit" class="button button-primary ms-2 ms-sm-3">{% trans "Absenden" %}</button>
+                {% endif %}
             </div>
         </form>
     </div>

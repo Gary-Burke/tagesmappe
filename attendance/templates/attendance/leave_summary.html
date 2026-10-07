@@ -77,7 +77,10 @@
                             <td class="status-{{ leave.status }}">{{ leave.get_leave_type_display }}</td>
                             <td class="status-{{ leave.status }}">{{ leave.get_status_display  }}</td>
 
-                            {% if leave.status == "pending" or leave.status == "approved" %}
+                            {% if request.account_read_only %}
+                            <td></td>
+                            <td></td>
+                            {% elif leave.status == "pending" or leave.status == "approved" %}
                             <!-- Edit Button Icon -->
                             <td><a href="{% url 'leave_edit' leave.id %}" class="leave-edit">
                                     <i class="fa-solid fa-pencil edit"></i></a></td>

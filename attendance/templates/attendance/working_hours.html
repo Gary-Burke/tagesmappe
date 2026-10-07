@@ -60,6 +60,7 @@
             </div>
 
             <!-- Working Hours Time Table -->
+            <fieldset {% if request.account_read_only %}disabled{% endif %}>
             <div class="table-responsive">
                 <table class="table table-hover table-bordered border-secondary-subtle">
                     <thead>
@@ -135,6 +136,7 @@
                     </tbody>
                 </table>
             </div>
+            </fieldset>
 
             <p class="mb-3 mt-5 ms-1 small">{% blocktrans trimmed %}<strong>Wichtig:</strong> Sobald das
                 <strong>Arbeitsende</strong> gespeichert wurde, kann diese gesamte Zeile <u>nicht mehr</u> geändert
@@ -146,7 +148,9 @@
                 {% else %}
                 <a href="{% url 'dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
                 {% endif %}
+                {% if not request.account_read_only %}
                 <button type="submit" class="button button-save ms-2 ms-sm-3 mt-3">{% trans "Speichern" %}</button>
+                {% endif %}
             </div>
 
         </form>

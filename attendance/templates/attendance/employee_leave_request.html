@@ -35,10 +35,14 @@
         <!-- Leave Request Form -->
         <form method="POST" style="width: fit-content;">
             {% csrf_token %}
-            {{ leave_request_form|crispy }}
+            <fieldset {% if request.account_read_only %}disabled{% endif %}>
+                {{ leave_request_form|crispy }}
+            </fieldset>
             <div class="d-flex flex-row justify-content-center gap-3">
                 <a href="{% url 'team_leave_requests' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
+                {% if not request.account_read_only %}
                 <button type="submit" class="button button-save mt-3">{% trans "Speichern" %}</button>
+                {% endif %}
             </div>
         </form>
     </div>

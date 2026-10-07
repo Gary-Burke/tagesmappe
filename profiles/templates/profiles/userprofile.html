@@ -27,11 +27,15 @@
     <div class="mx-auto userprofile" style="width: fit-content;">
         <h1 class="mb-4 h2">{% trans "Mein Profil" %}</h1>
         <form method="post" id="userprofile" class="ms-2">
-            {{ form|crispy }}
+            <fieldset {% if request.account_read_only %}disabled{% endif %}>
+                {{ form|crispy }}
+            </fieldset>
             {% csrf_token %}
             <div class="d-flex flex-row flex-wrap justify-content-end">
                 <a href="{% url 'dashboard' %}" class="button button-cancel mt-4">{% trans "Abbrechen" %}</a>
+                {% if not request.account_read_only %}
                 <button type="submit" class="button button-primary ms-2 ms-sm-3 mt-4">{% trans "Speichern" %}</button>
+                {% endif %}
             </div>
         </form>
     </div>

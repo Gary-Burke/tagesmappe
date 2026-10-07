@@ -312,11 +312,9 @@ class PurgeLockedAccountsTests(TestCase):
         self.assertEqual(EmployeeLeaveYear.objects.count(), 0)
         self.assertEqual(Invitation.objects.count(), 0)
 
-        # the account itself stays, marked as purged and anonymized
-        account.refresh_from_db()
-        self.assertIsNotNone(account.data_purged_at)
-        self.assertEqual(account.business_details.name,
-                         "Gelöschtes Unternehmen")
+        # the account itself is deleted too, nothing is anonymized
+        self.assertFalse(Account.objects.filter(pk=account.pk).exists())
+        self.assertEqual(BusinessDetails.objects.count(), 0)
 
     def test_second_run_changes_nothing(self):
         make_account(Account.Status.LOCKED, LOCKED_DAYS + 1)
@@ -335,8 +333,7 @@ class PurgeLockedAccountsTests(TestCase):
 
         self.assertEqual(ConsentArchive.objects.count(), 0)
         self.assertEqual(User.objects.count(), 2)
-        account.refresh_from_db()
-        self.assertIsNone(account.data_purged_at)
+        self.assertTrue(Account.objects.filter(pk=account.pk).exists())
 
     def test_reactivated_account_is_left_alone(self):
         # old locked_at, but the account is active again (new checkout)
@@ -346,18 +343,19 @@ class PurgeLockedAccountsTests(TestCase):
 
         self.assertEqual(ConsentArchive.objects.count(), 0)
         self.assertEqual(User.objects.count(), 2)
-        account.refresh_from_db()
-        self.assertIsNone(account.data_purged_at)
+        self.assertTrue(Account.objects.filter(pk=account.pk).exists())
 
-    @override_settings(CONSENT_ARCHIVE_RETENTION_DAYS=10)
+    @override_settings(CONSENT_ARCHIVE_RETENTION_DAYS=3 * 365)
     def test_expired_archive_rows_are_deleted(self):
+        # The clock starts on 1 January after the lock, so a row locked
+        # more than 4 years ago is expired, one locked a year ago is not.
         now = timezone.now()
-        for days_ago in (11, 5):
+        for days_ago in (4 * 366, 365):
             ConsentArchive.objects.create(
                 email=f"user{days_ago}@example.com",
                 document_type="agb",
                 document_hash="b" * 64,
-                consented_at=now - datetime.timedelta(days=100),
+                consented_at=now - datetime.timedelta(days=days_ago + 1),
                 account_locked_at=now - datetime.timedelta(days=days_ago),
             )
 
@@ -365,4 +363,43 @@ class PurgeLockedAccountsTests(TestCase):
 
         self.assertEqual(
             list(ConsentArchive.objects.values_list("email", flat=True)),
-            ["user5@example.com"])
+            ["user365@example.com"])
+
+
+@override_settings(CONSENT_ARCHIVE_RETENTION_DAYS=3 * 365)
+class ConsentArchiveCutoffTests(TestCase):
+    """Retention: 3 years, counted from 1 January of the year after."""
+
+    def cutoff(self, *now):
+        return purge_module.consent_archive_cutoff(
+            timezone.make_aware(datetime.datetime(*now)))
+
+    def expired(self, locked, now):
+        return locked < self.cutoff(*now)
+
+    def test_cutoff_is_a_1_january_in_local_time(self):
+        cutoff = timezone.localtime(self.cutoff(2030, 6, 15, 12, 0))
+
+        self.assertEqual(
+            (cutoff.month, cutoff.day, cutoff.hour), (1, 1, 0))
+        self.assertEqual(cutoff.year, 2027)
+
+    def test_locked_in_2026_expires_on_1_january_2030(self):
+        # clock starts 2027-01-01, three years later it is 2030-01-01
+        locked = timezone.make_aware(datetime.datetime(2026, 12, 31, 23, 0))
+
+        self.assertFalse(self.expired(locked, (2029, 12, 30, 12, 0)))
+        self.assertTrue(self.expired(locked, (2030, 1, 1, 12, 0)))
+
+    def test_locked_in_the_same_year_is_kept_longer(self):
+        early = timezone.make_aware(datetime.datetime(2026, 1, 2, 8, 0))
+        late = timezone.make_aware(datetime.datetime(2026, 12, 31, 8, 0))
+
+        for locked in (early, late):
+            self.assertFalse(self.expired(locked, (2029, 12, 30, 12, 0)))
+            self.assertTrue(self.expired(locked, (2030, 6, 15, 12, 0)))
+
+    def test_locked_in_2027_is_still_kept_in_mid_2030(self):
+        locked = timezone.make_aware(datetime.datetime(2027, 1, 1, 0, 0))
+
+        self.assertFalse(self.expired(locked, (2030, 6, 15, 12, 0)))

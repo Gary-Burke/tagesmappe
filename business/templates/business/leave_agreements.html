@@ -46,8 +46,8 @@
                     <td>{{ employee.first_name }} {{ employee.last_name }}</td>
                     <td>{{ employee.initial_leave_days|floatformat:"-1" }}</td>
                     <td>{{ employee.annual_leave_days|floatformat:"-1" }}</td>
-                    <td><a href="{% url 'employee-leave-agreement' employee.id %}" class="leave-edit">
-                                    <i class="fa-solid fa-pencil edit"></i></a></td>
+                    <td>{% if not request.account_read_only %}<a href="{% url 'employee-leave-agreement' employee.id %}" class="leave-edit">
+                                    <i class="fa-solid fa-pencil edit"></i></a>{% endif %}</td>
                 </tr>
                 {% endfor %}
             </tbody>

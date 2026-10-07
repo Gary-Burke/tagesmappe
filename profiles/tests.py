@@ -2423,12 +2423,13 @@ class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
 
         output = self.run_command()
 
-        account.refresh_from_db()
         self.assertIn("Purged 1 account(s).", output)
-        self.assertIsNotNone(account.data_purged_at)
-        self.assertEqual(
-            account.business_details.name, "Gelöschtes Unternehmen")
-        self.assertFalse(Invitation.objects.filter(account=account).exists())
+        # The account is deleted completely, no placeholder rows remain
+        self.assertFalse(Account.objects.filter(pk=account.pk).exists())
+        self.assertFalse(
+            BusinessDetails.objects.filter(account_id=account.pk).exists())
+        self.assertFalse(Invitation.objects.filter(account_id=account.pk)
+                         .exists())
 
         # Profile, user and all attendance data are deleted
         self.assertFalse(UserProfile.objects.filter(pk=profile.pk).exists())
@@ -2474,11 +2475,10 @@ class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
 
         output = self.run_command()
 
-        account.refresh_from_db()
         profile.refresh_from_db()
         user.refresh_from_db()
         self.assertIn("Purged 0 account(s).", output)
-        self.assertIsNone(account.data_purged_at)
+        self.assertTrue(Account.objects.filter(pk=account.pk).exists())
         self.assertEqual(profile.first_name, "Olivia")
         self.assertTrue(user.is_active)
         self.assertTrue(Leave.objects.filter(user_profile=profile).exists())
@@ -2493,22 +2493,40 @@ class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
 
         output = self.run_command()
 
-        account.refresh_from_db()
         profile.refresh_from_db()
         self.assertIn("Purged 0 account(s).", output)
-        self.assertIsNone(account.data_purged_at)
+        self.assertTrue(Account.objects.filter(pk=account.pk).exists())
         self.assertEqual(profile.first_name, "Active")
 
-    def test_skips_already_purged_accounts(self):
-        account, user, profile = self.make_locked_account(days_locked=90)
-        account.data_purged_at = timezone.now()
+    def test_deletes_leftovers_of_the_old_anonymising_purge(self):
+        # Earlier versions kept the Account with placeholder business
+        # details and data_purged_at set. These are removed as well.
+        account = self.make_account(
+            name="Gelöschtes Unternehmen",
+            status=Account.Status.LOCKED,
+            locked_at=timezone.now() - timedelta(days=90),
+        )
+        account.data_purged_at = timezone.now() - timedelta(days=60)
         account.save()
 
         output = self.run_command()
 
-        profile.refresh_from_db()
-        self.assertIn("Purged 0 account(s).", output)
-        self.assertEqual(profile.first_name, "Olivia")
+        self.assertIn("Purged 1 account(s).", output)
+        self.assertFalse(Account.objects.filter(pk=account.pk).exists())
+        self.assertFalse(BusinessDetails.objects.exists())
+
+    def test_other_accounts_are_untouched_by_a_purge(self):
+        _, _, _ = self.make_locked_account(days_locked=90, suffix="gone")
+        other = self.make_account(status=Account.Status.ACTIVE)
+        _, other_profile = self.make_user_profile(
+            "purge-keeper", account=other, first_name="Keeper")
+
+        self.run_command()
+
+        other_profile.refresh_from_db()
+        self.assertEqual(other_profile.first_name, "Keeper")
+        self.assertTrue(BusinessDetails.objects.filter(
+            account_id=other.pk).exists())
 
     def test_only_purges_eligible_accounts_in_a_mixed_run(self):
         old_account, _, old_profile = self.make_locked_account(
@@ -2629,3 +2647,101 @@ class LockedAccountReadOnlyTests(ProfilesTestMixin, TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(WorkingHours.objects.count(), 1)
+
+
+# ======================================================================
+# Read-only phase: action buttons are hidden (templates)
+# ======================================================================
+@FAST_TEST_SETTINGS
+class LockedAccountHidesActionsTests(ProfilesTestMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.account = self.make_account(status=Account.Status.ACTIVE)
+        self.owner_user, self.owner = self.make_user_profile(
+            "ui-owner", account=self.account)
+        self.staff_user, self.staff = self.make_user_profile(
+            "ui-staff", account=self.account, role=UserProfile.Role.STAFF)
+        self.leave = Leave.objects.create(
+            user_profile=self.staff, category=Leave.Category.ANNUAL,
+            date_start=date(2026, 4, 1), date_end=date(2026, 4, 2),
+            status=Leave.Status.PENDING)
+        self.make_invitation(
+            account=self.account, invited_by=self.owner,
+            email="pending@example.com")
+
+    def lock(self):
+        self.account.account_status = Account.Status.LOCKED
+        self.account.locked_at = timezone.now()
+        self.account.save()
+
+    def page(self, user, url):
+        self.login(user)
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200, url)
+        return response.content.decode()
+
+    def check(self, user, url, marker):
+        """The marker is shown while ACTIVE and gone once LOCKED."""
+        self.assertIn(marker, self.page(user, url))
+        self.lock()
+        self.assertNotIn(marker, self.page(user, url))
+
+    def test_leave_request_tile_is_hidden(self):
+        self.check(self.staff_user, reverse("leave_dashboard"),
+                   reverse("leave_request"))
+
+    def test_leave_edit_and_withdraw_icons_are_hidden(self):
+        self.check(self.staff_user, reverse("leave_summary"), "leave-edit")
+        self.assertNotIn("leave-cancel", self.page(
+            self.staff_user, reverse("leave_summary")))
+
+    def test_leave_request_form_loses_its_submit_button(self):
+        url = reverse("leave_request")
+        self.check(self.staff_user, url, 'type="submit"')
+        self.assertIn("<fieldset disabled>", self.page(self.staff_user, url))
+
+    def test_working_hours_save_button_is_hidden_and_inputs_disabled(self):
+        url = reverse("working_hours")
+        self.check(self.staff_user, url, "button-save")
+        self.assertIn("<fieldset disabled>", self.page(self.staff_user, url))
+
+    def test_seat_management_buttons_are_hidden(self):
+        url = reverse("seat_management")
+        self.check(self.owner_user, url, "Einladung senden")
+        html = self.page(self.owner_user, url)
+        self.assertNotIn("Widerrufen", html)
+        self.assertNotIn("remove-user", html)
+        self.assertIn("schreibgeschützt", html)
+
+    def test_seat_management_revoke_and_remove_exist_while_active(self):
+        self.account.account_status = Account.Status.ACTIVE
+        html = self.page(self.owner_user, reverse("seat_management"))
+
+        self.assertIn("Widerrufen", html)
+        self.assertIn("remove-user", html)
+
+    def test_business_details_and_leave_agreement_forms_are_view_only(self):
+        for url in (
+            reverse("business_details"),
+            reverse("employee-leave-agreement", args=[self.staff.pk]),
+        ):
+            with self.subTest(url=url):
+                self.account.account_status = Account.Status.ACTIVE
+                self.account.save()
+                self.assertIn('type="submit"', self.page(self.owner_user, url))
+                self.lock()
+                html = self.page(self.owner_user, url)
+                self.assertNotIn('type="submit"', html)
+                self.assertIn("<fieldset disabled>", html)
+
+    def test_leave_agreement_edit_pencil_is_hidden(self):
+        self.check(self.owner_user, reverse("leave_agreements"),
+                   reverse("employee-leave-agreement", args=[self.staff.pk]))
+
+    def test_own_profile_form_is_view_only(self):
+        url = reverse("userprofile", args=[self.staff.pk])
+        self.check(self.staff_user, url, 'type="submit"')
+
+    def test_team_leave_request_decision_form_is_view_only(self):
+        url = reverse("employee_leave_request", args=[self.leave.pk])
+        self.check(self.owner_user, url, 'type="submit"')
