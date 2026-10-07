@@ -206,7 +206,7 @@ def send_subscription_cancelled_email(account):
 def send_non_eu_billing_rejected_email(account):
     _send_account_email(
         account,
-        template_name="non_german_billing_rejected",
+        template_name="non_eu_billing_rejected",
         log_label="Non-EU billing rejected",
     )
 
