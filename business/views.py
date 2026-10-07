@@ -1,5 +1,6 @@
 # business/views.py
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.urls import reverse_lazy
@@ -12,6 +13,9 @@ from profiles.models import UserProfile
 from attendance.models import EmployeeLeaveYear
 from billing.utils import sync_customer_tax_id
 
+from django_ratelimit.decorators import ratelimit
+
+from .export import build_export_zip
 from .models import BusinessDetails
 from .forms import BusinessDetailsForm, EmployeeLeaveAgreementForm
 from .utils import OwnerRequiredMixin, owner_required
@@ -57,6 +61,25 @@ def business_details(request):
     }
 
     return render(request, template, context)
+
+
+@login_required
+@owner_required
+@ratelimit(key='user', rate='10/h', method='GET', block=True)
+def export_data(request):
+    """Owner-only ZIP download (CSV + JSON) of all data of the account."""
+    account = request.user.userprofile.account
+    if not account:
+        return redirect('onboarding')
+
+    content = build_export_zip(account)
+    response = HttpResponse(content, content_type="application/zip")
+    response["Content-Disposition"] = (
+        f'attachment; filename="tagesmappe-export-'
+        f'{timezone.localdate():%Y-%m-%d}.zip"'
+    )
+    response["Cache-Control"] = "no-store"
+    return response
 
 
 class LeaveAgreementsList(OwnerRequiredMixin, ListView):

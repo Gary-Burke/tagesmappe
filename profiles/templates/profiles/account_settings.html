@@ -99,6 +99,15 @@
             class="button button-save button-primary mt-3 ms-3 px-4">{% trans "Jetzt abonnieren" %}</a>
         {% endif %}
 
+        <!-- Data export -->
+        <div class="mt-5">
+            <h2 class="h5">{% trans "Daten exportieren" %}</h2>
+            <p>{% trans "Laden Sie alle Daten Ihres Kontos als ZIP-Datei (CSV und JSON) herunter." %}
+                <a href="{% url 'data_schema' %}">{% trans "Beschreibung der Felder" %}</a></p>
+            <a href="{% url 'export_data' %}"
+                class="button btn btn-outline-primary border-2">{% trans "Daten herunterladen" %}</a>
+        </div>
+
         <!-- Delete Modal -->
         <div class="modal" tabindex="-1" id="delete-modal">
             <div class="modal-dialog">

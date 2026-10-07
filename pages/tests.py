@@ -1,10 +1,15 @@
 # pages/tests.py
+import io
+import json
+import zipfile
+
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from datetime import timedelta
 
+from business.export import SCHEMA_VERSION, build_export_zip, get_schema
 from profiles.models import Account
 from pages.sitemaps import StaticViewSitemap
 
@@ -168,3 +173,55 @@ class SitemapTests(PagesTestBase):
                      "/privacy-policy/", "/profiles/pricing/"]:
             with self.subTest(path=path):
                 self.assertIn(path, content)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class DataSchemaPageTests(PagesTestBase):
+
+    def test_reachable_when_logged_out(self):
+        response = self.client.get(reverse("data_schema"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "pages/data_schema.html")
+        self.assertContains(response, "Datenexport – Schema")
+        self.assertContains(response, SCHEMA_VERSION)
+
+    def test_reachable_for_owner_without_account(self):
+        # OnboardingMiddleware would otherwise redirect to onboarding.
+        self.login(self.new_user)
+
+        response = self.client.get(reverse("data_schema"))
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_reachable_when_account_is_locked(self):
+        Account.objects.filter(pk=self.account.pk).update(
+            account_status=Account.Status.LOCKED)
+        self.login(self.user)
+
+        response = self.client.get(reverse("data_schema"))
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_lists_the_same_fields_as_schema_json(self):
+        response = self.client.get(reverse("data_schema"))
+        html = response.content.decode()
+
+        for category in get_schema():
+            self.assertIn(f'id="{category["key"]}"', html)
+            self.assertIn(f'<h2 class="h4">{category["filename"]}</h2>', html)
+            for field in category["fields"]:
+                self.assertIn(f'<code>{field["name"]}</code>', html)
+            self.assertEqual(
+                html.count(f'id="{category["key"]}"'), 1)
+        self.assertEqual(
+            response.context["schema"],
+            json.loads(zipfile.ZipFile(io.BytesIO(
+                build_export_zip(self.account))).read("schema.json")
+            )["files"],
+        )
+
+    def test_is_in_sitemap(self):
+        self.assertIn("data_schema", StaticViewSitemap().items())
+        response = self.client.get(reverse("sitemap"))
+        self.assertContains(response, reverse("data_schema"))

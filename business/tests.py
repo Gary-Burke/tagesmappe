@@ -1,5 +1,8 @@
 # business/tests.py
 import datetime as dt
+import io
+import json
+import zipfile
 from datetime import datetime
 from decimal import Decimal
 from unittest.mock import patch
@@ -7,6 +10,7 @@ from unittest.mock import patch
 from django.contrib import messages
 from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.messages import get_messages
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import RequestFactory, TestCase, override_settings
@@ -14,14 +18,17 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views import View
 
-from attendance.models import EmployeeLeaveYear
-from profiles.models import Account, UserProfile
+from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
+from billing.models import SubscriptionPlan
+from legal.models import ConsentRecord
+from profiles.models import Account, Invitation, UserProfile
 
 from .forms import (
     BusinessDetailsForm,
     CompactDecimalField,
     EmployeeLeaveAgreementForm,
 )
+from .export import CATEGORIES, SCHEMA_VERSION, _get, get_schema
 from .models import BusinessDetails
 from .utils import OwnerRequiredMixin, owner_required
 
@@ -1007,3 +1014,202 @@ class EmployeeLeaveAgreementUpdateViewTests(BusinessTestMixin, TestCase):
         self.assertEqual(self.staff_profile.initial_leave_days,
                          Decimal("20.00"))
         self.assertEqual(leave_year.entitlement_days, Decimal("1.00"))
+
+
+# ---------------------------------------------------------------------------
+# Data export
+# ---------------------------------------------------------------------------
+
+@FAST_TEST_SETTINGS
+class ExportDataTests(BusinessTestMixin, TestCase):
+    url_name = "export_data"
+
+    def setUp(self):
+        cache.clear()  # django-ratelimit counters live in the cache
+        self.plan = SubscriptionPlan.objects.create(
+            plan_key="micro", display_name="Mikro", price_eur=Decimal("9.00"),
+            max_seats=3, stripe_price_id="price_secret_123")
+        self.account = self.make_account(name="Alpha GmbH")
+        self.account.subscription_plan = self.plan
+        self.account.stripe_customer_id = "cus_SECRET_CUSTOMER"
+        self.account.stripe_subscription_id = "sub_SECRET_SUBSCRIPTION"
+        self.account.save()
+        self.owner_user, self.owner = self.make_user_profile(
+            "owner", account=self.account, first_name="=cmd",
+            annual_leave_days=Decimal("-2.50"))
+        self.staff_user, self.staff = self.make_user_profile(
+            "staff", account=self.account, role=UserProfile.Role.STAFF)
+
+        self.other_account = self.make_account(name="Beta Konkurrenz AG")
+        self.other_user, self.other = self.make_user_profile(
+            "other", account=self.other_account, first_name="Zebulon")
+
+        for profile, day in ((self.owner, 1), (self.other, 2)):
+            WorkingHours.objects.create(
+                user_profile=profile, workday=dt.date(2026, 3, day),
+                time_arrived=dt.time(8, 0), time_departed=dt.time(16, 30),
+                lunch_duration_minutes=30)
+            Leave.objects.create(
+                user_profile=profile, category=Leave.Category.ANNUAL,
+                date_start=dt.date(2026, 4, 1), date_end=dt.date(2026, 4, 2))
+            EmployeeLeaveYear.objects.create(
+                user_profile=profile, year=2026,
+                entitlement_days=Decimal("30"),
+                remaining_days=Decimal("-1.50"))
+            ConsentRecord.objects.create(
+                user_profile=profile, document_type="agb",
+                document_hash="a" * 64, document_url="/agb/",
+                ip_address="203.0.113.77", user_agent="SecretBrowser/9.9")
+        self.invitation = Invitation.objects.create(
+            account=self.account, invited_by=self.owner,
+            email="new@example.com")
+
+    def download(self, user=None):
+        if user is not None:
+            self.login(user)
+        return self.client.get(reverse(self.url_name))
+
+    def read_zip(self, response):
+        archive = zipfile.ZipFile(io.BytesIO(response.content))
+        return {name: archive.read(name) for name in archive.namelist()}
+
+    def test_zip_contains_exactly_the_expected_files(self):
+        response = self.download(self.owner_user)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/zip")
+        self.assertEqual(response["Cache-Control"], "no-store")
+        self.assertIn("attachment; filename=\"tagesmappe-export-",
+                      response["Content-Disposition"])
+        expected = (
+            {"README.txt", "data.json", "schema.json"}
+            | {f"{c.key}.csv" for c in CATEGORIES}
+        )
+        self.assertEqual(set(self.read_zip(response)), expected)
+
+    def test_csv_is_utf8_bom_with_semicolon_header(self):
+        files = self.read_zip(self.download(self.owner_user))
+
+        raw = files["working_hours.csv"]
+        self.assertTrue(raw.startswith(b"\xef\xbb\xbf"))
+        header = raw.decode("utf-8-sig").splitlines()[0]
+        self.assertEqual(header, ";".join(
+            f.name for f in next(
+                c for c in CATEGORIES if c.key == "working_hours").fields))
+
+    def test_data_is_scoped_to_the_owners_account(self):
+        files = self.read_zip(self.download(self.owner_user))
+
+        joined = b"\n".join(files.values()).decode("utf-8-sig")
+        for forbidden in ("Zebulon", "other@example.com",
+                          "Beta Konkurrenz", "2026-03-02"):
+            self.assertNotIn(forbidden, joined)
+        data = json.loads(files["data.json"])["data"]
+        self.assertEqual(len(data["business_details"]), 1)
+        self.assertEqual(data["business_details"][0]["name"], "Alpha GmbH")
+        profile_ids = {p["id"] for p in data["profiles"]}
+        self.assertEqual(profile_ids, {self.owner.pk, self.staff.pk})
+        for key in ("working_hours", "leave", "leave_year_balances",
+                    "consent_records"):
+            self.assertEqual(len(data[key]), 1, key)
+            self.assertEqual(data[key][0]["profile_id"]
+                             if "profile_id" in data[key][0] else None,
+                             self.owner.pk)
+
+    def test_formula_prefix_for_text_but_not_for_numbers(self):
+        files = self.read_zip(self.download(self.owner_user))
+
+        profiles = files["profiles.csv"].decode("utf-8-sig")
+        self.assertIn(";'=cmd;", profiles)
+        self.assertIn(";-2.5;", profiles)
+        self.assertNotIn("'-2.5", profiles)
+        balances = files["leave_year_balances.csv"].decode("utf-8-sig")
+        self.assertIn(";-1.5;", balances)
+        self.assertNotIn("'-1.5", balances)
+        # JSON keeps the raw value, only CSV is protected.
+        data = json.loads(files["data.json"])["data"]
+        owner_row = next(p for p in data["profiles"]
+                         if p["id"] == self.owner.pk)
+        self.assertEqual(owner_row["first_name"], "=cmd")
+
+    def test_formats_dates_booleans_and_empty_cells(self):
+        files = self.read_zip(self.download(self.owner_user))
+
+        hours = files["working_hours.csv"].decode("utf-8-sig")
+        self.assertIn("2026-03-01;08:00;16:30;30;false;", hours)
+        leave = files["leave.csv"].decode("utf-8-sig")
+        # approved_by / approved_at are empty cells
+        self.assertIn(";2026-04-01;2026-04-02;full_day;pending;;;", leave)
+        account_csv = files["account.csv"].decode("utf-8-sig")
+        self.assertIn("active;micro;", account_csv)
+        self.assertIn("DE", files["business_details.csv"].decode("utf-8-sig"))
+
+    def test_no_secrets_in_output(self):
+        files = self.read_zip(self.download(self.owner_user))
+
+        joined = b"\n".join(files.values()).decode("utf-8-sig")
+        for secret in (str(self.invitation.token), "cus_SECRET_CUSTOMER",
+                       "sub_SECRET_SUBSCRIPTION", "price_secret_123",
+                       "203.0.113.77", "SecretBrowser", "password",
+                       "pbkdf2", "stripe"):
+            self.assertNotIn(secret, joined.replace(
+                "Stripe-Kennungen", ""), secret)
+        for name in ("token", "ip_address", "user_agent",
+                     "stripe_customer_id", "document_url"):
+            self.assertNotIn(f'"{name}"', joined)
+
+    def test_every_field_path_resolves_on_real_rows(self):
+        # _get raises AttributeError for a misspelled attribute.
+        for category in CATEGORIES:
+            for obj in category.queryset(self.account):
+                for field in category.fields:
+                    _get(obj, field.path)
+
+    def test_schema_json_matches_schema_page_source(self):
+        files = self.read_zip(self.download(self.owner_user))
+
+        schema = json.loads(files["schema.json"])
+        self.assertEqual(schema["schema_version"], SCHEMA_VERSION)
+        self.assertEqual(schema["files"], get_schema())
+
+    def test_anonymous_is_redirected_to_login(self):
+        response = self.download()
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response["Location"])
+
+    def test_staff_cannot_download(self):
+        response = self.download(self.staff_user)
+
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False)
+        self.assertNotEqual(response.get("Content-Type"), "application/zip")
+
+    def test_locked_owner_can_still_download(self):
+        self.account.account_status = Account.Status.LOCKED
+        self.account.locked_at = timezone.now()
+        self.account.save()
+
+        response = self.download(self.owner_user)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/zip")
+
+    def test_locked_staff_is_still_denied(self):
+        self.account.account_status = Account.Status.LOCKED
+        self.account.save()
+
+        response = self.download(self.staff_user)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertNotEqual(response.get("Content-Type"), "application/zip")
+
+    def test_rate_limit_blocks_eleventh_request(self):
+        self.login(self.owner_user)
+
+        for _ in range(10):
+            self.assertEqual(
+                self.client.get(reverse(self.url_name)).status_code, 200)
+
+        self.assertEqual(
+            self.client.get(reverse(self.url_name)).status_code, 403)

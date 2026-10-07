@@ -10,4 +10,5 @@ urlpatterns = [
     path("agb/", views.agb, name="agb"),
     path("impressum/", views.impressum, name="impressum"),
     path("avv/", views.avv, name="avv"),
+    path("data-schema/", views.data_schema, name="data_schema"),
 ]

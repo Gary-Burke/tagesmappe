@@ -272,9 +272,13 @@ def get_schema():
 
 
 def _get(obj, path):
-    """Follows a dotted attribute path; returns None if any part is None."""
+    """
+    Follows a dotted attribute path; returns None if a value on the way is
+    None. A misspelled attribute raises AttributeError on purpose, so it
+    cannot silently produce an empty column.
+    """
     for part in path.split("."):
-        obj = getattr(obj, part, None)
+        obj = getattr(obj, part)
         if obj is None:
             return None
     return obj

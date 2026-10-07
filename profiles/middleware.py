@@ -26,6 +26,7 @@ class OnboardingMiddleware:
         '/agb/',
         '/impressum/',
         '/avv/',
+        '/data-schema/',
     ]
 
     def __init__(self, get_response):
@@ -81,6 +82,10 @@ class AccountAccessMiddleware:
         '/agb/',
         '/impressum/',
         '/avv/',
+        '/data-schema/',
+        # A locked owner can still download their data; owner_required
+        # on the view still applies.
+        '/business/export/',
     ]
 
     def __init__(self, get_response):

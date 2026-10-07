@@ -8,7 +8,7 @@ class StaticViewSitemap(Sitemap):
 
     def items(self):
         return ["index", "pricing", "help",
-                "privacy_policy", "agb", "impressum", "avv"]
+                "privacy_policy", "agb", "impressum", "avv", "data_schema"]
 
     def location(self, item):
         return reverse(item)

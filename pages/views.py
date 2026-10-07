@@ -3,6 +3,8 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
 
+from business.export import SCHEMA_VERSION, get_schema
+
 # Create your views here.
 
 
@@ -47,3 +49,11 @@ def impressum(request):
 
 def avv(request):
     return render(request, "pages/avv.html")
+
+
+def data_schema(request):
+    context = {
+        "schema": get_schema(),
+        "schema_version": SCHEMA_VERSION,
+    }
+    return render(request, "pages/data_schema.html", context)

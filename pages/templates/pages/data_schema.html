@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Datenexport – Schema" %} - Tagesmappe{% endblock %}
+{% block meta_description %}{% trans "Beschreibung aller Felder des Datenexports von Tagesmappe (CSV und JSON)." %}{% endblock %}
+
+{% block content %}
+<section class="container">
+    <div class="col-12 col-lg-10 mx-auto">
+        <h1 class="h2">{% trans "Datenexport – Schema" %}</h1>
+        <p class="text-muted">{% trans "Schema-Version" %}: {{ schema_version }}</p>
+
+        <p>{% trans "Der Kontoinhaber kann unter „Mein Konto“ alle Daten des Kontos als ZIP-Datei herunterladen. Die ZIP-Datei enthält eine README.txt, je Datenkategorie eine CSV-Datei, die Datei data.json mit allen Kategorien sowie die Datei schema.json mit der Beschreibung der Felder." %}</p>
+        <ul>
+            <li>{% trans "CSV: UTF-8 mit BOM, Trennzeichen Semikolon (;)." %}</li>
+            <li>{% trans "Datum: JJJJ-MM-TT, Uhrzeit: HH:MM, Zeitstempel: ISO 8601 (Europe/Berlin)." %}</li>
+            <li>{% trans "Boolesche Werte: true oder false." %}</li>
+            <li>{% trans "Eine leere Zelle bedeutet: kein Wert." %}</li>
+            <li>{% trans "Textzellen in CSV-Dateien, die mit = + - @ beginnen, erhalten ein vorangestelltes ' (Schutz vor Formeln in Tabellenkalkulationen)." %}</li>
+        </ul>
+        <p>{% trans "Nicht enthalten sind: Passwörter, Zahlungs- und Stripe-Kennungen, Einladungslinks, Rechnungen (diese stellt Stripe bereit) sowie IP-Adresse und Browserkennung der Zustimmungsnachweise." %}</p>
+
+        <nav aria-label="{% trans 'Dateien' %}" class="my-4">
+            <ul class="list-unstyled">
+                {% for category in schema %}
+                <li><a href="#{{ category.key }}">{{ category.filename }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+
+        {% for category in schema %}
+        <section id="{{ category.key }}" class="mb-5">
+            <h2 class="h4">{{ category.filename }}</h2>
+            <p>{{ category.description }}</p>
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% trans "Feld" %}</th>
+                            <th scope="col">{% trans "Typ" %}</th>
+                            <th scope="col">{% trans "Beschreibung" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for field in category.fields %}
+                        <tr>
+                            <td><code>{{ field.name }}</code></td>
+                            <td>{{ field.type }}</td>
+                            <td>{{ field.description }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
