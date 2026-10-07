@@ -42,9 +42,10 @@
         <div class="card" id="{{ plan.plan_key }}">
             <div class="card-body">
                 <h1 class="card-title h2">{{ plan.display_name }}</h1>
-                <p class="price">{{ plan.price_eur|floatformat:-2 }}€ <span
+                <p class="price mb-0">{{ plan.price_eur|floatformat:-2 }}€ <span
                         class="fs-6 fw-normal">{% trans "/ Monat" %}</span></p>
-                <p class="card-text">{% blocktrans trimmed with seats=plan.max_seats %}Bis zu <span
+                <span class="small">{% trans "(zzgl. gesetzlicher USt.)" %}</span>
+                <p class="card-text mt-4">{% blocktrans trimmed with seats=plan.max_seats %}Bis zu <span
                         class="fw-bold fs-5">{{ seats }}</span> Mitarbeiter{% endblocktrans %}</p>
 
                 {% if plan.plan_key == current_plan_key %}
@@ -86,8 +87,7 @@
             {% blocktrans trimmed %}Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren
             <a href="/help/">Support</a>.{% endblocktrans %}
         </p>
-        {% endif %}
-        <p class="text-center mt-3 small">* {% trans "Tagesmappe ist derzeit nur in Deutschland verfügbar." %}</p>
+        {% endif %}        
     </div>
 
     <!-- Change Plan Modal -->

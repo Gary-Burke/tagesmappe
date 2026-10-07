@@ -3,7 +3,7 @@
 {% trans "Ihr Kontoplan bei Tagesmappe wurde aktualisiert." %}
 
 {% trans "Plan:" %} {{ account.subscription_plan.display_name }}
-{% trans "Preis pro Monat (zzgl. MwSt.):" %} {{ account.subscription_plan.price_eur }} €
+{% trans "Preis pro Monat (zzgl. gesetzlicher USt.):" %} {{ account.subscription_plan.price_eur }} €
 {% trans "Maximale Anzahl an Plätzen:" %} {{ account.subscription_plan.max_seats }}
 {% trans "Nächste Abrechnung:" %} {{ account.current_period_end|date:"d.m.y" }}
 {% trans "Weitere Informationen zu unseren Tarifen finden Sie hier:" %} {{ site_url }}{% url 'pricing' %}
