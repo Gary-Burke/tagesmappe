@@ -328,9 +328,10 @@
                         <p>{% blocktrans trimmed with days=trial_days seats=trial_max_seats %}Sie können Tagesmappe
                             {{ days }} Tage lang testen, mit bis zu {{ seats }} Mitarbeiterplätzen.{% endblocktrans %}
                         </p>
-                        <p class="mb-0">{% blocktrans trimmed %}Nach Ablauf der Testphase wird Ihr Zugang gesperrt, bis
-                            Sie auf der Seite <a href="{{ pricing_url }}">Preise</a> einen Plan
-                            wählen.{% endblocktrans %}</p>
+                        <p class="mb-0">{% blocktrans trimmed %}Nach Ablauf der Testphase wird Ihr Konto
+                            schreibgeschützt: Sie können Ihre Daten weiterhin ansehen und exportieren, aber keine
+                            Einträge mehr anlegen oder ändern, bis Sie auf der Seite
+                            <a href="{{ pricing_url }}">Preise</a> einen Plan wählen.{% endblocktrans %}</p>
                     </div>
                 </div>
             </div>
@@ -373,14 +374,19 @@
                 <h3 class="accordion-header">
                     <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                         data-bs-target="#daten-nach-sperrung-body" aria-expanded="false"
-                        aria-controls="daten-nach-sperrung-body">{% trans "Was passiert mit meinen Daten, wenn mein Zugang gesperrt ist?" %}</button>
+                        aria-controls="daten-nach-sperrung-body">{% trans "Was passiert mit meinen Daten, wenn mein Konto gesperrt ist?" %}</button>
                 </h3>
                 <div id="daten-nach-sperrung-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        {% blocktrans trimmed with days=locked_period_days %}Ein gesperrtes Konto können Sie innerhalb
-                        von {{ days }} Tagen jederzeit durch die Wahl eines Plans wieder freischalten. Danach werden die
-                        Arbeitszeit- und Urlaubsdaten sowie die personenbezogenen Angaben Ihres Kontos
-                        gelöscht.{% endblocktrans %}
+                        <p>{% blocktrans trimmed %}Ein gesperrtes Konto ist schreibgeschützt: Alle Personen im Konto
+                            können ihre Daten weiterhin ansehen, aber keine Einträge mehr anlegen oder ändern. Der
+                            Inhaber kann alle Daten unter <a href="{{ account_settings_url }}">Mein Konto</a> als
+                            ZIP-Datei (CSV und JSON) herunterladen.{% endblocktrans %}</p>
+                        <p class="mb-0">{% blocktrans trimmed with days=locked_period_days %}Innerhalb von {{ days }}
+                            Tagen können Sie das Konto jederzeit durch die Wahl eines Plans wieder freischalten und
+                            behalten dabei Ihre gesamte Historie. Danach werden das Konto mit allen Arbeitszeit- und
+                            Urlaubsdaten sowie den personenbezogenen Angaben endgültig
+                            gelöscht.{% endblocktrans %}</p>
                     </div>
                 </div>
             </div>

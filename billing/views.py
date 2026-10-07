@@ -231,7 +231,7 @@ def complete(request):
                         messages.error(
                             request,
                             _("Dieser Dienst ist aktuell nur für Unternehmen "
-                              "mit Sitz in Deutschland verfügbar. Ihre "
+                              "mit Sitz in der EU verfügbar. Ihre "
                               "Zahlung wurde storniert und erstattet.")
                         )
                         # Runs under the row lock so a concurrent webhook
