@@ -22,7 +22,7 @@ from django.utils import timezone, translation
 from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
 from billing.models import SubscriptionPlan
 from business.models import BusinessDetails
-from legal.models import ConsentRecord
+from legal.models import ConsentArchive, ConsentRecord
 from legal.utils import make_legal_token
 
 from .forms import UserProfileForm, get_subdivision_choices
@@ -780,17 +780,59 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         self.assertEqual(response.status_code, 200)
 
     # --- AccountAccessMiddleware ---------------------------------------
-    def test_account_access_middleware_redirects_locked_account(self):
+    def test_account_access_middleware_locked_account_can_read(self):
         account = self.make_account(status=Account.Status.LOCKED)
         user, _ = self.make_user_profile("locked-user", account=account)
-        request = self.factory.get("/dashboard/")
-        request.user = user
-        self.add_request_messages(request)
 
-        response = AccountAccessMiddleware(ok_response)(request)
+        for method in ("get", "head", "options"):
+            with self.subTest(method=method):
+                request = getattr(self.factory, method)("/dashboard/")
+                request.user = user
+                self.add_request_messages(request)
 
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("pricing"))
+                response = AccountAccessMiddleware(ok_response)(request)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(request.account_read_only)
+
+    def test_account_access_middleware_blocks_writes_when_locked(self):
+        account = self.make_account(status=Account.Status.LOCKED)
+        owner, _ = self.make_user_profile("locked-owner", account=account)
+        staff, _ = self.make_user_profile(
+            "locked-staff", account=account, role=UserProfile.Role.STAFF)
+
+        for user in (owner, staff):
+            for method in ("post", "put", "patch", "delete"):
+                with self.subTest(user=user.username, method=method):
+                    request = getattr(self.factory, method)(
+                        "/attendance/working-hours/")
+                    request.user = user
+                    self.add_request_messages(request)
+
+                    response = AccountAccessMiddleware(ok_response)(request)
+
+                    self.assertEqual(response.status_code, 302)
+                    self.assertEqual(response.url, reverse("dashboard"))
+                    self.assertEqual(
+                        [m.level for m in get_messages(request)],
+                        [django_messages.WARNING])
+
+    def test_account_access_middleware_allows_writes_on_allowed_paths_when_locked(  # noqa
+        self,
+    ):
+        account = self.make_account(status=Account.Status.LOCKED)
+        user, _ = self.make_user_profile("locked-pay", account=account)
+
+        for path in ("/billing/", "/billing/change-plan/",
+                     "/profiles/set-language/", "/accounts/logout/"):
+            with self.subTest(path=path):
+                request = self.factory.post(path)
+                request.user = user
+                self.add_request_messages(request)
+
+                response = AccountAccessMiddleware(ok_response)(request)
+
+                self.assertEqual(response.status_code, 200)
 
     def test_account_access_middleware_locks_expired_trial(self):
         account = self.make_account(
@@ -805,9 +847,39 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         response = AccountAccessMiddleware(ok_response)(request)
 
         account.refresh_from_db()
-        self.assertEqual(response.status_code, 302)
+        # Read access continues; the account is just read-only now.
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(request.account_read_only)
         self.assertEqual(account.account_status, Account.Status.LOCKED)
         self.assertIsNotNone(account.locked_at)
+
+    def test_account_access_middleware_blocks_post_on_expired_trial(self):
+        account = self.make_account(
+            status=Account.Status.TRIAL,
+            trial_end_date=timezone.now() - timedelta(days=1),
+        )
+        user, _ = self.make_user_profile("trial-post", account=account)
+        request = self.factory.post("/attendance/working-hours/")
+        request.user = user
+        self.add_request_messages(request)
+
+        response = AccountAccessMiddleware(ok_response)(request)
+
+        account.refresh_from_db()
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(account.account_status, Account.Status.LOCKED)
+
+    def test_account_access_middleware_does_not_flag_paid_accounts(self):
+        account = self.make_account(status=Account.Status.ACTIVE)
+        user, _ = self.make_user_profile("paid-flag", account=account)
+        request = self.factory.post("/attendance/working-hours/")
+        request.user = user
+        self.add_request_messages(request)
+
+        response = AccountAccessMiddleware(ok_response)(request)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(getattr(request, "account_read_only", False))
 
     def test_account_access_middleware_allows_running_trial(self):
         account = self.make_account(
@@ -1586,7 +1658,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         response = self.client.get(reverse("employee_onboard"))
         self.assertEqual(response.status_code, 200)
 
-        # Completing it works, and the locked account then goes to pricing
+        # Completing it works; the locked account is then read-only
         response = self.client.post(
             reverse("employee_onboard"), self.employee_payload())
         self.assertRedirects(
@@ -1595,8 +1667,8 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(profile.first_name, "Staff")
 
         response = self.client.get(reverse("dashboard"))
-        self.assertRedirects(
-            response, reverse("pricing"), fetch_redirect_response=False)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.wsgi_request.account_read_only)
 
     def test_owner_without_account_is_sent_to_onboarding_not_employee_onboard(
         self,
@@ -2352,40 +2424,33 @@ class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
         output = self.run_command()
 
         account.refresh_from_db()
-        profile.refresh_from_db()
-        user.refresh_from_db()
         self.assertIn("Purged 1 account(s).", output)
         self.assertIsNotNone(account.data_purged_at)
         self.assertEqual(
             account.business_details.name, "Gelöschtes Unternehmen")
         self.assertFalse(Invitation.objects.filter(account=account).exists())
 
-        # Attendance data is deleted
-        self.assertFalse(Leave.objects.filter(user_profile=profile).exists())
+        # Profile, user and all attendance data are deleted
+        self.assertFalse(UserProfile.objects.filter(pk=profile.pk).exists())
+        self.assertFalse(User.objects.filter(pk=user.pk).exists())
         self.assertFalse(
-            WorkingHours.objects.filter(user_profile=profile).exists())
+            Leave.objects.filter(user_profile_id=profile.pk).exists())
         self.assertFalse(
-            EmployeeLeaveYear.objects.filter(user_profile=profile).exists())
-        self.assertFalse(
-            SubdivisionHistory.objects.filter(user_profile=profile).exists())
-        self.assertFalse(
-            WorkWeekendsHistory.objects.filter(user_profile=profile).exists())
+            WorkingHours.objects.filter(user_profile_id=profile.pk).exists())
+        self.assertFalse(EmployeeLeaveYear.objects.filter(
+            user_profile_id=profile.pk).exists())
+        self.assertFalse(SubdivisionHistory.objects.filter(
+            user_profile_id=profile.pk).exists())
+        self.assertFalse(WorkWeekendsHistory.objects.filter(
+            user_profile_id=profile.pk).exists())
+        self.assertFalse(EmailAddress.objects.filter(user_id=user.pk).exists())
 
-        # Profile + user are anonymized, never deleted
-        self.assertEqual(profile.first_name, "Gelöscht")
-        self.assertEqual(profile.last_name, "")
-        self.assertEqual(profile.subdivision, "")
-        self.assertFalse(profile.is_active)
-        placeholder = f"deleted-user-{profile.pk}@deleted.tagesmappe.de"
-        self.assertEqual(user.email, placeholder)
-        self.assertEqual(user.username, placeholder)
-        self.assertEqual(user.first_name, "")
-        self.assertFalse(user.is_active)
-        self.assertFalse(user.has_usable_password())
-        self.assertFalse(EmailAddress.objects.filter(user=user).exists())
-
-        # Consent proof is kept
-        self.assertTrue(ConsentRecord.objects.filter(pk=consent.pk).exists())
+        # Consent proof moves to the archive (no foreign keys)
+        self.assertFalse(ConsentRecord.objects.filter(pk=consent.pk).exists())
+        archived = ConsentArchive.objects.get()
+        self.assertEqual(archived.email, "owner-a@example.com")
+        self.assertEqual(archived.document_type, "agb")
+        self.assertEqual(archived.account_locked_at, account.locked_at)
 
     def test_purges_all_profiles_of_the_account(self):
         account, _, owner_profile = self.make_locked_account(days_locked=90)
@@ -2397,13 +2462,14 @@ class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
 
         self.run_command()
 
-        staff_profile.refresh_from_db()
-        staff_user.refresh_from_db()
-        self.assertEqual(staff_profile.first_name, "Gelöscht")
-        self.assertFalse(staff_user.is_active)
+        self.assertFalse(
+            UserProfile.objects.filter(pk=staff_profile.pk).exists())
+        self.assertFalse(User.objects.filter(pk=staff_user.pk).exists())
+        self.assertFalse(
+            UserProfile.objects.filter(pk=owner_profile.pk).exists())
 
     def test_skips_accounts_locked_less_than_grace_period(self):
-        account, user, profile = self.make_locked_account(days_locked=30)
+        account, user, profile = self.make_locked_account(days_locked=29)
         self.add_personal_data(profile)
 
         output = self.run_command()
@@ -2452,10 +2518,10 @@ class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
 
         output = self.run_command()
 
-        old_profile.refresh_from_db()
         new_profile.refresh_from_db()
         self.assertIn("Purged 1 account(s).", output)
-        self.assertEqual(old_profile.first_name, "Gelöscht")
+        self.assertFalse(
+            UserProfile.objects.filter(pk=old_profile.pk).exists())
         self.assertEqual(new_profile.first_name, "Olivia")
 
     def test_running_twice_does_not_purge_again(self):
@@ -2466,3 +2532,100 @@ class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
 
         self.assertIn("Purged 1 account(s).", first)
         self.assertIn("Purged 0 account(s).", second)
+
+
+# ======================================================================
+# Read-only phase (account LOCKED), end to end through the middleware
+# ======================================================================
+@FAST_TEST_SETTINGS
+class LockedAccountReadOnlyTests(ProfilesTestMixin, TestCase):
+    def setUp(self):
+        self.account = self.make_account(status=Account.Status.LOCKED)
+        self.account.locked_at = timezone.now()
+        self.account.save()
+        self.owner_user, self.owner = self.make_user_profile(
+            "ro-owner", account=self.account)
+        self.staff_user, self.staff = self.make_user_profile(
+            "ro-staff", account=self.account, role=UserProfile.Role.STAFF)
+        self.hours_url = reverse("working_hours") + "?week=2026-03-02"
+        self.hours_payload = {
+            "arrived_2026-03-02": "08:00",
+            "departed_2026-03-02": "16:00",
+            "lunch_2026-03-02": "30",
+        }
+
+    def test_everyone_can_view_pages_and_sees_the_banner(self):
+        for user in (self.owner_user, self.staff_user):
+            self.login(user)
+            for name in ("dashboard", "working_hours", "leave_summary"):
+                with self.subTest(user=user.username, page=name):
+                    response = self.client.get(reverse(name))
+
+                    self.assertEqual(response.status_code, 200)
+                    self.assertContains(response, "schreibgeschützt")
+
+    def test_owner_reaches_account_settings_with_export_button(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(reverse("account_settings"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse("export_data"))
+        self.assertContains(response, reverse("pricing"))
+
+    def test_posting_working_hours_is_blocked_and_saves_nothing(self):
+        self.login(self.staff_user)
+
+        response = self.client.post(self.hours_url, self.hours_payload)
+
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False)
+        self.assertEqual(WorkingHours.objects.count(), 0)
+
+    def test_posting_leave_request_is_blocked_and_saves_nothing(self):
+        self.login(self.staff_user)
+
+        response = self.client.post(reverse("leave_request"), {
+            "category": "annual",
+            "date_start": "2026-04-01",
+            "date_end": "2026-04-02",
+            "leave_type": "full_day",
+        })
+
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False)
+        self.assertEqual(Leave.objects.count(), 0)
+
+    def test_owner_cannot_change_business_details_or_invite(self):
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse("business_details"), {
+            "name": "Changed GmbH"})
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False)
+        self.assertFalse(BusinessDetails.objects.filter(
+            name="Changed GmbH").exists())
+
+        response = self.client.post(reverse("seat_management"), {
+            "email": "new@example.com"})
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False)
+        self.assertFalse(Invitation.objects.exists())
+
+    def test_owner_can_still_export_and_open_pricing(self):
+        self.login(self.owner_user)
+
+        self.assertEqual(
+            self.client.get(reverse("export_data")).status_code, 200)
+        self.assertEqual(
+            self.client.get(reverse("pricing")).status_code, 200)
+
+    def test_reactivated_account_is_writable_again(self):
+        self.account.account_status = Account.Status.ACTIVE
+        self.account.save()
+        self.login(self.staff_user)
+
+        response = self.client.post(self.hours_url, self.hours_payload)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(WorkingHours.objects.count(), 1)

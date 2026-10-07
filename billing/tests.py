@@ -19,10 +19,10 @@ from profiles.models import Account, UserProfile
 from .models import SubscriptionPlan
 from .utils import (
     get_plan_from_subscription,
-    is_german_billing_address,
-    reject_non_german_checkout,
+    is_eu_address,
+    reject_non_eu_checkout,
     send_access_ended_email,
-    send_non_german_billing_rejected_email,
+    send_non_eu_billing_rejected_email,
     send_order_confirm_email,
     send_payment_failed_email,
     send_subscription_cancelled_email,
@@ -229,7 +229,7 @@ class BillingTestMixin:
             )
         )
 
-    def mock_non_german_stripe(self, utils_client, payment_intent_id="pi_test"):  # noqa
+    def mock_non_eu_stripe(self, utils_client, payment_intent_id="pi_test"):  # noqa
         utils_client.v1.subscriptions.retrieve.return_value = (
             SimpleNamespace(status="active", latest_invoice="in_test")
         )
@@ -321,7 +321,7 @@ class BillingUtilityTests(BillingTestMixin, TestCase):
         send_access_ended_email(account)
         send_subscription_reactivated_email(account)
         send_subscription_cancelled_email(account)
-        send_non_german_billing_rejected_email(account)
+        send_non_eu_billing_rejected_email(account)
 
         self.assertEqual(len(mail.outbox), 7)
         self.assertTrue(
@@ -342,26 +342,30 @@ class BillingUtilityTests(BillingTestMixin, TestCase):
 
         self.assertEqual(mail.outbox, [])
 
-    def test_is_german_billing_address(self):
-        self.assertTrue(
-            is_german_billing_address(self.make_session(country="DE")))
-        self.assertFalse(
-            is_german_billing_address(self.make_session(country="FR")))
+    def test_is_eu_address(self):
+        for country in ("DE", "FR", "AT", "SK"):
+            with self.subTest(country=country):
+                self.assertTrue(
+                    is_eu_address(self.make_session(country=country)))
+        for country in ("US", "CH", "GB", "NO"):
+            with self.subTest(country=country):
+                self.assertFalse(
+                    is_eu_address(self.make_session(country=country)))
 
-    def test_is_german_billing_address_false_when_details_missing(self):
+    def test_is_eu_address_false_when_details_missing(self):
         no_details = SimpleNamespace(customer_details=None)
         no_address = SimpleNamespace(
             customer_details=SimpleNamespace(address=None))
         no_country = SimpleNamespace(
             customer_details=SimpleNamespace(address=SimpleNamespace()))
 
-        self.assertFalse(is_german_billing_address(no_details))
-        self.assertFalse(is_german_billing_address(no_address))
-        self.assertFalse(is_german_billing_address(no_country))
+        self.assertFalse(is_eu_address(no_details))
+        self.assertFalse(is_eu_address(no_address))
+        self.assertFalse(is_eu_address(no_country))
 
 
 @FAST_TEST_SETTINGS
-class RejectNonGermanCheckoutTests(BillingTestMixin, TestCase):
+class RejectNonEuCheckoutTests(BillingTestMixin, TestCase):
     def setUp(self):
         self.account = self.make_account(
             status=Account.Status.LOCKED,
@@ -374,16 +378,16 @@ class RejectNonGermanCheckoutTests(BillingTestMixin, TestCase):
             email="reject-util@example.com",
         )
         self.session = self.make_session(
-            customer="cus_nonde", subscription="sub_nonde", country="FR")
+            customer="cus_nonde", subscription="sub_nonde", country="US")
 
     @patch("billing.utils.client")
     def test_cancels_subscription_refunds_payment_and_emails_owner(
         self,
         stripe_client,
     ):
-        self.mock_non_german_stripe(stripe_client)
+        self.mock_non_eu_stripe(stripe_client)
 
-        reject_non_german_checkout(self.session, self.account)
+        reject_non_eu_checkout(self.session, self.account)
 
         stripe_client.v1.subscriptions.cancel.assert_called_once_with(
             "sub_nonde")
@@ -406,7 +410,7 @@ class RejectNonGermanCheckoutTests(BillingTestMixin, TestCase):
             SimpleNamespace(status="active", latest_invoice=None)
         )
 
-        reject_non_german_checkout(self.session, self.account)
+        reject_non_eu_checkout(self.session, self.account)
 
         stripe_client.v1.subscriptions.cancel.assert_called_once()
         stripe_client.v1.invoices.retrieve.assert_not_called()
@@ -425,7 +429,7 @@ class RejectNonGermanCheckoutTests(BillingTestMixin, TestCase):
             payments=SimpleNamespace(data=[])
         )
 
-        reject_non_german_checkout(self.session, self.account)
+        reject_non_eu_checkout(self.session, self.account)
 
         stripe_client.v1.refunds.create.assert_not_called()
         self.assertEqual(len(mail.outbox), 1)
@@ -436,7 +440,7 @@ class RejectNonGermanCheckoutTests(BillingTestMixin, TestCase):
             stripe.StripeError("boom")
         )
 
-        reject_non_german_checkout(self.session, self.account)
+        reject_non_eu_checkout(self.session, self.account)
 
         stripe_client.v1.refunds.create.assert_not_called()
         self.assertEqual(len(mail.outbox), 1)
@@ -447,7 +451,7 @@ class RejectNonGermanCheckoutTests(BillingTestMixin, TestCase):
             SimpleNamespace(status="canceled", latest_invoice="in_test")
         )
 
-        reject_non_german_checkout(self.session, self.account)
+        reject_non_eu_checkout(self.session, self.account)
 
         stripe_client.v1.subscriptions.cancel.assert_not_called()
         stripe_client.v1.refunds.create.assert_not_called()
@@ -885,15 +889,15 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
 
     @patch("billing.utils.client")
     @patch("billing.views.client")
-    def test_complete_rejects_non_german_billing_address(
+    def test_complete_rejects_non_eu_billing_address(
         self,
         views_stripe_client,
         utils_stripe_client,
     ):
         views_stripe_client.v1.checkout.sessions.retrieve.return_value = (
-            self.complete_session(country="FR")
+            self.complete_session(country="US")
         )
-        self.mock_non_german_stripe(utils_stripe_client)
+        self.mock_non_eu_stripe(utils_stripe_client)
 
         response = self.client.get(reverse("complete"), {
             "session_id": "cs_test",
@@ -914,7 +918,7 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
 
     @patch("billing.utils.client")
     @patch("billing.views.client")
-    def test_complete_does_not_reject_non_german_checkout_twice(
+    def test_complete_does_not_reject_non_eu_checkout_twice(
         self,
         views_stripe_client,
         utils_stripe_client,
@@ -925,7 +929,7 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
         self.account.locked_at = timezone.now()
         self.account.save()
         views_stripe_client.v1.checkout.sessions.retrieve.return_value = (
-            self.complete_session(country="FR")
+            self.complete_session(country="US")
         )
         utils_stripe_client.v1.subscriptions.retrieve.return_value = (
             SimpleNamespace(status="canceled", latest_invoice="in_test")
@@ -1077,7 +1081,7 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
     @patch("billing.views.send_order_confirm_email")
     @patch("billing.views.get_plan_from_subscription")
     @patch("billing.views.client")
-    def test_complete_reactivates_locked_german_account(
+    def test_complete_reactivates_locked_account_in_eu(
         self,
         stripe_client,
         get_plan,
@@ -1767,7 +1771,7 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
     # --- checkout.session.completed ---
 
     @patch("billing.utils.client")
-    def test_checkout_complete_rejects_non_german_billing_and_notifies_owner(
+    def test_checkout_complete_rejects_non_eu_billing_and_notifies_owner(
         self,
         stripe_client,
     ):
@@ -1783,9 +1787,9 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
             role=UserProfile.Role.OWNER,
             email="reject-owner@example.com",
         )
-        self.mock_non_german_stripe(stripe_client)
+        self.mock_non_eu_stripe(stripe_client)
         session = self.make_session(
-            customer="cus_nonde", subscription="sub_nonde", country="FR")
+            customer="cus_nonde", subscription="sub_nonde", country="US")
 
         handle_checkout_complete(session)
 
@@ -1803,7 +1807,7 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         self.assertEqual(mail.outbox[0].to, ["reject-owner@example.com"])
 
     @patch("billing.utils.client")
-    def test_checkout_complete_rejects_non_german_checkout_only_once(
+    def test_checkout_complete_rejects_non_eu_checkout_only_once(
         self,
         stripe_client,
     ):
@@ -1818,9 +1822,9 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
             account=account,
             email="reject-once@example.com",
         )
-        self.mock_non_german_stripe(stripe_client)
+        self.mock_non_eu_stripe(stripe_client)
         session = self.make_session(
-            customer="cus_nonde", subscription="sub_nonde", country="FR")
+            customer="cus_nonde", subscription="sub_nonde", country="US")
 
         handle_checkout_complete(session)
 
@@ -1890,7 +1894,7 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
 
     @patch("billing.webhooks.send_order_confirm_email")
     @patch("billing.webhooks.get_plan_from_subscription")
-    def test_checkout_complete_reactivates_locked_german_account(
+    def test_checkout_complete_reactivates_locked_account_in_eu(
         self,
         get_plan,
         send_email,

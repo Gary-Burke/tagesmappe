@@ -167,10 +167,10 @@ class BusinessDetailsModelTests(BusinessTestMixin, TestCase):
 
         self.assertEqual(BusinessDetails.objects.count(), 0)
 
-    def test_local_tax_id_longer_than_15_characters_fails_validation(self):
+    def test_local_tax_id_longer_than_20_characters_fails_validation(self):
         account = Account.objects.create(account_status=Account.Status.ACTIVE)
         business = BusinessDetails(
-            account=account, name="Long Tax GmbH", local_tax_id="1" * 16)
+            account=account, name="Long Tax GmbH", local_tax_id="1" * 21)
 
         with self.assertRaises(ValidationError) as ctx:
             business.full_clean()
@@ -235,11 +235,10 @@ class BusinessDetailsFormTests(BusinessTestMixin, TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("name", form.errors)
 
-    def test_form_requires_local_tax_id(self):
+    def test_form_allows_empty_local_tax_id(self):
         form = BusinessDetailsForm(data={"name": "GmbH", "local_tax_id": ""})
 
-        self.assertFalse(form.is_valid())
-        self.assertIn("local_tax_id", form.errors)
+        self.assertTrue(form.is_valid(), form.errors)
 
     def test_form_rejects_whitespace_only_name(self):
         form = BusinessDetailsForm(data={
@@ -248,9 +247,9 @@ class BusinessDetailsFormTests(BusinessTestMixin, TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("name", form.errors)
 
-    def test_form_rejects_tax_id_longer_than_15_characters(self):
+    def test_form_rejects_tax_id_longer_than_20_characters(self):
         form = BusinessDetailsForm(data={
-            "name": "GmbH", "local_tax_id": "1" * 16})
+            "name": "GmbH", "local_tax_id": "1" * 21})
 
         self.assertFalse(form.is_valid())
         self.assertIn("local_tax_id", form.errors)
@@ -647,7 +646,7 @@ class BusinessDetailsViewTests(BusinessTestMixin, TestCase):
 
         response = self.client.post(self.url, {
             "name": "",
-            "local_tax_id": "1" * 16,
+            "local_tax_id": "1" * 21,
         })
 
         self.assertEqual(response.status_code, 200)

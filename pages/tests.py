@@ -3,6 +3,7 @@ import io
 import json
 import zipfile
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -91,7 +92,6 @@ class DashboardViewTests(PagesTestBase):
         self.login(self.user)
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.context["account"], self.account)
-        self.assertTrue(response.context["show_sidebar"])
 
 
 class HelpViewTests(PagesTestBase):
@@ -100,7 +100,8 @@ class HelpViewTests(PagesTestBase):
         response = self.client.get(reverse("help"))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "pages/help.html")
-        self.assertTrue(response.context["show_sidebar"])
+        self.assertEqual(
+            response.context["trial_days"], settings.TRIAL_DAYS)
 
     def test_help_page_accessible_authenticated(self):
         self.login(self.user)
