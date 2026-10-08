@@ -1,6 +1,9 @@
 {
   "jobs": [
     {
+      "command": "0 1 * * * python manage.py lock_expired_trials"
+    },
+    {
       "command": "0 2 * * * python manage.py purge_locked_accounts"
     }
   ]

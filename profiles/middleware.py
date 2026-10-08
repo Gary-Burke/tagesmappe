@@ -2,7 +2,6 @@
 from django.shortcuts import redirect, render
 from django.conf import settings
 from django.contrib import messages
-from django.db import transaction
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 
@@ -53,8 +52,9 @@ class AccountAccessMiddleware:
     """
     Enforces account_status-based access to the app:
 
-    - Status.TRIAL past trial_end_date: locks the account (transitions
-      it to LOCKED), then treats it like any other locked account.
+    - Status.TRIAL past trial_end_date: treated like a locked account.
+      The transition to LOCKED (with locked_at) is done by the daily
+      management command lock_expired_trials, not in the request.
     - Status.LOCKED: read-only phase (until the purge after
       settings.LOCKED_PERIOD_DAYS). Everyone in the account, owner and
       staff, keeps full read access (GET/HEAD/OPTIONS) to view and
@@ -97,6 +97,22 @@ class AccountAccessMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
+    @staticmethod
+    def is_read_only(account):
+        """
+        LOCKED accounts are read-only. So is a TRIAL account whose trial
+        has ended: the lock_expired_trials task turns it into LOCKED
+        (once a day), until then this check keeps it read-only without
+        any database write in the request.
+        """
+        if account.account_status == Account.Status.LOCKED:
+            return True
+        return bool(
+            account.account_status == Account.Status.TRIAL
+            and account.trial_end_date
+            and account.trial_end_date < timezone.now()
+        )
+
     def __call__(self, request):
         if request.user.is_authenticated:
             profile = getattr(request.user, 'userprofile', None)
@@ -107,44 +123,7 @@ class AccountAccessMiddleware:
                 )
 
                 if not is_allowed:
-                    account = profile.account
-
-                    if (
-                        account.account_status == Account.Status.TRIAL
-                        and account.trial_end_date
-                        and account.trial_end_date < timezone.now()
-                    ):
-                        with transaction.atomic():
-                            # Lock and re-check inside the transaction —
-                            # a checkout webhook could activate this
-                            # account in the instant between the check
-                            # above and acquiring this lock. Re-checking
-                            # after select_for_update() avoids locking
-                            # out someone who just paid.
-                            locked_account = Account.objects.select_for_update().get(  # noqa
-                                pk=account.pk)
-
-                            if (
-                                locked_account.account_status == Account.Status.TRIAL  # noqa
-                                and locked_account.trial_end_date
-                                and locked_account.trial_end_date < timezone.now()  # noqa
-                            ):
-                                locked_account.account_status = Account.Status.LOCKED  # noqa
-                                locked_account.locked_at = timezone.now()
-                                locked_account.save()
-
-                            account = locked_account
-
-                        if account.account_status == Account.Status.LOCKED:
-                            messages.info(
-                                request,
-                                _("Ihre Testphase ist abgelaufen. Ihr Konto "
-                                  "ist jetzt schreibgeschützt. Bitte wählen "
-                                  "Sie einen Plan, um Tagesmappe weiter zu "
-                                  "nutzen.")
-                            )
-
-                    if account.account_status == Account.Status.LOCKED:
+                    if self.is_read_only(profile.account):
                         request.account_read_only = True
 
                         if request.method not in self.SAFE_METHODS:
