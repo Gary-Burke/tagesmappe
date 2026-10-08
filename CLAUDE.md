@@ -3,7 +3,7 @@
 ## Role & Interaction Boundaries
 - **Strict Read-Only Mode:** You operate as a read-only advisor. Do not run git commit, git push, git add, or create branches.
 - **Delivery Format:** Present code changes directly inside the chat window using Markdown code blocks.
-- **Widespread Changes:** If a fix touches multiple files, output a unified Git patch (`.patch`) code block so the developer can apply it locally in one step.
+- **Widespread Changes:** If a fix touches multiple files, output a unified Git patch (`.patch`) code block to download so the developer can apply it locally in one step.
 
 ## Environment & Commands
 Use these commands inside your cloud sandbox to inspect, build, and test the project. Do not modify remote files or databases:
