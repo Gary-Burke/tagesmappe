@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-07 22:58+0200\n"
+"POT-Creation-Date: 2026-10-08 07:44+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -143,7 +143,7 @@ msgstr "Please sign in to your account to approve or reject this request."
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:144
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:11
 #: .\billing\templates\billing\emails\access_ended_body.html:118
-#: .\billing\templates\billing\emails\access_ended_body.txt:11
+#: .\billing\templates\billing\emails\access_ended_body.txt:10
 #: .\billing\templates\billing\emails\order_confirm_body.html:156
 #: .\billing\templates\billing\emails\order_confirm_body.txt:10
 #: .\billing\templates\billing\emails\payment_failed_body.html:112
@@ -163,7 +163,7 @@ msgstr "If you have any questions, you can reach us at any time at"
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:150
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:13
 #: .\billing\templates\billing\emails\access_ended_body.html:124
-#: .\billing\templates\billing\emails\access_ended_body.txt:13
+#: .\billing\templates\billing\emails\access_ended_body.txt:12
 #: .\billing\templates\billing\emails\non_eu_billing_rejected_body.html:113
 #: .\billing\templates\billing\emails\non_eu_billing_rejected_body.txt:9
 #: .\billing\templates\billing\emails\order_confirm_body.html:162
@@ -186,7 +186,7 @@ msgstr "Kind regards"
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:151
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:14
 #: .\billing\templates\billing\emails\access_ended_body.html:125
-#: .\billing\templates\billing\emails\access_ended_body.txt:14
+#: .\billing\templates\billing\emails\access_ended_body.txt:13
 #: .\billing\templates\billing\emails\non_eu_billing_rejected_body.html:114
 #: .\billing\templates\billing\emails\non_eu_billing_rejected_body.txt:10
 #: .\billing\templates\billing\emails\order_confirm_body.html:163
@@ -662,19 +662,27 @@ msgstr ""
 
 #: .\billing\templates\billing\emails\access_ended_body.html:99
 #: .\billing\templates\billing\emails\access_ended_body.txt:6
+msgid ""
+"Ihr Konto ist jetzt schreibgeschützt: Sie und Ihr Team können Ihre Daten "
+"weiterhin ansehen, aber keine Einträge mehr anlegen oder ändern."
+msgstr ""
+"Your account is now read-only: you and your team can still view your data, "
+"but can no longer create or change entries."
+
+#: .\billing\templates\billing\emails\access_ended_body.html:104
 #, python-format
 msgid ""
-"<strong>Bitte beachten Sie</strong>, dass alle Ihre Daten nach %(days)s "
-"Tagen von unseren Servern gelöscht werden. Wenn Sie eine Kopie Ihrer "
-"Auftragsdaten erhalten möchten (z. B. zur Übertragung an einen anderen "
-"Dienst oder zur Aufbewahrung), müssen Sie diese in Textform per E-Mail, "
-"bevor die %(days)s-Tage-Frist an %(email)s anfordern."
+"Als Inhaber können Sie alle Daten Ihres Kontos unter <a href=\"%(link)s\" "
+"style=\"color:#133453; text-decoration:underline;\">Mein Konto</a> als ZIP-"
+"Datei (CSV und JSON) herunterladen. Wählen Sie innerhalb von %(days)s Tagen "
+"einen Plan, um Ihre gesamte Historie zu behalten. Danach werden alle Daten "
+"endgültig gelöscht."
 msgstr ""
-"<strong>Please note</strong> that all your data will be deleted from our "
-"servers after %(days)s days. If you would like to receive a copy of your "
-"account data (e.g., to transfer it to another service or for your records), "
-"you must request it in writing via email to %(email)s before the %(days)s-"
-"day period expires."
+"As the owner, you can download all data of your account as a ZIP file (CSV "
+"and JSON) under <a href=\"%(link)s\" style=\"color:#133453; "
+"text-decoration:underline;\">My Account</a>. Choose a plan within %(days)s "
+"days to keep your entire history. After that, all data will be permanently "
+"deleted."
 
 #: .\billing\templates\billing\emails\access_ended_body.html:112
 msgid "Jetzt erneut abonnieren"
@@ -684,6 +692,18 @@ msgstr "Subscribe again now"
 msgid ""
 "Sie können Ihr Abonnement jederzeit über unsere Preisseite erneut aktivieren:"
 msgstr "You can reactivate your subscription at any time via our pricing page:"
+
+#: .\billing\templates\billing\emails\access_ended_body.txt:8
+#, python-format
+msgid ""
+"Als Inhaber können Sie alle Daten Ihres Kontos unter %(link)s als ZIP-Datei "
+"(CSV und JSON) herunterladen. Wählen Sie innerhalb von %(days)s Tagen einen "
+"Plan, um Ihre gesamte Historie zu behalten. Danach werden alle Daten "
+"endgültig gelöscht."
+msgstr ""
+"As the owner, you can download all data of your account as a ZIP file (CSV "
+"and JSON) under %(link)s. Choose a plan within %(days)s days to keep your "
+"entire history. After that, all data will be permanently deleted."
 
 #: .\billing\templates\billing\emails\access_ended_subject.txt:1
 msgid "Ihr Abonnement ist abgelaufen"
@@ -883,26 +903,26 @@ msgstr ""
 "This service is currently only available to companies based in the EU. Your "
 "payment has been cancelled and refunded."
 
-#: .\billing\views.py:287
+#: .\billing\views.py:288
 msgid "Für Ihr Konto wurde noch kein Stripe-Kunde angelegt."
 msgstr "No Stripe customer has been created for your account yet."
 
-#: .\billing\views.py:302
+#: .\billing\views.py:303
 msgid ""
 "Das Kundenportal konnte nicht geöffnet werden. Bitte versuchen Sie es erneut "
 "oder kontaktieren Sie den Support."
 msgstr ""
 "The customer portal could not be opened. Please try again or contact support."
 
-#: .\billing\views.py:334 .\billing\views.py:446
+#: .\billing\views.py:335 .\billing\views.py:447
 msgid "Kein aktives Abonnement gefunden."
 msgstr "No active subscription found."
 
-#: .\billing\views.py:337 .\billing\views.py:449
+#: .\billing\views.py:338 .\billing\views.py:450
 msgid "Kein Stripe-Abonnement verknüpft."
 msgstr "No Stripe subscription linked."
 
-#: .\billing\views.py:358
+#: .\billing\views.py:359
 #, python-format
 msgid ""
 "Ihr Abonnement wurde gekündigt. Sie haben bis zum %(date)s weiterhin Zugang "
@@ -911,7 +931,7 @@ msgstr ""
 "Your subscription has been cancelled. You will continue to have access to "
 "Tagesmappe until %(date)s."
 
-#: .\billing\views.py:370
+#: .\billing\views.py:371
 msgid ""
 "Ihr Abonnement wurde gekündigt. Sie haben bis zum Ende des aktuellen "
 "Abrechnungszeitraums weiterhin Zugang zu Tagesmappe."
@@ -919,26 +939,26 @@ msgstr ""
 "Your subscription has been cancelled. You will continue to have access to "
 "Tagesmappe until the end of the current billing period."
 
-#: .\billing\views.py:382
+#: .\billing\views.py:383
 msgid ""
 "Bei der Kündigung ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut "
 "oder kontaktieren Sie den Support."
 msgstr ""
 "An error occurred during cancellation. Please try again or contact support."
 
-#: .\billing\views.py:424
+#: .\billing\views.py:425
 msgid "Kein Plan ausgewählt."
 msgstr "No plan selected."
 
-#: .\billing\views.py:429
+#: .\billing\views.py:430
 msgid "Ungültiger Plan."
 msgstr "Invalid plan."
 
-#: .\billing\views.py:461
+#: .\billing\views.py:462
 msgid "Sie nutzen diesen Plan bereits."
 msgstr "You are already on this plan."
 
-#: .\billing\views.py:476
+#: .\billing\views.py:477
 #, python-format
 msgid ""
 "Der Plan \"%(plan_name)s\" unterstützt maximal %(max_seats)s Nutzer, Sie "
@@ -949,7 +969,7 @@ msgstr ""
 "you currently have %(active_seats)s active users. Please deactivate users "
 "before downgrading."
 
-#: .\billing\views.py:515
+#: .\billing\views.py:516
 msgid ""
 "Bei der Planänderung ist ein Fehler aufgetreten. Bitte versuchen Sie es "
 "erneut oder kontaktieren Sie den Support."
@@ -957,13 +977,13 @@ msgstr ""
 "An error occurred while changing the plan. Please try again or contact "
 "support."
 
-#: .\billing\views.py:527
+#: .\billing\views.py:528
 msgid ""
 "Bei der Planänderung ist ein Fehler aufgetreten. Bitte kontaktieren Sie den "
 "Support."
 msgstr "An error occurred while changing the plan. Please contact support."
 
-#: .\billing\views.py:536
+#: .\billing\views.py:537
 #, python-format
 msgid ""
 "Ihr Abonnement wurde reaktiviert und auf \"%(plan_name)s\" eingestellt. "
@@ -973,7 +993,7 @@ msgstr ""
 "Your subscription has been reactivated and set to \"%(plan_name)s\". Any "
 "credits or additional charges will be reflected on your next invoice."
 
-#: .\billing\views.py:545
+#: .\billing\views.py:546
 #, python-format
 msgid ""
 "Ihr Plan wurde auf \"%(plan_name)s\" geändert. Etwaige Gutschriften oder "
@@ -1886,8 +1906,8 @@ msgid ""
 msgstr ""
 "After the trial period ends, your account becomes read-only: you can still "
 "view and export your data, but you can no longer create or change any "
-"entries until you choose a plan on the <a "
-"href=\"%(pricing_url)s\">Pricing</a> page."
+"entries until you choose a plan on the <a href=\"%(pricing_url)s\">Pricing</"
+"a> page."
 
 #: .\pages\templates\pages\help.html:343
 msgid "Wie ändere ich meinen Plan oder meine Zahlungsdaten?"
@@ -2091,15 +2111,7 @@ msgstr "Your last name"
 msgid "'%(value)s' ist kein gültiges Bundesland / keine gültige Region."
 msgstr "'%(value)s' is not a valid federal state / region."
 
-#: .\profiles\middleware.py:141
-msgid ""
-"Ihre Testphase ist abgelaufen. Ihr Konto ist jetzt schreibgeschützt. Bitte "
-"wählen Sie einen Plan, um Tagesmappe weiter zu nutzen."
-msgstr ""
-"Your trial period has expired. Your account is now read-only. Please choose "
-"a plan to continue using Tagesmappe."
-
-#: .\profiles\middleware.py:153
+#: .\profiles\middleware.py:132
 msgid ""
 "Ihr Konto ist schreibgeschützt. Bitte wählen Sie einen Plan, um wieder "
 "Änderungen vornehmen zu können."

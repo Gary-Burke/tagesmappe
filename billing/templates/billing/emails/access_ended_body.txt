@@ -3,10 +3,9 @@
 {% trans "Ihr Abonnement bei Tagesmappe wurde beendet und Ihr Konto wurde gesperrt." %}
 {% trans "Sie können Ihr Abonnement jederzeit über unsere Preisseite erneut aktivieren:" %} {{ site_url }}{% url 'pricing' %}
 
-{% blocktrans trimmed with email="support@tagesmappe.de" days=locked_period_days %}<strong>Bitte beachten Sie</strong>, 
-dass alle Ihre Daten nach {{ days }} Tagen von unseren Servern gelöscht werden. Wenn Sie eine Kopie Ihrer Auftragsdaten 
-erhalten möchten (z. B. zur Übertragung an einen anderen Dienst oder zur Aufbewahrung), müssen Sie diese in Textform 
-per E-Mail, bevor die {{ days }}-Tage-Frist an {{ email }} anfordern.{% endblocktrans %}
+{% trans "Ihr Konto ist jetzt schreibgeschützt: Sie und Ihr Team können Ihre Daten weiterhin ansehen, aber keine Einträge mehr anlegen oder ändern." %}
+
+{% url 'account_settings' as account_settings_path %}{% blocktrans trimmed with link=site_url|add:account_settings_path days=locked_period_days %}Als Inhaber können Sie alle Daten Ihres Kontos unter {{ link }} als ZIP-Datei (CSV und JSON) herunterladen. Wählen Sie innerhalb von {{ days }} Tagen einen Plan, um Ihre gesamte Historie zu behalten. Danach werden alle Daten endgültig gelöscht.{% endblocktrans %}
 
 {% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} support@tagesmappe.de
 
