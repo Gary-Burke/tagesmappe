@@ -104,7 +104,7 @@ tagesmappe (project)
  └── profiles     # accounts, user profiles, onboarding, invitations, middleware
 ```
 
-## When one of these values changes, update the legal texts accordingly
+#### When one of these values changes, update the legal texts accordingly
 
 | Setting | Written into |
 |---|---|
@@ -151,7 +151,7 @@ tagesmappe (project)
   (`handle_invite_signup`) links their new `UserProfile` to the inviting
   `Account` as `STAFF` (only if the signup email matches the invite email
   and the invite is still valid) → staff must then complete
-  `employee_consent` before reaching the dashboard.
+  `employee_onboard` before reaching the dashboard.
 - Removed staff can be **reactivated** by re-inviting the same email; their
   original `UserProfile` (and all historical attendance data) is
   reactivated in place rather than recreated, and they're routed through
