@@ -241,6 +241,7 @@ def complete(request):
                         account.stripe_customer_id = session.customer
                         account.stripe_subscription_id = session.subscription
                         account.account_status = Account.Status.ACTIVE
+                        account.locked_at = None  # reactivated: not locked
                         account.subscription_start_date = datetime.datetime.fromtimestamp(  # noqa
                             session.created, tz=datetime.timezone.utc
                         )  # Get timestamp directly from the Stripe session

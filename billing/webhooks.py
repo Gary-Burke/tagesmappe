@@ -131,6 +131,7 @@ def handle_checkout_complete(session):
 
             account.stripe_subscription_id = stripe_subscription_id
             account.account_status = Account.Status.ACTIVE
+            account.locked_at = None  # reactivated: no longer locked
             account.subscription_start_date = datetime.datetime.fromtimestamp(
                 session.created, tz=datetime.timezone.utc
             )  # Get timestamp directly from the Stripe session
