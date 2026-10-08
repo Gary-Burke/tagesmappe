@@ -95,7 +95,8 @@
         <div class="avv-clause avv-sub"><span class="avv-num">c)</span>
             <p>Abwesenheitsdaten: Kategorie (Jahresurlaub, Sonderurlaub, Krankmeldung), Zeitraum, ganz- oder
                 halbtägig, Bearbeitungsstatus, entscheidende Person und Zeitpunkt der Entscheidung,
-                Urlaubsanspruch, Übertrag und Resturlaub.</p>
+                Urlaubsanspruch, Übertrag und Resturlaub. Zu Abwesenheiten der Kategorie „Krankmeldung“ siehe
+                Buchstabe f.</p>
         </div>
         <div class="avv-clause avv-sub"><span class="avv-num">d)</span>
             <p>Zugangs- und Nutzungsdaten: IP-Adresse, Browser- und Geräteinformationen, Zeitstempel,
@@ -105,14 +106,27 @@
         <div class="avv-clause avv-sub"><span class="avv-num">e)</span>
             <p>Einladungsdaten: E-Mail-Adresse eingeladener Personen und Status der Einladung.</p>
         </div>
+        <div class="avv-clause avv-sub"><span class="avv-num">f)</span>
+            <p>Gesundheitsdaten (besondere Kategorie personenbezogener Daten nach Art. 9 Abs. 1 DSGVO):
+                Abwesenheitsgrund Krankheit, d. h. die Kennzeichnung einer Abwesenheit als „Krankmeldung“
+                einschließlich Zeitraum, ganz- oder halbtägig und Bearbeitungsstatus. Weitere Gesundheitsdaten
+                werden nicht verarbeitet (Ziffer 3.4).</p>
+        </div>
         <div class="avv-clause"><span class="avv-num">3.4</span>
-            <p>Die Kennzeichnung einer Abwesenheit als „Krankmeldung“ kann ein Gesundheitsdatum im Sinne des
-                Art. 9 Abs. 1 DSGVO sein. Diagnosen oder ärztliche Bescheinigungen werden von Tagesmappe nicht
-                erfasst und dürfen vom Auftraggeber nicht eingegeben werden. Der Auftraggeber verantwortet die
-                Rechtsgrundlage für diese Verarbeitung (z. B. Art. 9 Abs. 2 lit. b DSGVO i. V. m. § 26 Abs. 3
-                BDSG).</p>
+            <p>Tagesmappe verarbeitet als Gesundheitsdatum ausschließlich den Abwesenheitsgrund Krankheit nach
+                Ziffer 3.3 lit. f. Diagnosen, Arbeitsunfähigkeitsbescheinigungen (AU-Bescheinigungen) und
+                sonstige Gesundheitsangaben werden nicht erfasst. Tagesmappe bietet hierfür weder Freitextfelder
+                noch eine Upload-Funktion. Der Auftraggeber und seine Nutzer dürfen solche Angaben auch nicht
+                auf anderem Weg (z. B. in Namens- oder sonstigen Eingabefeldern) in Tagesmappe eingeben.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">3.5</span>
+            <p>Hinweis an den Auftraggeber: Der Auftraggeber ist als Verantwortlicher für die Rechtmäßigkeit
+                der Verarbeitung von Gesundheitsdaten seiner Beschäftigten verantwortlich. Er prüft selbst, ob
+                eine Rechtsgrundlage besteht, insbesondere Art. 9 Abs. 2 lit. b DSGVO in Verbindung mit dem
+                jeweils anwendbaren nationalen Recht (in Deutschland z. B. § 26 Abs. 3 BDSG). Der Auftragnehmer
+                übernimmt keine Prüfung der Rechtsgrundlage und erbringt keine Rechtsberatung.</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">3.6</span>
             <p>Betroffene Personen sind Beschäftigte des Auftraggebers (auch deaktivierte), Inhaber und
                 Geschäftsleitung als Nutzer sowie zur Nutzung eingeladene Personen.</p>
         </div>
@@ -193,7 +207,7 @@
                 Maßnahmen nach Anlage 1 eingehalten werden.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">5.5</span>
-            <p>Den internen Zugriff auf Daten mit Gesundheitsbezug (Ziffer 3.4) beschränkt der Auftragnehmer auf
+            <p>Den internen Zugriff auf Gesundheitsdaten (Ziffer 3.3 lit. f) beschränkt der Auftragnehmer auf
                 das für Betrieb und Support erforderliche Minimum.</p>
         </div>
         <h2>§ 6 Berichtigung, Einschränkung und Löschung</h2>
@@ -260,7 +274,10 @@
         <div class="avv-clause"><span class="avv-num">8.2</span>
             <p>Der Auftraggeber verwaltet seine Nutzer und Berechtigungen in Tagesmappe sorgfältig, hält
                 Zugangsdaten geheim, gibt nur die für den Zweck erforderlichen Daten ein und informiert den
-                Auftragnehmer unverzüglich über Fehler oder Unregelmäßigkeiten.</p>
+                Auftragnehmer unverzüglich über Fehler oder Unregelmäßigkeiten. Er stellt sicher, dass seine
+                Nutzer keine Gesundheitsangaben über den Abwesenheitsgrund Krankheit hinaus eingeben (Ziffer
+                3.4), und vergibt die Rolle „Inhaber“ nur an Personen, die zur Kenntnis von Gesundheitsdaten
+                der Beschäftigten befugt sind (z. B. Geschäftsleitung oder Personalverantwortliche).</p>
         </div>
         <div class="avv-clause"><span class="avv-num">8.3</span>
             <p>Der Auftraggeber erteilt Weisungen in Textform. In Eilfällen sind mündliche Weisungen zulässig;
@@ -546,6 +563,32 @@
             <p>Mobiles Arbeiten: Einsatz ausschließlich dienstlich genutzter Geräte, die nach dem Stand der
                 Technik gegen unbefugten Zugriff gesichert und aktuell gehalten werden; Produktivdaten werden
                 nicht lokal gespeichert.</p>
+        </div>
+        <h3>6. Zusätzliche Maßnahmen für Gesundheitsdaten (Abwesenheitsgrund Krankheit)</h3>
+        <div class="avv-clause"><span class="avv-num">6.1</span>
+            <p>Eingeschränkte Sichtbarkeit: Den Abwesenheitsgrund sehen nur Nutzer mit der Rolle „Inhaber“
+                (Verwaltung bzw. Personalverantwortliche) sowie die betroffene Person selbst. Mitarbeiter haben
+                keinen Zugriff auf Abwesenheiten anderer Mitarbeiter, weder auf den Abwesenheitsgrund noch auf
+                die Abwesenheit als solche. Die Berechtigung wird bei jedem Zugriff serverseitig geprüft.</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">6.2</span>
+            <p>Datenminimierung: Erfasst wird nur die Kategorie „Krankmeldung“ mit Zeitraum. Es gibt keine
+                Freitextfelder und keine Upload-Funktion für Abwesenheiten; Diagnosen und
+                AU-Bescheinigungen können nicht hinterlegt werden. E-Mail-Benachrichtigungen enthalten die
+                Abwesenheitsart nicht. Gesundheitsdaten werden nicht an den Monitoring-Dienst übermittelt.</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">6.3</span>
+            <p>Verschlüsselung: Die Übertragung zwischen Browser und Anwendung erfolgt ausschließlich
+                verschlüsselt (HTTPS erzwungen, HSTS; Ziffer 2.1).</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">6.4</span>
+            <p>Protokollierung: Zu jeder Abwesenheit werden der Zeitpunkt der Erfassung sowie die entscheidende
+                Person und der Zeitpunkt der Genehmigung oder Ablehnung gespeichert (Ziffer 2.2).</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">6.5</span>
+            <p>Interner Zugriff des Auftragnehmers: Nur soweit für Betrieb und Support erforderlich (§ 5.5).
+                Der Datenexport (§ 11.2), der auch den Abwesenheitsgrund enthält, steht nur Nutzern mit der
+                Rolle „Inhaber“ zur Verfügung.</p>
         </div>
         <h2 class="avv-annex">Anlage 2 - Gegenwärtige Unterauftragsverarbeiter</h2>
         <p>Der Auftragnehmer setzt zum Zeitpunkt des Vertragsschlusses folgende Unterauftragsverarbeiter ein:
