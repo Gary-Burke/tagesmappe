@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import stripe
 from django.contrib.auth.models import User
+from django.conf import settings
 from django.core import mail
 from django.core.cache import cache
 from django.test import TestCase, override_settings
@@ -327,6 +328,30 @@ class BillingUtilityTests(BillingTestMixin, TestCase):
         self.assertTrue(
             all(message.to == ["owner@example.com"] for message in mail.outbox)
         )
+
+    def test_access_ended_email_explains_read_only_and_self_service_export(
+        self,
+    ):
+        account = self.make_account(plan=self.make_plan())
+        self.make_user_profile(
+            "ended-owner",
+            account=account,
+            role=UserProfile.Role.OWNER,
+            email="owner@example.com",
+            preferred_language="de",
+        )
+
+        send_access_ended_email(account)
+
+        message = mail.outbox[0]
+        html = message.alternatives[0][0]
+        export_link = f"{settings.SITE_URL}{reverse('account_settings')}"
+        for body in (message.body, html):
+            self.assertIn("schreibgeschützt", body)
+            self.assertIn(export_link, body)
+            self.assertIn(f"{settings.LOCKED_PERIOD_DAYS} Tagen", body)
+            # no manual "request a copy by email" any more
+            self.assertNotIn("anfordern", body)
 
     def test_account_email_helpers_skip_accounts_without_owner(self):
         plan = self.make_plan()
@@ -1102,6 +1127,7 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
         self.account.refresh_from_db()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.account.account_status, Account.Status.ACTIVE)
+        self.assertIsNone(self.account.locked_at)  # reactivated
         send_email.assert_called_once()
 
     @patch("billing.views.send_order_confirm_email")
@@ -1905,6 +1931,8 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
             stripe_customer_id="cus_locked",
             stripe_subscription_id=None,
         )
+        account.locked_at = timezone.now() - timedelta(days=10)
+        account.save()
         get_plan.return_value = self.micro
 
         handle_checkout_complete(self.make_session(
@@ -1913,6 +1941,7 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         account.refresh_from_db()
         self.assertEqual(account.account_status, Account.Status.ACTIVE)
         self.assertEqual(account.stripe_subscription_id, "sub_new")
+        self.assertIsNone(account.locked_at)  # reactivated
 
     @patch("billing.webhooks.send_order_confirm_email")
     @patch("billing.webhooks.get_plan_from_subscription")

@@ -26,6 +26,9 @@ from legal.models import ConsentArchive, ConsentRecord
 from legal.utils import make_legal_token
 
 from .forms import UserProfileForm, get_subdivision_choices
+from .management.commands.lock_expired_trials import (
+    Command as LockExpiredTrialsCommand,
+)
 from .middleware import (
     AccountAccessMiddleware,
     LanguagePreferenceMiddleware,
@@ -834,7 +837,7 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
 
                 self.assertEqual(response.status_code, 200)
 
-    def test_account_access_middleware_locks_expired_trial(self):
+    def test_account_access_middleware_expired_trial_is_read_only(self):
         account = self.make_account(
             status=Account.Status.TRIAL,
             trial_end_date=timezone.now() - timedelta(days=1),
@@ -847,11 +850,12 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         response = AccountAccessMiddleware(ok_response)(request)
 
         account.refresh_from_db()
-        # Read access continues; the account is just read-only now.
+        # Read access continues, but the request does not change the
+        # account: lock_expired_trials does the move to LOCKED.
         self.assertEqual(response.status_code, 200)
         self.assertTrue(request.account_read_only)
-        self.assertEqual(account.account_status, Account.Status.LOCKED)
-        self.assertIsNotNone(account.locked_at)
+        self.assertEqual(account.account_status, Account.Status.TRIAL)
+        self.assertIsNone(account.locked_at)
 
     def test_account_access_middleware_blocks_post_on_expired_trial(self):
         account = self.make_account(
@@ -867,7 +871,8 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
 
         account.refresh_from_db()
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(account.account_status, Account.Status.LOCKED)
+        self.assertEqual(response.url, reverse("dashboard"))
+        self.assertEqual(account.account_status, Account.Status.TRIAL)
 
     def test_account_access_middleware_does_not_flag_paid_accounts(self):
         account = self.make_account(status=Account.Status.ACTIVE)
@@ -2745,3 +2750,96 @@ class LockedAccountHidesActionsTests(ProfilesTestMixin, TestCase):
     def test_team_leave_request_decision_form_is_view_only(self):
         url = reverse("employee_leave_request", args=[self.leave.pk])
         self.check(self.owner_user, url, 'type="submit"')
+
+
+# ======================================================================
+# lock_expired_trials management command
+# ======================================================================
+@FAST_TEST_SETTINGS
+class LockExpiredTrialsCommandTests(ProfilesTestMixin, TestCase):
+    def run_command(self, name="lock_expired_trials"):
+        out = StringIO()
+        call_command(name, stdout=out)
+        return out.getvalue()
+
+    def make_trial(self, *, days_ago=None, days_ahead=None,
+                   status=Account.Status.TRIAL):
+        end = timezone.now() - timedelta(days=days_ago) if days_ago else (
+            timezone.now() + timedelta(days=days_ahead))
+        return self.make_account(status=status, trial_end_date=end)
+
+    def test_locks_expired_trial_at_the_time_of_locking(self):
+        account = self.make_trial(days_ago=3)
+
+        before = timezone.now()
+        output = self.run_command()
+
+        account.refresh_from_db()
+        self.assertIn("Locked 1 expired trial(s).", output)
+        self.assertEqual(account.account_status, Account.Status.LOCKED)
+        # locked_at is "now", not the trial end, so the purge clock
+        # starts with the lock and no data is lost in the same night
+        self.assertGreaterEqual(account.locked_at, before)
+
+    def test_leaves_running_trials_and_other_states_alone(self):
+        running = self.make_trial(days_ahead=5)
+        active = self.make_trial(days_ago=3, status=Account.Status.ACTIVE)
+        cancelled = self.make_trial(
+            days_ago=3, status=Account.Status.CANCELLED)
+        no_end = self.make_account(
+            status=Account.Status.TRIAL, trial_end_date=None)
+
+        output = self.run_command()
+
+        self.assertIn("Locked 0 expired trial(s).", output)
+        for account, status in (
+            (running, Account.Status.TRIAL),
+            (active, Account.Status.ACTIVE),
+            (cancelled, Account.Status.CANCELLED),
+            (no_end, Account.Status.TRIAL),
+        ):
+            account.refresh_from_db()
+            self.assertEqual(account.account_status, status)
+            self.assertIsNone(account.locked_at)
+
+    def test_running_twice_locks_only_once(self):
+        account = self.make_trial(days_ago=3)
+
+        self.run_command()
+        account.refresh_from_db()
+        first_locked_at = account.locked_at
+        second = self.run_command()
+
+        account.refresh_from_db()
+        self.assertIn("Locked 0 expired trial(s).", second)
+        self.assertEqual(account.locked_at, first_locked_at)
+
+    def test_a_trial_paid_for_in_the_meantime_is_not_locked(self):
+        # The command lists expired trials first and locks them one by
+        # one; a checkout in between must win.
+        account = self.make_trial(days_ago=3)
+        Account.objects.filter(pk=account.pk).update(
+            account_status=Account.Status.ACTIVE)
+
+        locked = LockExpiredTrialsCommand()._lock_account(account.pk)
+
+        account.refresh_from_db()
+        self.assertFalse(locked)
+        self.assertEqual(account.account_status, Account.Status.ACTIVE)
+        self.assertIsNone(account.locked_at)
+
+    def test_long_expired_trial_is_locked_but_not_purged_the_same_night(self):
+        account = self.make_account(
+            status=Account.Status.TRIAL,
+            trial_end_date=timezone.now() - timedelta(days=200))
+        _, profile = self.make_user_profile(
+            "old-trial", account=account, first_name="Trial")
+
+        self.run_command()
+        output = self.run_command("purge_locked_accounts")
+
+        account.refresh_from_db()
+        profile.refresh_from_db()
+        self.assertIn("Purged 0 account(s).", output)
+        self.assertEqual(account.account_status, Account.Status.LOCKED)
+        self.assertEqual(profile.first_name, "Trial")
