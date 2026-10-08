@@ -319,13 +319,23 @@ LEGAL_TEXT_URLS = {
     "gdpr": "https://itrk.legal/1CZZ.bg.1ckR-iframe.html",
 }
 
-# Trial Period
+# Trial Period (also written into legal/templates/legal/
+# service_description_text.html: update it on any change)
 TRIAL_DAYS = 30
 TRIAL_MAX_SEATS = 3
 
 # How long an account stays LOCKED before its data is purged.
-# Update legal/templates/avv_text.html in case of any changes to this number !!
+# This number is written into the legal texts (hashed, so they cannot read
+# it from here). Update legal/templates/legal/avv_text.html,
+# service_description_text.html and privacy_supplement_text.html (and the
+# tests in legal/tests.py will tell you if you forget) on any change !!
 LOCKED_PERIOD_DAYS = 30
+
+# django-axes keeps login records (username = email, IP address, user
+# agent) for brute-force protection. The daily purge_locked_accounts run
+# deletes records older than this, and those of purged accounts right away.
+# Also written into the legal texts (see above): update them on any change.
+LOGIN_LOG_RETENTION_DAYS = 30
 
 # Consent proof (ConsentArchive) is kept for 3 years. The clock starts on
 # 1 January of the year after Account.locked_at, see

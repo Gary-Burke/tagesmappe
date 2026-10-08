@@ -2,9 +2,12 @@
 import logging
 import datetime
 
+from allauth.account.models import EmailAddress
+from axes.models import AccessAttempt, AccessFailureLog, AccessLog
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from legal.models import ConsentArchive, ConsentRecord
@@ -34,9 +37,9 @@ class Command(BaseCommand):
         "Archives consent proof, then deletes accounts that have been "
         "LOCKED for longer than settings.LOCKED_PERIOD_DAYS completely "
         "(all profiles and users, attendance data, business details and "
-        "the Account row itself), and removes consent archive rows past "
-        "their retention period. Intended to run daily via a scheduled "
-        "task (e.g. Scalingo Scheduler)."
+        "the Account row itself), and removes consent archive rows and "
+        "django-axes login records past their retention period. Intended "
+        "to run daily via a scheduled task (e.g. Scalingo Scheduler)."
     )
 
     def handle(self, *args, **options):
@@ -69,6 +72,37 @@ class Command(BaseCommand):
                 f"Deleted {deleted} expired consent archive row(s)."))
         except Exception:
             logger.error("Failed to clean up consent archive", exc_info=True)
+
+        try:
+            deleted = self._cleanup_login_records()
+            self.stdout.write(self.style.SUCCESS(
+                f"Deleted {deleted} expired login record(s)."))
+        except Exception:
+            logger.error("Failed to clean up login records", exc_info=True)
+
+    def _cleanup_login_records(self):
+        # django-axes stores username (= email), IP address and user agent
+        # for every login and failed login. The rows have no foreign key
+        # to the user, so they are not removed with the account.
+        cutoff = timezone.now() - datetime.timedelta(
+            days=settings.LOGIN_LOG_RETENTION_DAYS)
+        deleted = 0
+        for model in (AccessLog, AccessAttempt, AccessFailureLog):
+            count, _details = model.objects.filter(
+                attempt_time__lt=cutoff).delete()
+            deleted += count
+        return deleted
+
+    @staticmethod
+    def _delete_login_records_for(emails):
+        """Deletes all axes records of the given usernames (emails)."""
+        query = Q()
+        for email in {e for e in emails if e}:
+            query |= Q(username__iexact=email)
+        if not query:
+            return
+        for model in (AccessLog, AccessAttempt, AccessFailureLog):
+            model.objects.filter(query).delete()
 
     def _cleanup_consent_archive(self):
         # The deletion date is computed here, not stored, so a changed
@@ -111,6 +145,13 @@ class Command(BaseCommand):
     def _purge_user_profile(self, profile, account):
         user = profile.user
 
+        # The axes records are keyed by email, not linked to the user.
+        # Collect the addresses before the user (and allauth's
+        # EmailAddress rows) are gone.
+        emails = {user.email, user.username}
+        emails.update(EmailAddress.objects.filter(
+            user=user).values_list("email", flat=True))
+
         # 1. Keep proof of consent, tied to the real email. ConsentArchive
         #    has no foreign keys, so it survives the deletions below.
         consent_records = ConsentRecord.objects.filter(user_profile=profile)
@@ -135,3 +176,6 @@ class Command(BaseCommand):
         #    allauth's EmailAddress (verify once with the count dict that
         #    user.delete() returns, see handoff notes).
         user.delete()
+
+        # 4. Login records (username, IP address, user agent) of this user.
+        self._delete_login_records_for(emails)
