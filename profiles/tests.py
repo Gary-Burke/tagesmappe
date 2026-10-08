@@ -1338,18 +1338,21 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(profile.account.business_details.name, "New Company")
         self.assertEqual(
             profile.account.business_details.local_tax_id, "12/345/67890")
-        # agb, gdpr, avv and b2b are all recorded for owners
-        self.assertEqual(profile.consent_records.count(), 4)
+        # agb, service, gdpr, gdpr_supplement, avv and b2b are all
+        # recorded for owners
+        self.assertEqual(profile.consent_records.count(), 6)
         self.assertEqual(
             set(profile.consent_records.values_list(
                 "document_type", flat=True)),
-            {"agb", "gdpr", "avv", "b2b"},
+            {"agb", "service", "gdpr", "gdpr_supplement", "avv", "b2b"},
         )
         hashes = dict(profile.consent_records.values_list(
             "document_type", "document_hash"))
         self.assertEqual(hashes["agb"], self.LEGAL_HASHES["agb"])
         self.assertEqual(hashes["gdpr"], self.LEGAL_HASHES["gdpr"])
         self.assertEqual(len(hashes["avv"]), 64)
+        self.assertEqual(len(hashes["service"]), 64)
+        self.assertEqual(len(hashes["gdpr_supplement"]), 64)
         self.assertEqual(len(hashes["b2b"]), 64)
 
     def test_onboarding_without_valid_legal_token_creates_nothing(self):

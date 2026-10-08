@@ -15,6 +15,8 @@ from django.conf import settings
 from django.core.management import call_command
 from django.utils import timezone
 
+from axes.models import AccessAttempt, AccessFailureLog, AccessLog
+
 from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
 from business.models import BusinessDetails
 
@@ -113,6 +115,106 @@ class TokenTests(SimpleTestCase):
             utils.read_legal_token("")
 
 
+class LocalDocTests(TestCase):
+    """avv, service and gdpr_supplement are hashed from our templates."""
+
+    def test_every_local_doc_is_snapshotted_with_a_stable_hash(self):
+        for doc_type in utils.LOCAL_DOCS:
+            with self.subTest(doc_type=doc_type):
+                first = utils.local_doc_hash(doc_type)
+                second = utils.local_doc_hash(doc_type)
+                self.assertEqual(first, second)
+                self.assertEqual(len(first), 64)
+                snapshot = LegalTextSnapshot.objects.get(text_hash=first)
+                self.assertEqual(snapshot.doc_type, doc_type)
+
+    def test_local_docs_have_different_hashes(self):
+        hashes = {utils.local_doc_hash(d) for d in utils.LOCAL_DOCS}
+        self.assertEqual(len(hashes), len(utils.LOCAL_DOCS))
+
+    def test_all_local_docs_are_version_1_0(self):
+        for doc_type in utils.LOCAL_DOCS:
+            with self.subTest(doc_type=doc_type):
+                text = LegalTextSnapshot.objects.get(
+                    text_hash=utils.local_doc_hash(doc_type)).text
+                self.assertIn("Version 1.0 - Stand 08.10.2026", text)
+
+    def test_resolve_consent_hashes_covers_local_docs(self):
+        token = utils.make_legal_token({"agb": "a" * 64, "gdpr": "b" * 64})
+        hashes = utils.resolve_consent_hashes(
+            token, ["service", "gdpr_supplement", "avv"])
+        self.assertEqual(hashes["service"], utils.local_doc_hash("service"))
+        self.assertEqual(
+            hashes["gdpr_supplement"],
+            utils.local_doc_hash("gdpr_supplement"))
+        self.assertEqual(hashes["avv"], utils.avv_hash())
+
+    def test_unknown_doc_type_is_rejected(self):
+        token = utils.make_legal_token({"agb": "a" * 64, "gdpr": "b" * 64})
+        with self.assertRaises(utils.LegalTextError):
+            utils.resolve_consent_hashes(token, ["nope"])
+
+    def test_missing_template_is_reported(self):
+        with mock.patch.dict(utils.LOCAL_DOCS, {"avv": "legal/missing.html"}):
+            with self.assertRaises(utils.LegalTextError):
+                utils.local_doc_hash("avv")
+
+
+class LegalTextsMatchSettingsTests(TestCase):
+    """
+    The legal texts are hashed as written, so numbers cannot come from
+    settings. These tests fail when a setting and its legal text drift.
+    """
+
+    def text(self, doc_type):
+        snapshot = LegalTextSnapshot.objects.get(
+            text_hash=utils.local_doc_hash(doc_type))
+        return " ".join(snapshot.text.split())
+
+    def test_service_description_matches_trial_and_lock_settings(self):
+        text = self.text("service")
+        self.assertIn(
+            f"{settings.TRIAL_DAYS} Tage lang kostenlos testen, mit dem "
+            f"Inhaber und bis zu {settings.TRIAL_MAX_SEATS} Mitarbeitern",
+            text)
+        self.assertIn(
+            f"Der Lesemodus dauert {settings.LOCKED_PERIOD_DAYS} Tage", text)
+        self.assertIn(
+            f"Nach Ablauf der {settings.LOCKED_PERIOD_DAYS} Tage", text)
+
+    def test_privacy_supplement_matches_retention_settings(self):
+        text = self.text("gdpr_supplement")
+        self.assertIn(
+            f"für {settings.LOCKED_PERIOD_DAYS} Tage schreibgeschützt", text)
+        self.assertIn(
+            f"nach {settings.LOGIN_LOG_RETENTION_DAYS} Tagen gelöscht", text)
+        self.assertEqual(settings.CONSENT_ARCHIVE_RETENTION_DAYS, 3 * 365)
+        self.assertIn("drei Jahre nach dem Ende des Kalenderjahres", text)
+
+    def test_avv_matches_retention_settings(self):
+        text = self.text("avv")
+        self.assertIn(
+            f"länger als {settings.LOCKED_PERIOD_DAYS} Tage gesperrt", text)
+        self.assertIn(
+            f"spätestens {settings.LOGIN_LOG_RETENTION_DAYS} Tage nach dem "
+            "jeweiligen Ereignis", text)
+
+    def test_cookie_table_matches_django_defaults(self):
+        # privacy_supplement_text.html: sessionid up to 14 days, csrftoken
+        # up to 1 year, django_language until the browser is closed.
+        self.assertEqual(settings.SESSION_COOKIE_AGE, 14 * 24 * 3600)
+        self.assertEqual(settings.CSRF_COOKIE_AGE, 52 * 7 * 24 * 3600)
+        self.assertEqual(settings.SESSION_COOKIE_NAME, "sessionid")
+        self.assertEqual(settings.CSRF_COOKIE_NAME, "csrftoken")
+        self.assertEqual(settings.LANGUAGE_COOKIE_NAME, "django_language")
+        self.assertIsNone(settings.LANGUAGE_COOKIE_AGE)
+
+    def test_avv_no_fee_for_switching(self):
+        text = self.text("avv")
+        self.assertIn("hierfür wird keine Vergütung berechnet", text)
+        self.assertIn("Version 1.0", text)
+
+
 class B2BTests(TestCase):
     def test_b2b_text_is_snapshotted_and_hash_is_stable(self):
         first = utils.b2b_hash()
@@ -179,11 +281,18 @@ class OnboardingConsentTests(TestCase):
             r.document_type: r
             for r in ConsentRecord.objects.filter(user_profile__user=self.user)
         }
-        self.assertEqual(set(records), {"agb", "gdpr", "avv", "b2b"})
+        self.assertEqual(
+            set(records),
+            {"agb", "service", "gdpr", "gdpr_supplement", "avv", "b2b"})
         self.assertEqual(records["agb"].document_hash, expected_hash(AGB_BODY))
         self.assertEqual(
             records["gdpr"].document_hash, expected_hash(GDPR_BODY))
         self.assertEqual(records["avv"].document_hash, utils.avv_hash())
+        self.assertEqual(
+            records["service"].document_hash, utils.local_doc_hash("service"))
+        self.assertEqual(
+            records["gdpr_supplement"].document_hash,
+            utils.local_doc_hash("gdpr_supplement"))
         self.assertEqual(records["b2b"].document_hash, utils.b2b_hash())
 
         # every stored hash has its text in the snapshot table
@@ -226,7 +335,7 @@ LOCKED_DAYS = (
     or purge_module.LOCKED_PERIOD_DAYS
 )
 PURGE_LOGGER = "profiles.management.commands.purge_locked_accounts"
-OWNER_DOCS = ("agb", "gdpr", "avv", "b2b")
+OWNER_DOCS = ("agb", "service", "gdpr", "gdpr_supplement", "avv", "b2b")
 STAFF_DOCS = ("agb", "gdpr")
 
 
@@ -364,6 +473,104 @@ class PurgeLockedAccountsTests(TestCase):
         self.assertEqual(
             list(ConsentArchive.objects.values_list("email", flat=True)),
             ["user365@example.com"])
+
+
+def add_login_records(username, days_ago=0, ip="203.0.113.7"):
+    """One django-axes row of each kind for the username."""
+    common = dict(
+        username=username, ip_address=ip, user_agent="Test Browser",
+        http_accept="text/html", path_info="/accounts/login/")
+    rows = [
+        AccessLog.objects.create(**common),
+        AccessAttempt.objects.create(
+            get_data="", post_data="", failures_since_start=1, **common),
+        AccessFailureLog.objects.create(**common),
+    ]
+    # attempt_time is auto_now_add, so back-date it afterwards
+    when = timezone.now() - datetime.timedelta(days=days_ago)
+    for row in rows:
+        type(row).objects.filter(pk=row.pk).update(attempt_time=when)
+    return rows
+
+
+def login_record_count(username=None):
+    models = (AccessLog, AccessAttempt, AccessFailureLog)
+    if username is None:
+        return sum(model.objects.count() for model in models)
+    return sum(
+        model.objects.filter(username=username).count() for model in models)
+
+
+class PurgeLoginRecordsTests(TestCase):
+    """django-axes rows hold email, IP and user agent and have no FK."""
+
+    def test_login_records_of_purged_users_are_deleted(self):
+        make_account(Account.Status.LOCKED, LOCKED_DAYS + 1)
+        add_login_records("owner@example.com")
+        add_login_records("STAFF@example.com")  # different case
+        add_login_records("other@example.com")
+
+        with self.assertNoLogs(PURGE_LOGGER, level="ERROR"):
+            run_purge()
+
+        self.assertEqual(login_record_count("owner@example.com"), 0)
+        self.assertEqual(login_record_count("STAFF@example.com"), 0)
+        # someone else's recent records are not touched
+        self.assertEqual(login_record_count("other@example.com"), 3)
+
+    def test_login_records_of_kept_accounts_are_left_alone(self):
+        make_account(Account.Status.LOCKED, LOCKED_DAYS - 1)
+        add_login_records("owner@example.com")
+
+        run_purge()
+
+        self.assertEqual(login_record_count("owner@example.com"), 3)
+
+    @override_settings(LOGIN_LOG_RETENTION_DAYS=30)
+    def test_old_login_records_are_deleted_by_age(self):
+        add_login_records("a@example.com", days_ago=31)
+        add_login_records("b@example.com", days_ago=29)
+
+        with self.assertNoLogs(PURGE_LOGGER, level="ERROR"):
+            run_purge()
+
+        self.assertEqual(login_record_count("a@example.com"), 0)
+        self.assertEqual(login_record_count("b@example.com"), 3)
+
+    @override_settings(LOGIN_LOG_RETENTION_DAYS=5)
+    def test_retention_is_configurable(self):
+        add_login_records("a@example.com", days_ago=6)
+        add_login_records("b@example.com", days_ago=4)
+
+        run_purge()
+
+        self.assertEqual(login_record_count("a@example.com"), 0)
+        self.assertEqual(login_record_count("b@example.com"), 3)
+
+    def test_second_run_changes_nothing(self):
+        make_account(Account.Status.LOCKED, LOCKED_DAYS + 1)
+        add_login_records("old@example.com", days_ago=60)
+        add_login_records("keep@example.com")
+        run_purge()
+        remaining = login_record_count()
+
+        with self.assertNoLogs(PURGE_LOGGER, level="ERROR"):
+            run_purge()
+
+        self.assertEqual(login_record_count(), remaining)
+        self.assertEqual(login_record_count("keep@example.com"), 3)
+
+    def test_username_that_is_not_an_email_is_still_matched(self):
+        # make_member() uses the email as username as well
+        make_account(Account.Status.LOCKED, LOCKED_DAYS + 1)
+        user = User.objects.get(email="owner@example.com")
+        user.username = "owner-login"
+        user.save()
+        add_login_records("owner-login")
+
+        run_purge()
+
+        self.assertEqual(login_record_count("owner-login"), 0)
 
 
 @override_settings(CONSENT_ARCHIVE_RETENTION_DAYS=3 * 365)

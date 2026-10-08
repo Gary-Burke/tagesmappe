@@ -115,6 +115,8 @@ class LegalPagesTests(PagesTestBase):
         ("agb", "pages/agb.html"),
         ("impressum", "pages/impressum.html"),
         ("avv", "pages/avv.html"),
+        ("service_description", "pages/service_description.html"),
+        ("privacy_supplement", "pages/privacy_supplement.html"),
     ]
 
     def test_legal_pages_accessible_anonymous(self):
@@ -134,6 +136,60 @@ class LegalPagesTests(PagesTestBase):
                 self.assertEqual(response.status_code, 200)
 
 
+class OwnLegalDocumentPagesTests(PagesTestBase):
+
+    def test_service_description_shows_version_and_terms(self):
+        response = self.client.get(reverse("service_description"))
+        self.assertContains(response, "Leistungsbeschreibung")
+        self.assertContains(response, "Version 1.0 - Stand 08.10.2026")
+        self.assertContains(response, "zuzüglich der gesetzlichen")
+        self.assertContains(response, "ausschließlich an Unternehmer")
+
+    def test_privacy_supplement_shows_version_and_cookie_table(self):
+        response = self.client.get(reverse("privacy_supplement"))
+        self.assertContains(response, "Ergänzende Datenschutzhinweise")
+        self.assertContains(response, "Version 1.0 - Stand 08.10.2026")
+        for cookie in ("sessionid", "csrftoken", "django_language"):
+            self.assertContains(response, cookie)
+
+    def test_avv_is_version_1_0(self):
+        response = self.client.get(reverse("avv"))
+        self.assertContains(response, "Version 1.0 - Stand 08.10.2026")
+
+    def test_documents_use_the_shared_styles(self):
+        for url_name in ("avv", "service_description", "privacy_supplement"):
+            with self.subTest(page=url_name):
+                response = self.client.get(reverse(url_name))
+                self.assertTemplateUsed(
+                    response, "legal/_document_styles.html")
+
+    def test_privacy_policy_page_links_to_the_supplement(self):
+        response = self.client.get(reverse("privacy_policy"))
+        self.assertContains(response, reverse("privacy_supplement"))
+        # the IT-Recht text stays first, our link comes after it
+        content = response.content.decode()
+        self.assertLess(
+            content.index("itrk-legaltext\""),
+            content.index(reverse("privacy_supplement")))
+
+    def test_agb_page_links_to_the_service_description(self):
+        response = self.client.get(reverse("agb"))
+        self.assertContains(response, reverse("service_description"))
+
+    def test_footer_links_to_the_service_description(self):
+        response = self.client.get(reverse("index"))
+        self.assertContains(response, reverse("service_description"))
+        self.assertContains(response, "Leistungsbeschreibung")
+
+    def test_new_pages_are_in_the_sitemap(self):
+        items = StaticViewSitemap().items()
+        self.assertIn("service_description", items)
+        self.assertIn("privacy_supplement", items)
+        response = self.client.get(reverse("sitemap"))
+        self.assertContains(response, "/service-description/")
+        self.assertContains(response, "/privacy-supplement/")
+
+
 class UrlTests(PagesTestBase):
 
     def test_url_paths(self):
@@ -145,6 +201,8 @@ class UrlTests(PagesTestBase):
             "agb": "/agb/",
             "impressum": "/impressum/",
             "avv": "/avv/",
+            "service_description": "/service-description/",
+            "privacy_supplement": "/privacy-supplement/",
         }
         for name, path in expected.items():
             with self.subTest(name=name):
