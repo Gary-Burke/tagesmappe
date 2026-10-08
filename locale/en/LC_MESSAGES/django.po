@@ -2291,11 +2291,13 @@ msgstr "Please enter the following details"
 #: .\profiles\templates\profiles\onboarding.html:33
 #, python-format
 msgid ""
-"Ich habe die <a href=\"%(agb_url)s\" target=\"_blank\">AGB</a> gelesen und "
-"akzeptiere sie.*"
+"Ich habe die <a href=\"%(agb_url)s\" target=\"_blank\">AGB</a> und die <a "
+"href=\"%(service_url)s\" target=\"_blank\">Leistungsbeschreibung</a> gelesen "
+"und akzeptiere sie.*"
 msgstr ""
 "I have read and accept the <a href=\"%(agb_url)s\" target=\"_blank\">Terms "
-"and Conditions</a>.*"
+"and Conditions</a> and the <a href=\"%(service_url)s\" "
+"target=\"_blank\">Service Description</a>.*"
 
 #: .\profiles\templates\profiles\onboarding.html:50
 #, python-format
@@ -2311,10 +2313,14 @@ msgstr ""
 #, python-format
 msgid ""
 "Ich habe die <a href=\"%(privacy_url)s\" "
-"target=\"_blank\">Datenschutzerklärung</a> gelesen und akzeptiere sie.*"
+"target=\"_blank\">Datenschutzerklärung</a> und die <a "
+"href=\"%(supplement_url)s\" target=\"_blank\">Ergänzenden "
+"Datenschutzhinweise</a> gelesen und akzeptiere sie.*"
 msgstr ""
 "I have read and accept the <a href=\"%(privacy_url)s\" "
-"target=\"_blank\">Privacy Policy</a>.*"
+"target=\"_blank\">Privacy Policy</a> and the <a "
+"href=\"%(supplement_url)s\" target=\"_blank\">Supplementary Privacy "
+"Information</a>.*"
 
 #: .\profiles\templates\profiles\pricing.html:5 .\templates\base.html:124
 #: .\templates\base.html:131 .\templates\base.html:290
@@ -3083,6 +3089,10 @@ msgstr "Privacy Policy"
 msgid "AGB"
 msgstr "Terms and Conditions"
 
+#: .\pages\templates\pages\agb.html .\templates\base.html
+msgid "Leistungsbeschreibung"
+msgstr "Service Description"
+
 #: .\templates\base.html:328
 msgid "Impressum"
 msgstr "Legal Notice"
@@ -3683,3 +3693,46 @@ msgstr "Current"
 #: .\templates\usersessions\usersession_list.html:72
 msgid "Sign Out Other Sessions"
 msgstr "Sign Out Other Sessions"
+
+#: .\pages\templates\pages\agb.html
+msgid ""
+"Die Leistungen von Tagesmappe sind in unserer Leistungsbeschreibung "
+"beschrieben, auf die diese AGB verweisen."
+msgstr ""
+"The services of Tagesmappe are described in our Service Description, which "
+"these Terms and Conditions refer to."
+
+#: .\pages\templates\pages\agb.html
+msgid "Leistungsbeschreibung öffnen"
+msgstr "Open Service Description"
+
+#: .\pages\templates\pages\privacy_policy.html
+msgid "Ergänzende Datenschutzhinweise"
+msgstr "Supplementary Privacy Information"
+
+#: .\pages\templates\pages\privacy_policy.html
+msgid ""
+"Zusätzlich zu dieser Datenschutzerklärung gelten unsere Ergänzenden "
+"Datenschutzhinweise, unter anderem zu Beschäftigtendaten, "
+"Anmeldeprotokollen, Zustimmungsnachweisen, Cookies und Löschfristen."
+msgstr ""
+"In addition to this Privacy Policy, our Supplementary Privacy Information "
+"applies. It covers, among other things, employee data, login records, proof "
+"of consent, cookies and deletion periods."
+
+#: .\pages\templates\pages\privacy_policy.html
+msgid "Ergänzende Datenschutzhinweise öffnen"
+msgstr "Open Supplementary Privacy Information"
+
+#: .\profiles\templates\profiles\employee_onboard.html
+#, python-format
+msgid ""
+"Informationen zur Verarbeitung Ihrer Daten finden Sie in der <a "
+"href=\"%(privacy_url)s\" target=\"_blank\">Datenschutzerklärung</a> und in den "
+"<a href=\"%(supplement_url)s\" target=\"_blank\">Ergänzenden "
+"Datenschutzhinweisen</a>."
+msgstr ""
+"You can find information on how your data is processed in the <a "
+"href=\"%(privacy_url)s\" target=\"_blank\">Privacy Policy</a> and the <a "
+"href=\"%(supplement_url)s\" target=\"_blank\">Supplementary Privacy "
+"Information</a>."
