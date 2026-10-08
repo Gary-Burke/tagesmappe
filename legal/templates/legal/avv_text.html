@@ -1,6 +1,6 @@
-    <article class="avv" lang="de" data-avv-version="1.0">
+    <article class="avv" lang="de" data-avv-version="1.1">
         <h1 class="avv-title">Vertrag über die Auftragsverarbeitung personenbezogener Daten</h1>
-        <p class="avv-meta">gemäß Art. 28 DSGVO · Tagesmappe · Version 1.0 - Stand 01.10.2026</p>
+        <p class="avv-meta">gemäß Art. 28 DSGVO · Tagesmappe · Version 1.1 - Stand 08.10.2026</p>
         <div class="avv-parties">
             <div><strong>zwischen</strong>
                 <p>Gary Lewis Burke, Einzelunternehmer<br>c/o IP-Management #11797<br>Ludwig-Erhard-Straße
@@ -63,7 +63,9 @@
         <div class="avv-clause"><span class="avv-num">2.3</span>
             <p>Die Verarbeitung beginnt mit Vertragsschluss (einschließlich der Testphase) und läuft bis zur
                 Beendigung des Hauptvertrags. Die Regelungen zu Rückgabe und Löschung (§ 11) gelten darüber
-                hinaus, bis sie vollständig erfüllt sind.</p>
+                hinaus, bis sie vollständig erfüllt sind. Während der Sperrung nach Ziffer 11.1 beschränkt sich
+                die Verarbeitung auf die Speicherung, die Einsicht durch die Nutzer des Auftraggebers, den
+                Datenexport nach Ziffer 11.2 und die Löschung nach Ziffer 11.3.</p>
         </div>
         <h2>§ 3 Art, Zweck, Datenkategorien und betroffene Personen</h2>
         <div class="avv-clause"><span class="avv-num">3.1</span>
@@ -316,43 +318,61 @@
         </div>
         <h2>§ 11 Beendigung, Rückgabe und Löschung</h2>
         <div class="avv-clause"><span class="avv-num">11.1</span>
-            <p>Nach Beendigung des Hauptvertrags wird das Konto gesperrt. Möchte der Auftraggeber eine Kopie
-                seiner Auftragsdaten erhalten (z. B. zur Übertragung an einen anderen Dienst oder zur
-                Aufbewahrung), kann er diese in Textform per E-Mail an support@tagesmappe.de anfordern. Die
-                Anforderung muss vor Ablauf der Löschfrist nach Ziffer 11.2 eingehen. Der Auftragnehmer stellt
-                die Auftragsdaten dann in einem gängigen, maschinenlesbaren Format (z. B. CSV) bereit.
-                Ergänzend gelten die Regelungen zum Anbieterwechsel im Annex der AGB.</p>
+            <p>Endet der Hauptvertrag (Ablauf des bezahlten Abrechnungszeitraums nach Kündigung oder
+                fehlgeschlagener Zahlung) oder endet die Testphase ohne Abschluss eines Abonnements, wird das
+                Konto in einen Lesemodus versetzt („Sperrung“). Im Lesemodus können sich der Inhaber und die
+                Mitarbeiter weiterhin anmelden und alle Auftragsdaten einsehen; Änderungen, Neueingaben und
+                Löschungen sind nicht mehr möglich. Die Sperrung erfolgt bei Ablauf der Testphase mit sofortiger
+                Wirkung für den Zugriff; der für die Löschfrist maßgebliche Zeitpunkt der Sperrung wird durch
+                einen täglichen automatisierten Lauf in der darauffolgenden Nacht festgehalten.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">11.2</span>
-            <p>Der Auftragnehmer löscht die Auftragsdaten von seinen Servern bzw. aus der Datenbank (soweit
-                erforderlich durch Anonymisierung), sobald sie für die Zwecke, für die sie verarbeitet wurden,
-                nicht mehr notwendig sind, spätestens jedoch 30 Tage nach der Sperrung des
-                Kontos (Beendigung des Abonnements; „Löschfrist“), sofern nicht zuvor eine frühere Löschung
-                angewiesen wurde. Bis zum Ablauf der Löschfrist kann der Auftraggeber das Konto durch Wahl eines
-                Plans wieder freischalten oder eine Kopie seiner Auftragsdaten anfordern (Ziffer 11.1). Der
-                Personenbezug wird dabei dauerhaft entfernt. Automatische Datensicherungen werden rollierend überschrieben
-                (tägliche Sicherungen nach 7 Tagen, wöchentliche nach 4 Wochen). Manuelle Sicherungen legt der
-                Auftragnehmer nur im Einzelfall an und löscht sie nach Zweckerfüllung. Bis zum Überschreiben
-                erfolgt keine weitere Verarbeitung der Sicherungen außer ihrer Wiederherstellung bei
-                Datenverlust; die Löschung wird in diesem Fall erneut durchgeführt.</p>
+            <p>Der Auftraggeber kann über die Kontoeinstellungen jederzeit, auch während der Kündigungsfrist und
+                im Lesemodus bis zum Ablauf der Löschfrist nach Ziffer 11.3, selbst eine vollständige Kopie
+                seiner Auftragsdaten herunterladen. Der Export steht Nutzern mit der Rolle „Inhaber“ zur
+                Verfügung und erfolgt als ZIP-Archiv in einem gängigen, maschinenlesbaren Format (CSV-Dateien je
+                Datenkategorie sowie eine JSON-Datei mit allen Kategorien und einer Beschreibung aller Felder).
+                Die Feldbeschreibung ist zusätzlich unter www.tagesmappe.de/data-schema/ veröffentlicht. Ein
+                Antrag beim Auftragnehmer ist hierfür nicht erforderlich. Ergänzend gelten die Regelungen zum
+                Anbieterwechsel im Annex der AGB.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">11.3</span>
+            <p>Der Auftragnehmer löscht die Auftragsdaten vollständig aus der Datenbank, sobald das Konto länger
+                als 30 Tage gesperrt ist („Löschfrist“), sofern nicht zuvor eine frühere Löschung angewiesen
+                wurde. Die Löschfrist beginnt mit dem Zeitpunkt der Sperrung nach Ziffer 11.1. Die Löschung
+                erfolgt durch einen täglichen automatisierten Lauf; eine Anonymisierung oder Aufbewahrung von
+                Platzhalterdatensätzen findet nicht statt. Bis zur Löschung kann der Auftraggeber das Konto
+                jederzeit durch Abschluss eines Abonnements wieder freischalten; da bis dahin keine Daten
+                gelöscht wurden, stehen ihm sämtliche Auftragsdaten und Funktionen wieder zur Verfügung. Mit
+                der Freischaltung entfällt die Sperrung und eine spätere Löschfrist beginnt erst mit einer
+                erneuten Sperrung.</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">11.4</span>
+            <p>Automatische Datensicherungen werden rollierend überschrieben (tägliche Sicherungen nach 7 Tagen,
+                wöchentliche nach 4 Wochen). Manuelle Sicherungen legt der Auftragnehmer nur im Einzelfall an
+                und löscht sie nach Zweckerfüllung. Bis zum Überschreiben erfolgt keine weitere Verarbeitung der
+                Sicherungen außer ihrer Wiederherstellung bei Datenverlust; die Löschung wird in diesem Fall
+                erneut durchgeführt.</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">11.5</span>
             <p>Eine Aufbewahrung über diese Fristen hinaus erfolgt nur, soweit Unions- oder mitgliedstaatliches
                 Recht sie vorschreibt oder soweit sie zur Geltendmachung, Ausübung oder Verteidigung von
                 Rechtsansprüchen erforderlich ist. Die Daten sind dann in ihrer Verarbeitung einzuschränken.</p>
         </div>
-        <div class="avv-clause"><span class="avv-num">11.4</span>
+        <div class="avv-clause"><span class="avv-num">11.6</span>
             <p>Der Auftragnehmer stellt sicher, dass Unterauftragsverarbeiter die Daten ebenfalls löschen, und
                 bestätigt dem Auftraggeber die Löschung auf Verlangen in Textform.</p>
         </div>
-        <div class="avv-clause"><span class="avv-num">11.5</span>
+        <div class="avv-clause"><span class="avv-num">11.7</span>
             <p>Dokumentationen, die dem Nachweis der ordnungsgemäßen Verarbeitung dienen, darf der Auftragnehmer
                 entsprechend den jeweiligen Aufbewahrungsfristen auch über das Vertragsende hinaus aufbewahren.
                 Hierzu zählen insbesondere Nachweise über erteilte Zustimmungen (E-Mail-Adresse, IP-Adresse,
-                Zeitpunkt der Zustimmung, Dokumentart und Prüfsumme des akzeptierten Textes). Diese werden
-                gelöscht, sobald sie zur Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen nicht
-                mehr erforderlich sind.
-            </p>
+                Zeitpunkt der Zustimmung, Dokumentart, Prüfsumme des akzeptierten Textes sowie Zeitpunkt der
+                Sperrung des Kontos). Diese Nachweise werden bei der Löschung nach Ziffer 11.3 getrennt von den
+                Auftragsdaten in einem Archiv ohne Verknüpfung zum Konto gespeichert, auf das nur der
+                Auftragnehmer Zugriff hat. Sie werden drei Jahre nach dem Ende des Kalenderjahres, in dem das
+                Konto gesperrt wurde, automatisch gelöscht, sofern sie nicht im Einzelfall zur Geltendmachung,
+                Ausübung oder Verteidigung von Rechtsansprüchen länger erforderlich sind.</p>
         </div>
         <h2>§ 12 Vergütung</h2>
         <div class="avv-clause"><span class="avv-num">12.1</span>
@@ -459,8 +479,8 @@
         <div class="avv-clause"><span class="avv-num">1.5</span>
             <p>Datensparsamkeit und Anonymisierung: Keine Erfassung von Diagnosen oder Freitextfeldern zu
                 Abwesenheiten. Fehlerüberwachung mit deaktivierter Übermittlung von Standard-Personendaten;
-                Daten mit Gesundheitsbezug werden nicht an den Monitoring-Dienst übermittelt. Löschung bzw. Anonymisierung
-                nach Ablauf der Löschfrist (siehe Ziffer 4).</p>
+                Daten mit Gesundheitsbezug werden nicht an den Monitoring-Dienst übermittelt. Vollständige Löschung
+                nach Ablauf der Löschfrist ohne Anonymisierung oder Platzhalterdatensätze (siehe Ziffer 4).</p>
         </div>
         <h3>2. Integrität</h3>
         <div class="avv-clause"><span class="avv-num">2.1</span>
@@ -494,10 +514,27 @@
         </div>
         <h3>4. Löschkonzept</h3>
         <div class="avv-clause"><span class="avv-num">4.1</span>
-            <p>Eine automatisierte Löschroutine entfernt nach Ablauf der Löschfrist (§ 11.2) die Arbeitszeit-,
-                Urlaubs- und Verlaufsdaten, offene Einladungen, gespeicherte E-Mail-Verifizierungsdaten sowie die
-                Nutzer- und Profildaten der Mitarbeiter und anonymisiert die Unternehmensdaten (Name und
-                Steuernummer).</p>
+            <p>Lesemodus: Gesperrte Konten (§ 11.1) werden serverseitig auf Lesezugriff beschränkt. Schreibende
+                Anfragen werden abgewiesen; ausgenommen sind lediglich die für Anmeldung, Abmeldung,
+                Spracheinstellung, Abonnementabschluss und Datenexport erforderlichen Funktionen. Konten mit abgelaufener Testphase sind bereits vor dem
+                nächtlichen Lauf schreibgeschützt.</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">4.2</span>
+            <p>Automatisierte Löschroutine: Täglich sperrt ein erster Lauf (01:00 Uhr) Konten mit abgelaufener
+                Testphase; ein zweiter Lauf (02:00 Uhr) löscht anschließend jedes Konto, das länger als die
+                Löschfrist (§ 11.3) gesperrt ist, vollständig. Gelöscht werden die Nutzerkonten und Profile
+                aller Nutzer des Kontos, die Arbeitszeit- und Abwesenheitsdaten, Urlaubsansprüche,
+                Überträge und Resturlaub, der Verlauf von Arbeitsort (Bundesland) und Wochenendarbeit, die
+                gespeicherten E-Mail-Adressen und Verifizierungsdaten, offene Einladungen, die
+                Unternehmensdaten sowie das Konto selbst. Die Löschung eines Kontos erfolgt jeweils in einer
+                einzigen Datenbanktransaktion. Status und Sperrzeitpunkt werden dabei erneut geprüft, sodass
+                ein zwischenzeitlich wieder freigeschaltetes Konto nicht gelöscht wird.</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">4.3</span>
+            <p>Zustimmungsnachweise: Vor der Löschung werden die Zustimmungsnachweise der Nutzer in ein
+                separates Archiv ohne Verknüpfung zum Konto überführt (§ 11.7). Das Archiv ist nur dem
+                Auftragnehmer über einen schreibgeschützten administrativen Zugang zugänglich und wird von
+                derselben täglichen Routine nach Ablauf der dort genannten Frist gelöscht.</p>
         </div>
         <h3>5. Überprüfung und Organisation</h3>
         <div class="avv-clause"><span class="avv-num">5.1</span>
