@@ -260,7 +260,7 @@ nav a {
 footer {
     background-color: var(--secondary-color);
     color: var(--dark-color);
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     z-index: 99;
     box-shadow: 0 0 3px 1px rgba(0, 0, 0, 0.3);
 }

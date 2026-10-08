@@ -313,25 +313,28 @@
 
     <!-- Footer Section -->
     <footer class="mt-auto">
-        <div class="container-md py-3">
-            <ul class="list-unstyled d-flex flex-column text-center flex-sm-row flex-wrap m-0 gap-1 gap-sm-3 gap-md-4">
+        <div class="container-lg py-3">
+            <ul
+                class="list-unstyled d-flex flex-column mx-auto col-8 col-md-12 text-center flex-md-row flex-wrap m-0 gap-1 gap-md-4">
                 <!-- Copyright -->
-                <li class="me-sm-auto order-last order-sm-first">&copy; 2026 Tagesmappe</li>
-
-                <!-- Privacy Policy -->
-                <li><a href="{% url 'privacy_policy' %}" target="_blank">{% trans "Datenschutzerklärung" %}</a></li>
+                <li class="me-md-auto order-last order-md-first text-start">&copy; 2026 Tagesmappe</li>
 
                 <!-- AGB -->
-                <li><a href="{% url 'agb' %}" target="_blank">{% trans "AGB" %}</a></li>
+                <li class="text-start"><a href="{% url 'agb' %}" target="_blank">{% trans "AGB" %}</a></li>
+
+                <!-- Privacy Policy -->
+                <li class="text-start"><a href="{% url 'privacy_policy' %}"
+                        target="_blank">{% trans "Datenschutzerklärung" %}</a></li>
 
                 <!-- Leistungsbeschreibung -->
-                <li><a href="{% url 'service_description' %}" target="_blank">{% trans "Leistungsbeschreibung" %}</a></li>
+                <li class="text-start"><a href="{% url 'service_description' %}"
+                        target="_blank">{% trans "Leistungsbeschreibung" %}</a></li>
 
                 <!-- Impressum -->
-                <li><a href="{% url 'impressum' %}" target="_blank">{% trans "Impressum" %}</a></li>
+                <li class="text-start"><a href="{% url 'impressum' %}" target="_blank">{% trans "Impressum" %}</a></li>
 
                 <!-- Kontakt -->
-                <li><a href="{% url 'help' %}">{% trans "Kontakt" %}</a></li>
+                <li class="text-start"><a href="{% url 'help' %}">{% trans "Kontakt" %}</a></li>
             </ul>
         </div>
 
