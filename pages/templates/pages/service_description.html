@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container">
+    {% include "legal/_document_styles.html" %}
+    {% include "legal/service_description_text.html" %}
+
+    <div class="d-flex justify-content-center">
+        <a href="{% url 'index' %}" class="button button-primary mt-5">Startseite</a>
+    </div>
+</section>
+{% endblock %}

@@ -30,8 +30,10 @@
                         {% if consent_form.agb.value %}checked{% endif %} required>
                     <label class="form-check-label small" for="id_agb">
                         {% url 'agb' as agb_url %}
-                        {% blocktrans trimmed with agb_url=agb_url %}Ich habe die <a href="{{ agb_url }}"
-                            target="_blank">AGB</a>
+                        {% url 'service_description' as service_url %}
+                        {% blocktrans trimmed with agb_url=agb_url service_url=service_url %}Ich habe die <a
+                            href="{{ agb_url }}" target="_blank">AGB</a> und die <a href="{{ service_url }}"
+                            target="_blank">Leistungsbeschreibung</a>
                         gelesen und akzeptiere sie.*{% endblocktrans %}
                     </label>
                 </div>
@@ -64,8 +66,11 @@
                         {% if consent_form.datenschutz.value %}checked{% endif %} required>
                     <label class="form-check-label small" for="id_datenschutz">
                         {% url 'privacy_policy' as privacy_url %}
-                        {% blocktrans trimmed with privacy_url=privacy_url %}Ich habe die <a href="{{ privacy_url }}"
-                            target="_blank">Datenschutzerklärung</a> gelesen und akzeptiere sie.*{% endblocktrans %}
+                        {% url 'privacy_supplement' as supplement_url %}
+                        {% blocktrans trimmed with privacy_url=privacy_url supplement_url=supplement_url %}Ich habe die
+                            <a href="{{ privacy_url }}" target="_blank">Datenschutzerklärung</a> und die
+                            <a href="{{ supplement_url }}" target="_blank">Ergänzenden Datenschutzhinweise</a>
+                            gelesen und akzeptiere sie.*{% endblocktrans %}
                     </label>
                 </div>
                 {% if consent_form.datenschutz.errors %}

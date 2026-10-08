@@ -43,6 +43,14 @@ def agb(request):
     return render(request, "pages/agb.html")
 
 
+def service_description(request):
+    return render(request, "pages/service_description.html")
+
+
+def privacy_supplement(request):
+    return render(request, "pages/privacy_supplement.html")
+
+
 def impressum(request):
     return render(request, "pages/impressum.html")
 

@@ -142,6 +142,8 @@ DOCUMENT_URLS = {
     'agb': 'www.tagesmappe.de/agb/',
     'gdpr': 'www.tagesmappe.de/privacy-policy/',
     'avv': 'www.tagesmappe.de/avv/',
+    'service': 'www.tagesmappe.de/service-description/',
+    'gdpr_supplement': 'www.tagesmappe.de/privacy-supplement/',
     'b2b': 'www.tagesmappe.de/profiles/onboarding/',
 }
 

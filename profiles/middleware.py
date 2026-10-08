@@ -25,6 +25,8 @@ class OnboardingMiddleware:
         '/agb/',
         '/impressum/',
         '/avv/',
+        '/service-description/',
+        '/privacy-supplement/',
         '/data-schema/',
     ]
 
@@ -88,6 +90,8 @@ class AccountAccessMiddleware:
         '/agb/',
         '/impressum/',
         '/avv/',
+        '/service-description/',
+        '/privacy-supplement/',
         '/data-schema/',
         # A locked owner can still download their data; owner_required
         # on the view still applies.

@@ -20,7 +20,15 @@ logger = logging.getLogger(__name__)
 # so it can hash it and keep a snapshot as evidence.
 EXTERNAL_DOCS = ("agb", "gdpr")
 
+# Documents we write ourselves. The template source is the text that gets
+# hashed, so keep these templates free of template tags and variables.
+# Bump the version line in the template whenever the wording changes.
 AVV_TEMPLATE = "legal/avv_text.html"
+LOCAL_DOCS = {
+    "avv": AVV_TEMPLATE,
+    "service": "legal/service_description_text.html",
+    "gdpr_supplement": "legal/privacy_supplement_text.html",
+}
 
 # Single source for the B2B checkbox text: the onboarding template renders
 # it and b2b_hash() hashes it. Keep the msgid identical to the existing
@@ -137,12 +145,18 @@ def fetch_current_hashes():
     }
 
 
-def avv_hash():
+def local_doc_hash(doc_type):
+    """Hash of one of our own documents (see LOCAL_DOCS)."""
+    template_name = LOCAL_DOCS[doc_type]
     try:
-        source = get_template(AVV_TEMPLATE).template.source
+        source = get_template(template_name).template.source
     except TemplateDoesNotExist as e:
-        raise LegalTextError(f"Template {AVV_TEMPLATE} not found") from e
-    return snapshot_text("avv", extract_text(source))
+        raise LegalTextError(f"Template {template_name} not found") from e
+    return snapshot_text(doc_type, extract_text(source))
+
+
+def avv_hash():
+    return local_doc_hash("avv")
 
 
 def b2b_hash():
@@ -168,15 +182,15 @@ def resolve_consent_hashes(token, doc_types):
     """
     Returns {doc_type: hash} for the documents being consented to.
     agb/gdpr come from the signed token (what the page showed),
-    avv/b2b are hashed from our own files.
+    our own documents (LOCAL_DOCS) and b2b are hashed from our own files.
     """
     signed = read_legal_token(token)
     hashes = {}
     for doc_type in doc_types:
         if doc_type in EXTERNAL_DOCS:
             hashes[doc_type] = signed[doc_type]
-        elif doc_type == "avv":
-            hashes[doc_type] = avv_hash()
+        elif doc_type in LOCAL_DOCS:
+            hashes[doc_type] = local_doc_hash(doc_type)
         elif doc_type == "b2b":
             hashes[doc_type] = b2b_hash()
         else:
