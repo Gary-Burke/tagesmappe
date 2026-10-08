@@ -22,7 +22,7 @@
 {% block content %}
 <section class="container">
     <div class="mx-auto account" style="max-width: fit-content;">
-        <h1 class="mb-5 h2">{% trans "Mein Konto" %}</h1>
+        <h1 class="mb-4 h2">{% trans "Mein Konto" %}</h1>
 
         {% if account.account_status == "active" %}
         <div class="table-responsive">
@@ -58,7 +58,7 @@
         </div>
 
         <!-- Buttons -->
-        <div class="d-flex flex-column justify-content-start mt-5">
+        <div class="d-flex flex-column justify-content-start mt-4">
             <a href="{% url 'pricing' %}"
                 class="button button-primary mt-3 text-center">{% trans "Abo-Plan ändern" %}</a>
             <a href="{% url 'billing_portal' %}" rel="noopener" target="_blank"
@@ -79,7 +79,6 @@
         </div>
 
         {% elif account.account_status == 'trial' %}
-
         <div class="d-flex flex-row flex-nowrap ms-3">
             <div class="text-start w-auto">
                 <p>{% trans "Abo-Plan:" %}</p>
@@ -103,39 +102,41 @@
             <p class="lead">
                 {% trans "Ihr Konto ist schreibgeschützt." %}
             </p>
-            <p>{% blocktrans trimmed with days=locked_period_days %}Sie können Ihre Daten ansehen und exportieren. Wählen Sie innerhalb von {{ days }} Tagen nach der Sperrung einen Plan, um Ihre gesamte Historie zu behalten. Danach werden alle Daten endgültig gelöscht.{% endblocktrans %}</p>
+            <p>{% blocktrans trimmed with days=locked_period_days %}Sie können Ihre Daten ansehen und exportieren.
+                Wählen Sie innerhalb von {{ days }} Tagen nach der Sperrung einen Plan, um Ihre gesamte Historie zu
+                behalten. Danach werden alle Daten endgültig gelöscht.{% endblocktrans %}</p>
             <a href="{% url 'pricing' %}" class="button button-primary my-2">{% trans "Abo reaktivieren" %}</a>
         </div>
         {% endif %}
+    </div>
 
-        <!-- Data export -->
-        <div class="mt-5">
-            <h2 class="h5">{% trans "Daten exportieren" %}</h2>
-            <p>{% trans "Laden Sie alle Daten Ihres Kontos als ZIP-Datei (CSV und JSON) herunter." %}
-                <a href="{% url 'data_schema' %}">{% trans "Beschreibung der Felder" %}</a></p>
-            <a href="{% url 'export_data' %}"
-                class="button btn btn-outline-primary border-2">{% trans "Daten herunterladen" %}</a>
-        </div>
+    <!-- Data export -->
+    <div class="data-export">
+        <h2 class="">{% trans "Daten exportieren" %}</h2>
+        <p>{% trans "Laden Sie alle Daten Ihres Kontos als ZIP-Datei (CSV und JSON) herunter." %}
+            <a href="{% url 'data_schema' %}" target="_blank">{% trans "Beschreibung der Felder" %}</a></p>
+        <a href="{% url 'export_data' %}"
+            class="button btn btn-outline-primary border-2">{% trans "Daten herunterladen" %}</a>
+    </div>
 
-        <!-- Delete Modal -->
-        <div class="modal" tabindex="-1" id="delete-modal">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h2 class="modal-title h5">{% trans "Abo kündigen" %}</h2>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p>{% trans "Möchten Sie Ihr Abonnement wirklich kündigen?" %}</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary"
-                            data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
-                        <form method="POST" action="{% url 'cancel_subscription' %}" id="cancel-form">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-danger">{% trans "Kündigen" %}</button>
-                        </form>
-                    </div>
+    <!-- Delete Modal -->
+    <div class="modal" tabindex="-1" id="delete-modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5">{% trans "Abo kündigen" %}</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>{% trans "Möchten Sie Ihr Abonnement wirklich kündigen?" %}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
+                    <form method="POST" action="{% url 'cancel_subscription' %}" id="cancel-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">{% trans "Kündigen" %}</button>
+                    </form>
                 </div>
             </div>
         </div>

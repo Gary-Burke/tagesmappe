@@ -20,7 +20,7 @@
         <p>{% trans "Nicht enthalten sind: Passwörter, Zahlungs- und Stripe-Kennungen, Einladungslinks, Rechnungen (diese stellt Stripe bereit) sowie IP-Adresse und Browserkennung der Zustimmungsnachweise." %}</p>
 
         <nav aria-label="{% trans 'Dateien' %}" class="my-4">
-            <ul class="list-unstyled">
+            <ul class="list-unstyled px-3">
                 {% for category in schema %}
                 <li><a href="#{{ category.key }}">{{ category.filename }}</a></li>
                 {% endfor %}

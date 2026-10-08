@@ -59,6 +59,23 @@
     color: var(--dark-color);
 }
 
+.data-export {
+    margin-top: 4.5rem;
+}
+
+.data-export h2 {
+    font-size: 1.1rem;
+}
+
+.data-export p {
+    font-size: 0.9rem;
+}
+
+.data-export .button {
+    padding: 0.15rem 0.8rem;
+    font-size: 0.9rem;
+}
+
 /* ----- Media Queries ----- */
 
 
