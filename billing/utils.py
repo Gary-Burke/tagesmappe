@@ -240,7 +240,8 @@ def sync_customer_tax_id(account):
     )
 
     local_tax_id = (
-        business_details.local_tax_id if business_details else None
+        business_details.local_tax_id.strip()
+        if business_details and business_details.local_tax_id else None
     )
     custom_fields = (
         [{"name": "Steuernummer", "value": local_tax_id}]
@@ -258,3 +259,26 @@ def sync_customer_tax_id(account):
     except stripe.StripeError as e:
         logger.error(
             f"Stripe customer sync failed for account {account.id}: {e}")  # noqa
+
+
+def remove_unverified_vat_id(tax_id):
+    """
+    Deletes an EU VAT ID that VIES reported as invalid from the Stripe
+    Customer, so Stripe Tax stops applying reverse charge to it.
+    Invoices already finalized with reverse charge (usually the first
+    one, created at checkout before the VIES check came back) are not
+    changed and must be corrected by hand with a credit note.
+    """
+    try:
+        client.v1.customers.tax_ids.delete(tax_id.customer, tax_id.id)
+    except stripe.StripeError as e:
+        logger.error(
+            f"Failed to remove unverified VAT ID {tax_id.id} from "
+            f"customer {tax_id.customer}: {e}",
+            exc_info=True,
+        )
+        raise
+    logger.warning(
+        f"Removed unverified VAT ID {tax_id.id} from customer "
+        f"{tax_id.customer}; check earlier reverse-charge invoices."
+    )

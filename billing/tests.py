@@ -37,6 +37,7 @@ from .webhooks import (
     handle_payment_failed,
     handle_subscription_deleted,
     handle_subscription_updated,
+    handle_tax_id_updated,
 )
 
 
@@ -2325,3 +2326,34 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
 
         account.refresh_from_db()
         self.assertEqual(account.account_status, Account.Status.LOCKED)
+
+
+class TaxIdUpdatedWebhookTests(TestCase):
+    def make_tax_id(self, status, tax_type="eu_vat"):
+        return SimpleNamespace(
+            id="txi_test",
+            customer="cus_test",
+            type=tax_type,
+            verification=SimpleNamespace(status=status),
+        )
+
+    @patch("billing.utils.client")
+    def test_unverified_eu_vat_id_is_removed(self, client):
+        handle_tax_id_updated(self.make_tax_id("unverified"))
+
+        client.v1.customers.tax_ids.delete.assert_called_once_with(
+            "cus_test", "txi_test")
+
+    @patch("billing.utils.client")
+    def test_verified_pending_or_unavailable_vat_id_is_kept(self, client):
+        for status in ("verified", "pending", "unavailable"):
+            with self.subTest(status=status):
+                handle_tax_id_updated(self.make_tax_id(status))
+
+        client.v1.customers.tax_ids.delete.assert_not_called()
+
+    @patch("billing.utils.client")
+    def test_non_eu_vat_tax_id_is_kept(self, client):
+        handle_tax_id_updated(self.make_tax_id("unverified", "gb_vat"))
+
+        client.v1.customers.tax_ids.delete.assert_not_called()

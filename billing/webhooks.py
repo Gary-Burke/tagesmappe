@@ -21,6 +21,7 @@ from .utils import (
     send_subscription_cancelled_email,
     is_eu_address,
     reject_non_eu_checkout,
+    remove_unverified_vat_id,
 )
 
 from profiles.models import Account
@@ -63,6 +64,8 @@ def stripe_webhook(request):
             handle_subscription_updated(data, previous_attributes)
         elif event_type == 'customer.subscription.deleted':
             handle_subscription_deleted(data)
+        elif event_type == 'customer.tax_id.updated':
+            handle_tax_id_updated(data)
     except Exception as e:
         logger.error(f"Unhandled exception in webhook handler for {event_type}: {e}", exc_info=True)  # noqa
         # Return 500 so Stripe retries. The handlers below are written to
@@ -375,3 +378,20 @@ def handle_subscription_deleted(subscription):
             f"Failed to send access ended email for account {account.id}: {e}",
             exc_info=True
         )
+
+
+def handle_tax_id_updated(tax_id):
+    """
+    Fired when Stripe finishes the asynchronous VIES check on a tax ID.
+    Stripe Tax applies reverse charge whenever an EU VAT ID is present,
+    whatever its verification status, so an ID that VIES rejects is
+    removed here: from the next invoice on, the customer pays VAT
+    (German VAT, or local VAT via OSS) instead of being reverse charged.
+    """
+    verification = getattr(tax_id, "verification", None)
+    if (
+        tax_id.type == "eu_vat"
+        and verification
+        and verification.status == "unverified"
+    ):
+        remove_unverified_vat_id(tax_id)
