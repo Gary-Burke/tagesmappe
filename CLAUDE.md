@@ -2,9 +2,9 @@
 
 ## Branch Strategy
 - Never commit or push directly to the `main` branch.
-- Before making changes, always create a new feature branch (e.g., `feat/ai-feature-name`).
+- Before making changes, always create a new feature branch using the format `claude/your-feature-name`.
 - Commit your work to this feature branch and push it to the remote repository.
-- Create a Pull Request (PR) from your feature branch to `main` so that humans can review the code changes.
+- Automatically open a Pull Request (PR) from your feature branch to `main` once changes are pushed.
 
 ## Environment & Commands
 Use these commands inside your cloud sandbox to inspect, build, and test the project. Do not modify remote files or databases:
