@@ -1076,6 +1076,40 @@ class LanguageAndPricingViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(response.cookies[settings.LANGUAGE_COOKIE_NAME].value,
                          "en")
 
+    @patch("profiles.views.sync_customer_locale")
+    def test_set_language_syncs_stripe_locale_on_change(self, sync_locale):
+        account = self.make_account()
+        user, profile = self.make_user_profile(
+            "set-language-sync",
+            account=account,
+            preferred_language="de",
+        )
+        request = self.factory.post(
+            reverse("set_language"), {"language": "en", "next": "/"})
+        request.user = user
+
+        set_language(request)
+
+        sync_locale.assert_called_once_with(profile)
+        self.assertEqual(
+            sync_locale.call_args.args[0].preferred_language, "en")
+
+    @patch("profiles.views.sync_customer_locale")
+    def test_set_language_skips_stripe_sync_when_unchanged(self, sync_locale):
+        account = self.make_account()
+        user, _profile = self.make_user_profile(
+            "set-language-nosync",
+            account=account,
+            preferred_language="en",
+        )
+        request = self.factory.post(
+            reverse("set_language"), {"language": "en", "next": "/"})
+        request.user = user
+
+        set_language(request)
+
+        sync_locale.assert_not_called()
+
     def test_set_language_ignores_invalid_language(self):
         account = self.make_account()
         user, profile = self.make_user_profile(
