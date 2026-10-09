@@ -59,11 +59,6 @@ def billing(request):
 
         account = request.user.userprofile.account
         business_details = getattr(account, 'business_details', None)
-        customer_name = (
-            business_details.name
-            if business_details and business_details.name
-            else f"{request.user.userprofile.first_name} {request.user.userprofile.last_name}"  # noqa
-        )
         local_tax_id = (
             business_details.local_tax_id.strip()
             if business_details and business_details.local_tax_id else None
@@ -97,14 +92,12 @@ def billing(request):
                 if not account.stripe_customer_id:
                     customer_params = {
                         "email": request.user.email,
-                        "name": customer_name,
                         "preferred_locales": ["de"],
                         "invoice_settings": {
                             "custom_fields": custom_fields
                         },
                         "metadata": {
                             "account_id": account.id,
-                            "business_name": business_details.name if business_details else "",  # noqa
                         }
                     }
                     try:
@@ -127,7 +120,6 @@ def billing(request):
                 client.v1.customers.update(
                     account.stripe_customer_id,
                     params={
-                        "name": customer_name,
                         "invoice_settings": {"custom_fields": custom_fields},
                     },
                 )
@@ -150,7 +142,7 @@ def billing(request):
                 'automatic_tax': {'enabled': True},
                 'billing_address_collection': 'required',
                 'customer_update': {'address': 'auto', 'name': 'auto'},
-                'tax_id_collection': {'enabled': True},
+                'tax_id_collection': {'enabled': True, 'required': 'never'},
                 'name_collection': {
                     'business': {'enabled': True, 'optional': False}
                     },

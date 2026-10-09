@@ -495,7 +495,7 @@ class SyncCustomerTaxIdTests(BillingTestMixin, TestCase):
         stripe_client.v1.customers.update.assert_not_called()
 
     @patch("billing.utils.client")
-    def test_pushes_business_name_and_tax_id_to_stripe(self, stripe_client):
+    def test_pushes_only_tax_id_to_stripe(self, stripe_client):
         account = self.make_account(stripe_customer_id="cus_sync")
         self.make_user_profile("sync-owner", account=account)
 
@@ -504,7 +504,6 @@ class SyncCustomerTaxIdTests(BillingTestMixin, TestCase):
         stripe_client.v1.customers.update.assert_called_once_with(
             "cus_sync",
             params={
-                "name": "Test GmbH",
                 "invoice_settings": {"custom_fields": TAX_ID_FIELDS},
             },
         )
@@ -519,23 +518,6 @@ class SyncCustomerTaxIdTests(BillingTestMixin, TestCase):
 
         params = stripe_client.v1.customers.update.call_args.kwargs["params"]
         self.assertEqual(params["invoice_settings"], {"custom_fields": []})
-
-    @patch("billing.utils.client")
-    def test_falls_back_to_owner_name_when_business_name_blank(
-        self,
-        stripe_client,
-    ):
-        account = self.make_account(
-            stripe_customer_id="cus_sync", business_name="")
-        self.make_user_profile(
-            "sync-owner-name", account=account,
-            first_name="Grace", last_name="Hopper",
-        )
-
-        sync_customer_tax_id(account)
-
-        params = stripe_client.v1.customers.update.call_args.kwargs["params"]
-        self.assertEqual(params["name"], "Grace Hopper")
 
     @patch("billing.utils.client")
     def test_swallows_stripe_errors(self, stripe_client):
@@ -616,7 +598,9 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         )
         self.assertEqual(session_params["automatic_tax"], {"enabled": True})
         self.assertEqual(
-            session_params["tax_id_collection"], {"enabled": True})
+            session_params["tax_id_collection"],
+            {"enabled": True, "required": "never"},
+        )
         self.assertEqual(
             session_params["name_collection"],
             {"business": {"enabled": True, "optional": False}},
@@ -648,7 +632,7 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         self.assertIn("{CHECKOUT_SESSION_ID}", params["return_url"])
 
     @patch("billing.views.client")
-    def test_new_customer_includes_business_name_and_tax_id(
+    def test_new_customer_includes_tax_id_but_not_business_name(
         self,
         stripe_client,
     ):
@@ -662,13 +646,14 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         self.post_checkout()
 
         params = stripe_client.v1.customers.create.call_args.kwargs["params"]
-        self.assertEqual(params["name"], "Acme GmbH")
+        self.assertNotIn("name", params)
+        self.assertNotIn("business_name", params["metadata"])
         self.assertEqual(
             params["invoice_settings"], {"custom_fields": TAX_ID_FIELDS})
         self.assertEqual(params["metadata"]["account_id"], self.account.id)
 
     @patch("billing.views.client")
-    def test_new_customer_without_business_details_uses_profile_name(
+    def test_new_customer_without_business_details_has_no_name(
         self,
         stripe_client,
     ):
@@ -681,7 +666,7 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         self.post_checkout()
 
         params = stripe_client.v1.customers.create.call_args.kwargs["params"]
-        self.assertEqual(params["name"], "Ada Lovelace")
+        self.assertNotIn("name", params)
         self.assertEqual(params["invoice_settings"], {"custom_fields": []})
 
     @patch("billing.views.client")
@@ -701,7 +686,6 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         stripe_client.v1.customers.update.assert_called_once_with(
             "cus_existing",
             params={
-                "name": "Acme GmbH",
                 "invoice_settings": {"custom_fields": TAX_ID_FIELDS},
             },
         )
