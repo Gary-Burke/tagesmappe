@@ -58,6 +58,9 @@ def billing(request):
             return JsonResponse({"error": "Invalid plan"}, status=400)
 
         account = request.user.userprofile.account
+        # Drives the Checkout page language and, via the customer's
+        # preferred_locales, the language of Stripe invoices and emails.
+        language = request.user.userprofile.preferred_language
         business_details = getattr(account, 'business_details', None)
         local_tax_id = (
             business_details.local_tax_id.strip()
@@ -92,7 +95,7 @@ def billing(request):
                 if not account.stripe_customer_id:
                     customer_params = {
                         "email": request.user.email,
-                        "preferred_locales": ["de"],
+                        "preferred_locales": [language],
                         "invoice_settings": {
                             "custom_fields": custom_fields
                         },
@@ -120,6 +123,7 @@ def billing(request):
                 client.v1.customers.update(
                     account.stripe_customer_id,
                     params={
+                        "preferred_locales": [language],
                         "invoice_settings": {"custom_fields": custom_fields},
                     },
                 )
@@ -134,7 +138,7 @@ def billing(request):
                 'mode': 'subscription',
                 'ui_mode': 'embedded_page',
                 'return_url':  request.build_absolute_uri("/billing/complete/") + "?session_id={CHECKOUT_SESSION_ID}",  # noqa
-                'locale': 'de',
+                'locale': language,
                 'line_items': [{
                     'price': price_id,
                     'quantity': 1

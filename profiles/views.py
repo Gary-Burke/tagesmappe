@@ -19,6 +19,7 @@ from legal.utils import (
     resolve_consent_hashes,
 )
 from billing.models import SubscriptionPlan
+from billing.utils import sync_customer_locale
 
 from .forms import UserProfileForm
 from .models import UserProfile, Account, Invitation
@@ -92,6 +93,7 @@ def set_language(request):
         if profile and profile.preferred_language != language:
             profile.preferred_language = language
             profile.save(update_fields=['preferred_language'])
+            sync_customer_locale(profile)
 
     response = HttpResponseRedirect(next_url)
     response.set_cookie(settings.LANGUAGE_COOKIE_NAME, language)

@@ -29,6 +29,7 @@ from .utils import (
     send_subscription_cancelled_email,
     send_subscription_reactivated_email,
     send_subscription_updated_email,
+    sync_customer_locale,
     sync_customer_tax_id,
 )
 from .webhooks import (
@@ -485,6 +486,51 @@ class RejectNonEuCheckoutTests(BillingTestMixin, TestCase):
 
 
 @FAST_TEST_SETTINGS
+class SyncCustomerLocaleTests(BillingTestMixin, TestCase):
+    @patch("billing.utils.client")
+    def test_pushes_owner_language_to_stripe(self, stripe_client):
+        account = self.make_account(stripe_customer_id="cus_locale")
+        _user, profile = self.make_user_profile(
+            "locale-owner", account=account, preferred_language="en")
+
+        sync_customer_locale(profile)
+
+        stripe_client.v1.customers.update.assert_called_once_with(
+            "cus_locale", params={"preferred_locales": ["en"]})
+
+    @patch("billing.utils.client")
+    def test_noop_for_staff(self, stripe_client):
+        account = self.make_account(stripe_customer_id="cus_locale")
+        _user, profile = self.make_user_profile(
+            "locale-staff", account=account,
+            role=UserProfile.Role.STAFF, preferred_language="en")
+
+        sync_customer_locale(profile)
+
+        stripe_client.v1.customers.update.assert_not_called()
+
+    @patch("billing.utils.client")
+    def test_noop_without_stripe_customer(self, stripe_client):
+        account = self.make_account(stripe_customer_id=None)
+        _user, profile = self.make_user_profile(
+            "locale-no-customer", account=account)
+
+        sync_customer_locale(profile)
+
+        stripe_client.v1.customers.update.assert_not_called()
+
+    @patch("billing.utils.client")
+    def test_swallows_stripe_errors(self, stripe_client):
+        account = self.make_account(stripe_customer_id="cus_locale")
+        _user, profile = self.make_user_profile(
+            "locale-err", account=account)
+        stripe_client.v1.customers.update.side_effect = stripe.StripeError(
+            "boom")
+
+        sync_customer_locale(profile)  # must not raise
+
+
+@FAST_TEST_SETTINGS
 class SyncCustomerTaxIdTests(BillingTestMixin, TestCase):
     @patch("billing.utils.client")
     def test_noop_without_stripe_customer(self, stripe_client):
@@ -686,9 +732,29 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         stripe_client.v1.customers.update.assert_called_once_with(
             "cus_existing",
             params={
+                "preferred_locales": ["de"],
                 "invoice_settings": {"custom_fields": TAX_ID_FIELDS},
             },
         )
+
+    @patch("billing.views.client")
+    def test_checkout_uses_owner_preferred_language(self, stripe_client):
+        self.profile.preferred_language = "en"
+        self.profile.save()
+        stripe_client.v1.customers.create.return_value = SimpleNamespace(
+            id="cus_new")
+        stripe_client.v1.checkout.sessions.create.return_value = (
+            SimpleNamespace(client_secret="secret"))
+
+        self.post_checkout()
+
+        customer_params = (
+            stripe_client.v1.customers.create.call_args.kwargs["params"])
+        self.assertEqual(customer_params["preferred_locales"], ["en"])
+        session_params = (
+            stripe_client.v1.checkout.sessions.create.call_args.kwargs["params"]  # noqa
+        )
+        self.assertEqual(session_params["locale"], "en")
 
     @patch("billing.views.client")
     def test_customer_sync_failure_does_not_block_checkout(

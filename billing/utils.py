@@ -250,6 +250,32 @@ def sync_customer_tax_id(account):
             f"Stripe customer sync failed for account {account.id}: {e}")  # noqa
 
 
+def sync_customer_locale(profile):
+    """
+    Pushes the owner's preferred_language to Stripe as the customer's
+    preferred_locales, so Stripe invoices and invoice emails use it.
+
+    Only the owner's language counts — the Stripe Customer belongs to
+    the account, and the owner is who receives the invoices. No-op if
+    the account has no Stripe customer yet; billing() sets the locale
+    when it creates one.
+    """
+    if profile.role != UserProfile.Role.OWNER:
+        return
+    account = profile.account
+    if not account or not account.stripe_customer_id:
+        return
+
+    try:
+        client.v1.customers.update(
+            account.stripe_customer_id,
+            params={"preferred_locales": [profile.preferred_language]},
+        )
+    except stripe.StripeError as e:
+        logger.error(
+            f"Stripe customer locale sync failed for account {account.id}: {e}")  # noqa
+
+
 def remove_unverified_vat_id(tax_id):
     """
     Deletes an EU VAT ID that VIES reported as invalid from the Stripe
