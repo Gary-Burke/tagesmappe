@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 13:38+0200\n"
+"POT-Creation-Date: 2026-10-09 13:59+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -759,7 +759,7 @@ msgstr "Plan"
 #: .\billing\templates\billing\emails\subscription_reactivated_body.html:120
 #: .\billing\templates\billing\emails\subscription_updated_body.html:120
 msgid "Preis pro Monat (zzgl. gesetzlicher USt.)"
-msgstr "Price per month (plus statutory VAT)"
+msgstr "Price per month (excl. VAT)"
 
 #: .\billing\templates\billing\emails\order_confirm_body.html:136
 #: .\billing\templates\billing\emails\subscription_reactivated_body.html:131
@@ -792,7 +792,7 @@ msgstr "Plan:"
 #: .\billing\templates\billing\emails\subscription_reactivated_body.txt:6
 #: .\billing\templates\billing\emails\subscription_updated_body.txt:6
 msgid "Preis pro Monat (zzgl. gesetzlicher USt.):"
-msgstr "Price per month (plus statutory VAT):"
+msgstr "Price per month (excl. VAT):"
 
 #: .\billing\templates\billing\emails\order_confirm_body.txt:7
 #: .\billing\templates\billing\emails\subscription_reactivated_body.txt:7
@@ -2169,6 +2169,8 @@ msgid "Mitarbeiter (max):"
 msgstr "Employees (max):"
 
 #: .\profiles\templates\profiles\account_settings.html:40
+#, fuzzy
+#| msgid "Monatlicher Beitrag (zzgl. gesetzlicher USt.):"
 msgid "Monatlicher Beitrag (zzgl. MwSt.):"
 msgstr "Monthly fee (excl. VAT):"
 
@@ -2387,7 +2389,7 @@ msgstr "/ month"
 
 #: .\profiles\templates\profiles\pricing.html:47
 msgid "(zzgl. gesetzlicher USt.)"
-msgstr "(plus statutory VAT)"
+msgstr "(excl. VAT)"
 
 #: .\profiles\templates\profiles\pricing.html:48
 #, python-format
