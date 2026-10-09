@@ -46,6 +46,14 @@
                     </tr>
                     <tr>
                         <td>
+                            <a href="{% url 'billing_portal' %}" target="_blank"
+                                class="text-decoration-none">{% trans "Zahlungs- und Rechnungsdaten aktualisieren" %}<i
+                                    class="fa-solid fa-up-right-from-square ms-1"></i></a>
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>
                             <a href="{% url 'avv' %}" target="_blank"
                                 class="text-decoration-none">{% trans "Auftragsverarbeitungsvertrag (AVV)" %}<i
                                     class="fa-solid fa-up-right-from-square ms-1"></i></a>
@@ -61,9 +69,6 @@
         <div class="d-flex flex-column justify-content-start mt-4">
             <a href="{% url 'pricing' %}"
                 class="button button-primary mt-3 text-center">{% trans "Abo-Plan ändern" %}</a>
-            <a href="{% url 'billing_portal' %}" rel="noopener" target="_blank"
-                class="button button-primary mt-3 text-center">{% trans "Zahlungsdaten ändern" %} <i
-                    class="fa-solid fa-up-right-from-square ms-1"></i></a>
             <button type="button" class="button btn btn-outline-danger border-2 mt-3"
                 id="cancel-account-button">{% trans "Abo kündigen" %}</button>
         </div>
@@ -114,7 +119,8 @@
     <div class="data-export">
         <h2 class="">{% trans "Daten exportieren" %}</h2>
         <p>{% trans "Laden Sie alle Daten Ihres Kontos als ZIP-Datei (CSV und JSON) herunter." %}
-            <a href="{% url 'data_schema' %}" target="_blank">{% trans "Beschreibung der Felder" %}</a></p>
+            <a href="{% url 'data_schema' %}" target="_blank">{% trans "Beschreibung der Felder" %}<i
+                                    class="fa-solid fa-up-right-from-square ms-1"></i></a></p>
         <a href="{% url 'export_data' %}"
             class="button btn btn-outline-primary border-2">{% trans "Daten herunterladen" %}</a>
     </div>
