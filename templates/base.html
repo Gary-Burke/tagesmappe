@@ -22,6 +22,12 @@
     <meta name="description"
         content="{% block meta_description %}Tagesmappe: einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams | DSGVO-konform, Server in der EU.{% endblock %}">
     <meta name="author" content="Tagesmappe">
+    {% if google_site_verification %}
+    <meta name="google-site-verification" content="{{ google_site_verification }}">
+    {% endif %}
+    {% if bing_site_verification %}
+    <meta name="msvalidate.01" content="{{ bing_site_verification }}">
+    {% endif %}
     <title>{% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}</title>
 
     <link rel="canonical" href="{{ canonical_url }}">

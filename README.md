@@ -387,6 +387,9 @@ tests in `legal/tests.py` fail if a setting and its legal text disagree.
   Have legal statements checked before publishing.
 - **Über uns** (`/ueber-uns/`) names the founder; the homepage `Organization`
   JSON-LD carries the same `founder`.
+- **Monitoring:** Google Search Console, Bing Webmaster Tools and the
+  baseline to measure against are described in
+  [documentation/seo.md](documentation/seo.md).
 
 ---
 
@@ -409,6 +412,8 @@ included here** — configure these directly in your hosting environment.
 | `DEFAULT_FROM_EMAIL` | From-address for outgoing email (production) |
 | `BREVO_API_KEY` | Brevo (Sendinblue) API key for `django-anymail` |
 | `MAINTENANCE_MODE` | When truthy, serves the maintenance page for all non-`/admin` routes |
+| `GOOGLE_SITE_VERIFICATION` | Optional. The `content` value of Google Search Console's HTML-tag verification. Not needed when verifying via DNS (see `documentation/seo.md`) |
+| `BING_SITE_VERIFICATION` | Optional. The `content` value of Bing Webmaster Tools' `msvalidate.01` meta tag |
 
 A local `env.py` file (imported automatically if present, and not committed)
 is a convenient place to set these for local development.

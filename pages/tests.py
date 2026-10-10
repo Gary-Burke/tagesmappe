@@ -802,3 +802,23 @@ class AboutPageTests(PagesTestBase):
         [organization] = [n for n in graph["@graph"]
                           if n["@type"] == "Organization"]
         self.assertEqual(organization["founder"]["name"], "Gary Lewis Burke")
+
+
+class SiteVerificationTests(PagesTestBase):
+
+    @override_settings(GOOGLE_SITE_VERIFICATION="abc123",
+                       BING_SITE_VERIFICATION="DEF456")
+    def test_meta_tags_rendered_when_set(self):
+        response = self.client.get(reverse("index"))
+        self.assertContains(
+            response,
+            '<meta name="google-site-verification" content="abc123">')
+        self.assertContains(
+            response, '<meta name="msvalidate.01" content="DEF456">')
+
+    @override_settings(GOOGLE_SITE_VERIFICATION="",
+                       BING_SITE_VERIFICATION="")
+    def test_no_meta_tags_when_not_set(self):
+        response = self.client.get(reverse("index"))
+        self.assertNotContains(response, "google-site-verification")
+        self.assertNotContains(response, "msvalidate.01")

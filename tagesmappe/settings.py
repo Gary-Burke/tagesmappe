@@ -369,6 +369,12 @@ CONSENT_ARCHIVE_RETENTION_DAYS = 3 * 365
 # Maintenance mode profiles/middleware.py
 MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE", "").lower() == "true"
 
+# Site verification for Google Search Console and Bing Webmaster Tools.
+# Only needed if you verify with an HTML meta tag instead of DNS. When set,
+# base.html renders the tag on every page (see documentation/seo.md).
+GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
+BING_SITE_VERIFICATION = os.environ.get("BING_SITE_VERIFICATION", "")
+
 # Used to trace errors in logs
 if DEVELOPMENT:
     LOGGING = {
