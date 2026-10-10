@@ -1,0 +1,84 @@
+{% extends "pages/ratgeber/_guide_base.html" %}
+
+{% block summary %}
+<p class="mb-0">
+    Ja. Arbeitgeber in Deutschland müssen die Arbeitszeit ihrer Mitarbeiter erfassen. Das gilt auch für kleine
+    Betriebe. Zu erfassen sind Beginn, Ende und damit die Dauer der täglichen Arbeitszeit, einschließlich der
+    Überstunden.
+</p>
+{% endblock %}
+
+{% block body %}
+<h2>Woher kommt die Pflicht zur Zeiterfassung?</h2>
+<p>
+    Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden (Rs. C-55/18): Arbeitgeber müssen ein objektives,
+    verlässliches und zugängliches System einrichten, mit dem die tägliche Arbeitszeit gemessen wird.
+</p>
+<p>
+    Das Bundesarbeitsgericht hat am 13. September 2022 klargestellt (Az. 1 ABR 22/21): Diese Pflicht gilt in
+    Deutschland schon heute. Sie folgt aus dem Arbeitsschutzgesetz (§ 3 Abs. 2 Nr. 1 ArbSchG). Ein eigenes Gesetz zur
+    Zeiterfassung braucht es dafür nicht.
+</p>
+
+<h2>Gilt die Pflicht auch für kleine Betriebe?</h2>
+<p>
+    Ja. Das Bundesarbeitsgericht macht keine Ausnahme für kleine Betriebe. Die Pflicht gilt unabhängig davon, wie
+    viele Mitarbeiter Sie beschäftigen.
+</p>
+
+<h2>Was muss ich erfassen?</h2>
+<ul>
+    <li>Beginn und Ende der täglichen Arbeitszeit und damit ihre Dauer</li>
+    <li>Überstunden gehören dazu</li>
+</ul>
+<p>
+    Eine bestimmte Form schreibt das Gesetz bisher nicht vor. Sie können die Arbeitszeit auf Papier oder digital
+    erfassen. Sie dürfen die Erfassung auch Ihren Mitarbeitern überlassen. Verantwortlich bleiben aber Sie als
+    Arbeitgeber.
+</p>
+
+<h2>Welche Aufzeichnungspflichten gelten schon länger?</h2>
+<p>Zwei Regeln gelten bereits seit Jahren und gelten weiter:</p>
+<ul>
+    <li>
+        <strong>Arbeitszeitgesetz:</strong> Arbeitszeit, die über 8 Stunden pro Werktag hinausgeht, müssen Sie
+        aufzeichnen. Die Nachweise bewahren Sie mindestens zwei Jahre auf (§ 16 Abs. 2 ArbZG).
+    </li>
+    <li>
+        <strong>Mindestlohngesetz:</strong> Für Minijobber und für Mitarbeiter in bestimmten Branchen, zum Beispiel
+        im Bau, in der Gastronomie oder in der Gebäudereinigung, zeichnen Sie Beginn, Ende und Dauer der täglichen
+        Arbeitszeit spätestens bis zum siebten Tag nach der Arbeit auf. Auch diese Aufzeichnungen bewahren Sie
+        mindestens zwei Jahre auf (§ 17 MiLoG).
+    </li>
+</ul>
+
+<h2>Was ändert sich mit der geplanten Reform?</h2>
+<p>
+    Die Bundesregierung plant eine Reform des Arbeitszeitgesetzes. Ein Entwurf aus dem Bundesarbeitsministerium sieht
+    unter anderem vor, dass die Arbeitszeit elektronisch erfasst wird. Im Oktober 2026 ist die Reform noch nicht
+    beschlossen. Welche Ausnahmen und Übergangsfristen für kleine Betriebe kommen, steht noch nicht fest. Bis dahin
+    gelten die Regeln auf dieser Seite.
+</p>
+{% endblock %}
+
+{% block cta %}
+{% url 'time_tracking' as time_tracking_url %}
+<p class="mb-0">
+    Mit Tagesmappe tragen Ihre Mitarbeiter Beginn, Ende und Mittagspause selbst im Browser ein. Abgeschlossene Tage
+    sind vor nachträglichen Änderungen geschützt, und Sie sehen als Inhaber alle Einträge.
+    <a href="{{ time_tracking_url }}">Mehr zur Arbeitszeiterfassung mit Tagesmappe</a>
+</p>
+{% endblock %}
+
+{% block sources %}
+<li><a href="https://curia.europa.eu/juris/liste.jsf?num=C-55/18" target="_blank" rel="noopener">EuGH, Urteil vom
+        14.05.2019, Rs. C-55/18</a></li>
+<li><a href="https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/" target="_blank" rel="noopener">BAG,
+        Beschluss vom 13.09.2022, Az. 1 ABR 22/21</a></li>
+<li><a href="https://www.gesetze-im-internet.de/arbschg/__3.html" target="_blank" rel="noopener">§ 3
+        Arbeitsschutzgesetz (ArbSchG)</a></li>
+<li><a href="https://www.gesetze-im-internet.de/arbzg/__16.html" target="_blank" rel="noopener">§ 16
+        Arbeitszeitgesetz (ArbZG)</a></li>
+<li><a href="https://www.gesetze-im-internet.de/milog/__17.html" target="_blank" rel="noopener">§ 17
+        Mindestlohngesetz (MiLoG)</a></li>
+{% endblock %}

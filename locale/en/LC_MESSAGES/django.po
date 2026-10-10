@@ -4054,3 +4054,263 @@ msgstr "Tagesmappe Supplementary Privacy Information, including employee data, l
 #: .\pages\structured_data.py:116
 msgid "Startseite"
 msgstr "Home"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:6 .\pages\templates\pages\arbeitszeiterfassung.html:8 .\pages\templates\pages\arbeitszeiterfassung.html:27
+msgid "Arbeitszeiterfassung für kleine Unternehmen"
+msgstr "Time tracking for small businesses"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:7 .\pages\templates\pages\arbeitszeiterfassung.html:9
+msgid "Arbeitszeit digital erfassen: Mitarbeiter tragen Beginn, Ende und Pause im Browser ein, Tagesmappe rechnet Tages- und Wochenstunden aus. Server in der EU. Kostenlos testen."
+msgstr "Track working hours digitally: employees enter start, end and break in the browser, and Tagesmappe calculates daily and weekly hours. Servers in the EU. Try it for free."
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:31
+msgid "Sie müssen nichts installieren, und Sie sehen als Inhaber jederzeit alle Einträge Ihres Teams."
+msgstr "There is nothing to install, and as the owner you can see all of your team's entries at any time."
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:47
+msgid "So funktioniert die Zeiterfassung mit Tagesmappe"
+msgstr "How time tracking works with Tagesmappe"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:51
+msgid "Arbeitsbeginn eintragen"
+msgstr "Enter the start of work"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:52
+msgid "Zu Arbeitsbeginn trägt der Mitarbeiter seine Ankunftszeit ein. Solange nur die Ankunftszeit gespeichert ist, kann er den Eintrag noch ändern."
+msgstr "When starting work, the employee enters their arrival time. As long as only the arrival time is saved, they can still change the entry."
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:56
+msgid "Arbeitsende und Pause eintragen"
+msgstr "Enter the end of work and the break"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:57
+msgid "Zum Feierabend trägt er das Arbeitsende und die Mittagspause in Minuten ein. Tagesmappe berechnet daraus die Arbeitszeit des Tages."
+msgstr "At the end of the day, they enter the end of work and the lunch break in minutes. Tagesmappe uses this to calculate the day's working hours."
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:61
+msgid "Tag abschließen"
+msgstr "Complete the day"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:62
+msgid "Mit dem Speichern des Arbeitsendes ist der Tag abgeschlossen und kann nicht mehr geändert werden. So bleiben die Aufzeichnungen verlässlich."
+msgstr "Once the end of work is saved, the day is complete and can no longer be changed. This keeps the records reliable."
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:69
+msgid "Alle Funktionen der Arbeitszeiterfassung"
+msgstr "All time tracking features"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:73
+msgid "Tägliche Arbeitszeit und Wochenstunden werden automatisch berechnet"
+msgstr "Daily working hours and weekly hours are calculated automatically"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:77
+msgid "Als Inhaber sehen Sie die Wochenstunden aller Mitarbeiter nach Kalenderwoche"
+msgstr "As the owner, you see the weekly hours of all employees by calendar week"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:78
+#, python-format
+msgid "Als Inhaber laden Sie alle Daten als ZIP-Datei mit CSV- und JSON-Dateien herunter (<a href=\"%(data_schema_url)s\">Aufbau des Exports</a>)"
+msgstr "As the owner, you can download all data as a ZIP file with CSV and JSON files (<a href=\"%(data_schema_url)s\">structure of the export</a>)"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:97
+msgid "Ist Arbeitszeiterfassung Pflicht?"
+msgstr "Is time tracking mandatory?"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:99
+msgid "Ja. In Deutschland müssen Arbeitgeber die Arbeitszeit ihrer Mitarbeiter erfassen, auch in kleinen Betrieben. Zu erfassen sind Beginn, Ende und damit die Dauer der täglichen Arbeitszeit."
+msgstr "Yes. In Germany, employers must record their employees' working hours, including in small businesses. They must record the start, the end and therefore the duration of daily working time."
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:102
+msgid "Ratgeber: Ist Arbeitszeiterfassung Pflicht?"
+msgstr "Guide (in German): Is time tracking mandatory?"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:103
+msgid "Ratgeber: Wie lange darf man am Tag arbeiten und welche Pausen gelten?"
+msgstr "Guide (in German): How long can employees work per day, and which breaks apply?"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:112
+msgid "Häufige Fragen zur Arbeitszeiterfassung"
+msgstr "Frequently asked questions about time tracking"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:121
+msgid "Brauchen meine Mitarbeiter eine App?"
+msgstr "Do my employees need an app?"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:126
+msgid "Nein. Tagesmappe läuft im Browser. Ihre Mitarbeiter melden sich an und tragen ihre Zeiten ein, ohne etwas zu installieren."
+msgstr "No. Tagesmappe runs in the browser. Your employees log in and enter their hours without installing anything."
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:136
+msgid "Kann ein Mitarbeiter einen falschen Eintrag korrigieren?"
+msgstr "Can an employee correct a wrong entry?"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:141
+msgid "Solange nur die Ankunftszeit gespeichert ist, ja. Ein abgeschlossener Tag kann nicht mehr geändert werden. Bei einem Fehler hilft unser Support unter support@tagesmappe.de."
+msgstr "Yes, as long as only the arrival time is saved. A completed day can no longer be changed. If there is a mistake, our support team can help at support@tagesmappe.de."
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:151
+msgid "Für wie viele Mitarbeiter eignet sich Tagesmappe?"
+msgstr "How many employees is Tagesmappe suitable for?"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:156
+#, python-format
+msgid "Tagesmappe ist für kleine Teams gemacht. Wie viele Mitarbeiter Sie einladen können, hängt von Ihrem Plan ab. Alle Pläne finden Sie auf der Seite <a href=\"%(pricing_url)s\">Preise</a>."
+msgstr "Tagesmappe is made for small teams. How many employees you can invite depends on your plan. You can find all plans on the <a href=\"%(pricing_url)s\">Pricing</a> page."
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:168
+msgid "Kann ich Tagesmappe kostenlos testen?"
+msgstr "Can I try Tagesmappe for free?"
+
+#: .\pages\templates\pages\arbeitszeiterfassung.html:191
+#, python-format
+msgid "Sie möchten auch Urlaub und Abwesenheiten verwalten? Mehr zur <a href=\"%(leave_management_url)s\">Urlaubsverwaltung mit Tagesmappe</a>."
+msgstr "Would you also like to manage leave and absences? Learn more about <a href=\"%(leave_management_url)s\">leave management with Tagesmappe</a>."
+
+#: .\pages\templates\pages\index.html:221
+msgid "Mehr zur Arbeitszeiterfassung"
+msgstr "More about time tracking"
+
+#: .\pages\templates\pages\index.html:234
+msgid "Mehr zur Urlaubsverwaltung"
+msgstr "More about leave management"
+
+#: .\pages\templates\pages\index.html:277
+msgid "Mehr dazu im Ratgeber: Ist Arbeitszeiterfassung Pflicht?"
+msgstr "More in our guide (in German): Is time tracking mandatory?"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:6 .\pages\templates\pages\urlaubsverwaltung.html:8 .\pages\templates\pages\urlaubsverwaltung.html:26
+msgid "Urlaubsverwaltung für kleine Unternehmen"
+msgstr "Leave management for small businesses"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:7 .\pages\templates\pages\urlaubsverwaltung.html:9
+msgid "Urlaub verwalten ohne Excel: Mitarbeiter beantragen Urlaub online, Sie genehmigen oder lehnen ab. Urlaubstage, Resturlaub und Abwesenheiten im Teamkalender. Kostenlos testen."
+msgstr "Manage leave without Excel: employees request leave online, and you approve or reject it. Leave days, carryover leave and absences in the team calendar. Try it for free."
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:30
+msgid "Tagesmappe berechnet die Urlaubstage automatisch und zeigt Ihnen, wer wann abwesend ist. Ohne Excel-Listen und ohne Urlaubsanträge auf Papier."
+msgstr "Tagesmappe calculates leave days automatically and shows you who is absent and when. No Excel lists and no paper leave requests."
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:46
+msgid "So funktioniert die Urlaubsplanung mit Tagesmappe"
+msgstr "How leave planning works with Tagesmappe"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:50
+msgid "Urlaub beantragen"
+msgstr "Request leave"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:51
+msgid "Der Mitarbeiter wählt die Kategorie (Jahresurlaub, Sonderurlaub oder Krankmeldung), den Zeitraum und ob der Tag ganz- oder halbtägig ist."
+msgstr "The employee chooses the category (annual leave, special leave or sick leave), the period and whether it is a full or half day."
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:55
+msgid "Antrag prüfen"
+msgstr "Review the request"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:56
+msgid "Sie erhalten bei jedem neuen Antrag eine E-Mail und sehen alle offenen Anträge auf einer Seite. Sie genehmigen den Antrag oder lehnen ihn ab."
+msgstr "You receive an email for every new request and see all open requests on one page. You approve or reject the request."
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:60
+msgid "Entscheidung mitteilen"
+msgstr "Share the decision"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:61
+msgid "Der Mitarbeiter erhält Ihre Entscheidung per E-Mail. Seine verbleibenden Urlaubstage sieht er jederzeit in seiner Übersicht."
+msgstr "The employee receives your decision by email. They can see their remaining leave days in their overview at any time."
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:75
+msgid "Urlaubstage automatisch berechnen"
+msgstr "Calculate leave days automatically"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:79
+msgid "Den jährlichen Urlaubsanspruch legen Sie für jeden Mitarbeiter einzeln fest."
+msgstr "You set the annual leave entitlement for each employee individually."
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:80
+msgid "Ratgeber: Wie viele Urlaubstage stehen Mitarbeitern zu?"
+msgstr "Guide (in German): How many leave days are employees entitled to?"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:94
+msgid "Alle Funktionen der Urlaubsverwaltung"
+msgstr "All leave management features"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:98
+msgid "Jahresurlaub, Sonderurlaub und Krankmeldungen, ganztägig oder halbtägig"
+msgstr "Annual leave, special leave and sick leave, for a full or half day"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:99
+msgid "E-Mail an den Inhaber bei jedem neuen Antrag und an den Mitarbeiter bei jeder Entscheidung"
+msgstr "Email to the owner for every new request and to the employee for every decision"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:104
+msgid "Abwesenheitsverlauf und verbleibende Urlaubstage für jeden Mitarbeiter"
+msgstr "Absence history and remaining leave days for every employee"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:120
+msgid "Abwesenheiten im Teamkalender"
+msgstr "Absences in the team calendar"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:122
+msgid "Als Inhaber sehen Sie im Teamkalender zwei Wochen auf einen Blick: Urlaub, Krankmeldungen, Feiertage und arbeitsfreie Wochenenden aller Mitarbeiter. So erkennen Sie früh, wer wann fehlt, und planen den Urlaub im Team."
+msgstr "As the owner, the team calendar shows you two weeks at a glance: leave, sick leave, public holidays and non-working weekends for all employees. This lets you see early on who is away and when, and plan leave across the team."
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:131
+msgid "Wann verfällt Resturlaub?"
+msgstr "When does carryover leave expire?"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:133
+msgid "Übertragener Urlaub muss in der Regel bis zum 31. März des Folgejahres genommen werden. Der gesetzliche Urlaub verfällt aber nur, wenn Sie Ihre Mitarbeiter rechtzeitig aufgefordert haben, den Urlaub zu nehmen, und auf den Verfall hingewiesen haben."
+msgstr "Carried-over leave usually has to be taken by 31 March of the following year. However, statutory leave only expires if you asked your employees in good time to take their leave and told them that it would otherwise expire."
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:135
+msgid "Ratgeber: Wann verfällt Resturlaub?"
+msgstr "Guide (in German): When does carryover leave expire?"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:143
+msgid "Häufige Fragen zur Urlaubsverwaltung"
+msgstr "Frequently asked questions about leave management"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:152
+msgid "Wie beantragen Mitarbeiter Urlaub?"
+msgstr "How do employees request leave?"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:157
+msgid "Im Bereich „Abwesenheit“ stellen sie einen Antrag und wählen Kategorie, Zeitraum und ganz- oder halbtägig. Sie als Inhaber erhalten dazu eine E-Mail."
+msgstr "In the “Absence” area, they submit a request and choose the category, the period and full or half day. As the owner, you receive an email about it."
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:167
+msgid "Kann ein Mitarbeiter einen Urlaubsantrag ändern?"
+msgstr "Can an employee change a leave request?"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:172
+msgid "Ja, solange der Antrag ausstehend oder genehmigt ist. Ändert er einen bereits genehmigten Antrag, müssen Sie ihn erneut genehmigen."
+msgstr "Yes, as long as the request is pending or approved. If they change a request that has already been approved, you need to approve it again."
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:182
+msgid "Kann ich den Urlaubsanspruch für jeden Mitarbeiter festlegen?"
+msgstr "Can I set the leave entitlement for each employee?"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:187
+msgid "Ja. Für jeden Mitarbeiter legen Sie den jährlichen Urlaubsanspruch fest, im Eintrittsjahr auch anteilig."
+msgstr "Yes. You set the annual leave entitlement for each employee, including a pro-rata entitlement in the year they join."
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:197
+msgid "Werden Krankmeldungen vom Urlaub abgezogen?"
+msgstr "Is sick leave deducted from annual leave?"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:202
+msgid "Nein. Krankmeldungen sind eine eigene Kategorie. Tagesmappe zählt Krankheitstage getrennt vom Jahresurlaub."
+msgstr "No. Sick leave is a separate category. Tagesmappe counts sick days separately from annual leave."
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:214
+msgid "Bereit für eine einfache Urlaubsverwaltung?"
+msgstr "Ready for simple leave management?"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:218
+#, python-format
+msgid "Sie möchten auch Arbeitszeiten erfassen? Mehr zur <a href=\"%(time_tracking_url)s\">Arbeitszeiterfassung mit Tagesmappe</a>."
+msgstr "Would you also like to track working hours? Learn more about <a href=\"%(time_tracking_url)s\">time tracking with Tagesmappe</a>."
+
+#: .\templates\base.html:325
+msgid "Ratgeber"
+msgstr "Guides (in German)"

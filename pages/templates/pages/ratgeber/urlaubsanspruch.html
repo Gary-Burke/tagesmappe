@@ -1,0 +1,103 @@
+{% extends "pages/ratgeber/_guide_base.html" %}
+
+{% block summary %}
+<p class="mb-0">
+    Bei einer 5-Tage-Woche stehen Mitarbeitern mindestens 20 Urlaubstage im Jahr zu. Das Gesetz nennt 24 Werktage,
+    weil es von einer 6-Tage-Woche ausgeht. Arbeitsverträge und Tarifverträge können mehr Urlaub vorsehen.
+</p>
+{% endblock %}
+
+{% block body %}
+<h2>Was sagt das Gesetz?</h2>
+<p>
+    Nach dem Bundesurlaubsgesetz beträgt der Urlaub jährlich mindestens 24 Werktage (§ 3 BUrlG). Werktage sind alle
+    Tage, die kein Sonntag und kein gesetzlicher Feiertag sind. Auch der Samstag zählt also mit. Das Gesetz rechnet
+    deshalb mit einer 6-Tage-Woche.
+</p>
+
+<h2>Wie rechne ich Werktage in Arbeitstage um?</h2>
+<p>Die Formel lautet: 24 Werktage × Arbeitstage pro Woche ÷ 6.</p>
+<div class="table-responsive">
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th scope="col">Arbeitstage pro Woche</th>
+                <th scope="col">Gesetzlicher Mindesturlaub</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>6</td><td>24 Tage</td></tr>
+            <tr><td>5</td><td>20 Tage</td></tr>
+            <tr><td>4</td><td>16 Tage</td></tr>
+            <tr><td>3</td><td>12 Tage</td></tr>
+            <tr><td>2</td><td>8 Tage</td></tr>
+            <tr><td>1</td><td>4 Tage</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<h2>Wie viel Urlaub bekommen Teilzeitkräfte?</h2>
+<p>
+    Entscheidend ist die Zahl der Arbeitstage pro Woche, nicht die Zahl der Stunden. Wer an 3 Tagen pro Woche arbeitet,
+    hat mindestens 12 Urlaubstage im Jahr.
+</p>
+<p>
+    Gilt in Ihrem Betrieb mehr Urlaub, rechnen Sie genauso. Ein Beispiel: Vollzeitkräfte haben 30 Urlaubstage bei
+    5 Arbeitstagen pro Woche. Eine Teilzeitkraft mit 3 Arbeitstagen bekommt dann 30 × 3 ÷ 5 = 18 Urlaubstage.
+</p>
+
+<h2>Wie viel Urlaub gibt es im ersten Jahr?</h2>
+<p>
+    Den vollen Urlaubsanspruch erwirbt ein Mitarbeiter erst, wenn das Arbeitsverhältnis sechs Monate besteht
+    (Wartezeit, § 4 BUrlG). Beginnt das Arbeitsverhältnis so spät im Jahr, dass die sechs Monate bis zum Jahresende
+    nicht mehr erreicht werden, gibt es für jeden vollen Monat ein Zwölftel des Jahresurlaubs (§ 5 BUrlG).
+</p>
+<p>
+    Ein Beispiel: Ein Mitarbeiter mit 20 Urlaubstagen beginnt am 1. September. Bis zum Jahresende sind das 4 volle
+    Monate. Er hat in diesem Jahr Anspruch auf 20 × 4 ÷ 12 = 6,67 Tage. Ab einem halben Tag wird auf einen ganzen
+    Tag aufgerundet, also auf 7 Urlaubstage.
+</p>
+
+<h2>Gibt es Sonderregeln?</h2>
+<ul>
+    <li>
+        <strong>Jugendliche</strong> bekommen mehr Urlaub: mindestens 30, 27 oder 25 Werktage, je nachdem, wie alt
+        sie zu Beginn des Jahres sind (§ 19 JArbSchG).
+    </li>
+    <li>
+        <strong>Schwerbehinderte Menschen</strong> haben Anspruch auf 5 zusätzliche Urlaubstage bei einer
+        5-Tage-Woche (§ 208 SGB IX).
+    </li>
+</ul>
+
+<h2>Zählen Feiertage und Krankheit als Urlaub?</h2>
+<p>
+    Nein. Gesetzliche Feiertage sind keine Urlaubstage. Wird ein Mitarbeiter im Urlaub krank und weist das mit einem
+    ärztlichen Attest nach, werden die Krankheitstage nicht auf den Urlaub angerechnet (§ 9 BUrlG).
+</p>
+{% endblock %}
+
+{% block cta %}
+{% url 'leave_management' as leave_management_url %}
+<p class="mb-0">
+    Tagesmappe zieht Feiertage im jeweiligen Bundesland und arbeitsfreie Wochenenden nicht als Urlaubstage ab und
+    rechnet einen halben Tag als 0,5 Tage. Den Urlaubsanspruch legen Sie für jeden Mitarbeiter fest, im Eintrittsjahr
+    auch anteilig.
+    <a href="{{ leave_management_url }}">Mehr zur Urlaubsverwaltung mit Tagesmappe</a>
+</p>
+{% endblock %}
+
+{% block sources %}
+<li><a href="https://www.gesetze-im-internet.de/burlg/__3.html" target="_blank" rel="noopener">§ 3
+        Bundesurlaubsgesetz (BUrlG): Dauer des Urlaubs</a></li>
+<li><a href="https://www.gesetze-im-internet.de/burlg/__4.html" target="_blank" rel="noopener">§ 4 BUrlG:
+        Wartezeit</a></li>
+<li><a href="https://www.gesetze-im-internet.de/burlg/__5.html" target="_blank" rel="noopener">§ 5 BUrlG:
+        Teilurlaub</a></li>
+<li><a href="https://www.gesetze-im-internet.de/burlg/__9.html" target="_blank" rel="noopener">§ 9 BUrlG:
+        Erkrankung während des Urlaubs</a></li>
+<li><a href="https://www.gesetze-im-internet.de/jarbschg/__19.html" target="_blank" rel="noopener">§ 19
+        Jugendarbeitsschutzgesetz (JArbSchG)</a></li>
+<li><a href="https://www.gesetze-im-internet.de/sgb_9_2018/__208.html" target="_blank" rel="noopener">§ 208
+        SGB IX: Zusatzurlaub</a></li>
+{% endblock %}

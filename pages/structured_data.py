@@ -117,25 +117,53 @@ def plan_offers() -> list[dict[str, Any]]:
     return offers
 
 
-def breadcrumb_structured_data(name: str, path: str) -> dict[str, Any]:
-    """BreadcrumbList for a page one level below the landing page."""
+def breadcrumb_structured_data(*crumbs: tuple[str, str]) -> dict[str, Any]:
+    """
+    BreadcrumbList from the landing page down to the current page.
+    crumbs are (name, path) pairs below the landing page, current page last.
+    """
+    items = [(_("Startseite"), "/"), *crumbs]
     return {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         "itemListElement": [
             {
                 "@type": "ListItem",
-                "position": 1,
-                "name": _("Startseite"),
-                "item": f"{settings.SITE_URL}/",
-            },
-            {
-                "@type": "ListItem",
-                "position": 2,
+                "position": position,
                 "name": str(name),
                 "item": f"{settings.SITE_URL}{path}",
-            },
+            }
+            for position, (name, path) in enumerate(items, start=1)
         ],
+    }
+
+
+def article_structured_data(guide, path: str) -> dict[str, Any]:
+    """Article for a Ratgeber guide (see pages/guides.py)."""
+    url = f"{settings.SITE_URL}{path}"
+    organization = {
+        "@type": "Organization",
+        "name": "Tagesmappe",
+        "url": f"{settings.SITE_URL}/",
+    }
+    return {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": guide.title,
+        "description": guide.description,
+        "inLanguage": "de",
+        "url": url,
+        "mainEntityOfPage": url,
+        "datePublished": guide.published.isoformat(),
+        "dateModified": guide.modified.isoformat(),
+        "author": organization,
+        "publisher": {
+            **organization,
+            "logo": {
+                "@type": "ImageObject",
+                "url": f"{settings.SITE_URL}{static('images/logo-hero.webp')}",
+            },
+        },
     }
 
 

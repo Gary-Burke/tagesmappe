@@ -28,6 +28,9 @@ class OnboardingMiddleware:
         '/service-description/',
         '/privacy-supplement/',
         '/data-schema/',
+        '/arbeitszeiterfassung/',
+        '/urlaubsverwaltung/',
+        '/ratgeber/',
     ]
 
     def __init__(self, get_response):
@@ -93,6 +96,9 @@ class AccountAccessMiddleware:
         '/service-description/',
         '/privacy-supplement/',
         '/data-schema/',
+        '/arbeitszeiterfassung/',
+        '/urlaubsverwaltung/',
+        '/ratgeber/',
         # A locked owner can still download their data; owner_required
         # on the view still applies.
         '/business/export/',

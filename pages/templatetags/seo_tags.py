@@ -21,7 +21,7 @@ def json_ld(data) -> SafeString:
 def breadcrumb_json_ld(context, name) -> SafeString:
     """{% breadcrumb_json_ld _("Preise") %}: Startseite > name (this page)"""
     return render_json_ld(
-        breadcrumb_structured_data(name, context["request"].path))
+        breadcrumb_structured_data((name, context["request"].path)))
 
 
 @register.filter

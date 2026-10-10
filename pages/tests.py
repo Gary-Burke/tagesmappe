@@ -17,6 +17,7 @@ from datetime import timedelta
 from billing.models import SubscriptionPlan
 from business.export import SCHEMA_VERSION, build_export_zip, get_schema
 from profiles.models import Account
+from pages.guides import GUIDES, get_guide
 from pages.sitemaps import StaticViewSitemap
 from pages.structured_data import faq_structured_data, render_json_ld
 
@@ -296,11 +297,21 @@ class DataSchemaPageTests(PagesTestBase):
 
 CANONICAL_SITE_URL = "https://www.tagesmappe.de"
 
-# Public, indexable pages (the same pages as in the sitemap)
+# Public, indexable pages without URL arguments (all in the sitemap)
 PUBLIC_PAGES = [
     "index", "pricing", "help", "privacy_policy", "agb", "impressum", "avv",
     "data_schema", "service_description", "privacy_supplement",
+    "time_tracking", "leave_management", "guide_index",
 ]
+
+
+def public_page_paths() -> dict[str, str]:
+    """URL name (or guide slug) -> path of every public page."""
+    paths = {name: reverse(name) for name in PUBLIC_PAGES}
+    for guide in GUIDES:
+        paths[guide.slug] = reverse("guide_detail", args=[guide.slug])
+    return paths
+
 
 # The H1 of these pages comes from the IT-Recht Kanzlei script in the
 # browser, so it is not part of the HTML that Django renders.
@@ -396,20 +407,20 @@ class PageTitleAndHeadingTests(PagesTestBase):
         SubscriptionPlan.objects.create(
             plan_key="micro", display_name="Mikro", price_eur="1.00",
             max_seats=3)
-        for url_name in PUBLIC_PAGES:
-            if url_name in PAGES_WITH_EXTERNAL_H1:
+        for name, path in public_page_paths().items():
+            if name in PAGES_WITH_EXTERNAL_H1:
                 continue
-            with self.subTest(page=url_name):
-                html = self.client.get(reverse(url_name)).content.decode()
+            with self.subTest(page=name):
+                html = self.client.get(path).content.decode()
                 self.assertEqual(len(re.findall(r"<h1[\s>]", html)), 1)
 
     def test_public_pages_have_unique_titles_and_descriptions(self):
         titles, descriptions = {}, {}
-        for url_name in PUBLIC_PAGES:
-            html = self.client.get(reverse(url_name)).content.decode()
-            titles[url_name] = re.search(
+        for name, path in public_page_paths().items():
+            html = self.client.get(path).content.decode()
+            titles[name] = re.search(
                 r"<title>(.*?)</title>", html, re.S).group(1).strip()
-            descriptions[url_name] = " ".join(re.search(
+            descriptions[name] = " ".join(re.search(
                 r'<meta name="description"\s+content="(.*?)">',
                 html, re.S).group(1).split())
         self.assertEqual(len(set(titles.values())), len(titles), titles)
@@ -584,3 +595,163 @@ class StaticReferenceTests(TestCase):
             for name in re.findall(r"""{% static ['"]([^'"]+)['"] %}""", text):
                 with self.subTest(template=str(template), static=name):
                     self.assertIsNotNone(finders.find(name))
+
+
+# ------------------------------------------------- Content pages (SEO)
+
+class ContentPageTests(PagesTestBase):
+    PRODUCT_PAGES = [
+        ("time_tracking", "pages/arbeitszeiterfassung.html"),
+        ("leave_management", "pages/urlaubsverwaltung.html"),
+    ]
+
+    def test_url_paths(self):
+        self.assertEqual(reverse("time_tracking"), "/arbeitszeiterfassung/")
+        self.assertEqual(reverse("leave_management"), "/urlaubsverwaltung/")
+        self.assertEqual(reverse("guide_index"), "/ratgeber/")
+        self.assertEqual(
+            reverse("guide_detail", args=["resturlaub"]),
+            "/ratgeber/resturlaub/")
+
+    def test_product_pages_accessible_anonymous(self):
+        for url_name, template in self.PRODUCT_PAGES:
+            with self.subTest(page=url_name):
+                response = self.client.get(reverse(url_name))
+                self.assertEqual(response.status_code, 200)
+                self.assertTemplateUsed(response, template)
+
+    def test_content_pages_reachable_during_onboarding(self):
+        # Like the legal pages, they are in OnboardingMiddleware.ALLOWED_PATHS
+        self.login(self.new_user)
+        for path in [reverse("time_tracking"), reverse("leave_management"),
+                     reverse("guide_index"),
+                     reverse("guide_detail", args=[GUIDES[0].slug])]:
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 200)
+
+    def test_product_pages_have_a_faq_matching_the_accordion(self):
+        for url_name, _template in self.PRODUCT_PAGES:
+            with self.subTest(page=url_name):
+                response = self.client.get(reverse(url_name))
+                [faq] = [b for b in json_ld_blocks(response)
+                         if b.get("@type") == "FAQPage"]
+                self.assertEqual(
+                    len(faq["mainEntity"]),
+                    response.content.decode().count(
+                        'class="accordion-button'))
+
+    def test_product_pages_link_to_each_other_and_to_guides(self):
+        time_tracking = self.client.get(reverse("time_tracking"))
+        self.assertContains(time_tracking, reverse("leave_management"))
+        self.assertContains(time_tracking, reverse(
+            "guide_detail", args=["arbeitszeiterfassung-pflicht"]))
+        leave_management = self.client.get(reverse("leave_management"))
+        self.assertContains(leave_management, reverse("time_tracking"))
+        self.assertContains(leave_management, reverse(
+            "guide_detail", args=["resturlaub"]))
+
+    def test_index_links_to_the_new_pages(self):
+        response = self.client.get(reverse("index"))
+        self.assertContains(response, f'href="{reverse("time_tracking")}"')
+        self.assertContains(
+            response, f'href="{reverse("leave_management")}"')
+        self.assertContains(response, reverse(
+            "guide_detail", args=["arbeitszeiterfassung-pflicht"]))
+
+    def test_footer_links_to_the_new_pages(self):
+        response = self.client.get(reverse("help"))
+        footer = response.content.decode().split("<footer")[1]
+        for url_name in ["time_tracking", "leave_management", "guide_index"]:
+            with self.subTest(page=url_name):
+                self.assertIn(f'href="{reverse(url_name)}"', footer)
+
+    def test_sitemap_lists_content_pages_and_guides_with_lastmod(self):
+        content = self.client.get(reverse("sitemap")).content.decode()
+        for url_name in ["time_tracking", "leave_management", "guide_index"]:
+            with self.subTest(page=url_name):
+                self.assertIn(f"{reverse(url_name)}</loc>", content)
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                path = reverse("guide_detail", args=[guide.slug])
+                self.assertIn(
+                    f"{path}</loc><lastmod>{guide.modified.isoformat()}"
+                    "</lastmod>", content)
+
+
+class GuideTests(PagesTestBase):
+
+    def get(self, guide, **kwargs):
+        return self.client.get(
+            reverse("guide_detail", args=[guide.slug]), **kwargs)
+
+    def test_slugs_are_unique_and_every_guide_has_a_template(self):
+        slugs = [guide.slug for guide in GUIDES]
+        self.assertEqual(len(slugs), len(set(slugs)))
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                response = self.get(guide)
+                self.assertEqual(response.status_code, 200)
+                self.assertTemplateUsed(response, guide.template)
+
+    def test_unknown_guide_is_404(self):
+        self.assertIsNone(get_guide("gibt-es-nicht"))
+        response = self.client.get(
+            reverse("guide_detail", args=["gibt-es-nicht"]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_index_lists_every_guide(self):
+        response = self.client.get(reverse("guide_index"))
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                self.assertContains(
+                    response, reverse("guide_detail", args=[guide.slug]))
+                self.assertContains(response, guide.title)
+
+    def test_guide_layout(self):
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                response = self.get(guide)
+                self.assertContains(response, 'lang="de"')
+                self.assertContains(response, f"<h1>{guide.title}</h1>",
+                                    html=False)
+                self.assertContains(response, "Kurz gesagt")
+                self.assertContains(
+                    response,
+                    f'<time datetime="{guide.modified.isoformat()}">')
+                self.assertContains(response, "ersetzt keine Rechtsberatung")
+                self.assertRegex(
+                    response.content.decode(),
+                    r"https://www\.(gesetze-im-internet|bundesarbeitsgericht)"
+                    r"\.de/")
+                for other in GUIDES:
+                    if other != guide:
+                        self.assertContains(
+                            response,
+                            reverse("guide_detail", args=[other.slug]))
+
+    def test_guides_stay_german_for_english_users(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        response = self.get(GUIDES[0])
+        self.assertContains(response, "Kurz gesagt")
+        self.assertContains(
+            response, f"{GUIDES[0].modified:%-d}. Oktober")
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    def test_article_and_breadcrumb_structured_data(self):
+        guide = GUIDES[0]
+        path = reverse("guide_detail", args=[guide.slug])
+        blocks = json_ld_blocks(self.get(guide))
+        [article] = [b for b in blocks if b["@type"] == "Article"]
+        self.assertEqual(article["headline"], guide.title)
+        self.assertEqual(article["inLanguage"], "de")
+        self.assertEqual(article["url"], f"{CANONICAL_SITE_URL}{path}")
+        self.assertEqual(article["dateModified"], guide.modified.isoformat())
+        self.assertEqual(
+            article["datePublished"], guide.published.isoformat())
+        [breadcrumbs] = [b for b in blocks if b["@type"] == "BreadcrumbList"]
+        self.assertEqual(
+            [(item["position"], item["name"], item["item"])
+             for item in breadcrumbs["itemListElement"]],
+            [(1, "Startseite", f"{CANONICAL_SITE_URL}/"),
+             (2, "Ratgeber", f"{CANONICAL_SITE_URL}/ratgeber/"),
+             (3, guide.title, f"{CANONICAL_SITE_URL}{path}")])

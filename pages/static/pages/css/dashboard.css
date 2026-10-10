@@ -85,6 +85,76 @@
 }
 
 
+/* Landing pages (Arbeitszeiterfassung, Urlaubsverwaltung) and Ratgeber */
+
+.content-page h1,
+.content-page h2 {
+    color: var(--primary-color);
+}
+
+.content-page .step-number {
+    display: block;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--alt-color);
+    font-family: var(--heading-font);
+}
+
+.feature-list {
+    padding-left: 1.2rem;
+}
+
+.feature-list li {
+    margin-bottom: 0.5rem;
+}
+
+/* style.css styles every <nav> like the top navbar: undo that here */
+nav.guide-breadcrumb {
+    background-color: transparent;
+    color: inherit;
+    padding: 0;
+}
+
+nav.guide-breadcrumb a {
+    color: var(--alt-color);
+    text-decoration: underline;
+}
+
+.guide h2 {
+    margin-top: 2.5rem;
+    font-size: 1.5rem;
+}
+
+.guide-date,
+.guide-disclaimer {
+    color: var(--grey-color);
+}
+
+.guide-summary {
+    background-color: var(--secondary-color);
+    border-radius: 1rem;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0 1rem;
+    font-size: 1.1rem;
+}
+
+.guide-cta {
+    border: 1px solid var(--grey-offset-color);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-top: 2.5rem;
+}
+
+.guide .guide-cta h2 {
+    margin-top: 0;
+    font-size: 1.25rem;
+}
+
+.guide-teaser {
+    border-bottom: 1px solid var(--grey-offset-color);
+    padding: 1.5rem 0;
+}
+
 /* ----- Media Queries ----- */
 
 /* Small screen sizes - 576px down*/
