@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% load seo_tags %}
 {% block title %}{% trans "Datenexport – Schema" %} - Tagesmappe{% endblock %}
 {% block meta_description %}{% trans "Beschreibung aller Felder des Datenexports von Tagesmappe (CSV und JSON)." %}{% endblock %}
+{% block schema %}{% breadcrumb_json_ld _("Datenexport – Schema") %}{% endblock %}
 
 {% block content %}
 <section class="container">

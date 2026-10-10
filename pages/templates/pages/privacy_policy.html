@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% load seo_tags %}
+{% block title %}{% trans "Datenschutzerklärung" %} - Tagesmappe{% endblock %}
+{% block meta_description %}{% trans "Datenschutzerklärung von Tagesmappe: Wie wir personenbezogene Daten verarbeiten und schützen." %}{% endblock %}
+{% block schema %}{% breadcrumb_json_ld _("Datenschutzerklärung") %}{% endblock %}
 
 {% block content %}
 <section class="container">

@@ -1,18 +1,24 @@
 # pages/tests.py
 import io
 import json
+import re
 import zipfile
+from pathlib import Path
 
+from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.models import User
+from django.contrib.staticfiles import finders
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from datetime import timedelta
 
+from billing.models import SubscriptionPlan
 from business.export import SCHEMA_VERSION, build_export_zip, get_schema
 from profiles.models import Account
 from pages.sitemaps import StaticViewSitemap
+from pages.structured_data import faq_structured_data, render_json_ld
 
 
 # Prevents the 301 redirect to https that SECURE_SSL_REDIRECT would cause
@@ -284,3 +290,297 @@ class DataSchemaPageTests(PagesTestBase):
         self.assertIn("data_schema", StaticViewSitemap().items())
         response = self.client.get(reverse("sitemap"))
         self.assertContains(response, reverse("data_schema"))
+
+
+# ---------------------------------------------------------------- SEO
+
+CANONICAL_SITE_URL = "https://www.tagesmappe.de"
+
+# Public, indexable pages (the same pages as in the sitemap)
+PUBLIC_PAGES = [
+    "index", "pricing", "help", "privacy_policy", "agb", "impressum", "avv",
+    "data_schema", "service_description", "privacy_supplement",
+]
+
+# The H1 of these pages comes from the IT-Recht Kanzlei script in the
+# browser, so it is not part of the HTML that Django renders.
+PAGES_WITH_EXTERNAL_H1 = {"agb", "privacy_policy"}
+
+
+def json_ld_blocks(response) -> list[dict]:
+    """All JSON-LD blocks of a response, parsed."""
+    html = response.content.decode()
+    return [
+        json.loads(block) for block in re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+    ]
+
+
+@override_settings(SITE_URL=CANONICAL_SITE_URL)
+class RobotsTxtTests(PagesTestBase):
+
+    def test_served_as_plain_text(self):
+        response = self.client.get("/robots.txt")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "text/plain")
+
+    def test_blocks_private_areas_and_links_the_sitemap(self):
+        content = self.client.get("/robots.txt").content.decode()
+        self.assertIn("Disallow: /admin/", content)
+        self.assertIn("Disallow: /dashboard/", content)
+        self.assertNotIn("Disallow: /profiles/pricing/", content)
+        self.assertIn(
+            f"Sitemap: {CANONICAL_SITE_URL}/sitemap.xml", content)
+
+
+@override_settings(SITE_URL=CANONICAL_SITE_URL)
+class SitemapDomainTests(PagesTestBase):
+
+    def test_urls_use_site_url_not_the_sites_framework(self):
+        # The Site record in the test database is "example.com"
+        content = self.client.get(reverse("sitemap")).content.decode()
+        self.assertIn(f"<loc>{CANONICAL_SITE_URL}/</loc>", content)
+        self.assertIn(
+            f"<loc>{CANONICAL_SITE_URL}{reverse('pricing')}</loc>", content)
+        self.assertNotIn("example.com", content)
+
+
+@override_settings(SITE_URL=CANONICAL_SITE_URL)
+class CanonicalUrlTests(PagesTestBase):
+
+    def test_canonical_url_ignores_query_string_and_request_host(self):
+        response = self.client.get(
+            reverse("help") + "?utm_source=newsletter",
+            HTTP_HOST="localhost")
+        canonical = f"{CANONICAL_SITE_URL}{reverse('help')}"
+        self.assertContains(
+            response, f'<link rel="canonical" href="{canonical}">')
+        self.assertContains(
+            response, f'<meta property="og:url" content="{canonical}">')
+        self.assertNotContains(response, "utm_source")
+
+    def test_og_image_is_on_the_canonical_host(self):
+        response = self.client.get(reverse("index"), HTTP_HOST="localhost")
+        self.assertContains(
+            response, f'content="{CANONICAL_SITE_URL}/static/images/')
+
+
+@override_settings(SITE_URL=CANONICAL_SITE_URL)
+class CanonicalHostMiddlewareTests(PagesTestBase):
+
+    def test_bare_domain_redirects_to_www(self):
+        response = self.client.get(
+            reverse("help") + "?a=1", HTTP_HOST="tagesmappe.de")
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(
+            response["Location"], f"{CANONICAL_SITE_URL}/help/?a=1")
+
+    def test_head_request_is_redirected(self):
+        response = self.client.head("/", HTTP_HOST="tagesmappe.de")
+        self.assertEqual(response.status_code, 301)
+
+    def test_post_is_not_redirected(self):
+        # A redirected POST loses its body; webhooks don't follow redirects
+        response = self.client.post(reverse("help"), HTTP_HOST="tagesmappe.de")
+        self.assertNotEqual(response.status_code, 301)
+
+    def test_canonical_host_is_not_redirected(self):
+        response = self.client.get(
+            reverse("help"), HTTP_HOST="www.tagesmappe.de")
+        self.assertEqual(response.status_code, 200)
+
+
+class PageTitleAndHeadingTests(PagesTestBase):
+
+    def test_each_public_page_has_exactly_one_h1(self):
+        SubscriptionPlan.objects.create(
+            plan_key="micro", display_name="Mikro", price_eur="1.00",
+            max_seats=3)
+        for url_name in PUBLIC_PAGES:
+            if url_name in PAGES_WITH_EXTERNAL_H1:
+                continue
+            with self.subTest(page=url_name):
+                html = self.client.get(reverse(url_name)).content.decode()
+                self.assertEqual(len(re.findall(r"<h1[\s>]", html)), 1)
+
+    def test_public_pages_have_unique_titles_and_descriptions(self):
+        titles, descriptions = {}, {}
+        for url_name in PUBLIC_PAGES:
+            html = self.client.get(reverse(url_name)).content.decode()
+            titles[url_name] = re.search(
+                r"<title>(.*?)</title>", html, re.S).group(1).strip()
+            descriptions[url_name] = " ".join(re.search(
+                r'<meta name="description"\s+content="(.*?)">',
+                html, re.S).group(1).split())
+        self.assertEqual(len(set(titles.values())), len(titles), titles)
+        self.assertEqual(
+            len(set(descriptions.values())), len(descriptions), descriptions)
+
+    def test_index_h1_names_the_main_topic(self):
+        response = self.client.get(reverse("index"))
+        self.assertRegex(
+            response.content.decode(),
+            r"<h1[^>]*>\s*Arbeitszeiterfassung und Urlaubsverwaltung")
+
+    def test_pricing_page_plans_are_h2(self):
+        SubscriptionPlan.objects.create(
+            plan_key="micro", display_name="Mikro", price_eur="1.00",
+            max_seats=3)
+        response = self.client.get(reverse("pricing"))
+        self.assertContains(response, '<h2 class="card-title">Mikro</h2>')
+
+
+class StructuredDataTests(PagesTestBase):
+
+    def graph_node(self, response, schema_type):
+        for block in json_ld_blocks(response):
+            for node in block.get("@graph", []):
+                if node["@type"] == schema_type:
+                    return node
+        self.fail(f"No {schema_type} in the JSON-LD")
+
+    def blocks_of_type(self, response, schema_type):
+        return [b for b in json_ld_blocks(response)
+                if b.get("@type") == schema_type]
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    def test_index_has_organization_website_and_software(self):
+        response = self.client.get(reverse("index"))
+        organization = self.graph_node(response, "Organization")
+        self.assertEqual(organization["url"], f"{CANONICAL_SITE_URL}/")
+        self.assertTrue(organization["logo"].startswith(CANONICAL_SITE_URL))
+        self.assertEqual(self.graph_node(response, "WebSite")["name"],
+                         "Tagesmappe")
+        software = self.graph_node(response, "SoftwareApplication")
+        self.assertEqual(software["applicationCategory"],
+                         "BusinessApplication")
+        # Ratings must never be made up
+        self.assertNotIn("aggregateRating", software)
+
+    def test_offers_use_the_active_plans_net_monthly_price(self):
+        SubscriptionPlan.objects.create(
+            plan_key="small", display_name="Klein", price_eur="20.50",
+            max_seats=10)
+        SubscriptionPlan.objects.create(
+            plan_key="micro", display_name="Mikro", price_eur="9.00",
+            max_seats=3)
+        SubscriptionPlan.objects.create(
+            plan_key="plus", display_name="Plus", price_eur="99.00",
+            max_seats=25, is_active=False)
+
+        response = self.client.get(reverse("index"))
+        offers = self.graph_node(response, "SoftwareApplication")["offers"]
+
+        self.assertEqual([o["name"] for o in offers], ["Mikro", "Klein"])
+        self.assertEqual([o["price"] for o in offers], ["9.00", "20.50"])
+        self.assertEqual(offers[0]["priceCurrency"], "EUR")
+        self.assertFalse(
+            offers[0]["priceSpecification"]["valueAddedTaxIncluded"])
+        self.assertEqual(offers[0]["priceSpecification"]["unitCode"], "MON")
+
+    def test_no_offers_without_active_plans(self):
+        response = self.client.get(reverse("index"))
+        software = self.graph_node(response, "SoftwareApplication")
+        self.assertNotIn("offers", software)
+
+    def test_index_faq_matches_the_visible_accordion(self):
+        response = self.client.get(reverse("index"))
+        html = response.content.decode()
+        [faq] = self.blocks_of_type(response, "FAQPage")
+        questions = [q["name"] for q in faq["mainEntity"]]
+        self.assertEqual(len(questions), html.count('class="accordion-button'))
+        self.assertIn(
+            "Für welche Unternehmen eignet sich Tagesmappe?", questions)
+        for question in faq["mainEntity"]:
+            self.assertTrue(question["acceptedAnswer"]["text"])
+
+    def test_help_faq_only_has_the_public_questions(self):
+        response = self.client.get(reverse("help"))
+        [faq] = self.blocks_of_type(response, "FAQPage")
+        questions = [q["name"] for q in faq["mainEntity"]]
+        self.assertIn("Was ist Tagesmappe?", questions)
+        self.assertEqual(len(questions), 4)
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    def test_subpages_have_breadcrumbs(self):
+        for url_name in PUBLIC_PAGES:
+            if url_name == "index":
+                continue
+            with self.subTest(page=url_name):
+                response = self.client.get(reverse(url_name))
+                [breadcrumbs] = self.blocks_of_type(response, "BreadcrumbList")
+                home, page = breadcrumbs["itemListElement"]
+                self.assertEqual(home["item"], f"{CANONICAL_SITE_URL}/")
+                self.assertEqual(
+                    page["item"], f"{CANONICAL_SITE_URL}{reverse(url_name)}")
+                self.assertEqual(page["position"], 2)
+
+    @override_settings(MAINTENANCE_MODE=True)
+    def test_no_structured_data_in_maintenance_mode(self):
+        response = self.client.get(reverse("index"))
+        self.assertNotContains(
+            response, "application/ld+json", status_code=503)
+
+
+class StructuredDataHelperTests(TestCase):
+
+    def test_json_ld_cannot_close_the_script_tag(self):
+        html = render_json_ld({"name": "</script><script>alert(1)"})
+        self.assertEqual(html.count("</script>"), 1)
+        self.assertIn("\\u003C/script\\u003E", html)
+
+    def test_json_ld_renders_nothing_without_data(self):
+        self.assertEqual(render_json_ld(None), "")
+
+    def test_faq_text_from_nested_html(self):
+        html = """
+            <button class="accordion-button">Frage &amp; Antwort?</button>
+            <div class="accordion-body">
+                <p>Erster <strong>Absatz</strong> (<a href="#">Az. 1
+                <i class="fa-solid"></i></a>).</p><p>Zweiter<br>Absatz</p>
+                <img src="x.png" alt="">
+            </div>
+            <button class="accordion-button">Ohne Antwort?</button>
+        """
+        faq = faq_structured_data(html)
+        [question] = faq["mainEntity"]
+        self.assertEqual(question["name"], "Frage & Antwort?")
+        self.assertEqual(
+            question["acceptedAnswer"]["text"],
+            "Erster Absatz (Az. 1). Zweiter Absatz")
+
+    def test_no_faq_without_questions(self):
+        self.assertIsNone(faq_structured_data("<p>Kein FAQ</p>"))
+
+
+class StaticReferenceTests(TestCase):
+    """
+    In production a {% static %} reference to a missing file raises an
+    error (500) instead of a broken image, because of the hashed static
+    file storage. Every reference must point to an existing file.
+    """
+
+    # Overrides of allauth templates for allauth apps that are not in
+    # INSTALLED_APPS are never rendered.
+    ALLAUTH_APP_TEMPLATE_DIRS = {"idp", "mfa", "usersessions"}
+
+    def is_rendered(self, template: Path) -> bool:
+        parts = template.relative_to(settings.BASE_DIR).parts
+        if (parts[0] == "templates"
+                and parts[1] in self.ALLAUTH_APP_TEMPLATE_DIRS):
+            return apps.is_installed(f"allauth.{parts[1]}")
+        return True
+
+    def test_every_static_reference_exists(self):
+        base_dir = Path(settings.BASE_DIR)
+        templates = [
+            path for path in base_dir.rglob("*.html")
+            if ".venv" not in path.parts and "staticfiles" not in path.parts
+            and self.is_rendered(path)
+        ]
+        self.assertTrue(templates)
+        for template in templates:
+            text = template.read_text(encoding="utf-8")
+            for name in re.findall(r"""{% static ['"]([^'"]+)['"] %}""", text):
+                with self.subTest(template=str(template), static=name):
+                    self.assertIsNotNone(finders.find(name))

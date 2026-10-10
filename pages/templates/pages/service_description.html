@@ -1,4 +1,9 @@
 {% extends "base.html" %}
+{% load i18n %}
+{% load seo_tags %}
+{% block title %}{% trans "Leistungsbeschreibung" %} - Tagesmappe{% endblock %}
+{% block meta_description %}{% trans "Leistungsbeschreibung von Tagesmappe: die Funktionen für Arbeitszeiterfassung und Urlaubsverwaltung." %}{% endblock %}
+{% block schema %}{% breadcrumb_json_ld _("Leistungsbeschreibung") %}{% endblock %}
 
 {% block content %}
 <section class="container">

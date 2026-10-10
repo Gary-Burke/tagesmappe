@@ -1,8 +1,12 @@
 {% extends "base.html" %}
 {% load static %}
 {% load i18n %}
-{% block title %}{% trans "Hilfe" %} - Tagesmappe{% endblock %}
+{% load seo_tags %}
+{% block title %}{% trans "Hilfe zu Zeiterfassung und Urlaubsverwaltung" %} - Tagesmappe{% endblock %}
 {% block meta_description %}{% trans "Fragen zu Tagesmappe? Hier finden Sie Hilfe zur Arbeitszeiterfassung und Urlaubsverwaltung." %}{% endblock %}
+{% block og_title %}{% trans "Hilfe zu Zeiterfassung und Urlaubsverwaltung" %} - Tagesmappe{% endblock %}
+{% block og_description %}{% trans "Fragen zu Tagesmappe? Hier finden Sie Hilfe zur Arbeitszeiterfassung und Urlaubsverwaltung." %}{% endblock %}
+{% block schema %}{% breadcrumb_json_ld _("Hilfe") %}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'pages/css/dashboard.css' %}">
@@ -42,6 +46,7 @@
 
         {# ===================== Allgemein (everyone, incl. logged out) ===================== #}
         <h2 class="h4 mt-4 mb-3">{% trans "Allgemein" %}</h2>
+        {% filter faq_json_ld %}
         <div class="accordion" id="faq-general">
 
             <div class="accordion-item" id="was-ist-tagesmappe">
@@ -115,6 +120,7 @@
                 </div>
             </div>
         </div>
+        {% endfilter %}
 
         {% if user.is_authenticated %}
         {% with user_id=user.userprofile.id %}

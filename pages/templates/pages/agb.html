@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% load seo_tags %}
+{% block title %}{% trans "AGB" %} - Tagesmappe{% endblock %}
+{% block meta_description %}{% trans "Allgemeine Geschäftsbedingungen (AGB) für die Nutzung von Tagesmappe." %}{% endblock %}
+{% block schema %}{% breadcrumb_json_ld _("AGB") %}{% endblock %}
 
 {% block content %}
 <section class="container">

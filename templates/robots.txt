@@ -13,4 +13,4 @@ Disallow: /profiles/set-language/
 Disallow: /profiles/userprofile/
 Disallow: /profiles/accept-invite/
 
-Sitemap: https://tagesmappe.de/sitemap.xml
+Sitemap: {{ site_url }}/sitemap.xml

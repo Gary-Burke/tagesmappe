@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.conf import settings
 
 from business.export import SCHEMA_VERSION, get_schema
+from .structured_data import home_structured_data
 
 # Create your views here.
 
@@ -12,7 +13,10 @@ def index(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
     else:
-        return render(request, "pages/index.html")
+        context = {
+            "structured_data": home_structured_data(),
+        }
+        return render(request, "pages/index.html", context)
 
 
 @login_required

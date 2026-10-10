@@ -3990,3 +3990,67 @@ msgstr "Current"
 #: .\templates\usersessions\usersession_list.html:72
 msgid "Sign Out Other Sessions"
 msgstr "Sign Out Other Sessions"
+
+#: .\pages\templates\pages\index.html:52 .\pages\structured_data.py:84
+msgid "Arbeitszeiterfassung und Urlaubsverwaltung für kleine Unternehmen"
+msgstr "Time tracking and leave management for small businesses"
+
+#: .\pages\templates\pages\index.html:132
+msgid "Wochenansicht der Arbeitszeiterfassung mit Arbeitsbeginn, Arbeitsende, Mittagspause und berechneter Arbeitszeit"
+msgstr "Weekly time tracking view with start of work, end of work, lunch break and calculated working hours"
+
+#: .\pages\templates\pages\index.html:141
+msgid "Abwesenheitsverlauf eines Mitarbeiters mit Urlaub, Krankmeldungen und verbleibenden Urlaubstagen"
+msgstr "An employee's absence history with leave, sick leave and remaining leave days"
+
+#: .\pages\templates\pages\index.html:150
+msgid "Urlaubsübersicht des Teams mit Urlaubsanspruch, Resturlaub und verbleibenden Urlaubstagen je Mitarbeiter"
+msgstr "Team leave overview with leave entitlement, carryover leave and remaining leave days per employee"
+
+#: .\pages\templates\pages\index.html:159
+msgid "Offene Urlaubsanträge von Mitarbeitern, die auf eine Entscheidung warten"
+msgstr "Open leave requests from employees waiting for a decision"
+
+#: .\pages\templates\pages\index.html:168
+msgid "Übersicht der Wochenarbeitsstunden aller Mitarbeiter nach Kalenderwoche"
+msgstr "Overview of weekly working hours for all employees by calendar week"
+
+#: .\pages\templates\pages\index.html:177
+msgid "Teamkalender mit den Abwesenheiten aller Mitarbeiter"
+msgstr "Team calendar with the absences of all employees"
+
+#: .\profiles\templates\profiles\pricing.html:6 .\profiles\templates\profiles\pricing.html:39
+msgid "Preise für Zeiterfassung und Urlaubsverwaltung"
+msgstr "Pricing for time tracking and leave management"
+
+#: .\pages\templates\pages\help.html:5
+msgid "Hilfe zu Zeiterfassung und Urlaubsverwaltung"
+msgstr "Help with time tracking and leave management"
+
+#: .\pages\templates\pages\agb.html:5
+msgid "Allgemeine Geschäftsbedingungen (AGB) für die Nutzung von Tagesmappe."
+msgstr "General Terms and Conditions for the use of Tagesmappe."
+
+#: .\pages\templates\pages\privacy_policy.html:5
+msgid "Datenschutzerklärung von Tagesmappe: Wie wir personenbezogene Daten verarbeiten und schützen."
+msgstr "Tagesmappe Privacy Policy: how we process and protect personal data."
+
+#: .\pages\templates\pages\impressum.html:5
+msgid "Impressum und Kontaktdaten von Tagesmappe."
+msgstr "Legal notice and contact details of Tagesmappe."
+
+#: .\pages\templates\pages\avv.html:5
+msgid "Vertrag über die Auftragsverarbeitung personenbezogener Daten (AVV) nach Art. 28 DSGVO für Kunden von Tagesmappe."
+msgstr "Data Processing Agreement (DPA) under Art. 28 GDPR for Tagesmappe customers."
+
+#: .\pages\templates\pages\service_description.html:5
+msgid "Leistungsbeschreibung von Tagesmappe: die Funktionen für Arbeitszeiterfassung und Urlaubsverwaltung."
+msgstr "Tagesmappe Service Description: the features for time tracking and leave management."
+
+#: .\pages\templates\pages\privacy_supplement.html:5
+msgid "Ergänzende Datenschutzhinweise von Tagesmappe, unter anderem zu Beschäftigtendaten, Anmeldeprotokollen, Cookies und Löschfristen."
+msgstr "Tagesmappe Supplementary Privacy Information, including employee data, login logs, cookies and deletion periods."
+
+#: .\pages\structured_data.py:116
+msgid "Startseite"
+msgstr "Home"

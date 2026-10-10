@@ -26,6 +26,7 @@ belongs to exactly one Account via a **UserProfile**.
   - [Attendance & Leave](#attendance--leave)
   - [Data Retention / GDPR Purge](#data-retention--gdpr-purge)
   - [Localization](#localization)
+  - [SEO](#seo)
 - [Environment Variables](#environment-variables)
 - [Local Setup](#local-setup)
 - [Deployment (Scalingo)](#deployment-scalingo)
@@ -349,6 +350,31 @@ tests in `legal/tests.py` fail if a setting and its legal text disagree.
 - `LanguagePreferenceMiddleware` restores that saved preference on a new
   browser/device where no language cookie exists yet.
 
+### SEO
+
+- **Canonical host:** `SITE_URL` (`https://www.tagesmappe.de`).
+  `pages.middleware.CanonicalHostMiddleware` (first in `MIDDLEWARE`)
+  301-redirects `GET`/`HEAD` requests on the bare domain to it. `POST`
+  requests are never redirected, so webhooks keep working.
+- **Canonical tags:** `pages.contexts.seo` provides `site_url` and
+  `canonical_url` (`SITE_URL` + path, without query string) to every
+  template. `base.html` uses them for `<link rel="canonical">` and Open Graph.
+- **`/robots.txt`** is the template `templates/robots.txt`, and
+  **`/sitemap.xml`** is `pages/sitemaps.py`. Both take the domain from
+  `SITE_URL`, not from the Sites framework.
+- **Structured data (JSON-LD)** is built in `pages/structured_data.py` and
+  rendered with the tags in `pages/templatetags/seo_tags.py`:
+  - Landing page: `Organization`, `WebSite` and `SoftwareApplication`, with
+    one `Offer` per active `SubscriptionPlan` (net monthly price).
+  - FAQ accordions wrapped in `{% filter faq_json_ld %}` also output an
+    `FAQPage`, read from the visible questions and answers.
+  - Other public pages: `{% breadcrumb_json_ld _("Name") %}` in the
+    `schema` block.
+- Every public page has exactly one `<h1>` and its own `<title>` and meta
+  description (`PageTitleAndHeadingTests` in `pages/tests.py`).
+- Only German is indexed: German and English share the same URLs and
+  search engines receive the default language (`de`).
+
 ---
 
 ## Environment Variables
@@ -419,7 +445,11 @@ provided as a Scalingo add-on:
 - `DATABASE_URL` is supplied by the PostgreSQL add-on and parsed via
   `dj_database_url.parse()` in `settings.py`.
 - WhiteNoise serves static assets directly from the Django app, so no
-  separate static file host is required.
+  separate static file host is required. In production (no `DEVELOPMENT`),
+  `collectstatic` stores hashed, gzip-compressed copies
+  (`CompressedManifestStaticFilesStorage`), which browsers may cache for a
+  long time. A `{% static %}` reference to a missing file then raises an
+  error, which `StaticReferenceTests` in `pages/tests.py` catches.
 - `gunicorn` is included in `requirements.txt` as the production WSGI
   server.
 - Two management commands run daily via **Scalingo Scheduler**. They are

@@ -19,6 +19,7 @@ from django.contrib.sitemaps.views import sitemap
 from pages.sitemaps import StaticViewSitemap
 from django.urls import path, include
 from django.conf import settings
+from django.views.generic import TemplateView
 import debug_toolbar
 
 sitemaps = {
@@ -34,6 +35,8 @@ urlpatterns = [
     path("business/", include("business.urls"), name="business_urls"),
     path("profiles/", include("profiles.urls"), name="profiles_urls"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
+    path("robots.txt", TemplateView.as_view(
+        template_name="robots.txt", content_type="text/plain"), name="robots"),
 ]
 
 handler404 = "tagesmappe.views.handler404"

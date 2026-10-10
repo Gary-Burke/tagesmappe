@@ -47,16 +47,22 @@
     color: var(--alt-color);
 }
 
-.home h1,
-.home h2,
-.home h3 {
+/* Brand name and taglines are <p> elements styled like headings,
+   so the page keeps a single, descriptive H1 */
+.home .hero-brand,
+.home .hero-tagline {
+    font-family: var(--heading-font);
     font-weight: 800;
-
 }
 
-.home h2,
-.home h3 {
+.home .hero-tagline {
     margin-bottom: 0.3rem;
+}
+
+.home .hero-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
 }
 
 .home-legal-bg i {
