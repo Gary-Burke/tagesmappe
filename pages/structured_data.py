@@ -1,0 +1,222 @@
+# pages/structured_data.py
+"""
+Builds schema.org structured data (JSON-LD) for the public pages.
+
+Search engines read it to understand who runs the site, what Tagesmappe
+is and what it costs. Only facts that are also visible on the site belong
+here: never add ratings or reviews that do not exist.
+Check changes with https://search.google.com/test/rich-results
+"""
+import json
+import re
+from html.parser import HTMLParser
+from typing import Any
+
+from django.conf import settings
+from django.core.serializers.json import DjangoJSONEncoder
+from django.templatetags.static import static
+from django.urls import reverse
+from django.utils.html import format_html
+from django.utils.safestring import SafeString, mark_safe
+from django.utils.translation import get_language, gettext as _
+
+from billing.models import SubscriptionPlan
+
+SUPPORT_EMAIL = "support@tagesmappe.de"
+
+# Same escapes as Django's json_script filter, so text such as "</script>"
+# inside a value cannot end the <script> tag early.
+_JSON_SCRIPT_ESCAPES = {
+    ord(">"): "\\u003E",
+    ord("<"): "\\u003C",
+    ord("&"): "\\u0026",
+}
+
+
+def render_json_ld(data: dict[str, Any] | None) -> SafeString:
+    """Returns data as a <script type="application/ld+json"> tag."""
+    if not data:
+        return mark_safe("")
+    payload = json.dumps(
+        data, cls=DjangoJSONEncoder, ensure_ascii=False
+    ).translate(_JSON_SCRIPT_ESCAPES)
+    return format_html(
+        '<script type="application/ld+json">{}</script>', mark_safe(payload))
+
+
+def home_structured_data() -> dict[str, Any]:
+    """Organization, WebSite and SoftwareApplication for the landing page."""
+    home_url = f"{settings.SITE_URL}/"
+    organization_id = f"{home_url}#organization"
+
+    organization = {
+        "@type": "Organization",
+        "@id": organization_id,
+        "name": "Tagesmappe",
+        "url": home_url,
+        "logo": f"{settings.SITE_URL}{static('images/logo-hero.webp')}",
+        "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "email": SUPPORT_EMAIL,
+            "availableLanguage": ["de", "en"],
+        },
+    }
+    website = {
+        "@type": "WebSite",
+        "@id": f"{home_url}#website",
+        "name": "Tagesmappe",
+        "url": home_url,
+        "inLanguage": get_language(),
+        "publisher": {"@id": organization_id},
+    }
+    software_application = {
+        "@type": "SoftwareApplication",
+        "@id": f"{home_url}#software",
+        "name": "Tagesmappe",
+        "url": home_url,
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "description": _("Arbeitszeiterfassung und Urlaubsverwaltung "
+                         "für kleine Unternehmen"),
+        "publisher": {"@id": organization_id},
+    }
+    offers = plan_offers()
+    if offers:
+        software_application["offers"] = offers
+
+    return {
+        "@context": "https://schema.org",
+        "@graph": [organization, website, software_application],
+    }
+
+
+def plan_offers() -> list[dict[str, Any]]:
+    """One Offer per active plan, with the net monthly price from the DB."""
+    pricing_url = f"{settings.SITE_URL}{reverse('pricing')}"
+    offers = []
+    for plan in SubscriptionPlan.objects.filter(
+            is_active=True).order_by("price_eur"):
+        price = f"{plan.price_eur:.2f}"
+        offers.append({
+            "@type": "Offer",
+            "name": plan.display_name,
+            "price": price,
+            "priceCurrency": "EUR",
+            "url": pricing_url,
+            "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "price": price,
+                "priceCurrency": "EUR",
+                # UN/CEFACT code for "month": the price is per month
+                "unitCode": "MON",
+                # Prices are shown "zzgl. gesetzlicher USt."
+                "valueAddedTaxIncluded": False,
+            },
+        })
+    return offers
+
+
+def breadcrumb_structured_data(name: str, path: str) -> dict[str, Any]:
+    """BreadcrumbList for a page one level below the landing page."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": _("Startseite"),
+                "item": f"{settings.SITE_URL}/",
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": str(name),
+                "item": f"{settings.SITE_URL}{path}",
+            },
+        ],
+    }
+
+
+def faq_structured_data(accordion_html: str) -> dict[str, Any] | None:
+    """
+    FAQPage built from a rendered Bootstrap accordion: each
+    .accordion-button is a question and the .accordion-body after it is
+    the answer. Reading the visible HTML keeps the structured data
+    identical to what visitors see.
+    """
+    parser = _AccordionParser()
+    parser.feed(accordion_html)
+    parser.close()
+    items = [item for item in parser.items if item["answer"]]
+    if not items:
+        return None
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": item["question"],
+                "acceptedAnswer": {"@type": "Answer", "text": item["answer"]},
+            }
+            for item in items
+        ],
+    }
+
+
+class _AccordionParser(HTMLParser):
+    """Collects the plain text of each accordion question and answer."""
+
+    # Tags without a closing tag
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img",
+                 "input", "link", "meta", "source", "track", "wbr"}
+    # Tags that separate words, e.g. two paragraphs in one answer
+    BLOCK_TAGS = {"br", "div", "li", "ol", "p", "ul"}
+
+    def __init__(self):
+        super().__init__()
+        self.items: list[dict[str, str]] = []
+        self._target: str | None = None  # "question" or "answer"
+        self._depth = 0  # tags opened inside the current target
+        self._text: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        if self._target:
+            if tag in self.BLOCK_TAGS:
+                self._text.append(" ")
+            if tag not in self.VOID_TAGS:
+                self._depth += 1
+            return
+        classes = (dict(attrs).get("class") or "").split()
+        if "accordion-button" in classes:
+            self._start("question")
+        elif "accordion-body" in classes:
+            self._start("answer")
+
+    def handle_endtag(self, tag):
+        if not self._target or tag in self.VOID_TAGS:
+            return
+        if self._depth:
+            self._depth -= 1
+            if tag in self.BLOCK_TAGS:
+                self._text.append(" ")
+            return
+        text = " ".join("".join(self._text).split())
+        # "22/21 <i class="fa-..."></i>)" would otherwise end as "22/21 )"
+        text = re.sub(r" ([).,;:!?])", r"\1", text)
+        if self._target == "question":
+            self.items.append({"question": text, "answer": ""})
+        elif self.items:
+            self.items[-1]["answer"] = text
+        self._target = None
+
+    def handle_data(self, data):
+        if self._target:
+            self._text.append(data)
+
+    def _start(self, target: str):
+        self._target = target
+        self._depth = 0
+        self._text = []

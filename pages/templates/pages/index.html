@@ -1,26 +1,14 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% load static %}
+{% load seo_tags %}
 
 {% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}
 {% block meta_description %}Tagesmappe hilft Teams, Arbeitszeit zu erfassen und Urlaub zu verwalten - einfach,
 transparent, DSGVO-konform.{% endblock %}
 
 {% block schema %}
-<script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Tagesmappe",
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web",
-        "description": "Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams.",
-        "offers": {
-            "@type": "Offer",
-            "priceCurrency": "EUR"
-        }
-    }
-</script>
+{% if not maintenance_mode %}{% json_ld structured_data %}{% endif %}
 {% endblock %}
 
 {% block extra_css %}
@@ -43,19 +31,23 @@ transparent, DSGVO-konform.{% endblock %}
         <!-- Landing Page -->
         <div class="col col-lg-5">
 
-            <!-- Logo Brand Name -->
-            <h1 class="mb-4"><img class="me-3 me-sm-4" src="{% static 'images/logo-hero.webp' %}"
-                    alt="Tagesmappe Logo">Tages<span>Mappe</span></h1>
+            <!-- Logo Brand Name (styled like a heading, the page's H1 follows) -->
+            <p class="hero-brand h1 mb-4"><img class="me-3 me-sm-4" src="{% static 'images/logo-hero.webp' %}"
+                    alt="" width="361" height="184">Tages<span>Mappe</span></p>
 
-            <!-- Sub-Heading -->
-            <h2>{% trans "Arbeitszeit erfassen." %}</h2>
-            <h3 class="h2" style="color: var(--alt-color);">{% trans "Urlaub verwalten." %}</h3>
-            <h3 class="h2" style="color: var(--alt-color);">{% trans "Arbeit vereinfachen." %}</h3>
+            <!-- Main heading: the topic of the page for search engines -->
+            <h1 class="hero-title mb-3">
+                {% trans "Arbeitszeiterfassung und Urlaubsverwaltung für kleine Unternehmen" %}</h1>
+
+            <!-- Taglines -->
+            <p class="hero-tagline h2">{% trans "Arbeitszeit erfassen." %}</p>
+            <p class="hero-tagline h2" style="color: var(--alt-color);">{% trans "Urlaub verwalten." %}</p>
+            <p class="hero-tagline h2" style="color: var(--alt-color);">{% trans "Arbeit vereinfachen." %}</p>
 
             <!-- Text Body -->
-            <h4 class="mt-4">
+            <p class="h4 mt-4">
                 {% trans "Tagesmappe hilft Ihrem Team, Arbeitszeiten zu erfassen und Urlaubstage zu verwalten." %}
-            </h4>
+            </p>
             <p class="fs-5 mt-3">
                 {% trans "Keine versteckten Kosten. Kein Termin erforderlich. Einfach anklicken und abonnieren." %}
             </p>
@@ -124,49 +116,55 @@ transparent, DSGVO-konform.{% endblock %}
 
                     <div class="carousel-item active" data-bs-interval="10000">
                         <img src="{% static 'images/work-hours.webp' %}" class="d-block w-100 h-auto"
-                            alt='{% trans "Arbeitszeiterfassung" %}'>
+                            width="1012" height="787" fetchpriority="high"
+                            alt='{% trans "Wochenansicht der Arbeitszeiterfassung mit Arbeitsbeginn, Arbeitsende, Mittagspause und berechneter Arbeitszeit" %}'>
                         <div class="carousel-caption d-none d-md-block">
-                            <h5>{% trans "Arbeitszeiterfassung" %}</h5>
+                            <p class="h5">{% trans "Arbeitszeiterfassung" %}</p>
                         </div>
                     </div>
 
                     <div class="carousel-item" data-bs-interval="2000">
                         <img src="{% static 'images/leave-record.webp' %}" class="d-block w-100 h-auto"
-                            alt='{% trans "Abwesenheitsverlauf" %}'>
+                            width="909" height="707" fetchpriority="low"
+                            alt='{% trans "Abwesenheitsverlauf eines Mitarbeiters mit Urlaub, Krankmeldungen und verbleibenden Urlaubstagen" %}'>
                         <div class="carousel-caption d-none d-md-block">
-                            <h5>{% trans "Abwesenheitsverlauf" %}</h5>
+                            <p class="h5">{% trans "Abwesenheitsverlauf" %}</p>
                         </div>
                     </div>
 
                     <div class="carousel-item">
                         <img src="{% static 'images/leave-overview.webp' %}" class="d-block w-100 h-auto"
-                            alt='{% trans "Abwesenheit Team-Überblick" %}'>
+                            width="1344" height="1045" fetchpriority="low"
+                            alt='{% trans "Urlaubsübersicht des Teams mit Urlaubsanspruch, Resturlaub und verbleibenden Urlaubstagen je Mitarbeiter" %}'>
                         <div class="carousel-caption d-none d-md-block">
-                            <h5>{% trans "Abwesenheit Team-Überblick" %}</h5>
+                            <p class="h5">{% trans "Abwesenheit Team-Überblick" %}</p>
                         </div>
                     </div>
 
                     <div class="carousel-item">
                         <img src="{% static 'images/leave-requests.webp' %}" class="d-block w-100 h-auto"
-                            alt='{% trans "Abwesenheitsanträge" %}'>
+                            width="845" height="657" fetchpriority="low"
+                            alt='{% trans "Offene Urlaubsanträge von Mitarbeitern, die auf eine Entscheidung warten" %}'>
                         <div class="carousel-caption d-none d-md-block">
-                            <h5>{% trans "Abwesenheitsanträge" %}</h5>
+                            <p class="h5">{% trans "Abwesenheitsanträge" %}</p>
                         </div>
                     </div>
 
                     <div class="carousel-item">
                         <img src="{% static 'images/hours-overview.webp' %}" class="d-block w-100 h-auto"
-                            alt='{% trans "Arbeitszeiterfassung Überblick" %}'>
+                            width="1317" height="1024" fetchpriority="low"
+                            alt='{% trans "Übersicht der Wochenarbeitsstunden aller Mitarbeiter nach Kalenderwoche" %}'>
                         <div class="carousel-caption d-none d-md-block">
-                            <h5>{% trans "Arbeitszeiterfassung Überblick" %}</h5>
+                            <p class="h5">{% trans "Arbeitszeiterfassung Überblick" %}</p>
                         </div>
                     </div>
 
                     <div class="carousel-item">
                         <img src="{% static 'images/team-calendar.webp' %}" class="d-block w-100 h-auto"
-                            alt='{% trans "Teamkalender" %}'>
+                            width="1095" height="852" fetchpriority="low"
+                            alt='{% trans "Teamkalender mit den Abwesenheiten aller Mitarbeiter" %}'>
                         <div class="carousel-caption d-none d-md-block">
-                            <h5>{% trans "Teamkalender" %}</h5>
+                            <p class="h5">{% trans "Teamkalender" %}</p>
                         </div>
                     </div>
                 </div>
@@ -312,6 +310,7 @@ transparent, DSGVO-konform.{% endblock %}
     <div class="col-lg-10 col-xl-9">
         <h2 id="faq-heading" class="mb-4" style="color: var(--primary-color);">{% trans "Häufige Fragen" %}</h2>
 
+        {% filter faq_json_ld %}
         <div class="accordion" id="home-faq">
 
             <div class="accordion-item">
@@ -439,6 +438,7 @@ transparent, DSGVO-konform.{% endblock %}
                 </div>
             </div>
         </div>
+        {% endfilter %}
     </div>
 </section>
 

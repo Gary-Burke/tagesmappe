@@ -24,19 +24,19 @@
     <meta name="author" content="Tagesmappe">
     <title>{% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}</title>
 
-    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+    <link rel="canonical" href="{{ canonical_url }}">
 
     <!-- Open Graph (social sharing previews) -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Tagesmappe">
     <meta property="og:locale" content="{% if LANGUAGE_CODE == 'en' %}en_US{% else %}de_DE{% endif %}">
-    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:url" content="{{ canonical_url }}">
     <meta property="og:title"
         content="{% block og_title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}">
     <meta property="og:description"
         content="{% block og_description %}Einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams.{% endblock %}">
     <meta property="og:image"
-        content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo-hero.webp' %}">
+        content="{{ site_url }}{% static 'images/logo-hero.webp' %}">
 
     {% block schema %}{% endblock %}
 
@@ -70,8 +70,8 @@
         <nav>
             <div class="container d-flex align-items-center flex-wrap">
                 <!-- Logo -->
-                <a class="me-auto" href="{% url 'index' %}"><img src="{% static 'images/logo.webp' %}" alt="TM Logo"
-                        id="logo"></a>
+                <a class="me-auto" href="{% url 'index' %}"><img src="{% static 'images/logo.webp' %}"
+                        alt="Tagesmappe" id="logo" width="511" height="386"></a>
 
                 {% if request.user.is_authenticated %}
                 <!-- Burger Icon -->

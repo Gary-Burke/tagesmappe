@@ -1,9 +1,13 @@
 {% extends "base.html" %}
 {% load static %}
 {% load i18n %}
+{% load seo_tags %}
 
-{% block title %}{% trans "Preise" %} - Tagesmappe{% endblock %}
+{% block title %}{% trans "Preise für Zeiterfassung und Urlaubsverwaltung" %} - Tagesmappe{% endblock %}
 {% block meta_description %}{% trans "Transparente Preise für Tagesmappe: Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams. Jetzt kostenlos testen." %}{% endblock %}
+{% block og_title %}{% trans "Preise für Zeiterfassung und Urlaubsverwaltung" %} - Tagesmappe{% endblock %}
+{% block og_description %}{% trans "Transparente Preise für Tagesmappe: Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams. Jetzt kostenlos testen." %}{% endblock %}
+{% block schema %}{% breadcrumb_json_ld _("Preise") %}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'profiles/css/profile.css' %}">
@@ -36,12 +40,13 @@
 {% block content %}
 
 <section class="container">
-    <div class="row justify-content-center pricing">        
+    <h1 class="h2 text-center mb-4">{% trans "Preise für Zeiterfassung und Urlaubsverwaltung" %}</h1>
+    <div class="row justify-content-center pricing">
         {% if pricing_list %}
         {% for plan in pricing_list %}
         <div class="card" id="{{ plan.plan_key }}">
             <div class="card-body">
-                <h1 class="card-title h2">{{ plan.display_name }}</h1>
+                <h2 class="card-title">{{ plan.display_name }}</h2>
                 <p class="price mb-0">{{ plan.price_eur|floatformat:-2 }}€ <span
                         class="fs-6 fw-normal">{% trans "/ Monat" %}</span></p>
                 <span class="small">{% trans "(zzgl. gesetzlicher USt.)" %}</span>
@@ -82,7 +87,7 @@
         </div>
         {% endfor %}
         {% else %}
-        <h1 class="mt-4 h3">{% trans "Preise und Pläne sind im Moment nicht verfügbar" %}</h1>
+        <h2 class="mt-4 h3">{% trans "Preise und Pläne sind im Moment nicht verfügbar" %}</h2>
         <p class="my-3">
             {% blocktrans trimmed %}Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren
             <a href="/help/">Support</a>.{% endblocktrans %}

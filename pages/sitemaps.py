@@ -1,3 +1,6 @@
+from urllib.parse import urlsplit
+
+from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
@@ -16,3 +19,11 @@ class StaticViewSitemap(Sitemap):
 
     def priority(self, item):
         return self.priorities.get(item, 0.3)
+
+    # Scheme and host come from settings.SITE_URL, not from the Sites
+    # framework, whose database record defaults to "example.com".
+    def get_protocol(self, protocol=None):
+        return urlsplit(settings.SITE_URL).scheme
+
+    def get_domain(self, site=None):
+        return urlsplit(settings.SITE_URL).netloc

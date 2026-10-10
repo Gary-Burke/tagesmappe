@@ -1,4 +1,9 @@
 {% extends "base.html" %}
+{% load i18n %}
+{% load seo_tags %}
+{% block title %}{% trans "Ergänzende Datenschutzhinweise" %} - Tagesmappe{% endblock %}
+{% block meta_description %}{% trans "Ergänzende Datenschutzhinweise von Tagesmappe, unter anderem zu Beschäftigtendaten, Anmeldeprotokollen, Cookies und Löschfristen." %}{% endblock %}
+{% block schema %}{% breadcrumb_json_ld _("Ergänzende Datenschutzhinweise") %}{% endblock %}
 
 {% block content %}
 <section class="container">

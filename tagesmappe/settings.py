@@ -14,6 +14,7 @@ from pathlib import Path
 from django.contrib import messages
 import os
 from email.utils import formataddr
+import sys
 import dj_database_url
 import sentry_sdk
 if os.path.isfile('env.py'):
@@ -161,6 +162,8 @@ CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 
 MIDDLEWARE = [
+    # First, so http://tagesmappe.de goes to https://www... in one redirect
+    'pages.middleware.CanonicalHostMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -206,6 +209,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'attendance.contexts.leave_notify',
+                'pages.contexts.seo',
             ],
         },
     },
@@ -283,6 +287,23 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static'), ]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
+# In production, collectstatic adds a content hash to each file name and
+# writes a gzip copy next to it. WhiteNoise then serves the compressed
+# file and lets browsers cache it for a long time (faster page loads).
+# Development and test runs keep Django's default storage, which works
+# without running collectstatic first.
+TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
+if not DEVELOPMENT and not TESTING:
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND":
+                "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
+
 # Email setup
 
 FROM_EMAIL_NAME = os.environ.get("FROM_EMAIL_NAME")
@@ -301,6 +322,9 @@ else:
     }
 
 # SITE URL Setup
+# Also the canonical host for SEO: canonical tags, sitemap and robots.txt
+# use it, and pages.middleware.CanonicalHostMiddleware redirects the other
+# host variant (with/without www) to it.
 if DEVELOPMENT:
     SITE_URL = 'http://localhost:8000'
 else:
