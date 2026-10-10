@@ -1788,17 +1788,14 @@ msgstr "A half day counts as 0.5 leave days."
 msgid "Was passiert mit meinem Resturlaub am Jahresende?"
 msgstr "What happens to my remaining leave at the end of the year?"
 
-#: .\pages\templates\pages\help.html:226
-msgid ""
-"Nicht genommener Jahresurlaub wird ins nächste Jahr übertragen. Der "
-"übertragene Urlaub muss bis zum 31. März genommen werden, danach verfällt "
-"der Rest. Ihre Übersicht im Bereich „Abwesenheit“ zeigt Ihnen Anspruch, "
-"übertragene Tage und verbleibende Tage."
-msgstr ""
-"Unused annual leave is carried over to the next year. The carried-over leave "
-"must be taken by 31 March, after which the remainder expires. Your overview "
-"in the “Absence” section shows your entitlement, carried-over days and "
-"remaining days."
+#: .\pages\templates\pages\help.html:233
+msgid "Nicht genommener Jahresurlaub wird ins nächste Jahr übertragen. Übertragenen Urlaub, der bis zum 31. März nicht genommen wurde, zeigt Tagesmappe als abgelaufen an und zählt ihn nicht mehr zu den verbleibenden Tagen. Ihre Übersicht im Bereich „Abwesenheit“ zeigt Ihnen Anspruch, übertragene Tage und verbleibende Tage."
+msgstr "Unused annual leave is carried over to the next year. Tagesmappe shows carried-over leave that has not been taken by 31 March as expired and no longer counts it towards your remaining days. Your overview in the “Absence” section shows your entitlement, carried-over days and remaining days."
+
+#: .\pages\templates\pages\help.html:234
+#, python-format
+msgid "Wichtig: Nach der Rechtsprechung verfällt der gesetzliche Urlaub nur, wenn der Arbeitgeber den Mitarbeiter rechtzeitig aufgefordert hat, den Urlaub zu nehmen, und ihn auf den Verfall hingewiesen hat. Die Anzeige in Tagesmappe ersetzt diesen Hinweis nicht. Mehr dazu im Ratgeber: <a href=\"%(guide_carryover_url)s\">Wann verfällt Resturlaub?</a>"
+msgstr "Important: under German case law, statutory leave only expires if the employer asked the employee in good time to take it and pointed out that it would otherwise expire. The display in Tagesmappe does not replace this notice. More in our guide (in German): <a href=\"%(guide_carryover_url)s\">Wann verfällt Resturlaub?</a>"
 
 #: .\pages\templates\pages\help.html:234
 msgid "Für Inhaber"
