@@ -39,9 +39,7 @@ transparent, DSGVO-konform.{% endblock %}
 {% else %}
 
 <section class="container home">
-
     <div class="d-flex flex-column flex-lg-row justify-content-between mt-2">
-
         <!-- Landing Page -->
         <div class="col col-lg-5">
 
@@ -62,7 +60,10 @@ transparent, DSGVO-konform.{% endblock %}
                 {% trans "Keine versteckten Kosten. Kein Termin erforderlich. Einfach anklicken und abonnieren." %}
             </p>
             <p class="mt-4">
-                {% blocktrans trimmed %}<strong>Tagesmappe</strong> wurde speziell für <strong>Deutschland</strong> entwickelt. Unser Hauptziel ist es, <u>kleinen Unternehmen</u> die Möglichkeit zu geben, die <u>gesetzlichen</u> Anforderungen zur digitalen <strong>Arbeitszeiterfassung</strong> zu erfüllen.{% endblocktrans %}
+                {% blocktrans trimmed %}<strong>Tagesmappe</strong> wurde speziell für <strong>Deutschland</strong>
+                entwickelt. Unser Hauptziel ist es, <u>kleinen Unternehmen</u> die Möglichkeit zu geben, die
+                <u>gesetzlichen</u> Anforderungen zur digitalen <strong>Arbeitszeiterfassung</strong> zu
+                erfüllen.{% endblocktrans %}
             </p>
             <p class="">
                 {% trans "Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU gespeichert." %}
@@ -84,15 +85,19 @@ transparent, DSGVO-konform.{% endblock %}
 
                 <!-- Button Demo  -->
                 <div class="dropdown mt-3 mt-sm-0 col-12 col-sm-6 col-md-5 col-lg-6 col-xxl-5 dropdown-center">
-                    <button class="button button-primary fs-5 rounded-pill w-100" type="button" data-bs-toggle="dropdown"
-                        aria-expanded="false">
+                    <button class="button button-primary fs-5 rounded-pill w-100" type="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="fa-solid fa-video me-2"></i>{% trans "Demo ansehen" %}
                     </button>
                     <ul class="dropdown-menu dropdown-menu-dark">
-                        <li><a class="dropdown-item" href="https://youtu.be/VsN4fTuXxgM" target="_blank" rel="noopener">{% trans "Deutsch" %}<i class="fa-solid fa-up-right-from-square ms-2"></i></a></li>
-                        <li><a class="dropdown-item" href="https://youtu.be/1TtNW7iuPa0" target="_blank" rel="noopener">{% trans "Englisch" %}<i class="fa-solid fa-up-right-from-square ms-2"></i></a></li>                       
+                        <li><a class="dropdown-item" href="https://youtu.be/HJ8gQuakyEc" target="_blank"
+                                rel="noopener">{% trans "Deutsch" %}<i
+                                    class="fa-solid fa-up-right-from-square ms-2"></i></a></li>
+                        <li><a class="dropdown-item" href="https://youtu.be/4LuB2WqLy_U" target="_blank"
+                                rel="noopener">{% trans "Englisch" %}<i
+                                    class="fa-solid fa-up-right-from-square ms-2"></i></a></li>
                     </ul>
-                </div>                
+                </div>
             </div>
 
             <!-- Carousel -->
@@ -110,7 +115,7 @@ transparent, DSGVO-konform.{% endblock %}
                         aria-label="Slide 4"></button>
                     <button type="button" data-bs-target="#carouselHero" data-bs-slide-to="4"
                         aria-label="Slide 5"></button>
-                        <button type="button" data-bs-target="#carouselHero" data-bs-slide-to="5"
+                    <button type="button" data-bs-target="#carouselHero" data-bs-slide-to="5"
                         aria-label="Slide 6"></button>
                 </div>
 
@@ -183,7 +188,266 @@ transparent, DSGVO-konform.{% endblock %}
             </div>
         </div>
     </div>
+</section>
 
+{% url 'pricing' as pricing_url %}
+{% url 'help' as help_url %}
+{% url 'avv' as avv_url %}
+{% url 'privacy_policy' as privacy_url %}
+
+<!-- Features -->
+<section class="container mt-5 pt-lg-4 home-features" aria-labelledby="features-heading">
+    <div class="col-lg-9 mb-5">
+        <h2 id="features-heading" style="color: var(--primary-color);">
+            {% trans "Arbeitszeiterfassung und Urlaubsverwaltung in einer Anwendung" %}</h2>
+        <p class="fs-5 mt-3">
+            {% trans "Tagesmappe bündelt die tägliche Zeiterfassung Ihrer Mitarbeiter und die gesamte Urlaubsplanung an einem Ort. Ohne Excel-Listen, ohne Stundenzettel auf Papier." %}
+        </p>
+    </div>
+
+    <div class="row g-4 g-lg-5">
+        <div class="col-12 col-md-6 col-lg-4">
+            <i class="fa-solid fa-clock mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
+            <h3 class="h4">{% trans "Digitale Arbeitszeiterfassung" %}</h3>
+            <p>
+                {% trans "Mitarbeiter erfassen Arbeitsbeginn, Arbeitsende und Mittagspause direkt im Browser. Tagesmappe berechnet die tägliche Arbeitszeit und die Wochenstunden automatisch." %}
+            </p>
+            <ul class="ps-3">
+                <li>{% trans "Gesetzliche Feiertage werden pro Bundesland automatisch berücksichtigt" %}</li>
+                <li>{% trans "Wochenenden werden ausgeblendet, wenn nicht am Wochenende gearbeitet wird" %}</li>
+                <li>{% trans "Abgeschlossene Arbeitstage sind vor nachträglichen Änderungen geschützt" %}</li>
+            </ul>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <i class="fa-solid fa-umbrella-beach mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
+            <h3 class="h4">{% trans "Einfache Urlaubsverwaltung" %}</h3>
+            <p>
+                {% trans "Mitarbeiter beantragen Jahresurlaub oder Sonderurlaub und melden sich krank, ganztägig oder halbtägig. Der Inhaber genehmigt oder lehnt ab, und beide Seiten werden per E-Mail informiert." %}
+            </p>
+            <ul class="ps-3">
+                <li>{% trans "Feiertage und arbeitsfreie Wochenenden zählen nicht als Urlaubstage" %}</li>
+                <li>{% trans "Anteiliger Urlaubsanspruch im Eintrittsjahr" %}</li>
+                <li>{% trans "Resturlaub wird automatisch ins Folgejahr übertragen" %}</li>
+            </ul>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <i class="fa-solid fa-users mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
+            <h3 class="h4">{% trans "Überblick für Inhaber" %}</h3>
+            <p>
+                {% trans "Als Inhaber sehen Sie die Arbeitszeiten und Abwesenheiten Ihres gesamten Teams auf einen Blick und treffen Entscheidungen ohne Rückfragen." %}
+            </p>
+            <ul class="ps-3">
+                <li>{% trans "Teamkalender mit allen Abwesenheiten" %}</li>
+                <li>{% trans "Arbeitszeitübersicht für jeden Mitarbeiter" %}</li>
+                <li>{% trans "Mitarbeiter per E-Mail einladen und verwalten" %}</li>
+            </ul>
+        </div>
+
+    </div>
+</section>
+
+<!-- Legal background -->
+<section class="container mt-5 home-legal-bg" aria-labelledby="legal-heading">
+    <div class="rounded-4 p-4 p-lg-5" style="background-color: var(--secondary-color);">
+        <div class="col-lg-10">
+            <h2 id="legal-heading" style="color: var(--primary-color);">
+                {% trans "Ist Arbeitszeiterfassung in Deutschland Pflicht?" %}</h2>
+            <p class="mt-3">
+                {% blocktrans trimmed with court_url="https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/" %}Ja.
+                Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden (Rs. C-55/18), dass Arbeitgeber ein
+                objektives, verlässliches und zugängliches System zur Erfassung der täglichen Arbeitszeit einrichten
+                müssen. Das Bundesarbeitsgericht hat mit Beschluss vom 13. September 2022 (<a href="{{ court_url }}"
+                    target="_blank" rel="noopener">Az. 1 ABR 22/21 <i class="fa-solid fa-up-right-from-square"></i></a>)
+                klargestellt, dass diese Pflicht in Deutschland bereits heute gilt.{% endblocktrans %}
+            </p>
+            <p>
+                {% blocktrans trimmed %}Die Pflicht betrifft <strong>alle Arbeitgeber, unabhängig von der
+                    Betriebsgröße</strong>. Zu dokumentieren sind Beginn und Ende und damit die Dauer der täglichen
+                Arbeitszeit. Eine Reform des Arbeitszeitgesetzes, die die Form der Erfassung genauer regeln soll, ist in
+                Vorbereitung, aber noch nicht in Kraft.{% endblocktrans %}
+            </p>
+            <p>
+                {% trans "Tagesmappe ist genau dafür gebaut: Jeder Mitarbeiter erfasst seine Zeiten selbst, abgeschlossene Tage sind vor nachträglichen Änderungen geschützt, und Sie als Inhaber sehen alle Einträge jederzeit." %}
+            </p>
+            <p class="small mb-0" style="color: var(--grey-color);">
+                {% trans "Hinweis: Diese Informationen geben den Stand der Rechtsprechung wieder (Oktober 2026) und ersetzen keine Rechtsberatung." %}
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Getting started -->
+<section class="container mt-5 pt-lg-4" aria-labelledby="steps-heading">
+    <h2 id="steps-heading" class="mb-4" style="color: var(--primary-color);">{% trans "In drei Schritten startklar" %}
+    </h2>
+
+    <ol class="row g-4 list-unstyled">
+        <li class="col-12 col-md-4">
+            <span class="d-block fs-1 fw-bold" style="color: var(--alt-color); font-family: var(--heading-font);"
+                aria-hidden="true">1</span>
+            <h3 class="h5">{% trans "Konto erstellen" %}</h3>
+            <p>{% trans "Registrieren Sie sich und testen Sie Tagesmappe kostenlos. Zahlungsangaben sind dafür nicht erforderlich." %}
+            </p>
+        </li>
+        <li class="col-12 col-md-4">
+            <span class="d-block fs-1 fw-bold" style="color: var(--alt-color); font-family: var(--heading-font);"
+                aria-hidden="true">2</span>
+            <h3 class="h5">{% trans "Team einladen" %}</h3>
+            <p>{% trans "Laden Sie Ihre Mitarbeiter per E-Mail ein und legen Sie für jeden Mitarbeiter den Urlaubsanspruch fest." %}
+            </p>
+        </li>
+        <li class="col-12 col-md-4">
+            <span class="d-block fs-1 fw-bold" style="color: var(--alt-color); font-family: var(--heading-font);"
+                aria-hidden="true">3</span>
+            <h3 class="h5">{% trans "Loslegen" %}</h3>
+            <p>{% trans "Ihre Mitarbeiter erfassen ihre Arbeitszeit und beantragen Urlaub. Sie behalten den Überblick über Ihr ganzes Team." %}
+            </p>
+        </li>
+    </ol>
+</section>
+
+<!-- FAQ -->
+<section class="container mt-5" aria-labelledby="faq-heading">
+    <div class="col-lg-10 col-xl-9">
+        <h2 id="faq-heading" class="mb-4" style="color: var(--primary-color);">{% trans "Häufige Fragen" %}</h2>
+
+        <div class="accordion" id="home-faq">
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#home-faq-zielgruppe" aria-expanded="false"
+                        aria-controls="home-faq-zielgruppe">{% trans "Für welche Unternehmen eignet sich Tagesmappe?" %}</button>
+                </h3>
+                <div id="home-faq-zielgruppe" class="accordion-collapse collapse" data-bs-parent="#home-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% trans "Tagesmappe richtet sich an kleine Unternehmen, die die Arbeitszeit ihrer Mitarbeiter einfach dokumentieren und Urlaub ohne Papierkram verwalten möchten. Die Anwendung wurde für das deutsche Arbeitsrecht entwickelt und steht Unternehmen in der gesamten EU zur Verfügung. Tagesmappe richtet sich ausschließlich an Unternehmen, nicht an Verbraucher." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#home-faq-kleinbetrieb" aria-expanded="false"
+                        aria-controls="home-faq-kleinbetrieb">{% trans "Muss ich die Arbeitszeit auch in einem kleinen Betrieb erfassen?" %}</button>
+                </h3>
+                <div id="home-faq-kleinbetrieb" class="accordion-collapse collapse" data-bs-parent="#home-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% trans "Ja. Nach der Rechtsprechung des Bundesarbeitsgerichts gilt die Pflicht zur Arbeitszeiterfassung unabhängig von der Anzahl der Mitarbeiter. In welcher Form die Erfassung künftig erfolgen muss, soll die geplante Reform des Arbeitszeitgesetzes regeln." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#home-faq-testen" aria-expanded="false"
+                        aria-controls="home-faq-testen">{% trans "Wie kann ich Tagesmappe testen?" %}</button>
+                </h3>
+                <div id="home-faq-testen" class="accordion-collapse collapse" data-bs-parent="#home-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% blocktrans trimmed %}Sie können Tagesmappe kostenlos testen, ohne Zahlungsangaben zu
+                            hinterlegen. Nach der Testphase wählen Sie einen passenden Plan auf der Seite <a
+                                href="{{ pricing_url }}">Preise</a>.{% endblocktrans %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#home-faq-kuendigung" aria-expanded="false"
+                        aria-controls="home-faq-kuendigung">{% trans "Wie lange bin ich an ein Abonnement gebunden?" %}</button>
+                </h3>
+                <div id="home-faq-kuendigung" class="accordion-collapse collapse" data-bs-parent="#home-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% trans "Das Abonnement ist monatlich kündbar. Sie kündigen direkt in Ihrem Konto und behalten den Zugang bis zum Ende des bereits bezahlten Zeitraums." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#home-faq-urlaubstage" aria-expanded="false"
+                        aria-controls="home-faq-urlaubstage">{% trans "Wie berechnet Tagesmappe die Urlaubstage?" %}</button>
+                </h3>
+                <div id="home-faq-urlaubstage" class="accordion-collapse collapse" data-bs-parent="#home-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% trans "Gesetzliche Feiertage im jeweiligen Bundesland werden nicht als Urlaubstage abgezogen, ebenso wenig arbeitsfreie Wochenenden. Ein halber Tag zählt als 0,5 Urlaubstage. Im Eintrittsjahr kann der Urlaubsanspruch anteilig festgelegt werden, und nicht genommener Urlaub wird ins Folgejahr übertragen." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#home-faq-daten" aria-expanded="false"
+                        aria-controls="home-faq-daten">{% trans "Wo werden meine Daten gespeichert?" %}</button>
+                </h3>
+                <div id="home-faq-daten" class="accordion-collapse collapse" data-bs-parent="#home-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% blocktrans trimmed %}Alle Daten werden auf Servern innerhalb der EU gespeichert. Den <a
+                                href="{{ avv_url }}">Auftragsverarbeitungsvertrag (AVV)</a> nach Art. 28 DSGVO und
+                            unsere <a href="{{ privacy_url }}">Datenschutzerklärung</a> können Sie jederzeit
+                            einsehen.{% endblocktrans %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#home-faq-lohn" aria-expanded="false"
+                        aria-controls="home-faq-lohn">{% trans "Ersetzt Tagesmappe meine Lohnabrechnung?" %}</button>
+                </h3>
+                <div id="home-faq-lohn" class="accordion-collapse collapse" data-bs-parent="#home-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% trans "Nein. Tagesmappe ist keine Lohnabrechnungs- oder HR-Software und dient nicht der Leistungskontrolle von Mitarbeitern. Der Schwerpunkt liegt auf der Arbeitszeiterfassung und der Urlaubsverwaltung." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#home-faq-sprache" aria-expanded="false"
+                        aria-controls="home-faq-sprache">{% trans "In welchen Sprachen ist Tagesmappe verfügbar?" %}</button>
+                </h3>
+                <div id="home-faq-sprache" class="accordion-collapse collapse" data-bs-parent="#home-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% trans "Tagesmappe ist auf Deutsch und Englisch verfügbar. Jeder Nutzer wählt seine Sprache selbst, und E-Mails von Tagesmappe werden in der gewählten Sprache versendet." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Closing CTA -->
+<section class="container mt-4 py-lg-4 text-center" aria-labelledby="cta-heading">
+    <h2 id="cta-heading" style="color: var(--primary-color);">
+        {% trans "Bereit für eine einfache Arbeitszeiterfassung?" %}</h2>
+    <p class="fs-5 mt-3">{% trans "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben." %}</p>
+    <a href="{{ pricing_url }}" class="button button-primary fs-5 rounded-pill mt-3 px-4">{% trans "Kostenlos testen" %}</a>
 </section>
 {% endif %}
 
