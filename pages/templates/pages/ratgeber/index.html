@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load static %}
+{% load seo_tags %}
+
+{# German only, like the guides themselves (see pages/guides.py) #}
+
+{% block title %}Ratgeber Arbeitszeit und Urlaub - Tagesmappe{% endblock %}
+{% block meta_description %}Einfache Antworten für Arbeitgeber in kleinen Unternehmen: Arbeitszeiterfassung, Arbeitszeiten und Pausen, Urlaubstage und Resturlaub.{% endblock %}
+{% block og_title %}Ratgeber Arbeitszeit und Urlaub - Tagesmappe{% endblock %}
+{% block og_description %}Einfache Antworten für Arbeitgeber in kleinen Unternehmen: Arbeitszeiterfassung, Arbeitszeiten und Pausen, Urlaubstage und Resturlaub.{% endblock %}
+{% block schema %}{% breadcrumb_json_ld "Ratgeber" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'pages/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+{% language "de" %}
+<section class="container content-page" lang="de">
+    <div class="col-lg-10 col-xl-8 mx-auto">
+        <h1>Ratgeber: Arbeitszeit und Urlaub</h1>
+        <p class="fs-5 mt-3">
+            Kurze Antworten auf häufige Fragen von Arbeitgebern in kleinen Unternehmen. Die Beiträge geben einen
+            Überblick über die Rechtslage in Deutschland und ersetzen keine Rechtsberatung.
+        </p>
+
+        {% for guide in guides %}
+        <article class="guide-teaser">
+            <h2 class="h4"><a href="{% url 'guide_detail' guide.slug %}">{{ guide.title }}</a></h2>
+            <p class="mb-1">{{ guide.description }}</p>
+            <p class="small guide-date mb-0">
+                Stand: <time datetime="{{ guide.modified|date:'Y-m-d' }}">{{ guide.modified|date:"j. F Y" }}</time>
+            </p>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endlanguage %}
+{% endblock %}

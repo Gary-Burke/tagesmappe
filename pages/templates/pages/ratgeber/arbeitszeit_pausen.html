@@ -1,0 +1,96 @@
+{% extends "pages/ratgeber/_guide_base.html" %}
+
+{% block summary %}
+<p class="mb-0">
+    Erlaubt sind 8 Stunden pro Werktag. Bis zu 10 Stunden sind möglich, wenn im Durchschnitt von 6 Monaten 8 Stunden
+    pro Werktag nicht überschritten werden. Wer mehr als 6 Stunden arbeitet, braucht mindestens 30 Minuten Pause, bei
+    mehr als 9 Stunden mindestens 45 Minuten.
+</p>
+{% endblock %}
+
+{% block body %}
+<h2>Wie viele Stunden darf man am Tag arbeiten?</h2>
+<p>
+    Nach dem Arbeitszeitgesetz darf die Arbeitszeit 8 Stunden pro Werktag nicht überschreiten (§ 3 ArbZG). Sie darf
+    auf bis zu 10 Stunden verlängert werden, wenn innerhalb von 6 Kalendermonaten oder 24 Wochen im Durchschnitt
+    8 Stunden pro Werktag nicht überschritten werden.
+</p>
+<p>
+    Werktage sind Montag bis Samstag. Im Durchschnitt sind so höchstens 48 Stunden pro Woche erlaubt. Pausen zählen
+    nicht zur Arbeitszeit (§ 2 ArbZG).
+</p>
+
+<h2>Welche Pausen gelten?</h2>
+<div class="table-responsive">
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th scope="col">Arbeitszeit am Tag</th>
+                <th scope="col">Pause mindestens</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>bis 6 Stunden</td><td>keine gesetzliche Pause</td></tr>
+            <tr><td>mehr als 6 bis 9 Stunden</td><td>30 Minuten</td></tr>
+            <tr><td>mehr als 9 Stunden</td><td>45 Minuten</td></tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Die Pause muss im Voraus feststehen. Sie können sie in Abschnitte von jeweils mindestens 15 Minuten aufteilen.
+    Länger als 6 Stunden am Stück darf niemand ohne Pause arbeiten (§ 4 ArbZG).
+</p>
+
+<h2>Wie lange muss die Ruhezeit sein?</h2>
+<p>
+    Nach Feierabend brauchen Ihre Mitarbeiter mindestens 11 Stunden Ruhezeit am Stück, bevor sie wieder arbeiten
+    (§ 5 ArbZG). In einigen Bereichen, zum Beispiel in Krankenhäusern oder in der Gastronomie, darf die Ruhezeit um
+    bis zu eine Stunde kürzer sein, wenn sie an anderer Stelle ausgeglichen wird.
+</p>
+
+<h2>Darf man sonntags arbeiten?</h2>
+<p>
+    Grundsätzlich nein: An Sonn- und Feiertagen dürfen Arbeitnehmer nicht beschäftigt werden (§ 9 ArbZG). Für viele
+    Bereiche gibt es Ausnahmen, zum Beispiel in der Gastronomie oder in Krankenhäusern (§ 10 ArbZG). Wer an einem
+    Sonntag arbeitet, bekommt innerhalb von zwei Wochen einen Ersatzruhetag (§ 11 ArbZG).
+</p>
+
+<h2>Gelten die Regeln für alle Mitarbeiter?</h2>
+<p>
+    Das Arbeitszeitgesetz gilt für Arbeitnehmer ab 18 Jahren. Für Jugendliche gelten strengere Regeln im
+    Jugendarbeitsschutzgesetz. Für leitende Angestellte gilt das Arbeitszeitgesetz nicht (§ 18 ArbZG).
+</p>
+
+<h2>Ändert sich das bald?</h2>
+<p>
+    Die Bundesregierung plant eine Reform des Arbeitszeitgesetzes. Diskutiert wird unter anderem eine wöchentliche
+    statt einer täglichen Höchstarbeitszeit. Im Oktober 2026 ist die Reform noch nicht beschlossen. Bis dahin gelten
+    die Regeln auf dieser Seite.
+</p>
+{% endblock %}
+
+{% block cta %}
+{% url 'time_tracking' as time_tracking_url %}
+<p class="mb-0">
+    Tagesmappe berechnet aus Arbeitsbeginn, Arbeitsende und Mittagspause die tägliche Arbeitszeit und die
+    Wochenstunden. So sehen Sie schnell, wie lange Ihre Mitarbeiter arbeiten.
+    <a href="{{ time_tracking_url }}">Mehr zur Arbeitszeiterfassung mit Tagesmappe</a>
+</p>
+{% endblock %}
+
+{% block sources %}
+<li><a href="https://www.gesetze-im-internet.de/arbzg/__2.html" target="_blank" rel="noopener">§ 2
+        Arbeitszeitgesetz (ArbZG): Begriffsbestimmungen</a></li>
+<li><a href="https://www.gesetze-im-internet.de/arbzg/__3.html" target="_blank" rel="noopener">§ 3 ArbZG:
+        Arbeitszeit der Arbeitnehmer</a></li>
+<li><a href="https://www.gesetze-im-internet.de/arbzg/__4.html" target="_blank" rel="noopener">§ 4 ArbZG:
+        Ruhepausen</a></li>
+<li><a href="https://www.gesetze-im-internet.de/arbzg/__5.html" target="_blank" rel="noopener">§ 5 ArbZG:
+        Ruhezeit</a></li>
+<li><a href="https://www.gesetze-im-internet.de/arbzg/__9.html" target="_blank" rel="noopener">§ 9 ArbZG:
+        Sonn- und Feiertagsruhe</a></li>
+<li><a href="https://www.gesetze-im-internet.de/arbzg/__11.html" target="_blank" rel="noopener">§ 11 ArbZG:
+        Ausgleich für Sonn- und Feiertagsbeschäftigung</a></li>
+<li><a href="https://www.gesetze-im-internet.de/arbzg/__18.html" target="_blank" rel="noopener">§ 18 ArbZG:
+        Nichtanwendung des Gesetzes</a></li>
+{% endblock %}

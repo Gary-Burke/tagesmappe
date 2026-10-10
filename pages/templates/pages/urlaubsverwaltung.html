@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load static %}
+{% load seo_tags %}
+
+{% block title %}{% trans "Urlaubsverwaltung für kleine Unternehmen" %} - Tagesmappe{% endblock %}
+{% block meta_description %}{% trans "Urlaub verwalten ohne Excel: Mitarbeiter beantragen Urlaub online, Sie genehmigen oder lehnen ab. Urlaubstage, Resturlaub und Abwesenheiten im Teamkalender. Kostenlos testen." %}{% endblock %}
+{% block og_title %}{% trans "Urlaubsverwaltung für kleine Unternehmen" %} - Tagesmappe{% endblock %}
+{% block og_description %}{% trans "Urlaub verwalten ohne Excel: Mitarbeiter beantragen Urlaub online, Sie genehmigen oder lehnen ab. Urlaubstage, Resturlaub und Abwesenheiten im Teamkalender. Kostenlos testen." %}{% endblock %}
+{% block schema %}{% breadcrumb_json_ld _("Urlaubsverwaltung") %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'pages/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+{% url 'pricing' as pricing_url %}
+{% url 'time_tracking' as time_tracking_url %}
+{% url 'guide_detail' 'urlaubsanspruch' as guide_entitlement_url %}
+{% url 'guide_detail' 'resturlaub' as guide_carryover_url %}
+
+<!-- Intro -->
+<section class="container content-page">
+    <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-lg-6">
+            <h1>{% trans "Urlaubsverwaltung für kleine Unternehmen" %}</h1>
+            <p class="fs-5 mt-3">
+                {% trans "Mitarbeiter beantragen Jahresurlaub oder Sonderurlaub und melden sich krank, ganztägig oder halbtägig. Der Inhaber genehmigt oder lehnt ab, und beide Seiten werden per E-Mail informiert." %}
+            </p>
+            <p>{% trans "Tagesmappe berechnet die Urlaubstage automatisch und zeigt Ihnen, wer wann abwesend ist. Ohne Excel-Listen und ohne Urlaubsanträge auf Papier." %}</p>
+            <a href="{{ pricing_url }}"
+                class="button button-primary fs-5 rounded-pill mt-2 px-4">{% trans "Kostenlos testen" %}</a>
+        </div>
+        <div class="col-lg-6">
+            <figure class="mb-0">
+                <img src="{% static 'images/team-calendar.webp' %}" class="img-fluid rounded-3 border" width="1095"
+                    height="852" fetchpriority="high"
+                    alt='{% trans "Teamkalender mit den Abwesenheiten aller Mitarbeiter" %}'>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="container mt-5 pt-lg-4 content-page" aria-labelledby="steps-heading">
+    <h2 id="steps-heading" class="mb-4">{% trans "So funktioniert die Urlaubsplanung mit Tagesmappe" %}</h2>
+    <ol class="row g-4 list-unstyled">
+        <li class="col-12 col-md-4">
+            <span class="step-number" aria-hidden="true">1</span>
+            <h3 class="h5">{% trans "Urlaub beantragen" %}</h3>
+            <p>{% trans "Der Mitarbeiter wählt die Kategorie (Jahresurlaub, Sonderurlaub oder Krankmeldung), den Zeitraum und ob der Tag ganz- oder halbtägig ist." %}</p>
+        </li>
+        <li class="col-12 col-md-4">
+            <span class="step-number" aria-hidden="true">2</span>
+            <h3 class="h5">{% trans "Antrag prüfen" %}</h3>
+            <p>{% trans "Sie erhalten bei jedem neuen Antrag eine E-Mail und sehen alle offenen Anträge auf einer Seite. Sie genehmigen den Antrag oder lehnen ihn ab." %}</p>
+        </li>
+        <li class="col-12 col-md-4">
+            <span class="step-number" aria-hidden="true">3</span>
+            <h3 class="h5">{% trans "Entscheidung mitteilen" %}</h3>
+            <p>{% trans "Der Mitarbeiter erhält Ihre Entscheidung per E-Mail. Seine verbleibenden Urlaubstage sieht er jederzeit in seiner Übersicht." %}</p>
+        </li>
+    </ol>
+    <figure class="col-md-8 col-lg-6 mx-auto mt-3 mb-0">
+        <img src="{% static 'images/leave-requests.webp' %}" class="img-fluid rounded-3 border" width="845"
+            height="657" loading="lazy"
+            alt='{% trans "Offene Urlaubsanträge von Mitarbeitern, die auf eine Entscheidung warten" %}'>
+    </figure>
+</section>
+
+<!-- Leave days -->
+<section class="container mt-5 pt-lg-4 content-page" aria-labelledby="days-heading">
+    <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-lg-6">
+            <h2 id="days-heading">{% trans "Urlaubstage automatisch berechnen" %}</h2>
+            <p class="mt-3">
+                {% trans "Gesetzliche Feiertage im jeweiligen Bundesland werden nicht als Urlaubstage abgezogen, ebenso wenig arbeitsfreie Wochenenden. Ein halber Tag zählt als 0,5 Urlaubstage. Im Eintrittsjahr kann der Urlaubsanspruch anteilig festgelegt werden, und nicht genommener Urlaub wird ins Folgejahr übertragen." %}
+            </p>
+            <p>{% trans "Den jährlichen Urlaubsanspruch legen Sie für jeden Mitarbeiter einzeln fest." %}</p>
+            <p class="mb-0"><a href="{{ guide_entitlement_url }}">{% trans "Ratgeber: Wie viele Urlaubstage stehen Mitarbeitern zu?" %}</a></p>
+        </div>
+        <div class="col-lg-6">
+            <figure class="mb-0">
+                <img src="{% static 'images/leave-overview.webp' %}" class="img-fluid rounded-3 border" width="1344"
+                    height="1045" loading="lazy"
+                    alt='{% trans "Urlaubsübersicht des Teams mit Urlaubsanspruch, Resturlaub und verbleibenden Urlaubstagen je Mitarbeiter" %}'>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="container mt-5 pt-lg-4 content-page" aria-labelledby="features-heading">
+    <h2 id="features-heading" class="mb-4">{% trans "Alle Funktionen der Urlaubsverwaltung" %}</h2>
+    <div class="row g-4 g-lg-5">
+        <div class="col-lg-6">
+            <ul class="feature-list">
+                <li>{% trans "Jahresurlaub, Sonderurlaub und Krankmeldungen, ganztägig oder halbtägig" %}</li>
+                <li>{% trans "E-Mail an den Inhaber bei jedem neuen Antrag und an den Mitarbeiter bei jeder Entscheidung" %}</li>
+                <li>{% trans "Feiertage und arbeitsfreie Wochenenden zählen nicht als Urlaubstage" %}</li>
+                <li>{% trans "Anteiliger Urlaubsanspruch im Eintrittsjahr" %}</li>
+                <li>{% trans "Resturlaub wird automatisch ins Folgejahr übertragen" %}</li>
+                <li>{% trans "Teamkalender mit allen Abwesenheiten" %}</li>
+                <li>{% trans "Abwesenheitsverlauf und verbleibende Urlaubstage für jeden Mitarbeiter" %}</li>
+            </ul>
+        </div>
+        <div class="col-lg-6">
+            <figure class="mb-0">
+                <img src="{% static 'images/leave-record.webp' %}" class="img-fluid rounded-3 border" width="909"
+                    height="707" loading="lazy"
+                    alt='{% trans "Abwesenheitsverlauf eines Mitarbeiters mit Urlaub, Krankmeldungen und verbleibenden Urlaubstagen" %}'>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<!-- Team calendar -->
+<section class="container mt-5 content-page" aria-labelledby="calendar-heading">
+    <div class="col-lg-10">
+        <h2 id="calendar-heading">{% trans "Abwesenheiten im Teamkalender" %}</h2>
+        <p class="mt-3 mb-0">
+            {% trans "Als Inhaber sehen Sie im Teamkalender zwei Wochen auf einen Blick: Urlaub, Krankmeldungen, Feiertage und arbeitsfreie Wochenenden aller Mitarbeiter. So erkennen Sie früh, wer wann fehlt, und planen den Urlaub im Team." %}
+        </p>
+    </div>
+</section>
+
+<!-- Carryover -->
+<section class="container mt-5 content-page" aria-labelledby="carryover-heading">
+    <div class="rounded-4 p-4 p-lg-5" style="background-color: var(--secondary-color);">
+        <div class="col-lg-10">
+            <h2 id="carryover-heading">{% trans "Wann verfällt Resturlaub?" %}</h2>
+            <p class="mt-3">
+                {% trans "Übertragener Urlaub muss in der Regel bis zum 31. März des Folgejahres genommen werden. Der gesetzliche Urlaub verfällt aber nur, wenn Sie Ihre Mitarbeiter rechtzeitig aufgefordert haben, den Urlaub zu nehmen, und auf den Verfall hingewiesen haben." %}
+            </p>
+            <p class="mb-0"><a href="{{ guide_carryover_url }}">{% trans "Ratgeber: Wann verfällt Resturlaub?" %}</a></p>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="container mt-5 content-page" aria-labelledby="faq-heading">
+    <div class="col-lg-10 col-xl-9">
+        <h2 id="faq-heading" class="mb-4">{% trans "Häufige Fragen zur Urlaubsverwaltung" %}</h2>
+
+        {% filter faq_json_ld %}
+        <div class="accordion" id="leave-faq">
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#leave-faq-request" aria-expanded="false"
+                        aria-controls="leave-faq-request">{% trans "Wie beantragen Mitarbeiter Urlaub?" %}</button>
+                </h3>
+                <div id="leave-faq-request" class="accordion-collapse collapse" data-bs-parent="#leave-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% trans "Im Bereich „Abwesenheit“ stellen sie einen Antrag und wählen Kategorie, Zeitraum und ganz- oder halbtägig. Sie als Inhaber erhalten dazu eine E-Mail." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#leave-faq-change" aria-expanded="false"
+                        aria-controls="leave-faq-change">{% trans "Kann ein Mitarbeiter einen Urlaubsantrag ändern?" %}</button>
+                </h3>
+                <div id="leave-faq-change" class="accordion-collapse collapse" data-bs-parent="#leave-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% trans "Ja, solange der Antrag ausstehend oder genehmigt ist. Ändert er einen bereits genehmigten Antrag, müssen Sie ihn erneut genehmigen." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#leave-faq-entitlement" aria-expanded="false"
+                        aria-controls="leave-faq-entitlement">{% trans "Kann ich den Urlaubsanspruch für jeden Mitarbeiter festlegen?" %}</button>
+                </h3>
+                <div id="leave-faq-entitlement" class="accordion-collapse collapse" data-bs-parent="#leave-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% trans "Ja. Für jeden Mitarbeiter legen Sie den jährlichen Urlaubsanspruch fest, im Eintrittsjahr auch anteilig." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#leave-faq-sick" aria-expanded="false"
+                        aria-controls="leave-faq-sick">{% trans "Werden Krankmeldungen vom Urlaub abgezogen?" %}</button>
+                </h3>
+                <div id="leave-faq-sick" class="accordion-collapse collapse" data-bs-parent="#leave-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% trans "Nein. Krankmeldungen sind eine eigene Kategorie. Tagesmappe zählt Krankheitstage getrennt vom Jahresurlaub." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfilter %}
+    </div>
+</section>
+
+<!-- Closing CTA -->
+<section class="container mt-5 py-lg-4 text-center content-page" aria-labelledby="cta-heading">
+    <h2 id="cta-heading">{% trans "Bereit für eine einfache Urlaubsverwaltung?" %}</h2>
+    <p class="fs-5 mt-3">{% trans "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben." %}</p>
+    <a href="{{ pricing_url }}" class="button button-primary fs-5 rounded-pill mt-2 px-4">{% trans "Kostenlos testen" %}</a>
+    <p class="mt-4">
+        {% blocktrans trimmed %}Sie möchten auch Arbeitszeiten erfassen? Mehr zur
+        <a href="{{ time_tracking_url }}">Arbeitszeiterfassung mit Tagesmappe</a>.{% endblocktrans %}
+    </p>
+</section>
+{% endblock %}

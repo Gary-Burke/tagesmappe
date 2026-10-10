@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load static %}
+{% load seo_tags %}
+
+{% block title %}{% trans "Arbeitszeiterfassung für kleine Unternehmen" %} - Tagesmappe{% endblock %}
+{% block meta_description %}{% trans "Arbeitszeit digital erfassen: Mitarbeiter tragen Beginn, Ende und Pause im Browser ein, Tagesmappe rechnet Tages- und Wochenstunden aus. Server in der EU. Kostenlos testen." %}{% endblock %}
+{% block og_title %}{% trans "Arbeitszeiterfassung für kleine Unternehmen" %} - Tagesmappe{% endblock %}
+{% block og_description %}{% trans "Arbeitszeit digital erfassen: Mitarbeiter tragen Beginn, Ende und Pause im Browser ein, Tagesmappe rechnet Tages- und Wochenstunden aus. Server in der EU. Kostenlos testen." %}{% endblock %}
+{% block schema %}{% breadcrumb_json_ld _("Arbeitszeiterfassung") %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'pages/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+{% url 'pricing' as pricing_url %}
+{% url 'leave_management' as leave_management_url %}
+{% url 'data_schema' as data_schema_url %}
+{% url 'guide_detail' 'arbeitszeiterfassung-pflicht' as guide_obligation_url %}
+{% url 'guide_detail' 'arbeitszeit-pausen' as guide_breaks_url %}
+
+<!-- Intro -->
+<section class="container content-page">
+    <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-lg-6">
+            <h1>{% trans "Arbeitszeiterfassung für kleine Unternehmen" %}</h1>
+            <p class="fs-5 mt-3">
+                {% trans "Mitarbeiter erfassen Arbeitsbeginn, Arbeitsende und Mittagspause direkt im Browser. Tagesmappe berechnet die tägliche Arbeitszeit und die Wochenstunden automatisch." %}
+            </p>
+            <p>{% trans "Sie müssen nichts installieren, und Sie sehen als Inhaber jederzeit alle Einträge Ihres Teams." %}</p>
+            <a href="{{ pricing_url }}"
+                class="button button-primary fs-5 rounded-pill mt-2 px-4">{% trans "Kostenlos testen" %}</a>
+        </div>
+        <div class="col-lg-6">
+            <figure class="mb-0">
+                <img src="{% static 'images/work-hours.webp' %}" class="img-fluid rounded-3 border" width="1012"
+                    height="787" fetchpriority="high"
+                    alt='{% trans "Wochenansicht der Arbeitszeiterfassung mit Arbeitsbeginn, Arbeitsende, Mittagspause und berechneter Arbeitszeit" %}'>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="container mt-5 pt-lg-4 content-page" aria-labelledby="steps-heading">
+    <h2 id="steps-heading" class="mb-4">{% trans "So funktioniert die Zeiterfassung mit Tagesmappe" %}</h2>
+    <ol class="row g-4 list-unstyled">
+        <li class="col-12 col-md-4">
+            <span class="step-number" aria-hidden="true">1</span>
+            <h3 class="h5">{% trans "Arbeitsbeginn eintragen" %}</h3>
+            <p>{% trans "Zu Arbeitsbeginn trägt der Mitarbeiter seine Ankunftszeit ein. Solange nur die Ankunftszeit gespeichert ist, kann er den Eintrag noch ändern." %}</p>
+        </li>
+        <li class="col-12 col-md-4">
+            <span class="step-number" aria-hidden="true">2</span>
+            <h3 class="h5">{% trans "Arbeitsende und Pause eintragen" %}</h3>
+            <p>{% trans "Zum Feierabend trägt er das Arbeitsende und die Mittagspause in Minuten ein. Tagesmappe berechnet daraus die Arbeitszeit des Tages." %}</p>
+        </li>
+        <li class="col-12 col-md-4">
+            <span class="step-number" aria-hidden="true">3</span>
+            <h3 class="h5">{% trans "Tag abschließen" %}</h3>
+            <p>{% trans "Mit dem Speichern des Arbeitsendes ist der Tag abgeschlossen und kann nicht mehr geändert werden. So bleiben die Aufzeichnungen verlässlich." %}</p>
+        </li>
+    </ol>
+</section>
+
+<!-- Features -->
+<section class="container mt-5 pt-lg-4 content-page" aria-labelledby="features-heading">
+    <h2 id="features-heading" class="mb-4">{% trans "Alle Funktionen der Arbeitszeiterfassung" %}</h2>
+    <div class="row g-4 g-lg-5">
+        <div class="col-lg-6">
+            <ul class="feature-list">
+                <li>{% trans "Tägliche Arbeitszeit und Wochenstunden werden automatisch berechnet" %}</li>
+                <li>{% trans "Gesetzliche Feiertage werden pro Bundesland automatisch berücksichtigt" %}</li>
+                <li>{% trans "Wochenenden werden ausgeblendet, wenn nicht am Wochenende gearbeitet wird" %}</li>
+                <li>{% trans "Abgeschlossene Arbeitstage sind vor nachträglichen Änderungen geschützt" %}</li>
+                <li>{% trans "Als Inhaber sehen Sie die Wochenstunden aller Mitarbeiter nach Kalenderwoche" %}</li>
+                <li>{% blocktrans trimmed %}Als Inhaber laden Sie alle Daten als ZIP-Datei mit CSV- und JSON-Dateien
+                    herunter (<a href="{{ data_schema_url }}">Aufbau des Exports</a>){% endblocktrans %}</li>
+                <li>{% trans "Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU gespeichert." %}</li>
+            </ul>
+        </div>
+        <div class="col-lg-6">
+            <figure class="mb-0">
+                <img src="{% static 'images/hours-overview.webp' %}" class="img-fluid rounded-3 border" width="1317"
+                    height="1024" loading="lazy"
+                    alt='{% trans "Übersicht der Wochenarbeitsstunden aller Mitarbeiter nach Kalenderwoche" %}'>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<!-- Legal background -->
+<section class="container mt-5 content-page" aria-labelledby="legal-heading">
+    <div class="rounded-4 p-4 p-lg-5" style="background-color: var(--secondary-color);">
+        <div class="col-lg-10">
+            <h2 id="legal-heading">{% trans "Ist Arbeitszeiterfassung Pflicht?" %}</h2>
+            <p class="mt-3">
+                {% trans "Ja. In Deutschland müssen Arbeitgeber die Arbeitszeit ihrer Mitarbeiter erfassen, auch in kleinen Betrieben. Zu erfassen sind Beginn, Ende und damit die Dauer der täglichen Arbeitszeit." %}
+            </p>
+            <ul class="mb-0">
+                <li><a href="{{ guide_obligation_url }}">{% trans "Ratgeber: Ist Arbeitszeiterfassung Pflicht?" %}</a></li>
+                <li><a href="{{ guide_breaks_url }}">{% trans "Ratgeber: Wie lange darf man am Tag arbeiten und welche Pausen gelten?" %}</a></li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="container mt-5 content-page" aria-labelledby="faq-heading">
+    <div class="col-lg-10 col-xl-9">
+        <h2 id="faq-heading" class="mb-4">{% trans "Häufige Fragen zur Arbeitszeiterfassung" %}</h2>
+
+        {% filter faq_json_ld %}
+        <div class="accordion" id="time-faq">
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#time-faq-app" aria-expanded="false"
+                        aria-controls="time-faq-app">{% trans "Brauchen meine Mitarbeiter eine App?" %}</button>
+                </h3>
+                <div id="time-faq-app" class="accordion-collapse collapse" data-bs-parent="#time-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% trans "Nein. Tagesmappe läuft im Browser. Ihre Mitarbeiter melden sich an und tragen ihre Zeiten ein, ohne etwas zu installieren." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#time-faq-correct" aria-expanded="false"
+                        aria-controls="time-faq-correct">{% trans "Kann ein Mitarbeiter einen falschen Eintrag korrigieren?" %}</button>
+                </h3>
+                <div id="time-faq-correct" class="accordion-collapse collapse" data-bs-parent="#time-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% trans "Solange nur die Ankunftszeit gespeichert ist, ja. Ein abgeschlossener Tag kann nicht mehr geändert werden. Bei einem Fehler hilft unser Support unter support@tagesmappe.de." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#time-faq-team" aria-expanded="false"
+                        aria-controls="time-faq-team">{% trans "Für wie viele Mitarbeiter eignet sich Tagesmappe?" %}</button>
+                </h3>
+                <div id="time-faq-team" class="accordion-collapse collapse" data-bs-parent="#time-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% blocktrans trimmed %}Tagesmappe ist für kleine Teams gemacht. Wie viele Mitarbeiter Sie
+                            einladen können, hängt von Ihrem Plan ab. Alle Pläne finden Sie auf der Seite
+                            <a href="{{ pricing_url }}">Preise</a>.{% endblocktrans %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#time-faq-trial" aria-expanded="false"
+                        aria-controls="time-faq-trial">{% trans "Kann ich Tagesmappe kostenlos testen?" %}</button>
+                </h3>
+                <div id="time-faq-trial" class="accordion-collapse collapse" data-bs-parent="#time-faq">
+                    <div class="accordion-body">
+                        <p class="mb-0">
+                            {% blocktrans trimmed %}Sie können Tagesmappe kostenlos testen, ohne Zahlungsangaben zu
+                            hinterlegen. Nach der Testphase wählen Sie einen passenden Plan auf der Seite <a
+                                href="{{ pricing_url }}">Preise</a>.{% endblocktrans %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfilter %}
+    </div>
+</section>
+
+<!-- Closing CTA -->
+<section class="container mt-5 py-lg-4 text-center content-page" aria-labelledby="cta-heading">
+    <h2 id="cta-heading">{% trans "Bereit für eine einfache Arbeitszeiterfassung?" %}</h2>
+    <p class="fs-5 mt-3">{% trans "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben." %}</p>
+    <a href="{{ pricing_url }}" class="button button-primary fs-5 rounded-pill mt-2 px-4">{% trans "Kostenlos testen" %}</a>
+    <p class="mt-4">
+        {% blocktrans trimmed %}Sie möchten auch Urlaub und Abwesenheiten verwalten? Mehr zur
+        <a href="{{ leave_management_url }}">Urlaubsverwaltung mit Tagesmappe</a>.{% endblocktrans %}
+    </p>
+</section>
+{% endblock %}

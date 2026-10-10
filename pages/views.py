@@ -2,9 +2,16 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
+from django.http import Http404
+from django.urls import reverse
 
 from business.export import SCHEMA_VERSION, get_schema
-from .structured_data import home_structured_data
+from .guides import GUIDES, get_guide
+from .structured_data import (
+    article_structured_data,
+    breadcrumb_structured_data,
+    home_structured_data,
+)
 
 # Create your views here.
 
@@ -69,3 +76,31 @@ def data_schema(request):
         "schema_version": SCHEMA_VERSION,
     }
     return render(request, "pages/data_schema.html", context)
+
+
+def time_tracking(request):
+    return render(request, "pages/arbeitszeiterfassung.html")
+
+
+def leave_management(request):
+    return render(request, "pages/urlaubsverwaltung.html")
+
+
+def guide_index(request):
+    return render(request, "pages/ratgeber/index.html", {"guides": GUIDES})
+
+
+def guide_detail(request, slug):
+    guide = get_guide(slug)
+    if guide is None:
+        raise Http404("Unknown guide")
+    context = {
+        "guide": guide,
+        "other_guides": [g for g in GUIDES if g != guide],
+        "breadcrumbs": breadcrumb_structured_data(
+            ("Ratgeber", reverse("guide_index")),
+            (guide.title, request.path),
+        ),
+        "article": article_structured_data(guide, request.path),
+    }
+    return render(request, guide.template, context)

@@ -1,0 +1,84 @@
+{% extends "pages/ratgeber/_guide_base.html" %}
+
+{% block summary %}
+<p class="mb-0">
+    Urlaub muss grundsätzlich im laufenden Jahr genommen werden. Wird er ins nächste Jahr übertragen, muss er bis zum
+    31. März genommen werden. Der gesetzliche Urlaub verfällt aber nur, wenn Sie als Arbeitgeber Ihren Mitarbeiter
+    rechtzeitig aufgefordert haben, den Urlaub zu nehmen, und ihn auf den Verfall hingewiesen haben.
+</p>
+{% endblock %}
+
+{% block body %}
+<h2>Was sagt das Gesetz?</h2>
+<p>
+    Nach dem Bundesurlaubsgesetz muss der Urlaub im laufenden Kalenderjahr gewährt und genommen werden
+    (§ 7 Abs. 3 BUrlG). Ins nächste Jahr übertragen werden darf er nur aus dringenden betrieblichen Gründen oder aus
+    Gründen, die beim Mitarbeiter liegen, zum Beispiel Krankheit. Übertragener Urlaub muss in den ersten drei Monaten
+    des neuen Jahres genommen werden, also bis zum 31. März.
+</p>
+
+<h2>Wann verfällt der Urlaub wirklich?</h2>
+<p>
+    Nur wenn Sie Ihre Hinweispflichten erfüllt haben. Das hat das Bundesarbeitsgericht am 19. Februar 2019
+    entschieden (Az. 9 AZR 423/16), nach einem Urteil des Europäischen Gerichtshofs (Rs. C-684/16). Sie müssen Ihren
+    Mitarbeiter konkret auffordern, seinen Urlaub zu nehmen, und ihm klar und rechtzeitig sagen, dass der Urlaub
+    sonst verfällt.
+</p>
+<p>
+    Haben Sie das nicht getan, verfällt der Urlaub nicht. Er kommt dann zum Urlaub des nächsten Jahres hinzu.
+</p>
+
+<h2>Wie weise ich richtig auf den Resturlaub hin?</h2>
+<ul>
+    <li>Teilen Sie jedem Mitarbeiter zu Beginn des Jahres in Textform mit, zum Beispiel per E-Mail, wie viele
+        Urlaubstage er im Jahr hat.</li>
+    <li>Fordern Sie ihn auf, seinen Urlaub so rechtzeitig zu beantragen, dass er ihn im laufenden Jahr nehmen kann.
+    </li>
+    <li>Weisen Sie klar darauf hin, dass der Urlaub sonst am Jahresende oder am Ende des Übertragungszeitraums
+        verfällt.</li>
+    <li>Bewahren Sie einen Nachweis auf. Im Streitfall müssen Sie beweisen, dass Sie den Hinweis gegeben haben.</li>
+</ul>
+<p>
+    Ein allgemeiner Satz im Arbeitsvertrag oder in einem Merkblatt reicht in der Regel nicht aus.
+</p>
+
+<h2>Was gilt bei langer Krankheit?</h2>
+<p>
+    Kann ein Mitarbeiter wegen Krankheit seinen Urlaub nicht nehmen, verfällt der gesetzliche Urlaub in der Regel
+    15 Monate nach Ende des Urlaubsjahres, also am 31. März des übernächsten Jahres. Hat der Mitarbeiter im
+    Urlaubsjahr vor seiner Erkrankung noch gearbeitet, gilt auch das nur, wenn Sie Ihre Hinweispflichten erfüllt
+    haben (BAG, Urteil vom 20. Dezember 2022, Az. 9 AZR 245/19).
+</p>
+
+<h2>Gilt das auch für zusätzlichen Urlaub?</h2>
+<p>
+    Die Regeln gelten für den gesetzlichen Mindesturlaub. Für zusätzlichen Urlaub aus dem Arbeitsvertrag oder einem
+    Tarifvertrag können andere Regeln vereinbart werden.
+</p>
+
+<h2>Was passiert, wenn das Arbeitsverhältnis endet?</h2>
+<p>
+    Kann der Urlaub wegen des Endes des Arbeitsverhältnisses nicht mehr genommen werden, müssen Sie ihn auszahlen
+    (§ 7 Abs. 4 BUrlG).
+</p>
+{% endblock %}
+
+{% block cta %}
+{% url 'leave_management' as leave_management_url %}
+<p class="mb-0">
+    In Tagesmappe sehen Sie und Ihre Mitarbeiter jederzeit den Urlaubsanspruch, den übertragenen Resturlaub und die
+    verbleibenden Tage. Den Hinweis auf den Verfall ersetzt das nicht: Schicken Sie ihn zusätzlich in Textform.
+    <a href="{{ leave_management_url }}">Mehr zur Urlaubsverwaltung mit Tagesmappe</a>
+</p>
+{% endblock %}
+
+{% block sources %}
+<li><a href="https://www.gesetze-im-internet.de/burlg/__7.html" target="_blank" rel="noopener">§ 7
+        Bundesurlaubsgesetz (BUrlG)</a></li>
+<li><a href="https://curia.europa.eu/juris/liste.jsf?num=C-684/16" target="_blank" rel="noopener">EuGH, Urteil
+        vom 06.11.2018, Rs. C-684/16</a></li>
+<li><a href="https://www.bundesarbeitsgericht.de/entscheidung/9-azr-423-16/" target="_blank" rel="noopener">BAG,
+        Urteil vom 19.02.2019, Az. 9 AZR 423/16</a></li>
+<li><a href="https://www.bundesarbeitsgericht.de/entscheidung/9-azr-245-19/" target="_blank" rel="noopener">BAG,
+        Urteil vom 20.12.2022, Az. 9 AZR 245/19</a></li>
+{% endblock %}

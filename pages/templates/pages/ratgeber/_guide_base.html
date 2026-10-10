@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load static %}
+{% load seo_tags %}
+
+{# Layout for one Ratgeber guide. Guides are German only (they explain German law), #}
+{# so the content is marked lang="de" and not translated. See pages/guides.py.      #}
+
+{% block title %}{{ guide.title }} - Tagesmappe{% endblock %}
+{% block meta_description %}{{ guide.description }}{% endblock %}
+{% block og_title %}{{ guide.title }} - Tagesmappe{% endblock %}
+{% block og_description %}{{ guide.description }}{% endblock %}
+{% block schema %}{% json_ld breadcrumbs %}{% json_ld article %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'pages/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+{% language "de" %}
+<article class="container content-page guide" lang="de">
+    <div class="col-lg-10 col-xl-8 mx-auto">
+
+        <nav class="guide-breadcrumb" aria-label="Breadcrumb">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{% url 'index' %}">Startseite</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'guide_index' %}">Ratgeber</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ guide.title }}</li>
+            </ol>
+        </nav>
+
+        <h1>{{ guide.title }}</h1>
+        <p class="small guide-date">
+            Stand: <time datetime="{{ guide.modified|date:'Y-m-d' }}">{{ guide.modified|date:"j. F Y" }}</time>
+        </p>
+
+        <!-- Short answer first: the part search engines and voice assistants read out -->
+        <div class="guide-summary">
+            <p class="fw-bold mb-2">Kurz gesagt</p>
+            {% block summary %}{% endblock %}
+        </div>
+
+        {% block body %}{% endblock %}
+
+        <aside class="guide-cta" aria-labelledby="guide-cta-heading">
+            <h2 id="guide-cta-heading" class="h5">So hilft Tagesmappe</h2>
+            {% block cta %}{% endblock %}
+        </aside>
+
+        <h2>Rechtsgrundlagen</h2>
+        <ul class="guide-sources">
+            {% block sources %}{% endblock %}
+        </ul>
+
+        <p class="small guide-disclaimer">
+            Hinweis: Dieser Beitrag gibt einen allgemeinen Überblick über die Rechtslage in Deutschland
+            (Stand: {{ guide.modified|date:"F Y" }}) und ersetzt keine Rechtsberatung. Tarifverträge,
+            Betriebsvereinbarungen und Arbeitsverträge können abweichende Regeln enthalten.
+        </p>
+
+        <h2>Weitere Ratgeber</h2>
+        <ul>
+            {% for other in other_guides %}
+            <li><a href="{% url 'guide_detail' other.slug %}">{{ other.title }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+</article>
+{% endlanguage %}
+{% endblock %}

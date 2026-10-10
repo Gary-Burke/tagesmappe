@@ -15,4 +15,9 @@ urlpatterns = [
     path("privacy-supplement/", views.privacy_supplement,
          name="privacy_supplement"),
     path("data-schema/", views.data_schema, name="data_schema"),
+    path("arbeitszeiterfassung/", views.time_tracking, name="time_tracking"),
+    path("urlaubsverwaltung/", views.leave_management,
+         name="leave_management"),
+    path("ratgeber/", views.guide_index, name="guide_index"),
+    path("ratgeber/<slug:slug>/", views.guide_detail, name="guide_detail"),
 ]

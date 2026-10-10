@@ -192,6 +192,9 @@ transparent, DSGVO-konform.{% endblock %}
 {% url 'help' as help_url %}
 {% url 'avv' as avv_url %}
 {% url 'privacy_policy' as privacy_url %}
+{% url 'time_tracking' as time_tracking_url %}
+{% url 'leave_management' as leave_management_url %}
+{% url 'guide_detail' 'arbeitszeiterfassung-pflicht' as guide_obligation_url %}
 
 <!-- Features -->
 <section class="container mt-5 pt-lg-4 home-features" aria-labelledby="features-heading">
@@ -215,6 +218,7 @@ transparent, DSGVO-konform.{% endblock %}
                 <li>{% trans "Wochenenden werden ausgeblendet, wenn nicht am Wochenende gearbeitet wird" %}</li>
                 <li>{% trans "Abgeschlossene Arbeitstage sind vor nachträglichen Änderungen geschützt" %}</li>
             </ul>
+            <a href="{{ time_tracking_url }}">{% trans "Mehr zur Arbeitszeiterfassung" %}</a>
         </div>
         <div class="col-12 col-md-6 col-lg-4">
             <i class="fa-solid fa-umbrella-beach mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
@@ -227,6 +231,7 @@ transparent, DSGVO-konform.{% endblock %}
                 <li>{% trans "Anteiliger Urlaubsanspruch im Eintrittsjahr" %}</li>
                 <li>{% trans "Resturlaub wird automatisch ins Folgejahr übertragen" %}</li>
             </ul>
+            <a href="{{ leave_management_url }}">{% trans "Mehr zur Urlaubsverwaltung" %}</a>
         </div>
 
         <div class="col-12 col-md-6 col-lg-4">
@@ -267,6 +272,9 @@ transparent, DSGVO-konform.{% endblock %}
             </p>
             <p>
                 {% trans "Tagesmappe ist genau dafür gebaut: Jeder Mitarbeiter erfasst seine Zeiten selbst, abgeschlossene Tage sind vor nachträglichen Änderungen geschützt, und Sie als Inhaber sehen alle Einträge jederzeit." %}
+            </p>
+            <p>
+                <a href="{{ guide_obligation_url }}">{% trans "Mehr dazu im Ratgeber: Ist Arbeitszeiterfassung Pflicht?" %}</a>
             </p>
             <p class="small mb-0" style="color: var(--grey-color);">
                 {% trans "Hinweis: Diese Informationen geben den Stand der Rechtsprechung wieder (Oktober 2026) und ersetzen keine Rechtsberatung." %}

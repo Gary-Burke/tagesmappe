@@ -374,6 +374,17 @@ tests in `legal/tests.py` fail if a setting and its legal text disagree.
   description (`PageTitleAndHeadingTests` in `pages/tests.py`).
 - Only German is indexed: German and English share the same URLs and
   search engines receive the default language (`de`).
+- **Landing pages** for the main keywords: `/arbeitszeiterfassung/`
+  (Arbeitszeiterfassung, Zeiterfassung, Arbeitszeit erfassen) and
+  `/urlaubsverwaltung/` (Urlaubsverwaltung, Urlaubsplanung, Urlaubstage,
+  Abwesenheiten). Translated like the rest of the UI.
+- **Ratgeber** (`/ratgeber/`): guides that answer one legal question each
+  (e.g. "Ist Arbeitszeiterfassung Pflicht?"), German only like the legal
+  pages. `pages/guides.py` lists them and drives the URLs, the overview, the
+  sitemap (`lastmod`) and the `Article` JSON-LD. To add a guide, add an entry
+  there and a template in `pages/templates/pages/ratgeber/`. When you change
+  a guide, update its `modified` date: it is shown as "Stand" on the page.
+  Have legal statements checked before publishing.
 
 ---
 
