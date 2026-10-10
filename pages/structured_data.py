@@ -23,6 +23,9 @@ from django.utils.translation import get_language, gettext as _
 from billing.models import SubscriptionPlan
 
 SUPPORT_EMAIL = "support@tagesmappe.de"
+INFO_EMAIL = "info@tagesmappe.de"
+# Founder and owner, as named in the Impressum and the AVV
+FOUNDER_NAME = "Gary Lewis Burke"
 
 # Same escapes as Django's json_script filter, so text such as "</script>"
 # inside a value cannot end the <script> tag early.
@@ -55,6 +58,7 @@ def home_structured_data() -> dict[str, Any]:
         "name": "Tagesmappe",
         "url": home_url,
         "logo": f"{settings.SITE_URL}{static('images/logo-hero.webp')}",
+        "founder": {"@type": "Person", "name": FOUNDER_NAME},
         "contactPoint": {
             "@type": "ContactPoint",
             "contactType": "customer support",
@@ -163,6 +167,25 @@ def article_structured_data(guide, path: str) -> dict[str, Any]:
                 "@type": "ImageObject",
                 "url": f"{settings.SITE_URL}{static('images/logo-hero.webp')}",
             },
+        },
+    }
+
+
+def about_structured_data(path: str) -> dict[str, Any]:
+    """AboutPage for /ueber-uns/, naming the founder."""
+    home_url = f"{settings.SITE_URL}/"
+    return {
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        "url": f"{settings.SITE_URL}{path}",
+        "inLanguage": get_language(),
+        "mainEntity": {
+            "@type": "Organization",
+            "@id": f"{home_url}#organization",
+            "name": "Tagesmappe",
+            "url": home_url,
+            "email": INFO_EMAIL,
+            "founder": {"@type": "Person", "name": FOUNDER_NAME},
         },
     }
 

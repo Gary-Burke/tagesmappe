@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load static %}
+{% load seo_tags %}
+
+{% block title %}{% trans "Über uns" %} - Tagesmappe{% endblock %}
+{% block meta_description %}{% trans "Wer hinter Tagesmappe steht und warum es Tagesmappe gibt: einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Unternehmen in Deutschland." %}{% endblock %}
+{% block og_title %}{% trans "Über uns" %} - Tagesmappe{% endblock %}
+{% block og_description %}{% trans "Wer hinter Tagesmappe steht und warum es Tagesmappe gibt: einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Unternehmen in Deutschland." %}{% endblock %}
+{% block schema %}{% json_ld structured_data %}{% breadcrumb_json_ld _("Über uns") %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'pages/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+{% url 'pricing' as pricing_url %}
+{% url 'avv' as avv_url %}
+{% url 'impressum' as impressum_url %}
+{% url 'help' as help_url %}
+
+<section class="container content-page">
+    <div class="col-lg-10 col-xl-8 mx-auto">
+        <h1>{% trans "Über Tagesmappe" %}</h1>
+        <p class="fs-5 mt-3">
+            {% trans "Tagesmappe ist eine Anwendung für Arbeitszeiterfassung und Urlaubsverwaltung. Sie wurde für kleine Unternehmen in Deutschland entwickelt und steht Unternehmen in der gesamten EU zur Verfügung." %}
+        </p>
+
+        <h2 class="mt-5">{% trans "Wer steht hinter Tagesmappe?" %}</h2>
+        <p>
+            {% trans "Tagesmappe wurde von Gary Lewis Burke gegründet. Er betreibt Tagesmappe als Einzelunternehmer und entwickelt die Anwendung selbst." %}
+        </p>
+        {# Room for a personal paragraph: 2-4 sentences about your background and why you started Tagesmappe. #}
+        <p>
+            {% blocktrans trimmed %}Sie haben eine Frage oder einen Vorschlag? Schreiben Sie direkt an
+            <a href="mailto:info@tagesmappe.de">info@tagesmappe.de</a>.{% endblocktrans %}
+        </p>
+
+        <h2 class="mt-5">{% trans "Warum gibt es Tagesmappe?" %}</h2>
+        <p>
+            {% trans "Seit dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022 steht fest: Arbeitgeber müssen die Arbeitszeit ihrer Mitarbeiter erfassen, auch in kleinen Betrieben." %}
+        </p>
+        <p>
+            {% trans "Tagesmappe ist für Betriebe gemacht, die dafür keine große HR-Software brauchen, sondern eine einfache Lösung: Arbeitszeiten einfach, günstig und sicher erfassen und Urlaub ohne Papierkram verwalten." %}
+        </p>
+
+        <h2 class="mt-5">{% trans "Wofür Tagesmappe steht" %}</h2>
+        <ul class="feature-list">
+            <li>{% trans "Einfach: Ihre Mitarbeiter tragen ihre Zeiten im Browser ein, ohne etwas zu installieren." %}</li>
+            <li>{% trans "Transparent: keine versteckten Kosten, und das Abonnement ist monatlich kündbar." %}</li>
+            <li>{% blocktrans trimmed %}Sicher: Alle Daten werden auf Servern innerhalb der EU gespeichert. Den
+                <a href="{{ avv_url }}">Auftragsverarbeitungsvertrag (AVV)</a> können Sie jederzeit
+                einsehen.{% endblocktrans %}</li>
+            <li>{% trans "Fair: Tagesmappe dient der Arbeitszeiterfassung, nicht der Leistungskontrolle von Mitarbeitern." %}</li>
+            <li>{% trans "Für Unternehmen: Tagesmappe richtet sich ausschließlich an Unternehmen, nicht an Verbraucher." %}</li>
+        </ul>
+
+        <h2 class="mt-5">{% trans "Kontakt" %}</h2>
+        <ul>
+            <li>{% blocktrans trimmed %}Fragen zur Nutzung: <a
+                    href="mailto:support@tagesmappe.de">support@tagesmappe.de</a>{% endblocktrans %}</li>
+            <li>{% blocktrans trimmed %}Allgemeine Anfragen: <a
+                    href="mailto:info@tagesmappe.de">info@tagesmappe.de</a>{% endblocktrans %}</li>
+            <li>{% blocktrans trimmed %}Antworten auf häufige Fragen finden Sie in der
+                <a href="{{ help_url }}">Hilfe</a>.{% endblocktrans %}</li>
+            <li><a href="{{ impressum_url }}">{% trans "Impressum" %}</a></li>
+        </ul>
+    </div>
+</section>
+
+<!-- Closing CTA -->
+<section class="container mt-5 py-lg-4 text-center content-page" aria-labelledby="cta-heading">
+    <h2 id="cta-heading">{% trans "Tagesmappe ausprobieren" %}</h2>
+    <p class="fs-5 mt-3">{% trans "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben." %}</p>
+    <a href="{{ pricing_url }}" class="button button-primary fs-5 rounded-pill mt-2 px-4">{% trans "Kostenlos testen" %}</a>
+</section>
+{% endblock %}

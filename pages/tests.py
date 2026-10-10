@@ -301,7 +301,7 @@ CANONICAL_SITE_URL = "https://www.tagesmappe.de"
 PUBLIC_PAGES = [
     "index", "pricing", "help", "privacy_policy", "agb", "impressum", "avv",
     "data_schema", "service_description", "privacy_supplement",
-    "time_tracking", "leave_management", "guide_index",
+    "time_tracking", "leave_management", "guide_index", "about",
 ]
 
 
@@ -755,3 +755,50 @@ class GuideTests(PagesTestBase):
             [(1, "Startseite", f"{CANONICAL_SITE_URL}/"),
              (2, "Ratgeber", f"{CANONICAL_SITE_URL}/ratgeber/"),
              (3, guide.title, f"{CANONICAL_SITE_URL}{path}")])
+
+
+# ------------------------------------------------- Trust: about page
+
+class AboutPageTests(PagesTestBase):
+
+    def test_url_and_template(self):
+        self.assertEqual(reverse("about"), "/ueber-uns/")
+        response = self.client.get(reverse("about"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "pages/ueber_uns.html")
+
+    def test_names_the_founder_and_contacts(self):
+        response = self.client.get(reverse("about"))
+        self.assertContains(response, "Gary Lewis Burke")
+        self.assertContains(response, "mailto:info@tagesmappe.de")
+        self.assertContains(response, "mailto:support@tagesmappe.de")
+        self.assertContains(response, reverse("impressum"))
+
+    def test_reachable_during_onboarding(self):
+        self.login(self.new_user)
+        self.assertEqual(self.client.get(reverse("about")).status_code, 200)
+
+    def test_linked_in_footer_and_sitemap(self):
+        footer = self.client.get(
+            reverse("help")).content.decode().split("<footer")[1]
+        self.assertIn(f'href="{reverse("about")}"', footer)
+        sitemap = self.client.get(reverse("sitemap")).content.decode()
+        self.assertIn(f"{reverse('about')}</loc>", sitemap)
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    def test_about_page_structured_data_names_the_founder(self):
+        blocks = json_ld_blocks(self.client.get(reverse("about")))
+        [about] = [b for b in blocks if b["@type"] == "AboutPage"]
+        self.assertEqual(about["url"], f"{CANONICAL_SITE_URL}/ueber-uns/")
+        self.assertEqual(
+            about["mainEntity"]["founder"],
+            {"@type": "Person", "name": "Gary Lewis Burke"})
+        self.assertEqual(
+            about["mainEntity"]["@id"], f"{CANONICAL_SITE_URL}/#organization")
+
+    def test_home_organization_names_the_founder(self):
+        blocks = json_ld_blocks(self.client.get(reverse("index")))
+        [graph] = [b for b in blocks if "@graph" in b]
+        [organization] = [n for n in graph["@graph"]
+                          if n["@type"] == "Organization"]
+        self.assertEqual(organization["founder"]["name"], "Gary Lewis Burke")
