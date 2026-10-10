@@ -31,30 +31,28 @@ transparent, DSGVO-konform.{% endblock %}
         <!-- Landing Page -->
         <div class="col col-lg-5">
 
-            <!-- Logo Brand Name (styled like a heading, the page's H1 follows) -->
-            <p class="hero-brand h1 mb-4"><img class="me-3 me-sm-4" src="{% static 'images/logo-hero.webp' %}"
-                    alt="" width="361" height="184">Tages<span>Mappe</span></p>
+            <!-- Logo  -->
+            <img class="logo mb-4 mt-2" src="{% static 'images/logo-hero.webp' %}" alt="" width="361" height="184">
 
-            <!-- Main heading: the topic of the page for search engines -->
-            <h1 class="hero-title mb-3">
-                {% trans "Arbeitszeiterfassung und Urlaubsverwaltung für kleine Unternehmen" %}</h1>
-
-            <!-- Taglines -->
-            <p class="hero-tagline h2">{% trans "Arbeitszeit erfassen." %}</p>
-            <p class="hero-tagline h2" style="color: var(--alt-color);">{% trans "Urlaub verwalten." %}</p>
-            <p class="hero-tagline h2" style="color: var(--alt-color);">{% trans "Arbeit vereinfachen." %}</p>
+            <!-- Main heading: the topic of the page for search engines -->            
+            <h1 class="mt-2">
+                <span class="d-block">{% trans "Arbeitszeit erfassen." %}</span>
+                <span class="d-block" style="color: var(--alt-color);">{% trans "Urlaub verwalten." %}</span>
+                <span class="d-block"
+                    style="color: var(--alt-color);">{% trans "Arbeit vereinfachen." %}</span>
+            </h1>
 
             <!-- Text Body -->
             <p class="h4 mt-4">
                 {% trans "Tagesmappe hilft Ihrem Team, Arbeitszeiten zu erfassen und Urlaubstage zu verwalten." %}
             </p>
-            <p class="fs-5 mt-3">
+            <p class="fs-5 mt-4">
                 {% trans "Keine versteckten Kosten. Kein Termin erforderlich. Einfach anklicken und abonnieren." %}
             </p>
             <p class="mt-4">
                 {% blocktrans trimmed %}<strong>Tagesmappe</strong> wurde speziell für <strong>Deutschland</strong>
-                entwickelt. Unser Hauptziel ist es, <u>kleinen Unternehmen</u> die Möglichkeit zu geben, die
-                <u>gesetzlichen</u> Anforderungen zur digitalen <strong>Arbeitszeiterfassung</strong> zu
+                entwickelt. Unser Hauptziel ist es, kleinen Unternehmen die Möglichkeit zu geben, die
+                gesetzlichen Anforderungen zur digitalen <strong>Arbeitszeiterfassung</strong> zu
                 erfüllen.{% endblocktrans %}
             </p>
             <p class="">
@@ -69,7 +67,7 @@ transparent, DSGVO-konform.{% endblock %}
         <div class="col col-lg-6">
 
             <!-- Buttons -->
-            <div class="mb-4 d-flex flex-column flex-sm-row text-center mt-2 mt-lg-0 justify-content-evenly">
+            <div class="mb-5 d-flex flex-column flex-sm-row text-center mt-2 justify-content-evenly">
 
                 <!-- Button CTA -->
                 <a href="{% url 'pricing' %}"
@@ -115,8 +113,8 @@ transparent, DSGVO-konform.{% endblock %}
                 <div class="carousel-inner">
 
                     <div class="carousel-item active" data-bs-interval="10000">
-                        <img src="{% static 'images/work-hours.webp' %}" class="d-block w-100 h-auto"
-                            width="1012" height="787" fetchpriority="high"
+                        <img src="{% static 'images/work-hours.webp' %}" class="d-block w-100 h-auto" width="1012"
+                            height="787" fetchpriority="high"
                             alt='{% trans "Wochenansicht der Arbeitszeiterfassung mit Arbeitsbeginn, Arbeitsende, Mittagspause und berechneter Arbeitszeit" %}'>
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Arbeitszeiterfassung" %}</p>
@@ -124,8 +122,8 @@ transparent, DSGVO-konform.{% endblock %}
                     </div>
 
                     <div class="carousel-item" data-bs-interval="2000">
-                        <img src="{% static 'images/leave-record.webp' %}" class="d-block w-100 h-auto"
-                            width="909" height="707" fetchpriority="low"
+                        <img src="{% static 'images/leave-record.webp' %}" class="d-block w-100 h-auto" width="909"
+                            height="707" fetchpriority="low"
                             alt='{% trans "Abwesenheitsverlauf eines Mitarbeiters mit Urlaub, Krankmeldungen und verbleibenden Urlaubstagen" %}'>
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Abwesenheitsverlauf" %}</p>
@@ -133,8 +131,8 @@ transparent, DSGVO-konform.{% endblock %}
                     </div>
 
                     <div class="carousel-item">
-                        <img src="{% static 'images/leave-overview.webp' %}" class="d-block w-100 h-auto"
-                            width="1344" height="1045" fetchpriority="low"
+                        <img src="{% static 'images/leave-overview.webp' %}" class="d-block w-100 h-auto" width="1344"
+                            height="1045" fetchpriority="low"
                             alt='{% trans "Urlaubsübersicht des Teams mit Urlaubsanspruch, Resturlaub und verbleibenden Urlaubstagen je Mitarbeiter" %}'>
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Abwesenheit Team-Überblick" %}</p>
@@ -142,8 +140,8 @@ transparent, DSGVO-konform.{% endblock %}
                     </div>
 
                     <div class="carousel-item">
-                        <img src="{% static 'images/leave-requests.webp' %}" class="d-block w-100 h-auto"
-                            width="845" height="657" fetchpriority="low"
+                        <img src="{% static 'images/leave-requests.webp' %}" class="d-block w-100 h-auto" width="845"
+                            height="657" fetchpriority="low"
                             alt='{% trans "Offene Urlaubsanträge von Mitarbeitern, die auf eine Entscheidung warten" %}'>
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Abwesenheitsanträge" %}</p>
@@ -151,8 +149,8 @@ transparent, DSGVO-konform.{% endblock %}
                     </div>
 
                     <div class="carousel-item">
-                        <img src="{% static 'images/hours-overview.webp' %}" class="d-block w-100 h-auto"
-                            width="1317" height="1024" fetchpriority="low"
+                        <img src="{% static 'images/hours-overview.webp' %}" class="d-block w-100 h-auto" width="1317"
+                            height="1024" fetchpriority="low"
                             alt='{% trans "Übersicht der Wochenarbeitsstunden aller Mitarbeiter nach Kalenderwoche" %}'>
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Arbeitszeiterfassung Überblick" %}</p>
@@ -160,8 +158,8 @@ transparent, DSGVO-konform.{% endblock %}
                     </div>
 
                     <div class="carousel-item">
-                        <img src="{% static 'images/team-calendar.webp' %}" class="d-block w-100 h-auto"
-                            width="1095" height="852" fetchpriority="low"
+                        <img src="{% static 'images/team-calendar.webp' %}" class="d-block w-100 h-auto" width="1095"
+                            height="852" fetchpriority="low"
                             alt='{% trans "Teamkalender mit den Abwesenheiten aller Mitarbeiter" %}'>
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Teamkalender" %}</p>
@@ -201,7 +199,7 @@ transparent, DSGVO-konform.{% endblock %}
     <div class="col-lg-9 mb-5">
         <h2 id="features-heading" style="color: var(--primary-color);">
             {% trans "Arbeitszeiterfassung und Urlaubsverwaltung in einer Anwendung" %}</h2>
-        <p class="fs-5 mt-3">
+        <p class="fs-5 mt-3" style="color: var(--primary-color);">
             {% trans "Tagesmappe bündelt die tägliche Zeiterfassung Ihrer Mitarbeiter und die gesamte Urlaubsplanung an einem Ort. Ohne Excel-Listen, ohne Stundenzettel auf Papier." %}
         </p>
     </div>
@@ -217,8 +215,9 @@ transparent, DSGVO-konform.{% endblock %}
                 <li>{% trans "Gesetzliche Feiertage werden pro Bundesland automatisch berücksichtigt" %}</li>
                 <li>{% trans "Wochenenden werden ausgeblendet, wenn nicht am Wochenende gearbeitet wird" %}</li>
                 <li>{% trans "Abgeschlossene Arbeitstage sind vor nachträglichen Änderungen geschützt" %}</li>
+                <li> <a href="{{ time_tracking_url }}">{% trans "Mehr zur Arbeitszeiterfassung" %}</a></li>
             </ul>
-            <a href="{{ time_tracking_url }}">{% trans "Mehr zur Arbeitszeiterfassung" %}</a>
+           
         </div>
         <div class="col-12 col-md-6 col-lg-4">
             <i class="fa-solid fa-umbrella-beach mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
@@ -230,8 +229,9 @@ transparent, DSGVO-konform.{% endblock %}
                 <li>{% trans "Feiertage und arbeitsfreie Wochenenden zählen nicht als Urlaubstage" %}</li>
                 <li>{% trans "Anteiliger Urlaubsanspruch im Eintrittsjahr" %}</li>
                 <li>{% trans "Resturlaub wird automatisch ins Folgejahr übertragen" %}</li>
+                <li><a href="{{ leave_management_url }}">{% trans "Mehr zur Urlaubsverwaltung" %}</a></li>
             </ul>
-            <a href="{{ leave_management_url }}">{% trans "Mehr zur Urlaubsverwaltung" %}</a>
+            
         </div>
 
         <div class="col-12 col-md-6 col-lg-4">
@@ -274,7 +274,8 @@ transparent, DSGVO-konform.{% endblock %}
                 {% trans "Tagesmappe ist genau dafür gebaut: Jeder Mitarbeiter erfasst seine Zeiten selbst, abgeschlossene Tage sind vor nachträglichen Änderungen geschützt, und Sie als Inhaber sehen alle Einträge jederzeit." %}
             </p>
             <p>
-                <a href="{{ guide_obligation_url }}">{% trans "Mehr dazu im Ratgeber: Ist Arbeitszeiterfassung Pflicht?" %}</a>
+                <a
+                    href="{{ guide_obligation_url }}">{% trans "Mehr dazu im Ratgeber: Ist Arbeitszeiterfassung Pflicht?" %}</a>
             </p>
             <p class="small mb-0" style="color: var(--grey-color);">
                 {% trans "Hinweis: Diese Informationen geben den Stand der Rechtsprechung wieder (Oktober 2026) und ersetzen keine Rechtsberatung." %}
@@ -455,7 +456,8 @@ transparent, DSGVO-konform.{% endblock %}
     <h2 id="cta-heading" style="color: var(--primary-color);">
         {% trans "Bereit für eine einfache Arbeitszeiterfassung?" %}</h2>
     <p class="fs-5 mt-3">{% trans "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben." %}</p>
-    <a href="{{ pricing_url }}" class="button button-primary fs-5 rounded-pill mt-3 px-4">{% trans "Kostenlos testen" %}</a>
+    <a href="{{ pricing_url }}"
+        class="button button-primary fs-5 rounded-pill mt-3 px-4">{% trans "Kostenlos testen" %}</a>
 </section>
 {% endif %}
 

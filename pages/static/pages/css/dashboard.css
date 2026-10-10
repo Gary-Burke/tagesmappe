@@ -36,33 +36,17 @@
     color: var(--primary-color);
 }
 
-.home img {
-    height: 2.5rem;
-    width: auto;
-    position: relative;
-    bottom: 0.25vw;
+.home .logo {
+    height: 4rem;
+    width: auto;    
+}
+
+.home h1 {
+    font-weight: 800;
 }
 
 .home h2 span {
     color: var(--alt-color);
-}
-
-/* Brand name and taglines are <p> elements styled like headings,
-   so the page keeps a single, descriptive H1 */
-.home .hero-brand,
-.home .hero-tagline {
-    font-family: var(--heading-font);
-    font-weight: 800;
-}
-
-.home .hero-tagline {
-    margin-bottom: 0.3rem;
-}
-
-.home .hero-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.4;
 }
 
 .home-legal-bg i {
@@ -74,7 +58,6 @@
 .home-features i {
     font-size: 3.5rem;
 }
-
 
 /* Help Page */
 
