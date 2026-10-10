@@ -29,7 +29,7 @@ class StaticViewSitemap(SiteUrlSitemap):
 
     def items(self):
         return ["index", "pricing", "time_tracking", "leave_management",
-                "guide_index", "help",
+                "guide_index", "about", "help",
                 "privacy_policy", "agb", "impressum", "avv", "data_schema",
                 "service_description", "privacy_supplement"]
 

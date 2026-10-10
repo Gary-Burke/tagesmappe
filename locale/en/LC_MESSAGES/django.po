@@ -4314,3 +4314,85 @@ msgstr "Would you also like to track working hours? Learn more about <a href=\"%
 #: .\templates\base.html:325
 msgid "Ratgeber"
 msgstr "Guides (in German)"
+
+#: .\pages\templates\pages\ueber_uns.html:6 .\pages\templates\pages\ueber_uns.html:8 .\pages\templates\pages\ueber_uns.html:10 .\templates\base.html:326
+msgid "Über uns"
+msgstr "About us"
+
+#: .\pages\templates\pages\ueber_uns.html:7 .\pages\templates\pages\ueber_uns.html:9
+msgid "Wer hinter Tagesmappe steht und warum es Tagesmappe gibt: einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Unternehmen in Deutschland."
+msgstr "Who is behind Tagesmappe and why it exists: simple time tracking and leave management for small businesses in Germany."
+
+#: .\pages\templates\pages\ueber_uns.html:24
+msgid "Über Tagesmappe"
+msgstr "About Tagesmappe"
+
+#: .\pages\templates\pages\ueber_uns.html:26
+msgid "Tagesmappe ist eine Anwendung für Arbeitszeiterfassung und Urlaubsverwaltung. Sie wurde für kleine Unternehmen in Deutschland entwickelt und steht Unternehmen in der gesamten EU zur Verfügung."
+msgstr "Tagesmappe is an application for time tracking and leave management. It was built for small businesses in Germany and is available to businesses throughout the EU."
+
+#: .\pages\templates\pages\ueber_uns.html:29
+msgid "Wer steht hinter Tagesmappe?"
+msgstr "Who is behind Tagesmappe?"
+
+#: .\pages\templates\pages\ueber_uns.html:31
+msgid "Tagesmappe wurde von Gary Lewis Burke gegründet. Er betreibt Tagesmappe als Einzelunternehmer und entwickelt die Anwendung selbst."
+msgstr "Tagesmappe was founded by Gary Lewis Burke. He runs Tagesmappe as a sole proprietor and develops the application himself."
+
+#: .\pages\templates\pages\ueber_uns.html:35
+msgid "Sie haben eine Frage oder einen Vorschlag? Schreiben Sie direkt an <a href=\"mailto:info@tagesmappe.de\">info@tagesmappe.de</a>."
+msgstr "Do you have a question or a suggestion? Write directly to <a href=\"mailto:info@tagesmappe.de\">info@tagesmappe.de</a>."
+
+#: .\pages\templates\pages\ueber_uns.html:39
+msgid "Warum gibt es Tagesmappe?"
+msgstr "Why does Tagesmappe exist?"
+
+#: .\pages\templates\pages\ueber_uns.html:41
+msgid "Seit dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022 steht fest: Arbeitgeber müssen die Arbeitszeit ihrer Mitarbeiter erfassen, auch in kleinen Betrieben."
+msgstr "Since the decision of the Federal Labour Court of 13 September 2022, it is clear that employers must record their employees' working hours, including in small businesses."
+
+#: .\pages\templates\pages\ueber_uns.html:44
+msgid "Tagesmappe ist für Betriebe gemacht, die dafür keine große HR-Software brauchen, sondern eine einfache Lösung: Arbeitszeiten einfach, günstig und sicher erfassen und Urlaub ohne Papierkram verwalten."
+msgstr "Tagesmappe is made for businesses that don't need large HR software for this, but a simple solution: record working hours simply, affordably and securely, and manage leave without paperwork."
+
+#: .\pages\templates\pages\ueber_uns.html:47
+msgid "Wofür Tagesmappe steht"
+msgstr "What Tagesmappe stands for"
+
+#: .\pages\templates\pages\ueber_uns.html:49
+msgid "Einfach: Ihre Mitarbeiter tragen ihre Zeiten im Browser ein, ohne etwas zu installieren."
+msgstr "Simple: your employees enter their hours in the browser without installing anything."
+
+#: .\pages\templates\pages\ueber_uns.html:50
+msgid "Transparent: keine versteckten Kosten, und das Abonnement ist monatlich kündbar."
+msgstr "Transparent: no hidden costs, and the subscription can be cancelled monthly."
+
+#: .\pages\templates\pages\ueber_uns.html:51
+#, python-format
+msgid "Sicher: Alle Daten werden auf Servern innerhalb der EU gespeichert. Den <a href=\"%(avv_url)s\">Auftragsverarbeitungsvertrag (AVV)</a> können Sie jederzeit einsehen."
+msgstr "Secure: all data is stored on servers within the EU. You can view the <a href=\"%(avv_url)s\">Data Processing Agreement (DPA)</a> at any time."
+
+#: .\pages\templates\pages\ueber_uns.html:54
+msgid "Fair: Tagesmappe dient der Arbeitszeiterfassung, nicht der Leistungskontrolle von Mitarbeitern."
+msgstr "Fair: Tagesmappe is for recording working hours, not for monitoring employee performance."
+
+#: .\pages\templates\pages\ueber_uns.html:55
+msgid "Für Unternehmen: Tagesmappe richtet sich ausschließlich an Unternehmen, nicht an Verbraucher."
+msgstr "For businesses: Tagesmappe is aimed exclusively at businesses, not at consumers."
+
+#: .\pages\templates\pages\ueber_uns.html:60
+msgid "Fragen zur Nutzung: <a href=\"mailto:support@tagesmappe.de\">support@tagesmappe.de</a>"
+msgstr "Questions about using Tagesmappe: <a href=\"mailto:support@tagesmappe.de\">support@tagesmappe.de</a>"
+
+#: .\pages\templates\pages\ueber_uns.html:62
+msgid "Allgemeine Anfragen: <a href=\"mailto:info@tagesmappe.de\">info@tagesmappe.de</a>"
+msgstr "General enquiries: <a href=\"mailto:info@tagesmappe.de\">info@tagesmappe.de</a>"
+
+#: .\pages\templates\pages\ueber_uns.html:64
+#, python-format
+msgid "Antworten auf häufige Fragen finden Sie in der <a href=\"%(help_url)s\">Hilfe</a>."
+msgstr "You can find answers to frequently asked questions in the <a href=\"%(help_url)s\">Help</a> section."
+
+#: .\pages\templates\pages\ueber_uns.html:73
+msgid "Tagesmappe ausprobieren"
+msgstr "Try Tagesmappe"

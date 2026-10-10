@@ -8,6 +8,7 @@ from django.urls import reverse
 from business.export import SCHEMA_VERSION, get_schema
 from .guides import GUIDES, get_guide
 from .structured_data import (
+    about_structured_data,
     article_structured_data,
     breadcrumb_structured_data,
     home_structured_data,
@@ -104,3 +105,10 @@ def guide_detail(request, slug):
         "article": article_structured_data(guide, request.path),
     }
     return render(request, guide.template, context)
+
+
+def about(request):
+    context = {
+        "structured_data": about_structured_data(request.path),
+    }
+    return render(request, "pages/ueber_uns.html", context)

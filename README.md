@@ -385,6 +385,8 @@ tests in `legal/tests.py` fail if a setting and its legal text disagree.
   there and a template in `pages/templates/pages/ratgeber/`. When you change
   a guide, update its `modified` date: it is shown as "Stand" on the page.
   Have legal statements checked before publishing.
+- **Über uns** (`/ueber-uns/`) names the founder; the homepage `Organization`
+  JSON-LD carries the same `founder`.
 
 ---
 
