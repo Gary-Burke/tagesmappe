@@ -38,6 +38,7 @@
 {% url 'team_leave_requests' as team_leave_requests_url %}
 {% url 'account_settings' as account_settings_url %}
 {% url 'pricing' as pricing_url %}
+{% url 'guide_detail' 'resturlaub' as guide_carryover_url %}
 
 <section class="container">
     <div class="col-md-11 col-lg-10 col-xl-9 col-xxl-8 mx-md-auto help-page">
@@ -229,7 +230,12 @@
                 </h3>
                 <div id="resturlaub-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        {% trans "Nicht genommener Jahresurlaub wird ins nächste Jahr übertragen. Der übertragene Urlaub muss bis zum 31. März genommen werden, danach verfällt der Rest. Ihre Übersicht im Bereich „Abwesenheit“ zeigt Ihnen Anspruch, übertragene Tage und verbleibende Tage." %}
+                        <p>{% trans "Nicht genommener Jahresurlaub wird ins nächste Jahr übertragen. Übertragenen Urlaub, der bis zum 31. März nicht genommen wurde, zeigt Tagesmappe als abgelaufen an und zählt ihn nicht mehr zu den verbleibenden Tagen. Ihre Übersicht im Bereich „Abwesenheit“ zeigt Ihnen Anspruch, übertragene Tage und verbleibende Tage." %}</p>
+                        <p class="mb-0">{% blocktrans trimmed %}Wichtig: Nach der Rechtsprechung verfällt der gesetzliche
+                            Urlaub nur, wenn der Arbeitgeber den Mitarbeiter rechtzeitig aufgefordert hat, den Urlaub
+                            zu nehmen, und ihn auf den Verfall hingewiesen hat. Die Anzeige in Tagesmappe ersetzt
+                            diesen Hinweis nicht. Mehr dazu im Ratgeber:
+                            <a href="{{ guide_carryover_url }}">Wann verfällt Resturlaub?</a>{% endblocktrans %}</p>
                     </div>
                 </div>
             </div>

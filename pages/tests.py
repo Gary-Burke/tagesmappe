@@ -115,6 +115,18 @@ class HelpViewTests(PagesTestBase):
         response = self.client.get(reverse("help"))
         self.assertEqual(response.status_code, 200)
 
+    def test_carryover_answer_links_to_the_legal_guide(self):
+        # The app shows carryover as expired after 31 March; the law only
+        # lets it expire if the employer gave notice. The help must say so.
+        self.login(self.user)
+        response = self.client.get(reverse("help"))
+        self.assertContains(
+            response,
+            "Die Anzeige in Tagesmappe ersetzt diesen Hinweis nicht.")
+        self.assertContains(
+            response, reverse("guide_detail", args=["resturlaub"]))
+        self.assertNotContains(response, "danach verfällt der Rest")
+
 
 class LegalPagesTests(PagesTestBase):
     PAGES = [
