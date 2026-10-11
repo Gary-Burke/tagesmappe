@@ -887,7 +887,7 @@ class GuideTests(PagesTestBase):
         response = self.get(GUIDES[0])
         self.assertContains(response, "Kurz gesagt")
         self.assertContains(
-            response, f"{GUIDES[0].modified:%-d}. Oktober")
+            response, f"{GUIDES[0].modified.day}. Oktober")
 
     @override_settings(SITE_URL=CANONICAL_SITE_URL)
     def test_article_and_breadcrumb_structured_data(self):
