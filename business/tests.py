@@ -894,22 +894,28 @@ class EmployeeLeaveAgreementUpdateViewTests(BusinessTestMixin, TestCase):
 
         self.assertIn(messages.SUCCESS, self.message_levels(response))
 
-    def test_owner_updates_leave_agreement_and_existing_leave_year_entitlements(self):  # noqa
-        created_at = timezone.make_aware(datetime(2025, 6, 1, 12, 0))
-        UserProfile.objects.filter(pk=self.staff_profile.pk).update(
-            created_at=created_at,
-        )
-        self.staff_profile.refresh_from_db()
-        first_year = EmployeeLeaveYear.objects.create(
-            user_profile=self.staff_profile,
-            year=2025,
-            entitlement_days=Decimal("1.00"),
-        )
-        later_year = EmployeeLeaveYear.objects.create(
-            user_profile=self.staff_profile,
-            year=2026,
-            entitlement_days=Decimal("1.00"),
-        )
+    def set_created_at(self, profile, created_at):
+        UserProfile.objects.filter(pk=profile.pk).update(
+            created_at=created_at)
+        profile.refresh_from_db()
+
+    def test_update_changes_this_and_later_years_but_keeps_past_years(self):
+        this_year = timezone.localdate().year
+        self.set_created_at(
+            self.staff_profile,
+            timezone.make_aware(datetime(this_year - 2, 6, 1, 12, 0)))
+        past_years = [
+            EmployeeLeaveYear.objects.create(
+                user_profile=self.staff_profile, year=year,
+                entitlement_days=Decimal("1.00"))
+            for year in (this_year - 2, this_year - 1)
+        ]
+        current_and_next = [
+            EmployeeLeaveYear.objects.create(
+                user_profile=self.staff_profile, year=year,
+                entitlement_days=Decimal("1.00"))
+            for year in (this_year, this_year + 1)
+        ]
         self.login(self.owner_user)
 
         response = self.client.post(self.url_for(self.staff_profile), {
@@ -917,31 +923,52 @@ class EmployeeLeaveAgreementUpdateViewTests(BusinessTestMixin, TestCase):
             "annual_leave_days": "28",
         })
 
-        self.staff_profile.refresh_from_db()
-        first_year.refresh_from_db()
-        later_year.refresh_from_db()
         self.assertRedirects(response, reverse("leave_agreements"))
+        self.staff_profile.refresh_from_db()
         self.assertEqual(self.staff_profile.initial_leave_days,
                          Decimal("12.50"))
         self.assertEqual(self.staff_profile.annual_leave_days,
                          Decimal("28.00"))
-        self.assertEqual(first_year.entitlement_days, Decimal("12.50"))
-        self.assertEqual(later_year.entitlement_days, Decimal("28.00"))
+        for leave_year in past_years:
+            leave_year.refresh_from_db()
+            self.assertEqual(leave_year.entitlement_days, Decimal("1.00"))
+        for leave_year in current_and_next:
+            leave_year.refresh_from_db()
+            self.assertEqual(leave_year.entitlement_days, Decimal("28.00"))
+
+    def test_update_fills_missing_past_years_with_the_previous_agreement(self):
+        # Without this, a later calculation would create the missing rows
+        # with the new agreement, changing the past after all.
+        this_year = timezone.localdate().year
+        self.set_created_at(
+            self.staff_profile,
+            timezone.make_aware(datetime(this_year - 2, 6, 1, 12, 0)))
+        self.login(self.owner_user)
+
+        self.client.post(self.url_for(self.staff_profile), {
+            "initial_leave_days": "5",
+            "annual_leave_days": "28",
+        })
+
+        entitlements = dict(EmployeeLeaveYear.objects.filter(
+            user_profile=self.staff_profile,
+        ).values_list("year", "entitlement_days"))
+        # Previous agreement: 20 days in the first year, 30 after that.
+        self.assertEqual(entitlements, {
+            this_year - 2: Decimal("20.00"),
+            this_year - 1: Decimal("30.00"),
+        })
 
     def test_first_year_is_determined_in_local_time(self):
         # 23:30 UTC on 31 Dec is already 1 Jan in Europe/Berlin, so the
-        # profile's "first year" must be 2026, not 2025.
-        created_at = datetime(2025, 12, 31, 23, 30, tzinfo=dt.timezone.utc)
-        UserProfile.objects.filter(pk=self.staff_profile.pk).update(
-            created_at=created_at,
-        )
-        self.staff_profile.refresh_from_db()
-        year_2025 = EmployeeLeaveYear.objects.create(
-            user_profile=self.staff_profile, year=2025,
-            entitlement_days=Decimal("1.00"),
-        )
-        year_2026 = EmployeeLeaveYear.objects.create(
-            user_profile=self.staff_profile, year=2026,
+        # profile's first year is this year, and this year's row gets the
+        # initial days, not the annual ones.
+        this_year = timezone.localdate().year
+        self.set_created_at(
+            self.staff_profile,
+            datetime(this_year - 1, 12, 31, 23, 30, tzinfo=dt.timezone.utc))
+        current_year = EmployeeLeaveYear.objects.create(
+            user_profile=self.staff_profile, year=this_year,
             entitlement_days=Decimal("1.00"),
         )
         self.login(self.owner_user)
@@ -951,10 +978,11 @@ class EmployeeLeaveAgreementUpdateViewTests(BusinessTestMixin, TestCase):
             "annual_leave_days": "28",
         })
 
-        year_2025.refresh_from_db()
-        year_2026.refresh_from_db()
-        self.assertEqual(year_2026.entitlement_days, Decimal("12.00"))
-        self.assertEqual(year_2025.entitlement_days, Decimal("28.00"))
+        current_year.refresh_from_db()
+        self.assertEqual(current_year.entitlement_days, Decimal("12.00"))
+        # No past year exists for a profile that started this year.
+        self.assertFalse(EmployeeLeaveYear.objects.filter(
+            user_profile=self.staff_profile, year__lt=this_year).exists())
 
     def test_update_does_not_touch_other_employees_leave_years(self):
         other_staff_user, other_staff = self.make_user_profile(
@@ -975,7 +1003,9 @@ class EmployeeLeaveAgreementUpdateViewTests(BusinessTestMixin, TestCase):
         untouched.refresh_from_db()
         self.assertEqual(untouched.entitlement_days, Decimal("7.00"))
 
-    def test_leave_agreement_update_does_not_create_missing_leave_years(self):
+    def test_update_does_not_create_this_years_row(self):
+        # The current year's row is created on the next calculation, with
+        # the new agreement; only missing past years are filled in now.
         self.login(self.owner_user)
 
         response = self.client.post(self.url_for(self.staff_profile), {

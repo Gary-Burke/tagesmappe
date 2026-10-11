@@ -29,6 +29,7 @@ from .forms import (
 from .models import EmployeeLeaveYear, Leave, WorkingHours
 from .services import (
     annual_leave_days,
+    apply_leave_agreement_change,
     calculate_employee_leave_year,
     carryover_expiry_reached,
     deadline,
@@ -796,6 +797,60 @@ class LeaveYearServiceTests(AttendanceTestMixin, TestCase):
         )
 
         self.assertEqual(summary.annual_leave_taken_days, Decimal("1.00"))
+
+    def change_agreement(self, *, initial=None, annual=None, as_of):
+        """Changes the profile's agreement like the owner's form does."""
+        previous = UserProfile.objects.get(pk=self.profile.pk)
+        if initial is not None:
+            self.profile.initial_leave_days = Decimal(initial)
+        if annual is not None:
+            self.profile.annual_leave_days = Decimal(annual)
+        self.profile.save()
+        apply_leave_agreement_change(previous, self.profile, as_of=as_of)
+
+    def entitlements(self):
+        return dict(EmployeeLeaveYear.objects.filter(
+            user_profile=self.profile,
+        ).values_list("year", "entitlement_days"))
+
+    def test_agreement_change_applies_from_the_current_year_on(self):
+        for year, days in ((2025, "20"), (2026, "30"), (2027, "30")):
+            EmployeeLeaveYear.objects.create(
+                user_profile=self.profile, year=year,
+                entitlement_days=Decimal(days))
+
+        self.change_agreement(
+            initial="10", annual="25", as_of=date(2026, 5, 1))
+
+        self.assertEqual(self.entitlements(), {
+            2025: Decimal("20.00"),  # past: unchanged
+            2026: Decimal("25.00"),
+            2027: Decimal("25.00"),
+        })
+
+    def test_agreement_change_fills_missing_past_years_first(self):
+        # No rows yet, e.g. nobody opened the leave pages in 2025/2026.
+        self.change_agreement(annual="25", as_of=date(2027, 2, 1))
+
+        self.assertEqual(self.entitlements(), {
+            2025: Decimal("20.00"),  # previous initial days
+            2026: Decimal("30.00"),  # previous annual days
+        })
+        # The new agreement counts from 2027; 2026's 30 unused days are
+        # carried over (2025's carryover expired on 31 March 2026).
+        summary = get_employee_leave_year_summary(
+            self.profile, 2027, as_of=date(2027, 2, 1))
+        self.assertEqual(summary.entitlement_days, Decimal("25.00"))
+        self.assertEqual(summary.carried_over_days, Decimal("30.00"))
+
+    def test_initial_days_change_counts_while_the_first_year_is_current(self):
+        EmployeeLeaveYear.objects.create(
+            user_profile=self.profile, year=2025,
+            entitlement_days=Decimal("20"))
+
+        self.change_agreement(initial="12", as_of=date(2025, 9, 1))
+
+        self.assertEqual(self.entitlements(), {2025: Decimal("12.00")})
 
     def test_annual_leave_days_queries_when_no_leaves_are_passed(self):
         self.make_leave(

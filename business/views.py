@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.views.generic import ListView, UpdateView
 
 from profiles.models import UserProfile
-from attendance.models import EmployeeLeaveYear
+from attendance.services import apply_leave_agreement_change
 from billing.utils import sync_customer_tax_id
 
 from django_ratelimit.decorators import ratelimit
@@ -123,24 +123,15 @@ class EmployeeLeaveAgreementUpdate(OwnerRequiredMixin, UpdateView):
         return context
 
     def form_valid(self, form):
-        # Let super() save the UserProfile — self.object is set after this
+        # The form has already copied the new values onto self.object,
+        # so the agreement in force until now is read from the database.
+        previous_profile = UserProfile.objects.get(pk=self.object.pk)
+
         response = super().form_valid(form)
-        profile = self.object
 
-        first_year = timezone.localtime(profile.created_at).year
-
-        # Only update EmployeeLeaveYear rows that already exist
-        leave_years = EmployeeLeaveYear.objects.filter(user_profile=profile)
-
-        # entitlement_days is employee agreement of annual amount of leave days
-        # first_year means pro rata amount (not full year) or when user joined
-        # Tagesmappe - amount of leave left at that time.
-        for leave_year in leave_years:
-            if leave_year.year == first_year:
-                leave_year.entitlement_days = profile.initial_leave_days
-            else:
-                leave_year.entitlement_days = profile.annual_leave_days
-            leave_year.save(update_fields=["entitlement_days"])
+        # The change applies from the current year on; past years keep
+        # the previous agreement.
+        apply_leave_agreement_change(previous_profile, self.object)
 
         messages.success(self.request, _("Die Daten wurden aktualisiert."))
         return response
