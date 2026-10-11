@@ -369,16 +369,9 @@ def seat_management(request):
 
     staff_count = staff.count()
     # An open invitation reserves a seat; otherwise more invitations
-    # than free seats could be sent and all of them accepted. Expired
-    # ones keep status PENDING (nothing sets EXPIRED), so filter by date.
-    reserved_seats = pending_invites.filter(
-        expires_at__gt=timezone.now()).count()
-    seats_used = staff_count + reserved_seats
-    max_seats = (
-        account.subscription_plan.max_seats
-        if account.subscription_plan
-        else settings.TRIAL_MAX_SEATS
-    )
+    # than free seats could be sent and all of them accepted.
+    seats_used = staff_count + account.open_invitation_count()
+    max_seats = account.max_seats
     seats_available = max_seats is None or seats_used < max_seats
 
     if request.method == "POST":

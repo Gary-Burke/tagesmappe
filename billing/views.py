@@ -25,7 +25,7 @@ from .utils import (
     reject_non_eu_checkout,
 )
 
-from profiles.models import Account, UserProfile
+from profiles.models import Account
 from business.utils import owner_required
 
 logger = logging.getLogger(__name__)
@@ -461,25 +461,35 @@ def change_plan(request):
         # than the target plan allows. Applies uniformly to upgrades and
         # downgrades; it just never fires in practice on a genuine
         # upgrade, so no separate "is this a downgrade" branch is needed.
-        active_seat_count = UserProfile.objects.filter(
-            account=account,
-            role=UserProfile.Role.STAFF,
-            is_active=True,
-        ).count()
-        if active_seat_count > new_plan.max_seats:
-            messages.error(
-                request,
-                _(
+        # Open invitations reserve a seat (as in seat_management), or a
+        # downgrade would leave room for them to be accepted over the
+        # new limit.
+        active_seat_count = account.active_staff_count()
+        open_invitation_count = account.open_invitation_count()
+        if active_seat_count + open_invitation_count > new_plan.max_seats:
+            params = {
+                "plan_name": new_plan.display_name,
+                "max_seats": new_plan.max_seats,
+                "active_seats": active_seat_count,
+                "open_invitations": open_invitation_count,
+            }
+            if open_invitation_count:
+                error = _(
+                    'Der Plan "%(plan_name)s" unterstützt maximal '
+                    '%(max_seats)s Nutzer, Sie haben aktuell '
+                    '%(active_seats)s aktive Nutzer und '
+                    '%(open_invitations)s offene Einladungen. Bitte '
+                    'deaktivieren Sie zunächst Nutzer oder widerrufen Sie '
+                    'Einladungen, bevor Sie herabstufen.'
+                ) % params
+            else:
+                error = _(
                     'Der Plan "%(plan_name)s" unterstützt maximal '
                     '%(max_seats)s Nutzer, Sie haben aktuell '
                     '%(active_seats)s aktive Nutzer. Bitte deaktivieren '
                     'Sie zunächst Nutzer, bevor Sie herabstufen.'
-                ) % {
-                    "plan_name": new_plan.display_name,
-                    "max_seats": new_plan.max_seats,
-                    "active_seats": active_seat_count,
-                }
-            )
+                ) % params
+            messages.error(request, error)
             return redirect("account_settings")
         try:
             subscription = client.v1.subscriptions.retrieve(
