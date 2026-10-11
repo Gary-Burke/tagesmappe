@@ -27,9 +27,12 @@
             <p class="fs-5 mt-3">
                 {% trans "Mitarbeiter beantragen Jahresurlaub oder Sonderurlaub und melden sich krank, ganztägig oder halbtägig. Der Inhaber genehmigt oder lehnt ab, und beide Seiten werden per E-Mail informiert." %}
             </p>
-            <p>{% trans "Tagesmappe berechnet die Urlaubstage automatisch und zeigt Ihnen, wer wann abwesend ist. Ohne Excel-Listen und ohne Urlaubsanträge auf Papier." %}</p>
+            <p>{% trans "Tagesmappe berechnet die Urlaubstage automatisch und zeigt Ihnen, wer wann abwesend ist. Ohne Excel-Listen und ohne Urlaubsanträge auf Papier." %}
+            </p>
+            {% if not request.user.is_authenticated %}
             <a href="{{ pricing_url }}"
                 class="button button-primary fs-5 rounded-pill mt-2 px-4">{% trans "Kostenlos testen" %}</a>
+            {% endif %}
         </div>
         <div class="col-lg-6">
             <figure class="mb-0">
@@ -48,23 +51,25 @@
         <li class="col-12 col-md-4">
             <span class="step-number" aria-hidden="true">1</span>
             <h3 class="h5">{% trans "Urlaub beantragen" %}</h3>
-            <p>{% trans "Der Mitarbeiter wählt die Kategorie (Jahresurlaub, Sonderurlaub oder Krankmeldung), den Zeitraum und ob der Tag ganz- oder halbtägig ist." %}</p>
+            <p>{% trans "Der Mitarbeiter wählt die Kategorie (Jahresurlaub, Sonderurlaub oder Krankmeldung), den Zeitraum und ob der Tag ganz- oder halbtägig ist." %}
+            </p>
         </li>
         <li class="col-12 col-md-4">
             <span class="step-number" aria-hidden="true">2</span>
             <h3 class="h5">{% trans "Antrag prüfen" %}</h3>
-            <p>{% trans "Sie erhalten bei jedem neuen Antrag eine E-Mail und sehen alle offenen Anträge auf einer Seite. Sie genehmigen den Antrag oder lehnen ihn ab." %}</p>
+            <p>{% trans "Sie erhalten bei jedem neuen Antrag eine E-Mail und sehen alle offenen Anträge auf einer Seite. Sie genehmigen den Antrag oder lehnen ihn ab." %}
+            </p>
         </li>
         <li class="col-12 col-md-4">
             <span class="step-number" aria-hidden="true">3</span>
             <h3 class="h5">{% trans "Entscheidung mitteilen" %}</h3>
-            <p>{% trans "Der Mitarbeiter erhält Ihre Entscheidung per E-Mail. Seine verbleibenden Urlaubstage sieht er jederzeit in seiner Übersicht." %}</p>
+            <p>{% trans "Der Mitarbeiter erhält Ihre Entscheidung per E-Mail. Seine verbleibenden Urlaubstage sieht er jederzeit in seiner Übersicht." %}
+            </p>
         </li>
     </ol>
     <figure class="col-md-8 col-lg-6 mx-auto mt-3 mb-0">
-        <img src="{% static 'images/leave-requests.webp' %}" class="img-fluid rounded-3 border" width="845"
-            height="657" loading="lazy"
-            alt='{% trans "Offene Urlaubsanträge von Mitarbeitern, die auf eine Entscheidung warten" %}'>
+        <img src="{% static 'images/leave-requests.webp' %}" class="img-fluid rounded-3 border" width="845" height="657"
+            loading="lazy" alt='{% trans "Offene Urlaubsanträge von Mitarbeitern, die auf eine Entscheidung warten" %}'>
     </figure>
 </section>
 
@@ -77,7 +82,9 @@
                 {% trans "Gesetzliche Feiertage im jeweiligen Bundesland werden nicht als Urlaubstage abgezogen, ebenso wenig arbeitsfreie Wochenenden. Ein halber Tag zählt als 0,5 Urlaubstage. Im Eintrittsjahr kann der Urlaubsanspruch anteilig festgelegt werden, und nicht genommener Urlaub wird ins Folgejahr übertragen." %}
             </p>
             <p>{% trans "Den jährlichen Urlaubsanspruch legen Sie für jeden Mitarbeiter einzeln fest." %}</p>
-            <p class="mb-0"><a href="{{ guide_entitlement_url }}">{% trans "Ratgeber: Wie viele Urlaubstage stehen Mitarbeitern zu?" %}</a></p>
+            <p class="mb-0"><a
+                    href="{{ guide_entitlement_url }}">{% trans "Ratgeber: Wie viele Urlaubstage stehen Mitarbeitern zu?" %}</a>
+            </p>
         </div>
         <div class="col-lg-6">
             <figure class="mb-0">
@@ -96,7 +103,8 @@
         <div class="col-lg-6">
             <ul class="feature-list">
                 <li>{% trans "Jahresurlaub, Sonderurlaub und Krankmeldungen, ganztägig oder halbtägig" %}</li>
-                <li>{% trans "E-Mail an den Inhaber bei jedem neuen Antrag und an den Mitarbeiter bei jeder Entscheidung" %}</li>
+                <li>{% trans "E-Mail an den Inhaber bei jedem neuen Antrag und an den Mitarbeiter bei jeder Entscheidung" %}
+                </li>
                 <li>{% trans "Feiertage und arbeitsfreie Wochenenden zählen nicht als Urlaubstage" %}</li>
                 <li>{% trans "Anteiliger Urlaubsanspruch im Eintrittsjahr" %}</li>
                 <li>{% trans "Resturlaub wird automatisch ins Folgejahr übertragen" %}</li>
@@ -132,7 +140,8 @@
             <p class="mt-3">
                 {% trans "Übertragener Urlaub muss in der Regel bis zum 31. März des Folgejahres genommen werden. Der gesetzliche Urlaub verfällt aber nur, wenn Sie Ihre Mitarbeiter rechtzeitig aufgefordert haben, den Urlaub zu nehmen, und auf den Verfall hingewiesen haben." %}
             </p>
-            <p class="mb-0"><a href="{{ guide_carryover_url }}">{% trans "Ratgeber: Wann verfällt Resturlaub?" %}</a></p>
+            <p class="mb-0"><a href="{{ guide_carryover_url }}">{% trans "Ratgeber: Wann verfällt Resturlaub?" %}</a>
+            </p>
         </div>
     </div>
 </section>
@@ -209,14 +218,19 @@
     </div>
 </section>
 
+{% if not request.user.is_authenticated %}
 <!-- Closing CTA -->
 <section class="container mt-5 py-lg-4 text-center content-page" aria-labelledby="cta-heading">
     <h2 id="cta-heading">{% trans "Bereit für eine einfache Urlaubsverwaltung?" %}</h2>
     <p class="fs-5 mt-3">{% trans "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben." %}</p>
-    <a href="{{ pricing_url }}" class="button button-primary fs-5 rounded-pill mt-2 px-4">{% trans "Kostenlos testen" %}</a>
+    <a href="{{ pricing_url }}"
+        class="button button-primary fs-5 rounded-pill mt-2 px-4">{% trans "Kostenlos testen" %}</a>
     <p class="mt-5">
         {% blocktrans trimmed %}Sie möchten auch Arbeitszeiten erfassen? Mehr zur
-        <a href="{{ time_tracking_url }}" class="closing-link">Arbeitszeiterfassung mit Tagesmappe</a>.{% endblocktrans %}
+        <a href="{{ time_tracking_url }}" class="closing-link">Arbeitszeiterfassung mit
+            Tagesmappe</a>.{% endblocktrans %}
     </p>
 </section>
+{% endif %}
+
 {% endblock %}

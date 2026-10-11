@@ -1,3 +1,4 @@
+/* Pricing */
 .card {
     background-color: var(--secondary-color);
     border-radius: 1rem;
@@ -32,7 +33,6 @@
     border-radius: 1.4rem;
 }
 
-
 .edit-button {
     color: var(--primary-color);
     font-size: 1rem;
@@ -41,6 +41,12 @@
 .button:disabled {
     opacity: 0.55;
     cursor: not-allowed;
+}
+
+/* Onboarding */
+.onboarding a {
+    text-decoration: none;
+    font-weight: 700;
 }
 
 /* Account Settings Page */

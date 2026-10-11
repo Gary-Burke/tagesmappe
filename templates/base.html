@@ -35,8 +35,7 @@
         content="{% block og_title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}">
     <meta property="og:description"
         content="{% block og_description %}Einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams.{% endblock %}">
-    <meta property="og:image"
-        content="{{ site_url }}{% static 'images/logo-hero.webp' %}">
+    <meta property="og:image" content="{{ site_url }}{% static 'images/logo-hero.webp' %}">
 
     {% block schema %}{% endblock %}
 
@@ -70,10 +69,9 @@
         <nav>
             <div class="container d-flex align-items-center flex-wrap">
                 <!-- Logo -->
-                <a class="me-auto" href="{% url 'index' %}"><img src="{% static 'images/logo.webp' %}"
-                        alt="Tagesmappe" id="logo" width="511" height="386"></a>
+                <a class="me-auto" href="{% url 'index' %}"><img src="{% static 'images/logo.webp' %}" alt="Tagesmappe"
+                        id="logo" width="511" height="386"></a>
 
-                {% if request.user.is_authenticated %}
                 <!-- Burger Icon -->
                 <div class="btn-group">
                     {% if request.user.userprofile.role == "owner" and leave_to_approve %}
@@ -89,6 +87,7 @@
                     {% endif %}
                     <!-- Dropdown Menu -->
                     <ul class="dropdown-menu dropdown-menu-end">
+                        {% if request.user.is_authenticated %}
                         <li><a class="dropdown-item" href="{% url 'dashboard' %}">{% trans "Dashboard" %}</a></li>
 
                         {% if request.user.userprofile.role == "owner" %}
@@ -118,23 +117,18 @@
                         <li><a class="dropdown-item" href="{% url 'account_settings' %}">{% trans "Mein Konto" %}</a>
                         </li>
                         {% endif %}
+                        {% endif %}
                         <li>
                             <hr class="dropdown-divider">
                         </li>
                         <li><a class="dropdown-item" href="{% url 'pricing' %}">{% trans "Preise" %}</a></li>
                         <li><a class="dropdown-item" href="{% url 'help' %}">{% trans "Hilfe" %}</a></li>
+                        <li><a class="dropdown-item" href="{% url 'about' %}">{% trans "Über uns" %}</a></li>
                     </ul>
                 </div>
 
-                {% else %}
-                <ul class="my-0 position-relative bg-transparent me-3" style="top: 2px;">
-                    <li class="list-inline-item"><a href="{% url 'pricing' %}">{% trans "Preise" %}</a></li>
-                    <li class="list-inline-item"><a href="{% url 'help' %}">{% trans "Hilfe" %}</a></li>
-                </ul>
-                {% endif %}
-
                 <!-- Account Icon -->
-                <div class="btn-group {% if request.user.is_authenticated %}ms-4{% endif %}">
+                <div class="btn-group ms-3">
                     <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
                         <i class="fa-solid fa-user"></i>
                         {% if request.user.is_authenticated and request.user.userprofile.first_name %}

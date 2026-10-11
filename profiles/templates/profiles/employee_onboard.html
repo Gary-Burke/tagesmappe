@@ -9,7 +9,7 @@
 
 {% block content %}
 
-<section class="container">
+<section class="container onboarding">
     <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6">
 
@@ -21,7 +21,7 @@
                 <button type="submit" class="button button-primary mt-3 ms-3" disabled>{% trans "Absenden" %}</button>
             </form>
 
-            <p class="small mt-4 ms-2">
+            <p class="small mt-5 ms-2">
                 {% url 'privacy_policy' as privacy_url %}
                 {% url 'privacy_supplement' as supplement_url %}
                 {% blocktrans trimmed with privacy_url=privacy_url supplement_url=supplement_url %}Informationen zur

@@ -58,10 +58,13 @@
     </div>
 </section>
 
+{% if not request.user.is_authenticated %}
 <!-- Closing CTA -->
 <section class="container mt-4 py-lg-4 text-center content-page" aria-labelledby="cta-heading">
     <h2 id="cta-heading">{% trans "Tagesmappe ausprobieren" %}</h2>
     <p class="fs-5 mt-3">{% trans "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben." %}</p>
     <a href="{{ pricing_url }}" class="button button-primary fs-5 rounded-pill mt-3 px-4">{% trans "Kostenlos testen" %}</a>
 </section>
+{% endif %}
+
 {% endblock %}
