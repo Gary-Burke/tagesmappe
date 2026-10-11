@@ -2046,7 +2046,7 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(
             response.url,
-            "/accounts/signup/?email=accepted@example.com",
+            reverse("account_signup") + "?email=accepted%40example.com",
         )
         self.assertEqual(
             self.client.session["invite_token"],
@@ -2055,6 +2055,23 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(
             self.client.session["invite_email"],
             "accepted@example.com",
+        )
+
+    def test_accept_invite_prefills_an_email_containing_a_plus(self):
+        # Unencoded, "+" in the query string arrives as a space and
+        # allauth drops the invalid address instead of prefilling it.
+        invitation = self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="anna+work@example.com",
+        )
+
+        response = self.client.get(
+            reverse("accept_invite", args=[invitation.token]), follow=True)
+
+        self.assertEqual(
+            response.context["form"].initial.get("email"),
+            "anna+work@example.com",
         )
 
     def test_accept_invite_renders_invalid_for_expired_invite(self):

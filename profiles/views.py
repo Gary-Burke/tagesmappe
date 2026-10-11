@@ -26,7 +26,7 @@ from .models import UserProfile, Account, Invitation
 
 
 from django.db import transaction
-from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.conf import settings
@@ -332,7 +332,10 @@ def accept_invite(request, token):
     request.session['invite_token'] = str(invitation.token)
     request.session['invite_email'] = invitation.email
 
-    return redirect(f"/accounts/signup/?email={invitation.email}")
+    # Encoded, so that e.g. "+" in "anna+work@firma.de" is not read as
+    # a space and the signup form can prefill the address.
+    query = urlencode({"email": invitation.email})
+    return redirect(f"{reverse('account_signup')}?{query}")
 
 
 @login_required

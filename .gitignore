@@ -7,3 +7,4 @@ fixtures/
 debug.log
 # Claude Code patches
 *.patch
+.coverage
