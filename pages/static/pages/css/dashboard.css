@@ -168,6 +168,13 @@ nav.guide-breadcrumb a {
     margin-left: 0.5rem;
 }
 
+/* About  */
+
+.about a {
+    text-decoration: none;
+    font-weight: 700;
+}
+
 /* ----- Media Queries ----- */
 
 /* Small screen sizes - 576px down*/
