@@ -329,6 +329,14 @@ def accept_invite(request, token):
         return render(
             request, 'profiles/invite_invalid.html', {'error': error})
 
+    # The invitation stays pending, so the link works again once the
+    # owner frees a seat or upgrades the plan.
+    if not invitation.account.has_free_seat():
+        error = _("Für dieses Unternehmen ist derzeit kein Mitarbeiterplatz "
+                  "frei. Bitte wenden Sie sich an Ihren Arbeitgeber.")
+        return render(
+            request, 'profiles/invite_invalid.html', {'error': error})
+
     request.session['invite_token'] = str(invitation.token)
     request.session['invite_email'] = invitation.email
 

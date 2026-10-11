@@ -2783,6 +2783,14 @@ msgid ""
 "Diese Einladung ist abgelaufen. Bitte wenden Sie sich an Ihren Arbeitgeber."
 msgstr "This invitation has expired. Please contact your employer."
 
+#: .\profiles\views.py:333
+msgid ""
+"Für dieses Unternehmen ist derzeit kein Mitarbeiterplatz frei. Bitte wenden "
+"Sie sich an Ihren Arbeitgeber."
+msgstr ""
+"There is currently no free employee seat at this company. Please contact "
+"your employer."
+
 #: .\profiles\views.py:380
 msgid "Bitte geben Sie eine E-Mail-Adresse ein."
 msgstr "Please enter an email address."

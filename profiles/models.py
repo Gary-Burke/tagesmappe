@@ -62,6 +62,15 @@ class Account(models.Model):
         return self.user_profiles.filter(
             role=UserProfile.Role.STAFF, is_active=True).count()
 
+    def has_free_seat(self):
+        """
+        Whether one more staff member can join now. Only active staff
+        count here, not open invitations: an invitation's own seat is
+        already reserved, and of several open invitations the first ones
+        accepted get the free seats.
+        """
+        return self.active_staff_count() < self.max_seats
+
     def open_invitation_count(self):
         """
         Pending invitations that have not expired; each one reserves a

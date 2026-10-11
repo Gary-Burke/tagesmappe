@@ -540,6 +540,58 @@ class InviteSignupSignalTests(ProfilesTestMixin, TestCase):
         self.assertNotIn("invite_token", request.session)
         self.assertNotIn("invite_email", request.session)
 
+    def fill_seats(self, count):
+        for i in range(count):
+            self.make_user_profile(
+                f"seat-holder-{i}",
+                account=self.account,
+                role=UserProfile.Role.STAFF,
+            )
+
+    def test_invite_signup_takes_the_last_free_seat(self):
+        # The account has no plan, so TRIAL_MAX_SEATS applies.
+        self.fill_seats(settings.TRIAL_MAX_SEATS - 1)
+        invitation = self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="last-seat@example.com",
+        )
+        user = self.make_new_user("last-seat", "last-seat@example.com")
+        request = SimpleNamespace(session={
+            "invite_token": str(invitation.token),
+            "invite_email": invitation.email,
+        })
+
+        handle_invite_signup(sender=None, request=request, user=user)
+
+        user.userprofile.refresh_from_db()
+        self.assertEqual(user.userprofile.account, self.account)
+
+    def test_invite_signup_does_not_link_when_no_seat_is_free(self):
+        # E.g. the last seat was taken between clicking the link and
+        # finishing the signup.
+        self.fill_seats(settings.TRIAL_MAX_SEATS)
+        invitation = self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="no-seat@example.com",
+        )
+        user = self.make_new_user("no-seat", "no-seat@example.com")
+        request = SimpleNamespace(session={
+            "invite_token": str(invitation.token),
+            "invite_email": invitation.email,
+        })
+
+        with self.assertLogs("profiles.signals", level="WARNING"):
+            handle_invite_signup(sender=None, request=request, user=user)
+
+        user.userprofile.refresh_from_db()
+        invitation.refresh_from_db()
+        self.assertIsNone(user.userprofile.account)
+        self.assertEqual(user.userprofile.role, UserProfile.Role.OWNER)
+        self.assertEqual(invitation.status, Invitation.Status.PENDING)
+        self.assertEqual(request.session, {})
+
     def test_invite_signup_clears_session_when_email_does_not_match(self):
         invitation = self.make_invitation(
             account=self.account,
@@ -2073,6 +2125,51 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
             response.context["form"].initial.get("email"),
             "anna+work@example.com",
         )
+
+    def test_accept_invite_renders_invalid_when_no_seat_is_free(self):
+        # max_seats=2 and both are taken by active staff
+        self.make_user_profile(
+            "second-staff",
+            account=self.account,
+            role=UserProfile.Role.STAFF,
+        )
+        invitation = self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="no-seat@example.com",
+        )
+
+        response = self.client.get(
+            reverse("accept_invite", args=[invitation.token]))
+
+        invitation.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "profiles/invite_invalid.html")
+        self.assertContains(response, "kein Mitarbeiterplatz frei")
+        self.assertNotIn("invite_token", self.client.session)
+        # Stays pending, so the link works once a seat is free again
+        self.assertEqual(invitation.status, Invitation.Status.PENDING)
+
+    def test_accept_invite_is_not_blocked_by_other_open_invitations(self):
+        # 1 staff of 2 seats; open invitations reserve seats when
+        # inviting, but whoever accepts first gets the free seat.
+        invitation = self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="first-come@example.com",
+        )
+        self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="other-open@example.com",
+        )
+
+        response = self.client.get(
+            reverse("accept_invite", args=[invitation.token]))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            self.client.session["invite_token"], str(invitation.token))
 
     def test_accept_invite_renders_invalid_for_expired_invite(self):
         invitation = self.make_invitation(

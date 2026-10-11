@@ -1,11 +1,16 @@
 # profiles/signals.py
+import logging
+
+from django.db import transaction
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.contrib.auth.models import User
 
 from allauth.account.signals import user_signed_up
 
-from .models import UserProfile, Invitation
+from .models import Account, Invitation, UserProfile
+
+logger = logging.getLogger(__name__)
 
 
 @receiver(post_save, sender=User)
@@ -49,13 +54,27 @@ def handle_invite_signup(sender, request, user, **kwargs):
         request.session.pop('invite_email', None)
         return
 
-    profile = user.userprofile
-    profile.account = invitation.account
-    profile.role = UserProfile.Role.STAFF
-    profile.save()
+    with transaction.atomic():
+        # Lock the account so two invitees signing up at the same time
+        # cannot both take the last free seat. accept_invite already
+        # checked the seat, this covers the time until signup.
+        account = Account.objects.select_for_update().get(
+            pk=invitation.account_id)
+        if not account.has_free_seat():
+            logger.warning(
+                "Invite %s not linked: account %s has no free seat",
+                invitation.pk, account.pk)
+            request.session.pop('invite_token', None)
+            request.session.pop('invite_email', None)
+            return
 
-    invitation.status = Invitation.Status.ACCEPTED
-    invitation.save()
+        profile = user.userprofile
+        profile.account = account
+        profile.role = UserProfile.Role.STAFF
+        profile.save()
+
+        invitation.status = Invitation.Status.ACCEPTED
+        invitation.save()
 
     request.session.pop('invite_token', None)
     request.session.pop('invite_email', None)
