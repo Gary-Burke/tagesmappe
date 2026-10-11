@@ -392,6 +392,10 @@ msgstr "Sick days"
 msgid "Jahresurlaub Anspruch"
 msgstr "Annual leave entitlement"
 
+#: .\business\forms.py:13
+msgid "Bitte geben Sie ganze oder halbe Tage ein (z. B. 12 oder 12,5)."
+msgstr "Please enter whole or half days (e.g. 12 or 12.5)."
+
 #: .\attendance\templates\attendance\leave_summary.html:122
 #: .\attendance\templates\attendance\team_leave_overview.html:60
 msgid "Resturlaub Anfang"

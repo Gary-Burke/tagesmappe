@@ -21,6 +21,16 @@ class CompactDecimalField(forms.DecimalField):
         return format(decimal_value.normalize(), "f")
 
 
+def validate_half_days(value):
+    """Leave is booked in whole or half days, so only x.0 and x.5."""
+    if value % Decimal("0.5") != 0:
+        raise forms.ValidationError(
+            _("Bitte geben Sie ganze oder halbe Tage ein "
+              "(z. B. 12 oder 12,5)."),
+            code="half_days",
+        )
+
+
 class BusinessDetailsForm(forms.ModelForm):
     class Meta:
         model = BusinessDetails
@@ -37,12 +47,14 @@ class EmployeeLeaveAgreementForm(forms.ModelForm):
         max_digits=4,
         decimal_places=1,
         min_value=0,
+        validators=[validate_half_days],
         label=_("Urlaubsansatz*"),
     )
     annual_leave_days = CompactDecimalField(
         max_digits=4,
         decimal_places=1,
         min_value=0,
+        validators=[validate_half_days],
         label=_("Jahresurlaub Anspruch"),
     )
 

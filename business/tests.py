@@ -15,7 +15,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.views import View
 
 from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
@@ -317,6 +317,53 @@ class EmployeeLeaveAgreementFormTests(BusinessTestMixin, TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("initial_leave_days", form.errors)
 
+    def test_form_accepts_only_whole_or_half_days(self):
+        for value in ("12", "12.0", "12.5", "0.5"):
+            with self.subTest(value=value):
+                form = EmployeeLeaveAgreementForm(data={
+                    "initial_leave_days": value,
+                    "annual_leave_days": value,
+                })
+                self.assertTrue(form.is_valid(), form.errors)
+        for value in ("12.3", "12.1", "0.9"):
+            with self.subTest(value=value):
+                form = EmployeeLeaveAgreementForm(data={
+                    "initial_leave_days": value,
+                    "annual_leave_days": value,
+                })
+                self.assertFalse(form.is_valid())
+                for field in ("initial_leave_days", "annual_leave_days"):
+                    self.assertEqual(
+                        form.errors.as_data()[field][0].code, "half_days")
+
+    def test_half_day_error_is_translated(self):
+        with translation.override("en"):
+            form = EmployeeLeaveAgreementForm(data={
+                "initial_leave_days": "12.3",
+                "annual_leave_days": "30",
+            })
+            self.assertEqual(
+                form.errors["initial_leave_days"],
+                ["Please enter whole or half days (e.g. 12 or 12.5)."],
+            )
+
+    def test_view_rejects_a_value_that_is_not_a_half_day(self):
+        account = self.make_account()
+        owner_user, _ = self.make_user_profile("half-owner", account=account)
+        _, staff = self.make_user_profile(
+            "half-staff", account=account, role=UserProfile.Role.STAFF)
+        self.login(owner_user)
+
+        response = self.client.post(
+            reverse("employee-leave-agreement", args=[staff.pk]),
+            {"initial_leave_days": "12.3", "annual_leave_days": "30"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("initial_leave_days", response.context["form"].errors)
+        staff.refresh_from_db()
+        self.assertEqual(staff.initial_leave_days, Decimal("20.00"))
+
     def test_form_rejects_more_than_one_decimal_place(self):
         form = EmployeeLeaveAgreementForm(data={
             "initial_leave_days": "12.25",
@@ -329,7 +376,7 @@ class EmployeeLeaveAgreementFormTests(BusinessTestMixin, TestCase):
     def test_form_rejects_more_than_four_digits(self):
         form = EmployeeLeaveAgreementForm(data={
             "initial_leave_days": "1000.0",
-            "annual_leave_days": "999.9",
+            "annual_leave_days": "999.5",
         })
 
         self.assertFalse(form.is_valid())
