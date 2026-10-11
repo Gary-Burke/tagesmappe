@@ -9,16 +9,18 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.staticfiles import finders
-from django.test import TestCase, override_settings
+from django.http import HttpResponse
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from datetime import timedelta
 
 from billing.models import SubscriptionPlan
 from business.export import SCHEMA_VERSION, build_export_zip, get_schema
-from profiles.models import Account
+from profiles.models import Account, UserProfile
 from pages.guides import GUIDES, get_guide
-from pages.sitemaps import StaticViewSitemap
+from pages.middleware import CanonicalHostMiddleware
+from pages.sitemaps import GuideSitemap, StaticViewSitemap
 from pages.structured_data import faq_structured_data, render_json_ld
 
 
@@ -45,6 +47,19 @@ class PagesTestBase(TestCase):
         profile.account = cls.account
         profile.has_consented = True
         profile.save()
+
+        # Staff member of the same account, onboarding completed
+        cls.staff = User.objects.create_user(
+            username="staff@example.com",
+            email="staff@example.com",
+            password="testpass123",
+        )
+        staff_profile = cls.staff.userprofile
+        staff_profile.account = cls.account
+        staff_profile.role = UserProfile.Role.STAFF
+        staff_profile.first_name = "Erika"
+        staff_profile.has_consented = True
+        staff_profile.save()
 
         # User who has not completed onboarding (no account)
         cls.new_user = User.objects.create_user(
@@ -100,6 +115,54 @@ class DashboardViewTests(PagesTestBase):
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.context["account"], self.account)
 
+    def test_owner_sees_the_owner_tiles(self):
+        self.login(self.user)
+        response = self.client.get(reverse("dashboard"))
+        for url_name in ("owner_hours_dashboard", "leave_dashboard",
+                         "business_dashboard", "account_settings"):
+            with self.subTest(url_name=url_name):
+                self.assertContains(response, f'href="{reverse(url_name)}"')
+        self.assertNotContains(response, f'href="{reverse("working_hours")}"')
+        # No first name on the owner profile: greeted by username
+        self.assertContains(response, "Hallo owner@example.com")
+
+    def test_staff_does_not_see_the_owner_tiles(self):
+        self.login(self.staff)
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'href="{reverse("working_hours")}"')
+        self.assertContains(response, f'href="{reverse("leave_dashboard")}"')
+        for url_name in ("owner_hours_dashboard", "business_dashboard",
+                         "account_settings"):
+            with self.subTest(url_name=url_name):
+                self.assertNotContains(
+                    response, f'href="{reverse(url_name)}"')
+        self.assertContains(response, "Hallo Erika")
+
+    def test_reachable_when_account_is_read_only(self):
+        # AccountAccessMiddleware redirects blocked writes to the
+        # dashboard, so it must stay readable or the user is stuck.
+        expired_trial = {
+            "account_status": Account.Status.TRIAL,
+            "trial_end_date": timezone.now() - timedelta(days=1),
+        }
+        locked = {"account_status": Account.Status.LOCKED}
+        for state in (expired_trial, locked):
+            with self.subTest(state=state["account_status"]):
+                Account.objects.filter(pk=self.account.pk).update(**state)
+                for user in (self.user, self.staff):
+                    self.login(user)
+                    response = self.client.get(reverse("dashboard"))
+                    self.assertEqual(response.status_code, 200)
+
+    def test_rendered_in_english(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        self.login(self.user)
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, '<html lang="en">')
+        self.assertContains(response, "Absence")
+        self.assertNotContains(response, "Abwesenheit")
+
 
 class HelpViewTests(PagesTestBase):
 
@@ -109,6 +172,11 @@ class HelpViewTests(PagesTestBase):
         self.assertTemplateUsed(response, "pages/help.html")
         self.assertEqual(
             response.context["trial_days"], settings.TRIAL_DAYS)
+        self.assertEqual(
+            response.context["trial_max_seats"], settings.TRIAL_MAX_SEATS)
+        self.assertEqual(
+            response.context["locked_period_days"],
+            settings.LOCKED_PERIOD_DAYS)
 
     def test_help_page_accessible_authenticated(self):
         self.login(self.user)
@@ -252,7 +320,13 @@ class SitemapTests(PagesTestBase):
         sitemap = StaticViewSitemap()
         self.assertEqual(sitemap.priority("index"), 1.0)
         self.assertEqual(sitemap.priority("pricing"), 0.8)
+        self.assertEqual(sitemap.priority("time_tracking"), 0.8)
+        self.assertEqual(sitemap.priority("leave_management"), 0.8)
+        self.assertEqual(sitemap.priority("guide_index"), 0.5)
         self.assertEqual(sitemap.priority("help"), 0.3)
+
+    def test_private_pages_are_not_in_the_sitemap(self):
+        self.assertNotIn("dashboard", StaticViewSitemap().items())
 
     def test_sitemap_xml_served(self):
         response = self.client.get(reverse("sitemap"))
@@ -423,6 +497,27 @@ class CanonicalHostMiddlewareTests(PagesTestBase):
             reverse("help"), HTTP_HOST="www.tagesmappe.de")
         self.assertEqual(response.status_code, 200)
 
+    def test_host_match_is_case_insensitive(self):
+        response = self.client.get(reverse("help"), HTTP_HOST="TagesMappe.de")
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(
+            response["Location"], f"{CANONICAL_SITE_URL}/help/")
+
+    def test_other_hosts_are_not_redirected(self):
+        response = self.client.get(reverse("help"), HTTP_HOST="localhost")
+        self.assertEqual(response.status_code, 200)
+
+    @override_settings(SITE_URL="https://tagesmappe.de")
+    def test_www_redirects_to_bare_domain_when_that_is_canonical(self):
+        middleware = CanonicalHostMiddleware(
+            lambda request: HttpResponse("page"))
+        request = RequestFactory().get(
+            "/help/?a=1", HTTP_HOST="www.tagesmappe.de")
+        response = middleware(request)
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(
+            response["Location"], "https://tagesmappe.de/help/?a=1")
+
 
 class PageTitleAndHeadingTests(PagesTestBase):
 
@@ -461,6 +556,38 @@ class PageTitleAndHeadingTests(PagesTestBase):
             max_seats=3)
         response = self.client.get(reverse("pricing"))
         self.assertContains(response, '<h2 class="card-title">Mikro</h2>')
+
+
+class PublicPageAccessTests(PagesTestBase):
+    """
+    One check over every public page, so a new page cannot be forgotten
+    in the sitemap or in the OnboardingMiddleware allow-list.
+    """
+
+    def test_public_pages_match_the_sitemaps(self):
+        self.assertEqual(set(PUBLIC_PAGES), set(StaticViewSitemap().items()))
+        self.assertEqual(GuideSitemap().items(), GUIDES)
+
+    def test_public_pages_reachable_anonymous(self):
+        for name, path in public_page_paths().items():
+            with self.subTest(page=name):
+                self.assertEqual(self.client.get(path).status_code, 200)
+
+    def test_public_pages_reachable_during_onboarding(self):
+        # Owner without an account, and staff without a first name, are
+        # redirected to onboarding everywhere except the allow-list.
+        staff = User.objects.create_user(
+            username="new.staff@example.com", password="testpass123")
+        staff.userprofile.account = self.account
+        staff.userprofile.role = UserProfile.Role.STAFF
+        staff.userprofile.save()
+        for user in (self.new_user, staff):
+            self.login(user)
+            for name, path in public_page_paths().items():
+                if name == "index":  # redirects logged-in users
+                    continue
+                with self.subTest(user=user.username, page=name):
+                    self.assertEqual(self.client.get(path).status_code, 200)
 
 
 class StructuredDataTests(PagesTestBase):
@@ -561,6 +688,10 @@ class StructuredDataHelperTests(TestCase):
         html = render_json_ld({"name": "</script><script>alert(1)"})
         self.assertEqual(html.count("</script>"), 1)
         self.assertIn("\\u003C/script\\u003E", html)
+
+    def test_json_ld_escapes_ampersand_and_greater_than(self):
+        html = render_json_ld({"name": "A & B > C"})
+        self.assertIn("A \\u0026 B \\u003E C", html)
 
     def test_json_ld_renders_nothing_without_data(self):
         self.assertEqual(render_json_ld(None), "")
