@@ -149,7 +149,9 @@ def _send_leave_email(account, leave, recipient, template_name, log_label):
     # which would clobber the requesting user's own active language if
     # this is called mid-request (e.g. complete() sends this email
     # before rendering its own template in the customer's language).
-    with translation.override(profile.preferred_language):
+    # The email is written in the recipient's language: the owner for
+    # a new request, the employee for a decision.
+    with translation.override(recipient.preferred_language):
         subject = render_to_string(
             f"attendance/emails/{template_name}_subject.txt",
             context,

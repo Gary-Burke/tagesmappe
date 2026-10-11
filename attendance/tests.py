@@ -1008,9 +1008,13 @@ class LeaveEmailTests(AttendanceTestMixin, TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, [self.staff_user.email])
 
-    def test_email_uses_the_employees_language_and_keeps_the_active_one(self):
-        self.staff_profile.preferred_language = "en"
-        self.staff_profile.save()
+    def set_language(self, profile, language):
+        profile.preferred_language = language
+        profile.save(update_fields=["preferred_language"])
+
+    def test_decision_email_uses_the_employees_language(self):
+        self.set_language(self.owner_profile, "de")
+        self.set_language(self.staff_profile, "en")
 
         with translation.override("de"):
             send_leave_request_decision_email(self.account, self.leave)
@@ -1021,6 +1025,23 @@ class LeaveEmailTests(AttendanceTestMixin, TestCase):
             mail.outbox[0].subject.startswith("Absence request"),
             mail.outbox[0].subject,
         )
+
+    def test_request_email_uses_the_owners_language(self):
+        for owner_language, employee_language, subject_start in (
+            ("de", "en", "Abwesenheitsantrag von Test User"),
+            ("en", "de", "Absence request from Test User"),
+        ):
+            with self.subTest(owner=owner_language):
+                mail.outbox = []
+                self.set_language(self.owner_profile, owner_language)
+                self.set_language(self.staff_profile, employee_language)
+
+                send_leave_request_email(self.account, self.leave)
+
+                self.assertTrue(
+                    mail.outbox[0].subject.startswith(subject_start),
+                    mail.outbox[0].subject,
+                )
 
 
 # --------------------------------------------------------------------------
