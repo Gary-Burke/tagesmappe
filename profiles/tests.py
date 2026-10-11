@@ -2165,7 +2165,10 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertIn(self.staff_profile, response.context["staff"])
         self.assertIn(former_profile, response.context["former_staff"])
         self.assertIn(pending, response.context["pending_invites"])
-        self.assertTrue(response.context["seats_available"])
+        # 1 active staff + 1 open invitation; the former staff is free
+        self.assertEqual(response.context["staff_count"], 1)
+        self.assertEqual(response.context["seats_used"], 2)
+        self.assertFalse(response.context["seats_available"])
 
     def test_staff_is_redirected_from_seat_management(self):
         self.login(self.staff_user)
@@ -2306,6 +2309,79 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertFalse(
             Invitation.objects.filter(email="taken@example.com").exists())
         self.assertEqual(len(mail.outbox), 0)
+
+    def test_open_invitation_takes_a_seat(self):
+        # max_seats=2: one staff member plus one open invitation is full
+        self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="first@example.com",
+        )
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse("seat_management"), {
+            "email": "second@example.com",
+        })
+
+        self.assertRedirects(response, reverse("seat_management"))
+        self.assertFalse(
+            Invitation.objects.filter(email="second@example.com").exists())
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertIn(django_messages.ERROR, self.message_levels(response))
+
+    def test_expired_or_revoked_invitations_do_not_take_a_seat(self):
+        self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="expired@example.com",
+            expires_at=timezone.now() - timedelta(days=1),
+        )
+        self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="revoked@example.com",
+            status=Invitation.Status.REVOKED,
+        )
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse("seat_management"), {
+            "email": "new@example.com",
+        })
+
+        self.assertRedirects(response, reverse("seat_management"))
+        self.assertTrue(
+            Invitation.objects.filter(email="new@example.com").exists())
+
+    def test_seat_header_counts_open_invitations(self):
+        self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="header@example.com",
+        )
+        self.login(self.owner_user)
+
+        response = self.client.get(reverse("seat_management"))
+
+        self.assertContains(response, "2 / 2 Plätze belegt")
+
+    def test_reinviting_an_open_invitation_warns_even_when_seats_are_full(
+        self,
+    ):
+        self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="twice-full@example.com",
+        )
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse("seat_management"), {
+            "email": "twice-full@example.com",
+        })
+
+        self.assertEqual(
+            self.message_levels(response), [django_messages.WARNING])
+        self.assertEqual(Invitation.objects.filter(
+            email="twice-full@example.com").count(), 1)
 
     def test_owner_cannot_send_second_pending_invite_to_same_email(self):
         self.plan.max_seats = 3

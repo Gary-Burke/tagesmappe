@@ -368,12 +368,18 @@ def seat_management(request):
     ).order_by('-created_at')
 
     staff_count = staff.count()
+    # An open invitation reserves a seat; otherwise more invitations
+    # than free seats could be sent and all of them accepted. Expired
+    # ones keep status PENDING (nothing sets EXPIRED), so filter by date.
+    reserved_seats = pending_invites.filter(
+        expires_at__gt=timezone.now()).count()
+    seats_used = staff_count + reserved_seats
     max_seats = (
         account.subscription_plan.max_seats
         if account.subscription_plan
         else settings.TRIAL_MAX_SEATS
     )
-    seats_available = max_seats is None or staff_count < max_seats
+    seats_available = max_seats is None or seats_used < max_seats
 
     if request.method == "POST":
         email = request.POST.get('email', '').strip().lower()
@@ -388,6 +394,19 @@ def seat_management(request):
         except ValidationError:
             messages.error(request, _(
                 "Bitte geben Sie eine gültige E-Mail-Adresse ein."))
+            return redirect('seat_management')
+
+        already_invited = Invitation.objects.filter(
+            account=account,
+            email__iexact=email,
+            status=Invitation.Status.PENDING
+        ).exists()
+        if already_invited:
+            messages.warning(
+                request,
+                _("An {email} wurde bereits eine Einladung gesendet.").format(
+                    email=email)
+            )
             return redirect('seat_management')
 
         if not seats_available:
@@ -423,19 +442,6 @@ def seat_management(request):
                 request,
                 _("Diese E-Mail-Adresse ist bereits einem anderen Konto "
                   "zugeordnet. Bitte kontaktieren Sie unseren Support.")
-            )
-            return redirect('seat_management')
-
-        already_invited = Invitation.objects.filter(
-            account=account,
-            email__iexact=email,
-            status=Invitation.Status.PENDING
-        ).exists()
-        if already_invited:
-            messages.warning(
-                request,
-                _("An {email} wurde bereits eine Einladung gesendet.").format(
-                    email=email)
             )
             return redirect('seat_management')
 
@@ -509,6 +515,7 @@ def seat_management(request):
         'former_staff': former_staff,
         'pending_invites': pending_invites,
         'staff_count': staff_count,
+        'seats_used': seats_used,
         'max_seats': max_seats,
         'seats_available': seats_available,
     }

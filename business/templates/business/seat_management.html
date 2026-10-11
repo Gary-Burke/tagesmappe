@@ -33,7 +33,7 @@
     <!-- Header -->
     <h2 class="h6 text-light rounded p-2 seats h3">
         {% if max_seats %}
-        {% blocktrans trimmed %}{{ staff_count }} / {{ max_seats }} Plätze belegt{% endblocktrans %}
+        {% blocktrans trimmed with staff_count=seats_used %}{{ staff_count }} / {{ max_seats }} Plätze belegt{% endblocktrans %}
         {% else %}
         {% blocktrans trimmed %}{{ staff_count }} Mitarbeiter{% endblocktrans %}
         {% endif %}
