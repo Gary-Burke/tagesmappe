@@ -47,16 +47,7 @@ class UserProfileForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # ChoiceField validates on the server that the posted value is
+        # one of these choices, so a value added by editing the form in
+        # the browser is rejected; the empty placeholder fails required.
         self.fields['subdivision'].choices = get_subdivision_choices()
-
-    def clean(self):
-        cleaned_data = super().clean()
-        subdivision = cleaned_data.get('subdivision')
-        valid_codes = [code for code,
-                       _name in self.fields['subdivision'].choices if code]
-        if subdivision and subdivision not in valid_codes:
-            raise forms.ValidationError(
-                _("'%(value)s' ist kein gültiges Bundesland / keine "
-                  "gültige Region.") % {'value': subdivision}
-            )
-        return cleaned_data

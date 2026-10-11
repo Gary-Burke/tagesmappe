@@ -973,6 +973,19 @@ msgstr ""
 "you currently have %(active_seats)s active users. Please deactivate users "
 "before downgrading."
 
+#: .\billing\views.py:475
+#, python-format
+msgid ""
+"Der Plan \"%(plan_name)s\" unterstützt maximal %(max_seats)s Nutzer, Sie "
+"haben aktuell %(active_seats)s aktive Nutzer und %(open_invitations)s offene "
+"Einladungen. Bitte deaktivieren Sie zunächst Nutzer oder widerrufen Sie "
+"Einladungen, bevor Sie herabstufen."
+msgstr ""
+"The plan \"%(plan_name)s\" supports a maximum of %(max_seats)s users, and "
+"you currently have %(active_seats)s active users and %(open_invitations)s "
+"open invitations. Please deactivate users or revoke invitations before "
+"downgrading."
+
 #: .\billing\views.py:512
 msgid ""
 "Bei der Planänderung ist ein Fehler aufgetreten. Bitte versuchen Sie es "
@@ -2769,6 +2782,14 @@ msgstr "This invitation has been revoked. Please contact your employer."
 msgid ""
 "Diese Einladung ist abgelaufen. Bitte wenden Sie sich an Ihren Arbeitgeber."
 msgstr "This invitation has expired. Please contact your employer."
+
+#: .\profiles\views.py:333
+msgid ""
+"Für dieses Unternehmen ist derzeit kein Mitarbeiterplatz frei. Bitte wenden "
+"Sie sich an Ihren Arbeitgeber."
+msgstr ""
+"There is currently no free employee seat at this company. Please contact "
+"your employer."
 
 #: .\profiles\views.py:380
 msgid "Bitte geben Sie eine E-Mail-Adresse ein."

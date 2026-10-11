@@ -26,7 +26,7 @@ from .models import UserProfile, Account, Invitation
 
 
 from django.db import transaction
-from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.conf import settings
@@ -329,10 +329,21 @@ def accept_invite(request, token):
         return render(
             request, 'profiles/invite_invalid.html', {'error': error})
 
+    # The invitation stays pending, so the link works again once the
+    # owner frees a seat or upgrades the plan.
+    if not invitation.account.has_free_seat():
+        error = _("Für dieses Unternehmen ist derzeit kein Mitarbeiterplatz "
+                  "frei. Bitte wenden Sie sich an Ihren Arbeitgeber.")
+        return render(
+            request, 'profiles/invite_invalid.html', {'error': error})
+
     request.session['invite_token'] = str(invitation.token)
     request.session['invite_email'] = invitation.email
 
-    return redirect(f"/accounts/signup/?email={invitation.email}")
+    # Encoded, so that e.g. "+" in "anna+work@firma.de" is not read as
+    # a space and the signup form can prefill the address.
+    query = urlencode({"email": invitation.email})
+    return redirect(f"{reverse('account_signup')}?{query}")
 
 
 @login_required
@@ -365,12 +376,11 @@ def seat_management(request):
     ).order_by('-created_at')
 
     staff_count = staff.count()
-    max_seats = (
-        account.subscription_plan.max_seats
-        if account.subscription_plan
-        else settings.TRIAL_MAX_SEATS
-    )
-    seats_available = max_seats is None or staff_count < max_seats
+    # An open invitation reserves a seat; otherwise more invitations
+    # than free seats could be sent and all of them accepted.
+    seats_used = staff_count + account.open_invitation_count()
+    max_seats = account.max_seats
+    seats_available = max_seats is None or seats_used < max_seats
 
     if request.method == "POST":
         email = request.POST.get('email', '').strip().lower()
@@ -385,6 +395,19 @@ def seat_management(request):
         except ValidationError:
             messages.error(request, _(
                 "Bitte geben Sie eine gültige E-Mail-Adresse ein."))
+            return redirect('seat_management')
+
+        already_invited = Invitation.objects.filter(
+            account=account,
+            email__iexact=email,
+            status=Invitation.Status.PENDING
+        ).exists()
+        if already_invited:
+            messages.warning(
+                request,
+                _("An {email} wurde bereits eine Einladung gesendet.").format(
+                    email=email)
+            )
             return redirect('seat_management')
 
         if not seats_available:
@@ -420,19 +443,6 @@ def seat_management(request):
                 request,
                 _("Diese E-Mail-Adresse ist bereits einem anderen Konto "
                   "zugeordnet. Bitte kontaktieren Sie unseren Support.")
-            )
-            return redirect('seat_management')
-
-        already_invited = Invitation.objects.filter(
-            account=account,
-            email__iexact=email,
-            status=Invitation.Status.PENDING
-        ).exists()
-        if already_invited:
-            messages.warning(
-                request,
-                _("An {email} wurde bereits eine Einladung gesendet.").format(
-                    email=email)
             )
             return redirect('seat_management')
 
@@ -506,6 +516,7 @@ def seat_management(request):
         'former_staff': former_staff,
         'pending_invites': pending_invites,
         'staff_count': staff_count,
+        'seats_used': seats_used,
         'max_seats': max_seats,
         'seats_available': seats_available,
     }
@@ -522,9 +533,9 @@ def _reactivate_employee(request, employee_profile):
     login and re-links them to ALL their existing WorkingHours and Leave
     records automatically, since those FKs were never disturbed.
 
-    has_consented is reset to False so the middleware routes them through
-    employee_onboard again on next login (legal documents may have
-    changed since they left).
+    Staff do not give legal consent (only the owner does, at onboarding),
+    and their name, subdivision and weekend setting are kept, so they are
+    not sent through employee_onboard again.
     """
     user = employee_profile.user
 
@@ -533,7 +544,6 @@ def _reactivate_employee(request, employee_profile):
         user.save()
 
         employee_profile.is_active = True
-        employee_profile.has_consented = False
         employee_profile.save()
 
     reset_form = ResetPasswordForm({'email': user.email})

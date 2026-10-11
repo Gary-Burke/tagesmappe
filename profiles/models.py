@@ -1,5 +1,6 @@
 # profiles/models.py
 import uuid
+from django.conf import settings
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator
@@ -45,6 +46,41 @@ class Account(models.Model):
         delta = timezone.localtime(
             self.trial_end_date).date() - timezone.localdate()
         return max(delta.days, 0)
+
+    @property
+    def max_seats(self):
+        """
+        Staff seats the account may use: the plan's limit, or
+        settings.TRIAL_MAX_SEATS while there is no plan (trial).
+        The owner does not take a seat.
+        """
+        if self.subscription_plan:
+            return self.subscription_plan.max_seats
+        return settings.TRIAL_MAX_SEATS
+
+    def active_staff_count(self):
+        return self.user_profiles.filter(
+            role=UserProfile.Role.STAFF, is_active=True).count()
+
+    def has_free_seat(self):
+        """
+        Whether one more staff member can join now. Only active staff
+        count here, not open invitations: an invitation's own seat is
+        already reserved, and of several open invitations the first ones
+        accepted get the free seats.
+        """
+        return self.active_staff_count() < self.max_seats
+
+    def open_invitation_count(self):
+        """
+        Pending invitations that have not expired; each one reserves a
+        seat. Expired invitations keep status PENDING (nothing sets
+        EXPIRED), so they are filtered by date.
+        """
+        return self.invitations.filter(
+            status=Invitation.Status.PENDING,
+            expires_at__gt=timezone.now(),
+        ).count()
 
     def __str__(self):
         return f"Account {self.id} | {self.account_status}"

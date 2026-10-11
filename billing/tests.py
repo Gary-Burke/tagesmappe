@@ -12,13 +12,14 @@ import stripe
 from django.contrib.auth.models import User
 from django.conf import settings
 from django.core import mail
+from django.contrib.messages import get_messages
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from business.models import BusinessDetails
-from profiles.models import Account, UserProfile
+from profiles.models import Account, Invitation, UserProfile
 
 from .models import SubscriptionPlan
 from .utils import (
@@ -1491,6 +1492,72 @@ class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
         self.assertRedirects(response, reverse("account_settings"))
         stripe_client.v1.subscriptions.retrieve.assert_not_called()
         stripe_client.v1.subscriptions.update.assert_not_called()
+
+    def make_invitation(self, email, *, expires_at=None):
+        invitation = Invitation.objects.create(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email=email,
+        )
+        if expires_at is not None:
+            Invitation.objects.filter(pk=invitation.pk).update(
+                expires_at=expires_at)
+        return invitation
+
+    @patch("billing.views.client")
+    def test_change_plan_counts_open_invitations_as_seats(
+        self,
+        stripe_client,
+    ):
+        # "micro" allows 2 seats: 1 staff + 2 open invitations is 3.
+        self.account.subscription_plan = self.small
+        self.account.save()
+        self.make_user_profile(
+            "staff-one",
+            account=self.account,
+            role=UserProfile.Role.STAFF,
+        )
+        self.make_invitation("one@example.com")
+        self.make_invitation("two@example.com")
+
+        response = self.client.post(reverse("change_plan"), {
+            "plan_key": "micro",
+        })
+
+        self.assertRedirects(response, reverse("account_settings"))
+        stripe_client.v1.subscriptions.update.assert_not_called()
+        [message] = list(get_messages(response.wsgi_request))
+        self.assertIn("2 offene Einladungen", message.message)
+
+    @patch("billing.views.client")
+    def test_change_plan_ignores_expired_and_revoked_invitations(
+        self,
+        stripe_client,
+    ):
+        self.account.subscription_plan = self.small
+        self.account.save()
+        self.make_user_profile(
+            "staff-one",
+            account=self.account,
+            role=UserProfile.Role.STAFF,
+        )
+        self.make_invitation(
+            "old@example.com",
+            expires_at=timezone.now() - timedelta(days=1),
+        )
+        revoked = self.make_invitation("revoked@example.com")
+        revoked.status = Invitation.Status.REVOKED
+        revoked.save()
+        stripe_client.v1.subscriptions.retrieve.return_value = (
+            self.stripe_subscription_object(item_id="si_existing")
+        )
+
+        response = self.client.post(reverse("change_plan"), {
+            "plan_key": "micro",
+        })
+
+        self.assertRedirects(response, reverse("dashboard"))
+        stripe_client.v1.subscriptions.update.assert_called_once()
 
     @patch("billing.views.client")
     def test_change_plan_does_not_count_owner_as_seat(self, stripe_client):
