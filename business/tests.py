@@ -1237,14 +1237,10 @@ class ExportDataTests(BusinessTestMixin, TestCase):
 
     def test_timestamps_are_iso_8601_in_berlin_time(self):
         # 11:00 UTC in January is 12:00 in Berlin (CET, +01:00).
-        # Log in first: logging in saves the User, and the post_save
-        # signal saves the cached profile, which would write the old
-        # created_at back.
-        self.login(self.owner_user)
         UserProfile.objects.filter(pk=self.owner.pk).update(
             created_at=datetime(2026, 1, 15, 11, 0, tzinfo=dt.timezone.utc))
 
-        files = self.read_zip(self.download())
+        files = self.read_zip(self.download(self.owner_user))
 
         profiles = json.loads(files["data.json"])["data"]["profiles"]
         owner_row = next(p for p in profiles if p["id"] == self.owner.pk)
