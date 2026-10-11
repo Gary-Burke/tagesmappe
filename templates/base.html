@@ -307,37 +307,48 @@
 
     <!-- Footer Section -->
     <footer class="mt-auto">
-        <div class="container-lg py-3">
-            <ul
-                class="list-unstyled d-flex flex-column mx-auto col-8 col-md-12 text-center flex-md-row flex-wrap m-0 gap-1 gap-md-4">
-                <!-- Copyright -->
-                <li class="me-md-auto order-last order-md-first text-start">&copy; 2026 Tagesmappe</li>
+        <div class="container py-4">
+            <div class="d-flex flex-row flex-wrap justify-content-evenly">
 
-                <!-- Product pages and guides -->
-                <li class="text-start"><a href="{% url 'time_tracking' %}">{% trans "Arbeitszeiterfassung" %}</a></li>
-                <li class="text-start"><a href="{% url 'leave_management' %}">{% trans "Urlaubsverwaltung" %}</a></li>
-                <li class="text-start"><a href="{% url 'guide_index' %}">{% trans "Ratgeber" %}</a></li>
-                <li class="text-start"><a href="{% url 'about' %}">{% trans "Über uns" %}</a></li>
+                <!-- Legal -->
+                <ul class="list-unstyled d-block col-8 col-sm-6 col-lg-4 col-xl-3 m-0">
+                    <li class="footer-heading">{% trans "Rechtliches" %}</li>
+                    <!-- AGB -->
+                    <li><a href="{% url 'agb' %}" target="_blank">{% trans "AGB" %}</a></li>
+                    <!-- Impressum -->
+                    <li><a href="{% url 'impressum' %}" target="_blank">{% trans "Impressum" %}</a></li>
+                    <!-- Privacy Policy -->
+                    <li><a href="{% url 'privacy_policy' %}" target="_blank">{% trans "Datenschutzerklärung" %}</a></li>
+                    <!-- Leistungsbeschreibung -->
+                    <li><a href="{% url 'service_description' %}"
+                            target="_blank">{% trans "Leistungsbeschreibung" %}</a></li>
+                    <!-- Copyright -->
+                    <li></li>
+                </ul>
 
-                <!-- AGB -->
-                <li class="text-start"><a href="{% url 'agb' %}" target="_blank">{% trans "AGB" %}</a></li>
+                <!-- General -->
+                <ul class="list-unstyled d-block col-8 col-sm-6 col-lg-4 col-xl-3 mt-3 mt-sm-0 m-0">
+                    <li class="footer-heading">{% trans "Entdecken" %}</li>
+                    <!-- Kontakt -->
+                    <li><a href="{% url 'help' %}">{% trans "Kontakt" %}</a></li>
+                    <!-- Product pages and guides -->
+                    <li><a href="{% url 'about' %}">{% trans "Über uns" %}</a></li>
+                    <li><a href="{% url 'guide_index' %}">{% trans "Ratgeber" %}</a></li>
+                    <li><a href="{% url 'leave_management' %}">{% trans "Urlaubsverwaltung" %}</a></li>
+                    <li><a href="{% url 'time_tracking' %}">{% trans "Arbeitszeiterfassung" %}</a></li>
+                </ul>
 
-                <!-- Privacy Policy -->
-                <li class="text-start"><a href="{% url 'privacy_policy' %}"
-                        target="_blank">{% trans "Datenschutzerklärung" %}</a></li>
+            </div>
 
-                <!-- Leistungsbeschreibung -->
-                <li class="text-start"><a href="{% url 'service_description' %}"
-                        target="_blank">{% trans "Leistungsbeschreibung" %}</a></li>
+            <!-- Bottom Bar -->
+            <div class="contains-inline footer-bottom mt-4 pt-3 border-top border-secondary-subtle">
+                <ul class="list-group list-group-horizontal list-unstyled text-secondary-emphasis">
+                    <li class="">&copy; 2026 Tagesmappe</li>
+                    <li class=" ms-auto">{% trans "Einfach. Günstig. Sicher" %}</li>
+                </ul>
+            </div>
 
-                <!-- Impressum -->
-                <li class="text-start"><a href="{% url 'impressum' %}" target="_blank">{% trans "Impressum" %}</a></li>
-
-                <!-- Kontakt -->
-                <li class="text-start"><a href="{% url 'help' %}">{% trans "Kontakt" %}</a></li>
-            </ul>
         </div>
-
     </footer>
 
     <!-- Bootstrap JS -->
