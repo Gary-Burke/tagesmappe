@@ -1462,6 +1462,24 @@ msgstr ""
 "I declare that I am acquiring this software exclusively for commercial or "
 "self-employed professional purposes (B2B).*"
 
+#: .\legal\forms.py:8
+msgid "Sie müssen die AGB akzeptieren."
+msgstr "You must accept the Terms and Conditions."
+
+#: .\legal\forms.py:13
+msgid "Sie müssen die Datenschutzerklärung akzeptieren."
+msgstr "You must accept the Privacy Policy."
+
+#: .\legal\forms.py:18
+msgid "Sie müssen den AV-Vertrag akzeptieren."
+msgstr "You must accept the Data Processing Agreement."
+
+#: .\legal\forms.py:22
+msgid ""
+"Bitte bestätigen Sie die Nutzung für gewerbliche oder selbstständige "
+"berufliche Zwecke."
+msgstr "Please confirm that you will use the software for commercial or self-employed professional purposes."
+
 #: .\pages\templates\pages\agb.html:9 .\templates\base.html:331
 msgid "Leistungsbeschreibung"
 msgstr "Service Description"
