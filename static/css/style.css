@@ -53,6 +53,21 @@ main {
     display: none;
 }
 
+/* Scroll Button */
+#scroll-top {
+    display: none;
+    position: fixed;
+    cursor: pointer;
+    bottom: 20vh;
+    right: 0.5rem;
+    z-index: 999;
+}
+
+#scroll-top i {
+    font-size: 2rem;
+    color: var(--alt-color);
+}
+
 /* ----- General Buttons ----- */
 
 .button {
@@ -265,9 +280,9 @@ footer {
     box-shadow: 0 0 3px 1px rgba(0, 0, 0, 0.3);
 }
 
-footer a {        
+footer a {
     text-decoration: none;
-    color: var(--dark-color); 
+    color: var(--dark-color);
 }
 
 footer ul li {
@@ -278,10 +293,10 @@ footer ul li {
     font-size: 0.92rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.03em;        
+    letter-spacing: 0.03em;
 }
 
-.footer-bottom {    
+.footer-bottom {
     font-size: 0.85rem;
 }
 
@@ -321,5 +336,12 @@ footer ul li {
 
     #messages i {
         font-size: 1.5rem;
+    }
+}
+
+/* XX-Large screen sizes - 1600px up*/
+@media screen and (min-width: 1600px) {
+    #scroll-top {                                
+        right: 5vw;        
     }
 }
