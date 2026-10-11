@@ -7,8 +7,21 @@ from .models import (
 )
 
 
+class ReadOnlyAdminMixin:
+    """Consent proof: visible in the admin, never added, edited or deleted."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(ConsentRecord)
-class ConsentRecordAdmin(admin.ModelAdmin):
+class ConsentRecordAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
 
     list_display = (
         "get_first_name",
@@ -41,7 +54,7 @@ class ConsentRecordAdmin(admin.ModelAdmin):
 
 
 @admin.register(LegalTextSnapshot)
-class LegalTextSnapshotAdmin(admin.ModelAdmin):
+class LegalTextSnapshotAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
 
     list_display = (
         "doc_type",
@@ -53,7 +66,7 @@ class LegalTextSnapshotAdmin(admin.ModelAdmin):
 
 
 @admin.register(ConsentArchive)
-class ConsentArchiveAdmin(admin.ModelAdmin):
+class ConsentArchiveAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = (
         "email",
         "document_type",
@@ -63,15 +76,6 @@ class ConsentArchiveAdmin(admin.ModelAdmin):
     )
     list_filter = ("document_type",)
     search_fields = ("email", "document_type", "document_hash")
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
 
     def has_view_permission(self, request, obj=None):
         return request.user.is_superuser

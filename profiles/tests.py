@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from allauth.account.models import EmailAddress
+from axes.models import AccessAttempt, AccessFailureLog, AccessLog
 from django.conf import settings
 from django.contrib import messages as django_messages
 from django.contrib.auth.models import AnonymousUser, User
@@ -29,6 +30,9 @@ from legal.utils import make_legal_token
 from .forms import UserProfileForm, get_subdivision_choices
 from .management.commands.lock_expired_trials import (
     Command as LockExpiredTrialsCommand,
+)
+from .management.commands.purge_locked_accounts import (
+    consent_archive_cutoff,
 )
 from .middleware import (
     AccountAccessMiddleware,
@@ -238,6 +242,20 @@ class AccountModelTests(ProfilesTestMixin, TestCase):
 
 @FAST_TEST_SETTINGS
 class UserProfileSignalAndModelTests(ProfilesTestMixin, TestCase):
+    def test_user_delete_cascades_with_deferred_profile_loading(self):
+        # The purge relies on user.delete() cascading to everything
+        # personal. This raised a RecursionError before the __init__ fix.
+        user, profile = self.make_user_profile("gone")
+        EmailAddress.objects.create(
+            user=user, email=user.email, verified=True, primary=True)
+
+        User.objects.get(pk=user.pk).delete()
+
+        self.assertFalse(User.objects.filter(pk=user.pk).exists())
+        self.assertFalse(UserProfile.objects.filter(pk=profile.pk).exists())
+        self.assertFalse(
+            EmailAddress.objects.filter(email=user.email).exists())
+
     def test_user_creation_creates_profile_via_signal(self):
         user = User.objects.create_user(
             username="signal-user",
@@ -2420,8 +2438,12 @@ class AccountSettingsViewTests(ProfilesTestMixin, TestCase):
 # ======================================================================
 # purge_locked_accounts management command
 # ======================================================================
-@FAST_TEST_SETTINGS
-class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
+PURGE_LOGGER = "profiles.management.commands.purge_locked_accounts"
+OWNER_DOCS = ("agb", "service", "gdpr", "gdpr_supplement", "avv", "b2b")
+STAFF_DOCS = ("agb", "gdpr")
+
+
+class PurgeTestMixin(ProfilesTestMixin):
     def run_command(self):
         out = StringIO()
         call_command("purge_locked_accounts", stdout=out)
@@ -2468,6 +2490,26 @@ class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
         )
         return consent
 
+    def add_consent_records(self, profile, doc_types):
+        for doc_type in doc_types:
+            ConsentRecord.objects.create(
+                user_profile=profile,
+                document_type=doc_type,
+                document_url=f"www.tagesmappe.de/{doc_type}",
+                document_hash="a" * 64,
+                ip_address="127.0.0.1",
+            )
+
+    def add_staff(self, account, email="staff@example.com"):
+        _, profile = self.make_user_profile(
+            "purge-staff", email=email, account=account,
+            role=UserProfile.Role.STAFF)
+        return profile
+
+
+@FAST_TEST_SETTINGS
+class PurgeLockedAccountsCommandTests(PurgeTestMixin, TestCase):
+
     def test_purges_accounts_locked_longer_than_grace_period(self):
         account, user, profile = self.make_locked_account(days_locked=61)
         consent = self.add_personal_data(profile)
@@ -2508,6 +2550,31 @@ class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
         self.assertEqual(archived.email, "owner-a@example.com")
         self.assertEqual(archived.document_type, "agb")
         self.assertEqual(archived.account_locked_at, account.locked_at)
+        self.assertEqual(archived.consented_at, consent.consented_at)
+
+    def test_consent_records_of_every_member_are_archived(self):
+        account, _, owner_profile = self.make_locked_account(
+            days_locked=settings.LOCKED_PERIOD_DAYS + 1)
+        self.add_consent_records(owner_profile, OWNER_DOCS)
+        self.add_consent_records(self.add_staff(account), STAFF_DOCS)
+
+        with self.assertNoLogs(PURGE_LOGGER, level="ERROR"):
+            self.run_command()
+
+        archive = ConsentArchive.objects.all()
+        self.assertEqual(
+            sorted(archive.filter(email="owner-a@example.com")
+                   .values_list("document_type", flat=True)),
+            sorted(OWNER_DOCS))
+        self.assertEqual(
+            sorted(archive.filter(email="staff@example.com")
+                   .values_list("document_type", flat=True)),
+            sorted(STAFF_DOCS))
+        self.assertEqual(
+            {row.account_locked_at for row in archive}, {account.locked_at})
+        self.assertEqual({row.document_hash for row in archive}, {"a" * 64})
+        self.assertEqual({row.ip_address for row in archive}, {"127.0.0.1"})
+        self.assertFalse(ConsentRecord.objects.exists())
 
     def test_purges_all_profiles_of_the_account(self):
         account, _, owner_profile = self.make_locked_account(days_locked=90)
@@ -2538,6 +2605,9 @@ class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
         self.assertEqual(profile.first_name, "Olivia")
         self.assertTrue(user.is_active)
         self.assertTrue(Leave.objects.filter(user_profile=profile).exists())
+        self.assertTrue(
+            ConsentRecord.objects.filter(user_profile=profile).exists())
+        self.assertFalse(ConsentArchive.objects.exists())
 
     def test_skips_accounts_that_are_not_locked(self):
         account = self.make_account(
@@ -2546,13 +2616,16 @@ class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
         )
         user, profile = self.make_user_profile(
             "purge-active", account=account, first_name="Active")
+        self.add_consent_records(profile, OWNER_DOCS)
 
         output = self.run_command()
 
+        # old locked_at, but the account is active again (new checkout)
         profile.refresh_from_db()
         self.assertIn("Purged 0 account(s).", output)
         self.assertTrue(Account.objects.filter(pk=account.pk).exists())
         self.assertEqual(profile.first_name, "Active")
+        self.assertFalse(ConsentArchive.objects.exists())
 
     def test_deletes_leftovers_of_the_old_anonymising_purge(self):
         # Earlier versions kept the Account with placeholder business
@@ -2599,13 +2672,174 @@ class PurgeLockedAccountsCommandTests(ProfilesTestMixin, TestCase):
         self.assertEqual(new_profile.first_name, "Olivia")
 
     def test_running_twice_does_not_purge_again(self):
-        self.make_locked_account(days_locked=90)
+        _, _, profile = self.make_locked_account(days_locked=90)
+        self.add_consent_records(profile, OWNER_DOCS)
 
         first = self.run_command()
-        second = self.run_command()
+        with self.assertNoLogs(PURGE_LOGGER, level="ERROR"):
+            second = self.run_command()
 
         self.assertIn("Purged 1 account(s).", first)
         self.assertIn("Purged 0 account(s).", second)
+        self.assertEqual(ConsentArchive.objects.count(), len(OWNER_DOCS))
+
+    @override_settings(CONSENT_ARCHIVE_RETENTION_DAYS=3 * 365)
+    def test_expired_archive_rows_are_deleted(self):
+        # The clock starts on 1 January after the lock, so a row locked
+        # more than 4 years ago is expired, one locked a year ago is not.
+        now = timezone.now()
+        for days_ago in (4 * 366, 365):
+            ConsentArchive.objects.create(
+                email=f"user{days_ago}@example.com",
+                document_type="agb",
+                document_hash="b" * 64,
+                consented_at=now - timedelta(days=days_ago + 1),
+                account_locked_at=now - timedelta(days=days_ago),
+            )
+
+        output = self.run_command()
+
+        self.assertIn("Deleted 1 expired consent archive row(s).", output)
+        self.assertEqual(
+            list(ConsentArchive.objects.values_list("email", flat=True)),
+            ["user365@example.com"])
+
+
+@override_settings(CONSENT_ARCHIVE_RETENTION_DAYS=3 * 365)
+class ConsentArchiveCutoffTests(TestCase):
+    """Retention: 3 years, counted from 1 January of the year after."""
+
+    def cutoff(self, *now):
+        return consent_archive_cutoff(timezone.make_aware(datetime(*now)))
+
+    def expired(self, locked, now):
+        return locked < self.cutoff(*now)
+
+    def test_cutoff_is_a_1_january_in_local_time(self):
+        cutoff = timezone.localtime(self.cutoff(2030, 6, 15, 12, 0))
+
+        self.assertEqual(
+            (cutoff.month, cutoff.day, cutoff.hour), (1, 1, 0))
+        self.assertEqual(cutoff.year, 2027)
+
+    def test_locked_in_2026_expires_on_1_january_2030(self):
+        # clock starts 2027-01-01, three years later it is 2030-01-01
+        locked = timezone.make_aware(datetime(2026, 12, 31, 23, 0))
+
+        self.assertFalse(self.expired(locked, (2029, 12, 30, 12, 0)))
+        self.assertTrue(self.expired(locked, (2030, 1, 1, 12, 0)))
+
+    def test_locked_in_the_same_year_is_kept_longer(self):
+        early = timezone.make_aware(datetime(2026, 1, 2, 8, 0))
+        late = timezone.make_aware(datetime(2026, 12, 31, 8, 0))
+
+        for locked in (early, late):
+            self.assertFalse(self.expired(locked, (2029, 12, 30, 12, 0)))
+            self.assertTrue(self.expired(locked, (2030, 6, 15, 12, 0)))
+
+    def test_locked_in_2027_is_still_kept_in_mid_2030(self):
+        locked = timezone.make_aware(datetime(2027, 1, 1, 0, 0))
+
+        self.assertFalse(self.expired(locked, (2030, 6, 15, 12, 0)))
+
+
+@FAST_TEST_SETTINGS
+class PurgeLoginRecordsTests(PurgeTestMixin, TestCase):
+    """django-axes rows hold email, IP and user agent and have no FK."""
+
+    def add_login_records(self, username, days_ago=0, ip="203.0.113.7"):
+        """One django-axes row of each kind for the username."""
+        common = dict(
+            username=username, ip_address=ip, user_agent="Test Browser",
+            http_accept="text/html", path_info="/accounts/login/")
+        rows = [
+            AccessLog.objects.create(**common),
+            AccessAttempt.objects.create(
+                get_data="", post_data="", failures_since_start=1, **common),
+            AccessFailureLog.objects.create(**common),
+        ]
+        # attempt_time is auto_now_add, so back-date it afterwards
+        when = timezone.now() - timedelta(days=days_ago)
+        for row in rows:
+            type(row).objects.filter(pk=row.pk).update(attempt_time=when)
+
+    def login_record_count(self, username=None):
+        models = (AccessLog, AccessAttempt, AccessFailureLog)
+        if username is None:
+            return sum(model.objects.count() for model in models)
+        return sum(model.objects.filter(username=username).count()
+                   for model in models)
+
+    def make_purgeable_account(self):
+        account, _, _ = self.make_locked_account(
+            days_locked=settings.LOCKED_PERIOD_DAYS + 1)
+        self.add_staff(account)
+        return account
+
+    def test_login_records_of_purged_users_are_deleted(self):
+        self.make_purgeable_account()
+        self.add_login_records("owner-a@example.com")
+        self.add_login_records("STAFF@example.com")  # different case
+        self.add_login_records("other@example.com")
+
+        with self.assertNoLogs(PURGE_LOGGER, level="ERROR"):
+            self.run_command()
+
+        self.assertEqual(self.login_record_count("owner-a@example.com"), 0)
+        self.assertEqual(self.login_record_count("STAFF@example.com"), 0)
+        # someone else's recent records are not touched
+        self.assertEqual(self.login_record_count("other@example.com"), 3)
+
+    def test_username_that_is_not_an_email_is_still_matched(self):
+        # make_locked_account() uses "purge-owner-a" as the username
+        self.make_purgeable_account()
+        self.add_login_records("purge-owner-a")
+
+        self.run_command()
+
+        self.assertEqual(self.login_record_count("purge-owner-a"), 0)
+
+    def test_login_records_of_kept_accounts_are_left_alone(self):
+        self.make_locked_account(days_locked=settings.LOCKED_PERIOD_DAYS - 1)
+        self.add_login_records("owner-a@example.com")
+
+        self.run_command()
+
+        self.assertEqual(self.login_record_count("owner-a@example.com"), 3)
+
+    @override_settings(LOGIN_LOG_RETENTION_DAYS=30)
+    def test_old_login_records_are_deleted_by_age(self):
+        self.add_login_records("a@example.com", days_ago=31)
+        self.add_login_records("b@example.com", days_ago=29)
+
+        with self.assertNoLogs(PURGE_LOGGER, level="ERROR"):
+            self.run_command()
+
+        self.assertEqual(self.login_record_count("a@example.com"), 0)
+        self.assertEqual(self.login_record_count("b@example.com"), 3)
+
+    @override_settings(LOGIN_LOG_RETENTION_DAYS=5)
+    def test_retention_is_configurable(self):
+        self.add_login_records("a@example.com", days_ago=6)
+        self.add_login_records("b@example.com", days_ago=4)
+
+        self.run_command()
+
+        self.assertEqual(self.login_record_count("a@example.com"), 0)
+        self.assertEqual(self.login_record_count("b@example.com"), 3)
+
+    def test_second_run_changes_nothing(self):
+        self.make_purgeable_account()
+        self.add_login_records("old@example.com", days_ago=60)
+        self.add_login_records("keep@example.com")
+        self.run_command()
+        remaining = self.login_record_count()
+
+        with self.assertNoLogs(PURGE_LOGGER, level="ERROR"):
+            self.run_command()
+
+        self.assertEqual(self.login_record_count(), remaining)
+        self.assertEqual(self.login_record_count("keep@example.com"), 3)
 
 
 # ======================================================================
