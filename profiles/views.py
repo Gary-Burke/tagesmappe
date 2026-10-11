@@ -532,9 +532,9 @@ def _reactivate_employee(request, employee_profile):
     login and re-links them to ALL their existing WorkingHours and Leave
     records automatically, since those FKs were never disturbed.
 
-    has_consented is reset to False so the middleware routes them through
-    employee_onboard again on next login (legal documents may have
-    changed since they left).
+    Staff do not give legal consent (only the owner does, at onboarding),
+    and their name, subdivision and weekend setting are kept, so they are
+    not sent through employee_onboard again.
     """
     user = employee_profile.user
 
@@ -543,7 +543,6 @@ def _reactivate_employee(request, employee_profile):
         user.save()
 
         employee_profile.is_active = True
-        employee_profile.has_consented = False
         employee_profile.save()
 
     reset_form = ResetPasswordForm({'email': user.email})

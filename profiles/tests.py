@@ -2449,7 +2449,6 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertRedirects(response, reverse("seat_management"))
         self.assertTrue(removed_user.is_active)
         self.assertTrue(removed_profile.is_active)
-        self.assertFalse(removed_profile.has_consented)
         reset_form.save.assert_called_once()
         self.assertFalse(
             Invitation.objects.filter(email="removed@example.com").exists())
