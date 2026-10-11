@@ -213,8 +213,17 @@ def handle_payment_failed(invoice):
                 f"No account found for stripe_customer_id: {stripe_customer_id}")  # noqa
             return
 
-        if account.account_status == Account.Status.GRACE:
-            return  # already in grace — idempotency guard
+        # Only a running, paid-up subscription moves to grace. GRACE: a
+        # retry failed again, already handled. CANCELLED: the owner has
+        # cancelled and got the cancellation email; moving to GRACE would
+        # forget that, and a later successful retry would then show the
+        # account as ACTIVE although Stripe still ends the subscription.
+        # LOCKED/TRIAL: grace would unlock full access.
+        if account.account_status != Account.Status.ACTIVE:
+            logger.info(
+                f"invoice.payment_failed ignored for account {account.id} "
+                f"with status {account.account_status}")
+            return
 
         account.account_status = Account.Status.GRACE
         account.save()

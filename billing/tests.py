@@ -2201,6 +2201,60 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         send_email.assert_called_once_with(account)
 
     @patch("billing.webhooks.send_payment_failed_email")
+    def test_payment_failed_only_moves_active_accounts_to_grace(
+        self,
+        send_email,
+    ):
+        for status in (
+            Account.Status.CANCELLED,
+            Account.Status.LOCKED,
+            Account.Status.TRIAL,
+        ):
+            with self.subTest(status=status):
+                account = self.make_account(
+                    status=status,
+                    stripe_customer_id=f"cus_{status}",
+                    stripe_subscription_id=f"sub_{status}",
+                )
+
+                handle_payment_failed(
+                    SimpleNamespace(customer=f"cus_{status}"))
+
+                account.refresh_from_db()
+                self.assertEqual(account.account_status, status)
+        send_email.assert_not_called()
+
+    @patch("billing.webhooks.get_plan_from_subscription", return_value=None)
+    @patch("billing.webhooks.send_payment_failed_email")
+    @patch("billing.views.send_subscription_cancelled_email")
+    @patch("billing.views.client")
+    def test_cancelling_during_grace_stays_cancelled_through_retries(
+        self,
+        stripe_client,
+        cancelled_email,
+        failed_email,
+        get_plan,
+    ):
+        # Stripe retries a failed invoice several times. An owner who
+        # cancels in between must stay CANCELLED, whatever the retries do,
+        # because Stripe still ends the subscription at the period end.
+        account = self.make_account(
+            status=Account.Status.ACTIVE, stripe_customer_id="cus_retry")
+        owner, _ = self.make_user_profile("retry-owner", account=account)
+        invoice = SimpleNamespace(customer="cus_retry")
+
+        handle_payment_failed(invoice)  # first attempt fails
+        self.client.force_login(owner)
+        self.client.post(reverse("cancel_subscription"))
+        handle_payment_failed(invoice)  # a retry fails
+        handle_invoice_paid(invoice)  # a later retry succeeds
+
+        account.refresh_from_db()
+        self.assertEqual(account.account_status, Account.Status.CANCELLED)
+        failed_email.assert_called_once()  # only for the first failure
+        cancelled_email.assert_called_once()
+
+    @patch("billing.webhooks.send_payment_failed_email")
     def test_payment_failed_survives_email_failure(self, send_email):
         account = self.make_account(
             status=Account.Status.ACTIVE,
