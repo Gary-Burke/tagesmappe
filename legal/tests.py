@@ -5,8 +5,14 @@ import requests
 import datetime
 from io import StringIO
 
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.contrib import admin
+from django.core import signing
+from django.db.models import ProtectedError
+from django.template.loader import get_template, render_to_string
+from django.test import (
+    RequestFactory, SimpleTestCase, TestCase, override_settings)
 from django.urls import reverse
+from django.utils import translation
 
 from allauth.account.models import EmailAddress
 from django.contrib.auth.models import User
@@ -26,6 +32,8 @@ from profiles.forms import get_subdivision_choices
 
 
 from . import utils
+from .admin import ConsentArchiveAdmin
+from .forms import ConsentForm
 from .models import (
     LegalTextSnapshot,
     ConsentRecord,
@@ -45,6 +53,16 @@ def page(stand="06.10.2026, 06:16:05", body=BODY):
 
 def fake_response(html):
     return mock.Mock(text=html)
+
+
+def real_response(body, status=200, content_type="text/html"):
+    """A real requests.Response, so raise_for_status/encoding behave."""
+    response = requests.Response()
+    response.status_code = status
+    response.url = "https://example.test/agb"
+    response.headers["Content-Type"] = content_type
+    response._content = body.encode("utf-8")
+    return response
 
 
 class ExtractTextTests(SimpleTestCase):
@@ -67,6 +85,46 @@ class ExtractTextTests(SimpleTestCase):
         a = utils.extract_text("<p>Alt</p>")
         b = utils.extract_text("<p>Neu</p>")
         self.assertNotEqual(utils.sha256_text(a), utils.sha256_text(b))
+
+    def test_known_input_keeps_its_hash(self):
+        # Stored ConsentRecord hashes must stay reproducible. If this
+        # fails, extraction or normalisation changed and every hash stored
+        # so far no longer matches what the code would compute today.
+        html = (
+            "<html><head><title>T</title><script>var x=1;</script></head>"
+            "<body><h1>Überschrift</h1>"
+            "<p>Ein&nbsp;<strong>fetter</strong>   Satz.</p>"
+            "<ul><li>Eins</li><li>Zwei</li></ul>"
+            "<p>Stand: 06.10.2026, 06:16:05</p></body></html>"
+        )
+        text = utils.extract_text(html, strip_stand=True)
+        self.assertEqual(text, "Überschrift\nEin fetter Satz.\nEins\nZwei")
+        self.assertEqual(
+            utils.sha256_text(text),
+            "cc691967c18479e05b849f8df089965b32da473802e2bc8ce753d351ab36eb2a")
+
+    def test_stand_line_variants_are_stripped(self):
+        for stand in ("06.10.2026, 06:16:05", "06.10.2026 06:16",
+                      "06.10.2026,06:16"):
+            with self.subTest(stand=stand):
+                self.assertNotIn(
+                    "Stand:", utils.extract_text(page(stand), True))
+
+    def test_nbsp_and_lone_carriage_return_do_not_change_hash(self):
+        a = utils.extract_text("<p>Ein&nbsp;Satz</p>\r<p>Zweiter</p>")
+        b = utils.extract_text("<p>Ein Satz</p>\n<p>Zweiter</p>")
+        self.assertEqual(a, b)
+
+    def test_blocks_split_lines_inline_tags_do_not(self):
+        text = utils.extract_text(
+            "<p>Ein <strong>fetter</strong> Satz</p><p>Zwei</p>")
+        self.assertEqual(text, "Ein fetter Satz\nZwei")
+
+    def test_script_and_style_in_body_are_ignored(self):
+        text = utils.extract_text(
+            "<body><p>Text</p><script>alert(1)</script>"
+            "<style>p{}</style></body>")
+        self.assertEqual(text, "Text")
 
 
 @override_settings(LEGAL_TEXT_URLS={
@@ -96,6 +154,53 @@ class FetchTests(TestCase):
         with self.assertRaises(utils.LegalTextError):
             utils.fetch_current_hashes()
 
+    @mock.patch("legal.utils.requests.get",
+                side_effect=requests.Timeout)
+    def test_timeout_is_rejected(self, _get):
+        with self.assertRaises(utils.LegalTextError):
+            utils.fetch_current_hashes()
+
+    @mock.patch("legal.utils.requests.get")
+    def test_request_uses_the_configured_url_and_timeout(self, get):
+        get.return_value = fake_response(page())
+        utils.fetch_legal_text("agb")
+        get.assert_called_once_with(
+            "https://example.test/agb", timeout=utils.FETCH_TIMEOUT)
+
+    @mock.patch("legal.utils.requests.get")
+    def test_http_error_page_is_rejected(self, get):
+        # A long error page must not be hashed as if it were the AGB
+        get.return_value = real_response(page(), status=500)
+        with self.assertRaises(utils.LegalTextError):
+            utils.fetch_current_hashes()
+        self.assertEqual(LegalTextSnapshot.objects.count(), 0)
+
+    @mock.patch("legal.utils.requests.get")
+    def test_umlauts_survive_a_missing_charset(self, get):
+        # Without a charset, requests would guess ISO-8859-1 for text/html
+        body = "<p>" + ("Datenschutzerklärung für Ihre Daten. " * 20) + "</p>"
+        get.return_value = real_response(page(body=body))
+
+        text_hash = utils.snapshot_text("agb", utils.fetch_legal_text("agb"))
+
+        snapshot = LegalTextSnapshot.objects.get(text_hash=text_hash)
+        self.assertIn("Datenschutzerklärung für", snapshot.text)
+        self.assertEqual(text_hash, expected_hash(body))
+
+
+class SnapshotTests(TestCase):
+
+    def test_new_text_is_stored_and_logged_once(self):
+        with self.assertLogs("legal.utils", level="INFO"):
+            first = utils.snapshot_text("agb", "Ein Text")
+        with self.assertNoLogs("legal.utils", level="INFO"):
+            second = utils.snapshot_text("agb", "Ein Text")
+
+        self.assertEqual(first, second)
+        snapshot = LegalTextSnapshot.objects.get()
+        self.assertEqual(snapshot.text, "Ein Text")
+        self.assertEqual(snapshot.text_hash, utils.sha256_text("Ein Text"))
+
 
 class TokenTests(SimpleTestCase):
     hashes = {"agb": "a" * 64, "gdpr": "b" * 64}
@@ -113,6 +218,26 @@ class TokenTests(SimpleTestCase):
     def test_empty_token_is_rejected(self):
         with self.assertRaises(utils.LegalTextError):
             utils.read_legal_token("")
+
+    def test_expired_token_is_rejected(self):
+        token = utils.make_legal_token(self.hashes)
+        later = signing.time.time() + utils.TOKEN_MAX_AGE + 1
+        with mock.patch("django.core.signing.time.time", return_value=later):
+            with self.assertRaises(utils.LegalTextError):
+                utils.read_legal_token(token)
+
+    def test_token_signed_for_another_purpose_is_rejected(self):
+        # Same SECRET_KEY, different salt (e.g. another signed value)
+        token = signing.dumps(self.hashes)
+        with self.assertRaises(utils.LegalTextError):
+            utils.read_legal_token(token)
+
+    def test_token_with_unexpected_content_is_rejected(self):
+        for content in ({"agb": "a" * 64}, ["agb", "gdpr"], "agb"):
+            with self.subTest(content=content):
+                token = utils.make_legal_token(content)
+                with self.assertRaises(utils.LegalTextError):
+                    utils.read_legal_token(token)
 
 
 class LocalDocTests(TestCase):
@@ -158,6 +283,37 @@ class LocalDocTests(TestCase):
         with mock.patch.dict(utils.LOCAL_DOCS, {"avv": "legal/missing.html"}):
             with self.assertRaises(utils.LegalTextError):
                 utils.local_doc_hash("avv")
+
+    def test_hashed_text_is_the_text_the_page_shows(self):
+        # The template source is hashed, not the rendered page. Any
+        # template tag, variable or comment would make them differ.
+        for doc_type, template_name in utils.LOCAL_DOCS.items():
+            with self.subTest(doc_type=doc_type):
+                source = get_template(template_name).template.source
+                self.assertEqual(
+                    utils.extract_text(render_to_string(template_name)),
+                    utils.extract_text(source))
+
+    # Changing the wording of a document changes its hash. When this test
+    # fails: bump the version line in the template (and the "Version 1.0"
+    # tests here and in pages/tests.py), then update the hash below.
+    PINNED_HASHES = {
+        "avv":
+            "a1114cd1c71ad4115c750c50ede3952eee9ee18067780ede1759c2768b8067ef",
+        "service":
+            "9b0a3bf949d6dfad91b0985d95bf85c95cda7616906128c0dafbf077ce524ba4",
+        "gdpr_supplement":
+            "57f3ef08b1f71ab22b40e4cd88da1ada13facc1302971c58cce13c76abb4e4cc",
+    }
+
+    def test_local_doc_hashes_only_change_on_purpose(self):
+        self.assertEqual(set(self.PINNED_HASHES), set(utils.LOCAL_DOCS))
+        for doc_type, pinned in self.PINNED_HASHES.items():
+            with self.subTest(doc_type=doc_type):
+                self.assertEqual(
+                    utils.local_doc_hash(doc_type), pinned,
+                    f"The text of {doc_type} changed. Bump its version, "
+                    "then update PINNED_HASHES.")
 
 
 class LegalTextsMatchSettingsTests(TestCase):
@@ -209,6 +365,14 @@ class LegalTextsMatchSettingsTests(TestCase):
         self.assertEqual(settings.LANGUAGE_COOKIE_NAME, "django_language")
         self.assertIsNone(settings.LANGUAGE_COOKIE_AGE)
 
+        text = self.text("gdpr_supplement")
+        self.assertIn("sessionid Hält Sie nach der Anmeldung angemeldet. "
+                      "Längstens 14 Tage", text)
+        self.assertIn("csrftoken Schutz vor gefälschten Formularaufrufen. "
+                      "Bis zu 1 Jahr", text)
+        self.assertIn("django_language", text)
+        self.assertIn("Bis zum Schließen des Browsers", text)
+
     def test_avv_no_fee_for_switching(self):
         text = self.text("avv")
         self.assertIn("hierfür wird keine Vergütung berechnet", text)
@@ -224,6 +388,101 @@ class B2BTests(TestCase):
         self.assertEqual(snapshot.doc_type, "b2b")
         self.assertIn("B2B", snapshot.text)
         self.assertEqual(LegalTextSnapshot.objects.count(), 1)
+
+    def test_b2b_text_is_hashed_in_the_active_language(self):
+        # Also fails if the msgid drifts from the .po entry: English
+        # would then fall back to the German text.
+        with translation.override("de"):
+            german = utils.b2b_hash()
+        with translation.override("en"):
+            english = utils.b2b_hash()
+
+        self.assertNotEqual(german, english)
+        english_text = LegalTextSnapshot.objects.get(text_hash=english).text
+        self.assertTrue(english_text.startswith("I declare"))
+        self.assertEqual(LegalTextSnapshot.objects.count(), 2)
+
+
+class ConsentFormTests(SimpleTestCase):
+    FIELDS = ("agb", "datenschutz", "av_vertrag", "b2b")
+
+    def test_all_boxes_ticked_is_valid(self):
+        form = ConsentForm({field: "on" for field in self.FIELDS})
+        self.assertTrue(form.is_valid())
+
+    def test_every_box_is_required(self):
+        for missing in self.FIELDS:
+            with self.subTest(missing=missing):
+                data = {f: "on" for f in self.FIELDS if f != missing}
+                form = ConsentForm(data)
+                self.assertFalse(form.is_valid())
+                self.assertEqual(list(form.errors), [missing])
+
+
+class ConsentRecordProtectionTests(TestCase):
+
+    def test_profile_with_consent_records_cannot_be_deleted(self):
+        # The purge archives and deletes consent records explicitly.
+        # Anything else deleting a user must not lose the proof silently.
+        user = User.objects.create_user(
+            username="kept@example.com", email="kept@example.com",
+            password="test-pass-123")
+        ConsentRecord.objects.create(
+            user_profile=user.userprofile, document_type="agb",
+            document_url="www.example.test/agb", document_hash="a" * 64)
+
+        with self.assertRaises(ProtectedError):
+            user.delete()
+        self.assertEqual(ConsentRecord.objects.count(), 1)
+
+
+class LegalAdminTests(TestCase):
+
+    def setUp(self):
+        self.superuser = User.objects.create_superuser(
+            username="admin@example.com", email="admin@example.com",
+            password="test-pass-123")
+        self.archive_row = ConsentArchive.objects.create(
+            email="gone@example.com", document_type="agb",
+            document_hash="a" * 64, consented_at=timezone.now(),
+            account_locked_at=timezone.now())
+
+    def test_changelists_and_search_load(self):
+        self.client.force_login(self.superuser)
+        for model in ("consentrecord", "legaltextsnapshot", "consentarchive"):
+            with self.subTest(model=model):
+                url = reverse(f"admin:legal_{model}_changelist")
+                response = self.client.get(url, {"q": "example"})
+                self.assertEqual(response.status_code, 200)
+
+    def test_consent_archive_cannot_be_added_changed_or_deleted(self):
+        request = RequestFactory().get("/")
+        request.user = self.superuser
+        model_admin = ConsentArchiveAdmin(ConsentArchive, admin.site)
+
+        self.assertFalse(model_admin.has_add_permission(request))
+        self.assertFalse(
+            model_admin.has_change_permission(request, self.archive_row))
+        self.assertFalse(
+            model_admin.has_delete_permission(request, self.archive_row))
+
+        self.client.force_login(self.superuser)
+        delete_url = reverse(
+            "admin:legal_consentarchive_delete", args=[self.archive_row.pk])
+        with self.assertLogs("django.request", level="WARNING"):
+            response = self.client.post(delete_url)
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(ConsentArchive.objects.exists())
+
+    def test_consent_archive_is_hidden_from_non_superuser_staff(self):
+        # Checked on the ModelAdmin: in the browser, OnboardingMiddleware
+        # sends a staff user without an account to onboarding first.
+        request = RequestFactory().get("/")
+        request.user = User.objects.create_user(
+            username="staff-admin@example.com", password="test-pass-123",
+            is_staff=True)
+        model_admin = ConsentArchiveAdmin(ConsentArchive, admin.site)
+        self.assertFalse(model_admin.has_view_permission(request))
 
 
 AGB_BODY = "<p>" + ("Dies sind die AGB. " * 40) + "</p>"
@@ -330,10 +589,7 @@ class UserDeleteCascadeTests(TestCase):
             EmailAddress.objects.filter(email="gone@example.com").exists())
 
 
-LOCKED_DAYS = (
-    getattr(settings, "LOCKED_PERIOD_DAYS", None)
-    or purge_module.LOCKED_PERIOD_DAYS
-)
+LOCKED_DAYS = settings.LOCKED_PERIOD_DAYS
 PURGE_LOGGER = "profiles.management.commands.purge_locked_accounts"
 OWNER_DOCS = ("agb", "service", "gdpr", "gdpr_supplement", "avv", "b2b")
 STAFF_DOCS = ("agb", "gdpr")
