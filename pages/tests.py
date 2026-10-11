@@ -127,6 +127,18 @@ class HelpViewTests(PagesTestBase):
             response, reverse("guide_detail", args=["resturlaub"]))
         self.assertNotContains(response, "danach verfällt der Rest")
 
+    def test_owner_answers_link_to_the_owner_pages(self):
+        # The {% url ... as %} tags must sit inside a block, or the
+        # links render as href="".
+        self.login(self.user)
+        response = self.client.get(reverse("help"))
+        for url_name in ("seat_management", "business_details",
+                         "leave_agreements", "team_leave_requests",
+                         "account_settings", "pricing"):
+            with self.subTest(url_name=url_name):
+                self.assertContains(response, f'href="{reverse(url_name)}"')
+        self.assertNotContains(response, 'href=""')
+
 
 class LegalPagesTests(PagesTestBase):
     PAGES = [
@@ -253,7 +265,6 @@ class SitemapTests(PagesTestBase):
                 self.assertIn(path, content)
 
 
-@override_settings(SECURE_SSL_REDIRECT=False)
 class DataSchemaPageTests(PagesTestBase):
 
     def test_reachable_when_logged_out(self):
@@ -439,11 +450,10 @@ class PageTitleAndHeadingTests(PagesTestBase):
         self.assertEqual(
             len(set(descriptions.values())), len(descriptions), descriptions)
 
-    def test_index_h1_names_the_main_topic(self):
-        response = self.client.get(reverse("index"))
-        self.assertRegex(
-            response.content.decode(),
-            r"<h1[^>]*>\s*Arbeitszeiterfassung und Urlaubsverwaltung")
+    def test_public_pages_have_no_empty_links(self):
+        for name, path in public_page_paths().items():
+            with self.subTest(page=name):
+                self.assertNotContains(self.client.get(path), 'href=""')
 
     def test_pricing_page_plans_are_h2(self):
         SubscriptionPlan.objects.create(

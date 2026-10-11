@@ -3,14 +3,6 @@
 {% load i18n %}
 {% load seo_tags %}
 
-{% url 'seat_management' as seat_management_url %}
-{% url 'business_details' as business_details_url %}
-{% url 'leave_agreements' as leave_agreements_url %}
-{% url 'team_leave_requests' as team_leave_requests_url %}
-{% url 'account_settings' as account_settings_url %}
-{% url 'pricing' as pricing_url %}
-{% url 'guide_detail' 'resturlaub' as guide_carryover_url %}
-
 {% block title %}{% trans "Hilfe zu Zeiterfassung und Urlaubsverwaltung" %} - Tagesmappe{% endblock %}
 {% block meta_description %}{% trans "Fragen zu Tagesmappe? Hier finden Sie Hilfe zur Arbeitszeiterfassung und Urlaubsverwaltung." %}{% endblock %}
 {% block og_title %}{% trans "Hilfe zu Zeiterfassung und Urlaubsverwaltung" %} - Tagesmappe{% endblock %}
@@ -41,6 +33,18 @@
 {% endblock %}
 
 {% block content %}
+{% comment %}
+Inside the block: in a template that extends another one, tags outside a
+block are never rendered, so these URLs would be empty.
+{% endcomment %}
+{% url 'seat_management' as seat_management_url %}
+{% url 'business_details' as business_details_url %}
+{% url 'leave_agreements' as leave_agreements_url %}
+{% url 'team_leave_requests' as team_leave_requests_url %}
+{% url 'account_settings' as account_settings_url %}
+{% url 'pricing' as pricing_url %}
+{% url 'guide_detail' 'resturlaub' as guide_carryover_url %}
+
 <section class="container">
     <div class="col-md-11 col-lg-10 col-xl-9 col-xxl-8 mx-md-auto help-page">
 
