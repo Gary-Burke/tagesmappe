@@ -47,7 +47,7 @@
             {% block cta %}{% endblock %}
         </aside>
 
-        <h2>Rechtsgrundlagen</h2>
+        <h2 class="ext-links">Rechtsgrundlagen<i class="fa-solid fa-up-right-from-square"></i></h2>
         <ul class="guide-sources">
             {% block sources %}{% endblock %}
         </ul>
@@ -61,9 +61,11 @@
         <h2>Weitere Ratgeber</h2>
         <ul>
             {% for other in other_guides %}
-            <li><a href="{% url 'guide_detail' other.slug %}">{{ other.title }}</a></li>
+            <li><a href="{% url 'guide_detail' other.slug %}" class="closing-link">{{ other.title }}</a></li>
             {% endfor %}
         </ul>
+
+        <a href="{% url 'index' %}" class="button button-primary rounded-pill mt-3 ms-3">{% trans "Startseite" %}</a>
     </div>
 </article>
 {% endlanguage %}

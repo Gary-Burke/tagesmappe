@@ -32,13 +32,16 @@
     background-color: #ffffff;
 }
 
-.home {
+.home,
+.home-features,
+.home-steps,
+.home-closing {
     color: var(--primary-color);
 }
 
 .home .logo {
     height: 4rem;
-    width: auto;    
+    width: auto;
 }
 
 .home h1 {
@@ -49,7 +52,7 @@
     color: var(--alt-color);
 }
 
-.home-legal-bg i {
+.home-legal i {
     font-size: 0.8rem;
     position: relative;
     bottom: 0.1rem;
@@ -57,6 +60,14 @@
 
 .home-features i {
     font-size: 3.5rem;
+}
+
+.home-features a,
+.home-legal a,
+.home-faq a,
+.help-page a {
+    text-decoration: none;
+    font-weight: 700;
 }
 
 /* Help Page */
@@ -83,6 +94,12 @@
     font-family: var(--heading-font);
 }
 
+.content-page.links a,
+.closing-link {
+    text-decoration: none;
+    font-weight: 700;
+}
+
 .feature-list {
     padding-left: 1.2rem;
 }
@@ -100,7 +117,8 @@ nav.guide-breadcrumb {
 
 nav.guide-breadcrumb a {
     color: var(--alt-color);
-    text-decoration: underline;
+    text-decoration: none;
+     font-weight: 700;
 }
 
 .guide h2 {
@@ -136,6 +154,18 @@ nav.guide-breadcrumb a {
 .guide-teaser {
     border-bottom: 1px solid var(--grey-offset-color);
     padding: 1.5rem 0;
+}
+
+.guide-teaser a {
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.ext-links i {
+    font-size: 1rem;
+    position: relative;
+    bottom: 0.15rem;
+    margin-left: 0.5rem;
 }
 
 /* ----- Media Queries ----- */

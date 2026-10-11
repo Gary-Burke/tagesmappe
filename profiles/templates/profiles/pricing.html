@@ -39,9 +39,9 @@
 
 {% block content %}
 
-<section class="container">
-    <h1 class="h2 text-center mb-4">{% trans "Preise für Zeiterfassung und Urlaubsverwaltung" %}</h1>
-    <div class="row justify-content-center pricing">
+<section class="container pricing">
+    <h1 class="h3 text-center mb-4">{% trans "Preise für Zeiterfassung und Urlaubsverwaltung" %}</h1>
+    <div class="row justify-content-center ">
         {% if pricing_list %}
         {% for plan in pricing_list %}
         <div class="card" id="{{ plan.plan_key }}">
@@ -93,7 +93,7 @@
             <a href="/help/">Support</a>.{% endblocktrans %}
         </p>
         {% endif %}
-        <p class="text-center mt-3 small">* {% trans "Tagesmappe ist derzeit nur in der EU verfügbar." %}</p>   
+        <p class="text-center mt-4 small">* {% trans "Tagesmappe ist derzeit nur in der EU verfügbar." %}</p>   
     </div>
 
     <!-- Change Plan Modal -->

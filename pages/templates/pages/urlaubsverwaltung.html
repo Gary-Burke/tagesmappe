@@ -69,7 +69,7 @@
 </section>
 
 <!-- Leave days -->
-<section class="container mt-5 pt-lg-4 content-page" aria-labelledby="days-heading">
+<section class="container mt-5 pt-lg-4 content-page links" aria-labelledby="days-heading">
     <div class="row g-4 g-lg-5 align-items-center">
         <div class="col-lg-6">
             <h2 id="days-heading">{% trans "Urlaubstage automatisch berechnen" %}</h2>
@@ -125,7 +125,7 @@
 </section>
 
 <!-- Carryover -->
-<section class="container mt-5 content-page" aria-labelledby="carryover-heading">
+<section class="container mt-5 content-page links" aria-labelledby="carryover-heading">
     <div class="rounded-4 p-4 p-lg-5" style="background-color: var(--secondary-color);">
         <div class="col-lg-10">
             <h2 id="carryover-heading">{% trans "Wann verfällt Resturlaub?" %}</h2>
@@ -138,7 +138,7 @@
 </section>
 
 <!-- FAQ -->
-<section class="container mt-5 content-page" aria-labelledby="faq-heading">
+<section class="container mt-5 content-page links" aria-labelledby="faq-heading">
     <div class="col-lg-10 col-xl-9">
         <h2 id="faq-heading" class="mb-4">{% trans "Häufige Fragen zur Urlaubsverwaltung" %}</h2>
 
@@ -214,9 +214,9 @@
     <h2 id="cta-heading">{% trans "Bereit für eine einfache Urlaubsverwaltung?" %}</h2>
     <p class="fs-5 mt-3">{% trans "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben." %}</p>
     <a href="{{ pricing_url }}" class="button button-primary fs-5 rounded-pill mt-2 px-4">{% trans "Kostenlos testen" %}</a>
-    <p class="mt-4">
+    <p class="mt-5">
         {% blocktrans trimmed %}Sie möchten auch Arbeitszeiten erfassen? Mehr zur
-        <a href="{{ time_tracking_url }}">Arbeitszeiterfassung mit Tagesmappe</a>.{% endblocktrans %}
+        <a href="{{ time_tracking_url }}" class="closing-link">Arbeitszeiterfassung mit Tagesmappe</a>.{% endblocktrans %}
     </p>
 </section>
 {% endblock %}

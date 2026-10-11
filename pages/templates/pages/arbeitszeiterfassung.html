@@ -22,7 +22,7 @@
 
 <!-- Intro -->
 <section class="container content-page">
-    <div class="row g-4 g-lg-5 align-items-center">
+    <div class="row g-4 g-lg-5 align-items-start">
         <div class="col-lg-6">
             <h1>{% trans "Arbeitszeiterfassung für kleine Unternehmen" %}</h1>
             <p class="fs-5 mt-3">
@@ -65,7 +65,7 @@
 </section>
 
 <!-- Features -->
-<section class="container mt-5 pt-lg-4 content-page" aria-labelledby="features-heading">
+<section class="container mt-5 pt-lg-4 content-page links" aria-labelledby="features-heading">
     <h2 id="features-heading" class="mb-4">{% trans "Alle Funktionen der Arbeitszeiterfassung" %}</h2>
     <div class="row g-4 g-lg-5">
         <div class="col-lg-6">
@@ -91,7 +91,7 @@
 </section>
 
 <!-- Legal background -->
-<section class="container mt-5 content-page" aria-labelledby="legal-heading">
+<section class="container mt-5 content-page links" aria-labelledby="legal-heading">
     <div class="rounded-4 p-4 p-lg-5" style="background-color: var(--secondary-color);">
         <div class="col-lg-10">
             <h2 id="legal-heading">{% trans "Ist Arbeitszeiterfassung Pflicht?" %}</h2>
@@ -107,7 +107,7 @@
 </section>
 
 <!-- FAQ -->
-<section class="container mt-5 content-page" aria-labelledby="faq-heading">
+<section class="container mt-5 content-page links" aria-labelledby="faq-heading">
     <div class="col-lg-10 col-xl-9">
         <h2 id="faq-heading" class="mb-4">{% trans "Häufige Fragen zur Arbeitszeiterfassung" %}</h2>
 
@@ -187,9 +187,9 @@
     <h2 id="cta-heading">{% trans "Bereit für eine einfache Arbeitszeiterfassung?" %}</h2>
     <p class="fs-5 mt-3">{% trans "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben." %}</p>
     <a href="{{ pricing_url }}" class="button button-primary fs-5 rounded-pill mt-2 px-4">{% trans "Kostenlos testen" %}</a>
-    <p class="mt-4">
+    <p class="mt-5">
         {% blocktrans trimmed %}Sie möchten auch Urlaub und Abwesenheiten verwalten? Mehr zur
-        <a href="{{ leave_management_url }}">Urlaubsverwaltung mit Tagesmappe</a>.{% endblocktrans %}
+        <a href="{{ leave_management_url }}" class="closing-link">Urlaubsverwaltung mit Tagesmappe</a>.{% endblocktrans %}
     </p>
 </section>
 {% endblock %}

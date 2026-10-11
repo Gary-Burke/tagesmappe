@@ -32,7 +32,7 @@ transparent, DSGVO-konform.{% endblock %}
         <div class="col col-lg-5">
 
             <!-- Logo  -->
-            <img class="logo mb-4 mt-2" src="{% static 'images/logo-hero.webp' %}" alt="" width="361" height="184">
+            <img class="logo mb-4 mt-2" src="{% static 'images/logo-hero-trans.webp' %}" alt="" width="361" height="184">
 
             <!-- Main heading: the topic of the page for search engines -->            
             <h1 class="mt-2">
@@ -207,7 +207,7 @@ transparent, DSGVO-konform.{% endblock %}
     <div class="row g-4 g-lg-5">
         <div class="col-12 col-md-6 col-lg-4">
             <i class="fa-solid fa-clock mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
-            <h3 class="h4">{% trans "Digitale Arbeitszeiterfassung" %}</h3>
+            <h3 class="h4 mb-3">{% trans "Digitale Arbeitszeiterfassung" %}</h3>
             <p>
                 {% trans "Mitarbeiter erfassen Arbeitsbeginn, Arbeitsende und Mittagspause direkt im Browser. Tagesmappe berechnet die tägliche Arbeitszeit und die Wochenstunden automatisch." %}
             </p>
@@ -221,7 +221,7 @@ transparent, DSGVO-konform.{% endblock %}
         </div>
         <div class="col-12 col-md-6 col-lg-4">
             <i class="fa-solid fa-umbrella-beach mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
-            <h3 class="h4">{% trans "Einfache Urlaubsverwaltung" %}</h3>
+            <h3 class="h4 mb-3">{% trans "Einfache Urlaubsverwaltung" %}</h3>
             <p>
                 {% trans "Mitarbeiter beantragen Jahresurlaub oder Sonderurlaub und melden sich krank, ganztägig oder halbtägig. Der Inhaber genehmigt oder lehnt ab, und beide Seiten werden per E-Mail informiert." %}
             </p>
@@ -236,7 +236,7 @@ transparent, DSGVO-konform.{% endblock %}
 
         <div class="col-12 col-md-6 col-lg-4">
             <i class="fa-solid fa-users mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
-            <h3 class="h4">{% trans "Überblick für Inhaber" %}</h3>
+            <h3 class="h4 mb-3">{% trans "Überblick für Inhaber" %}</h3>
             <p>
                 {% trans "Als Inhaber sehen Sie die Arbeitszeiten und Abwesenheiten Ihres gesamten Teams auf einen Blick und treffen Entscheidungen ohne Rückfragen." %}
             </p>
@@ -251,7 +251,7 @@ transparent, DSGVO-konform.{% endblock %}
 </section>
 
 <!-- Legal background -->
-<section class="container mt-5 home-legal-bg" aria-labelledby="legal-heading">
+<section class="container mt-5 home-legal" aria-labelledby="legal-heading">
     <div class="rounded-4 p-4 p-lg-5" style="background-color: var(--secondary-color);">
         <div class="col-lg-10">
             <h2 id="legal-heading" style="color: var(--primary-color);">
@@ -261,7 +261,7 @@ transparent, DSGVO-konform.{% endblock %}
                 Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden (Rs. C-55/18), dass Arbeitgeber ein
                 objektives, verlässliches und zugängliches System zur Erfassung der täglichen Arbeitszeit einrichten
                 müssen. Das Bundesarbeitsgericht hat mit Beschluss vom 13. September 2022 (<a href="{{ court_url }}"
-                    target="_blank" rel="noopener">Az. 1 ABR 22/21 <i class="fa-solid fa-up-right-from-square"></i></a>)
+                    target="_blank" rel="noopener">Az. 1 ABR 22/21</a>)
                 klargestellt, dass diese Pflicht in Deutschland bereits heute gilt.{% endblocktrans %}
             </p>
             <p>
@@ -285,7 +285,7 @@ transparent, DSGVO-konform.{% endblock %}
 </section>
 
 <!-- Getting started -->
-<section class="container mt-5 pt-lg-4" aria-labelledby="steps-heading">
+<section class="container mt-5 pt-lg-4 home-steps" aria-labelledby="steps-heading">
     <h2 id="steps-heading" class="mb-4" style="color: var(--primary-color);">{% trans "In drei Schritten startklar" %}
     </h2>
 
@@ -315,7 +315,7 @@ transparent, DSGVO-konform.{% endblock %}
 </section>
 
 <!-- FAQ -->
-<section class="container mt-5" aria-labelledby="faq-heading">
+<section class="container mt-5 home-faq" aria-labelledby="faq-heading">
     <div class="col-lg-10 col-xl-9">
         <h2 id="faq-heading" class="mb-4" style="color: var(--primary-color);">{% trans "Häufige Fragen" %}</h2>
 
@@ -452,8 +452,8 @@ transparent, DSGVO-konform.{% endblock %}
 </section>
 
 <!-- Closing CTA -->
-<section class="container mt-4 py-lg-4 text-center" aria-labelledby="cta-heading">
-    <h2 id="cta-heading" style="color: var(--primary-color);">
+<section class="container mt-4 py-lg-4 text-center home-closing" aria-labelledby="cta-heading">
+    <h2 id="cta-heading">
         {% trans "Bereit für eine einfache Arbeitszeiterfassung?" %}</h2>
     <p class="fs-5 mt-3">{% trans "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben." %}</p>
     <a href="{{ pricing_url }}"
