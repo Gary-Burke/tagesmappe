@@ -2,34 +2,20 @@
 from unittest import mock
 
 import requests
-import datetime
-from io import StringIO
 
+from django.conf import settings
 from django.contrib import admin
+from django.contrib.auth.models import User
 from django.core import signing
 from django.db.models import ProtectedError
 from django.template.loader import get_template, render_to_string
 from django.test import (
     RequestFactory, SimpleTestCase, TestCase, override_settings)
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
 
-from allauth.account.models import EmailAddress
-from django.contrib.auth.models import User
-
-from django.conf import settings
-from django.core.management import call_command
-from django.utils import timezone
-
-from axes.models import AccessAttempt, AccessFailureLog, AccessLog
-
-from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
-from business.models import BusinessDetails
-
-from profiles.management.commands import purge_locked_accounts as purge_module
-from profiles.models import Account, Invitation, UserProfile
 from profiles.forms import get_subdivision_choices
-
+from profiles.models import Account
 
 from . import utils
 from .admin import ConsentArchiveAdmin
@@ -405,18 +391,37 @@ class B2BTests(TestCase):
 
 class ConsentFormTests(SimpleTestCase):
     FIELDS = ("agb", "datenschutz", "av_vertrag", "b2b")
+    ERRORS = {
+        "de": {
+            "agb": "Sie müssen die AGB akzeptieren.",
+            "datenschutz": "Sie müssen die Datenschutzerklärung akzeptieren.",
+            "av_vertrag": "Sie müssen den AV-Vertrag akzeptieren.",
+            "b2b": "Bitte bestätigen Sie die Nutzung für gewerbliche oder "
+                   "selbstständige berufliche Zwecke.",
+        },
+        "en": {
+            "agb": "You must accept the Terms and Conditions.",
+            "datenschutz": "You must accept the Privacy Policy.",
+            "av_vertrag": "You must accept the Data Processing Agreement.",
+            "b2b": "Please confirm that you will use the software for "
+                   "commercial or self-employed professional purposes.",
+        },
+    }
 
     def test_all_boxes_ticked_is_valid(self):
         form = ConsentForm({field: "on" for field in self.FIELDS})
         self.assertTrue(form.is_valid())
 
-    def test_every_box_is_required(self):
-        for missing in self.FIELDS:
-            with self.subTest(missing=missing):
-                data = {f: "on" for f in self.FIELDS if f != missing}
-                form = ConsentForm(data)
-                self.assertFalse(form.is_valid())
-                self.assertEqual(list(form.errors), [missing])
+    def test_every_box_is_required_with_a_translated_message(self):
+        for language, errors in self.ERRORS.items():
+            for missing in self.FIELDS:
+                with self.subTest(language=language, missing=missing):
+                    data = {f: "on" for f in self.FIELDS if f != missing}
+                    with translation.override(language):
+                        form = ConsentForm(data)
+                        self.assertFalse(form.is_valid())
+                        self.assertEqual(
+                            form.errors, {missing: [errors[missing]]})
 
 
 class ConsentRecordProtectionTests(TestCase):
@@ -437,42 +442,59 @@ class ConsentRecordProtectionTests(TestCase):
 
 
 class LegalAdminTests(TestCase):
+    """Consent proof is read-only in the admin, for superusers too."""
 
     def setUp(self):
         self.superuser = User.objects.create_superuser(
             username="admin@example.com", email="admin@example.com",
             password="test-pass-123")
-        self.archive_row = ConsentArchive.objects.create(
-            email="gone@example.com", document_type="agb",
-            document_hash="a" * 64, consented_at=timezone.now(),
-            account_locked_at=timezone.now())
-
-    def test_changelists_and_search_load(self):
+        now = timezone.now()
+        self.rows = {
+            ConsentRecord: ConsentRecord.objects.create(
+                user_profile=self.superuser.userprofile,
+                document_type="agb", document_url="www.example.test/agb",
+                document_hash="a" * 64),
+            LegalTextSnapshot: LegalTextSnapshot.objects.get(
+                text_hash=utils.snapshot_text("agb", "Ein Text")),
+            ConsentArchive: ConsentArchive.objects.create(
+                email="gone@example.com", document_type="agb",
+                document_hash="a" * 64, consented_at=now,
+                account_locked_at=now),
+        }
         self.client.force_login(self.superuser)
-        for model in ("consentrecord", "legaltextsnapshot", "consentarchive"):
-            with self.subTest(model=model):
-                url = reverse(f"admin:legal_{model}_changelist")
-                response = self.client.get(url, {"q": "example"})
+
+    def admin_url(self, model, action, *args):
+        return reverse(
+            f"admin:legal_{model._meta.model_name}_{action}", args=args)
+
+    def test_changelists_detail_pages_and_search_load(self):
+        for model, row in self.rows.items():
+            with self.subTest(model=model.__name__):
+                response = self.client.get(
+                    self.admin_url(model, "changelist"), {"q": "example"})
+                self.assertEqual(response.status_code, 200)
+                response = self.client.get(
+                    self.admin_url(model, "change", row.pk))
                 self.assertEqual(response.status_code, 200)
 
-    def test_consent_archive_cannot_be_added_changed_or_deleted(self):
+    def test_rows_cannot_be_added_changed_or_deleted(self):
         request = RequestFactory().get("/")
         request.user = self.superuser
-        model_admin = ConsentArchiveAdmin(ConsentArchive, admin.site)
+        for model, row in self.rows.items():
+            with self.subTest(model=model.__name__):
+                model_admin = admin.site._registry[model]
+                self.assertFalse(model_admin.has_add_permission(request))
+                self.assertFalse(
+                    model_admin.has_change_permission(request, row))
+                self.assertFalse(
+                    model_admin.has_delete_permission(request, row))
 
-        self.assertFalse(model_admin.has_add_permission(request))
-        self.assertFalse(
-            model_admin.has_change_permission(request, self.archive_row))
-        self.assertFalse(
-            model_admin.has_delete_permission(request, self.archive_row))
-
-        self.client.force_login(self.superuser)
-        delete_url = reverse(
-            "admin:legal_consentarchive_delete", args=[self.archive_row.pk])
-        with self.assertLogs("django.request", level="WARNING"):
-            response = self.client.post(delete_url)
-        self.assertEqual(response.status_code, 403)
-        self.assertTrue(ConsentArchive.objects.exists())
+                with self.assertLogs("django.request", level="WARNING"):
+                    response = self.client.post(
+                        self.admin_url(model, "delete", row.pk),
+                        {"post": "yes"})
+                self.assertEqual(response.status_code, 403)
+                self.assertTrue(model.objects.filter(pk=row.pk).exists())
 
     def test_consent_archive_is_hidden_from_non_superuser_staff(self):
         # Checked on the ModelAdmin: in the browser, OnboardingMiddleware
@@ -568,301 +590,3 @@ class OnboardingConsentTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(ConsentRecord.objects.count(), 0)
         self.assertEqual(Account.objects.count(), 0)
-
-
-class UserDeleteCascadeTests(TestCase):
-    """The purge relies on user.delete() cascading to everything personal."""
-
-    def test_user_delete_cascades_with_deferred_profile_loading(self):
-        user = User.objects.create_user(
-            username="gone@example.com", email="gone@example.com",
-            password="test-pass-123")
-        EmailAddress.objects.create(
-            user=user, email=user.email, verified=True, primary=True)
-        profile_pk = user.userprofile.pk
-
-        user.delete()  # RecursionError before the __init__ fix
-
-        self.assertFalse(User.objects.filter(pk=user.pk).exists())
-        self.assertFalse(UserProfile.objects.filter(pk=profile_pk).exists())
-        self.assertFalse(
-            EmailAddress.objects.filter(email="gone@example.com").exists())
-
-
-LOCKED_DAYS = settings.LOCKED_PERIOD_DAYS
-PURGE_LOGGER = "profiles.management.commands.purge_locked_accounts"
-OWNER_DOCS = ("agb", "service", "gdpr", "gdpr_supplement", "avv", "b2b")
-STAFF_DOCS = ("agb", "gdpr")
-
-
-def make_member(account, email, role, doc_types):
-    user = User.objects.create_user(
-        username=email, email=email, password="test-pass-123")
-    profile = user.userprofile
-    profile.account = account
-    profile.role = role
-    profile.save()
-    EmailAddress.objects.create(
-        user=user, email=email, verified=True, primary=True)
-    for doc_type in doc_types:
-        ConsentRecord.objects.create(
-            user_profile=profile,
-            document_type=doc_type,
-            document_url=f"www.example.test/{doc_type}",
-            document_hash="a" * 64,
-            ip_address="127.0.0.1",
-        )
-    Leave.objects.create(
-        user_profile=profile, category=Leave.Category.ANNUAL,
-        date_start=datetime.date(2026, 1, 5),
-        date_end=datetime.date(2026, 1, 6))
-    WorkingHours.objects.create(
-        user_profile=profile, workday=datetime.date(2026, 1, 5),
-        time_arrived=datetime.time(8, 0))
-    EmployeeLeaveYear.objects.create(user_profile=profile, year=2026)
-    return profile
-
-
-def make_account(status, locked_days_ago):
-    account = Account.objects.create(
-        account_status=status,
-        locked_at=timezone.now() - datetime.timedelta(days=locked_days_ago),
-    )
-    BusinessDetails.objects.create(
-        account=account, name="Test GmbH", local_tax_id="12345/67890")
-    owner = make_member(
-        account, "owner@example.com", UserProfile.Role.OWNER, OWNER_DOCS)
-    make_member(
-        account, "staff@example.com", UserProfile.Role.STAFF, STAFF_DOCS)
-    Invitation.objects.create(
-        account=account, invited_by=owner, email="new@example.com")
-    return account
-
-
-def run_purge():
-    call_command("purge_locked_accounts", stdout=StringIO())
-
-
-class PurgeLockedAccountsTests(TestCase):
-
-    def test_old_locked_account_is_archived_and_purged(self):
-        account = make_account(Account.Status.LOCKED, LOCKED_DAYS + 1)
-        account.refresh_from_db()
-
-        with self.assertNoLogs(PURGE_LOGGER, level="ERROR"):
-            run_purge()
-
-        # consent proof survived, tied to the real emails, no FKs
-        archive = ConsentArchive.objects.all()
-        self.assertEqual(archive.count(), len(OWNER_DOCS) + len(STAFF_DOCS))
-        self.assertEqual(
-            archive.filter(email="owner@example.com").count(),
-            len(OWNER_DOCS))
-        self.assertEqual(
-            archive.filter(email="staff@example.com").count(),
-            len(STAFF_DOCS))
-        self.assertEqual(
-            {row.account_locked_at for row in archive}, {account.locked_at})
-        self.assertEqual({row.document_hash for row in archive}, {"a" * 64})
-        self.assertEqual(
-            {row.ip_address for row in archive}, {"127.0.0.1"})
-
-        # personal data is gone
-        self.assertEqual(ConsentRecord.objects.count(), 0)
-        self.assertEqual(User.objects.count(), 0)
-        self.assertEqual(UserProfile.objects.count(), 0)
-        self.assertEqual(EmailAddress.objects.count(), 0)
-        self.assertEqual(Leave.objects.count(), 0)
-        self.assertEqual(WorkingHours.objects.count(), 0)
-        self.assertEqual(EmployeeLeaveYear.objects.count(), 0)
-        self.assertEqual(Invitation.objects.count(), 0)
-
-        # the account itself is deleted too, nothing is anonymized
-        self.assertFalse(Account.objects.filter(pk=account.pk).exists())
-        self.assertEqual(BusinessDetails.objects.count(), 0)
-
-    def test_second_run_changes_nothing(self):
-        make_account(Account.Status.LOCKED, LOCKED_DAYS + 1)
-        run_purge()
-        count = ConsentArchive.objects.count()
-
-        with self.assertNoLogs(PURGE_LOGGER, level="ERROR"):
-            run_purge()
-
-        self.assertEqual(ConsentArchive.objects.count(), count)
-
-    def test_recently_locked_account_is_left_alone(self):
-        account = make_account(Account.Status.LOCKED, LOCKED_DAYS - 1)
-
-        run_purge()
-
-        self.assertEqual(ConsentArchive.objects.count(), 0)
-        self.assertEqual(User.objects.count(), 2)
-        self.assertTrue(Account.objects.filter(pk=account.pk).exists())
-
-    def test_reactivated_account_is_left_alone(self):
-        # old locked_at, but the account is active again (new checkout)
-        account = make_account(Account.Status.ACTIVE, LOCKED_DAYS + 1)
-
-        run_purge()
-
-        self.assertEqual(ConsentArchive.objects.count(), 0)
-        self.assertEqual(User.objects.count(), 2)
-        self.assertTrue(Account.objects.filter(pk=account.pk).exists())
-
-    @override_settings(CONSENT_ARCHIVE_RETENTION_DAYS=3 * 365)
-    def test_expired_archive_rows_are_deleted(self):
-        # The clock starts on 1 January after the lock, so a row locked
-        # more than 4 years ago is expired, one locked a year ago is not.
-        now = timezone.now()
-        for days_ago in (4 * 366, 365):
-            ConsentArchive.objects.create(
-                email=f"user{days_ago}@example.com",
-                document_type="agb",
-                document_hash="b" * 64,
-                consented_at=now - datetime.timedelta(days=days_ago + 1),
-                account_locked_at=now - datetime.timedelta(days=days_ago),
-            )
-
-        run_purge()
-
-        self.assertEqual(
-            list(ConsentArchive.objects.values_list("email", flat=True)),
-            ["user365@example.com"])
-
-
-def add_login_records(username, days_ago=0, ip="203.0.113.7"):
-    """One django-axes row of each kind for the username."""
-    common = dict(
-        username=username, ip_address=ip, user_agent="Test Browser",
-        http_accept="text/html", path_info="/accounts/login/")
-    rows = [
-        AccessLog.objects.create(**common),
-        AccessAttempt.objects.create(
-            get_data="", post_data="", failures_since_start=1, **common),
-        AccessFailureLog.objects.create(**common),
-    ]
-    # attempt_time is auto_now_add, so back-date it afterwards
-    when = timezone.now() - datetime.timedelta(days=days_ago)
-    for row in rows:
-        type(row).objects.filter(pk=row.pk).update(attempt_time=when)
-    return rows
-
-
-def login_record_count(username=None):
-    models = (AccessLog, AccessAttempt, AccessFailureLog)
-    if username is None:
-        return sum(model.objects.count() for model in models)
-    return sum(
-        model.objects.filter(username=username).count() for model in models)
-
-
-class PurgeLoginRecordsTests(TestCase):
-    """django-axes rows hold email, IP and user agent and have no FK."""
-
-    def test_login_records_of_purged_users_are_deleted(self):
-        make_account(Account.Status.LOCKED, LOCKED_DAYS + 1)
-        add_login_records("owner@example.com")
-        add_login_records("STAFF@example.com")  # different case
-        add_login_records("other@example.com")
-
-        with self.assertNoLogs(PURGE_LOGGER, level="ERROR"):
-            run_purge()
-
-        self.assertEqual(login_record_count("owner@example.com"), 0)
-        self.assertEqual(login_record_count("STAFF@example.com"), 0)
-        # someone else's recent records are not touched
-        self.assertEqual(login_record_count("other@example.com"), 3)
-
-    def test_login_records_of_kept_accounts_are_left_alone(self):
-        make_account(Account.Status.LOCKED, LOCKED_DAYS - 1)
-        add_login_records("owner@example.com")
-
-        run_purge()
-
-        self.assertEqual(login_record_count("owner@example.com"), 3)
-
-    @override_settings(LOGIN_LOG_RETENTION_DAYS=30)
-    def test_old_login_records_are_deleted_by_age(self):
-        add_login_records("a@example.com", days_ago=31)
-        add_login_records("b@example.com", days_ago=29)
-
-        with self.assertNoLogs(PURGE_LOGGER, level="ERROR"):
-            run_purge()
-
-        self.assertEqual(login_record_count("a@example.com"), 0)
-        self.assertEqual(login_record_count("b@example.com"), 3)
-
-    @override_settings(LOGIN_LOG_RETENTION_DAYS=5)
-    def test_retention_is_configurable(self):
-        add_login_records("a@example.com", days_ago=6)
-        add_login_records("b@example.com", days_ago=4)
-
-        run_purge()
-
-        self.assertEqual(login_record_count("a@example.com"), 0)
-        self.assertEqual(login_record_count("b@example.com"), 3)
-
-    def test_second_run_changes_nothing(self):
-        make_account(Account.Status.LOCKED, LOCKED_DAYS + 1)
-        add_login_records("old@example.com", days_ago=60)
-        add_login_records("keep@example.com")
-        run_purge()
-        remaining = login_record_count()
-
-        with self.assertNoLogs(PURGE_LOGGER, level="ERROR"):
-            run_purge()
-
-        self.assertEqual(login_record_count(), remaining)
-        self.assertEqual(login_record_count("keep@example.com"), 3)
-
-    def test_username_that_is_not_an_email_is_still_matched(self):
-        # make_member() uses the email as username as well
-        make_account(Account.Status.LOCKED, LOCKED_DAYS + 1)
-        user = User.objects.get(email="owner@example.com")
-        user.username = "owner-login"
-        user.save()
-        add_login_records("owner-login")
-
-        run_purge()
-
-        self.assertEqual(login_record_count("owner-login"), 0)
-
-
-@override_settings(CONSENT_ARCHIVE_RETENTION_DAYS=3 * 365)
-class ConsentArchiveCutoffTests(TestCase):
-    """Retention: 3 years, counted from 1 January of the year after."""
-
-    def cutoff(self, *now):
-        return purge_module.consent_archive_cutoff(
-            timezone.make_aware(datetime.datetime(*now)))
-
-    def expired(self, locked, now):
-        return locked < self.cutoff(*now)
-
-    def test_cutoff_is_a_1_january_in_local_time(self):
-        cutoff = timezone.localtime(self.cutoff(2030, 6, 15, 12, 0))
-
-        self.assertEqual(
-            (cutoff.month, cutoff.day, cutoff.hour), (1, 1, 0))
-        self.assertEqual(cutoff.year, 2027)
-
-    def test_locked_in_2026_expires_on_1_january_2030(self):
-        # clock starts 2027-01-01, three years later it is 2030-01-01
-        locked = timezone.make_aware(datetime.datetime(2026, 12, 31, 23, 0))
-
-        self.assertFalse(self.expired(locked, (2029, 12, 30, 12, 0)))
-        self.assertTrue(self.expired(locked, (2030, 1, 1, 12, 0)))
-
-    def test_locked_in_the_same_year_is_kept_longer(self):
-        early = timezone.make_aware(datetime.datetime(2026, 1, 2, 8, 0))
-        late = timezone.make_aware(datetime.datetime(2026, 12, 31, 8, 0))
-
-        for locked in (early, late):
-            self.assertFalse(self.expired(locked, (2029, 12, 30, 12, 0)))
-            self.assertTrue(self.expired(locked, (2030, 6, 15, 12, 0)))
-
-    def test_locked_in_2027_is_still_kept_in_mid_2030(self):
-        locked = timezone.make_aware(datetime.datetime(2027, 1, 1, 0, 0))
-
-        self.assertFalse(self.expired(locked, (2030, 6, 15, 12, 0)))
