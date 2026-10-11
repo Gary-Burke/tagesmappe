@@ -15,7 +15,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.views import View
 
 from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
@@ -28,7 +28,13 @@ from .forms import (
     CompactDecimalField,
     EmployeeLeaveAgreementForm,
 )
-from .export import CATEGORIES, SCHEMA_VERSION, _get, get_schema
+from .export import (
+    CATEGORIES,
+    SCHEMA_VERSION,
+    _csv_cell,
+    _get,
+    get_schema,
+)
 from .models import BusinessDetails
 from .utils import OwnerRequiredMixin, owner_required
 
@@ -311,6 +317,53 @@ class EmployeeLeaveAgreementFormTests(BusinessTestMixin, TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("initial_leave_days", form.errors)
 
+    def test_form_accepts_only_whole_or_half_days(self):
+        for value in ("12", "12.0", "12.5", "0.5"):
+            with self.subTest(value=value):
+                form = EmployeeLeaveAgreementForm(data={
+                    "initial_leave_days": value,
+                    "annual_leave_days": value,
+                })
+                self.assertTrue(form.is_valid(), form.errors)
+        for value in ("12.3", "12.1", "0.9"):
+            with self.subTest(value=value):
+                form = EmployeeLeaveAgreementForm(data={
+                    "initial_leave_days": value,
+                    "annual_leave_days": value,
+                })
+                self.assertFalse(form.is_valid())
+                for field in ("initial_leave_days", "annual_leave_days"):
+                    self.assertEqual(
+                        form.errors.as_data()[field][0].code, "half_days")
+
+    def test_half_day_error_is_translated(self):
+        with translation.override("en"):
+            form = EmployeeLeaveAgreementForm(data={
+                "initial_leave_days": "12.3",
+                "annual_leave_days": "30",
+            })
+            self.assertEqual(
+                form.errors["initial_leave_days"],
+                ["Please enter whole or half days (e.g. 12 or 12.5)."],
+            )
+
+    def test_view_rejects_a_value_that_is_not_a_half_day(self):
+        account = self.make_account()
+        owner_user, _ = self.make_user_profile("half-owner", account=account)
+        _, staff = self.make_user_profile(
+            "half-staff", account=account, role=UserProfile.Role.STAFF)
+        self.login(owner_user)
+
+        response = self.client.post(
+            reverse("employee-leave-agreement", args=[staff.pk]),
+            {"initial_leave_days": "12.3", "annual_leave_days": "30"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("initial_leave_days", response.context["form"].errors)
+        staff.refresh_from_db()
+        self.assertEqual(staff.initial_leave_days, Decimal("20.00"))
+
     def test_form_rejects_more_than_one_decimal_place(self):
         form = EmployeeLeaveAgreementForm(data={
             "initial_leave_days": "12.25",
@@ -323,7 +376,7 @@ class EmployeeLeaveAgreementFormTests(BusinessTestMixin, TestCase):
     def test_form_rejects_more_than_four_digits(self):
         form = EmployeeLeaveAgreementForm(data={
             "initial_leave_days": "1000.0",
-            "annual_leave_days": "999.9",
+            "annual_leave_days": "999.5",
         })
 
         self.assertFalse(form.is_valid())
@@ -888,22 +941,28 @@ class EmployeeLeaveAgreementUpdateViewTests(BusinessTestMixin, TestCase):
 
         self.assertIn(messages.SUCCESS, self.message_levels(response))
 
-    def test_owner_updates_leave_agreement_and_existing_leave_year_entitlements(self):  # noqa
-        created_at = timezone.make_aware(datetime(2025, 6, 1, 12, 0))
-        UserProfile.objects.filter(pk=self.staff_profile.pk).update(
-            created_at=created_at,
-        )
-        self.staff_profile.refresh_from_db()
-        first_year = EmployeeLeaveYear.objects.create(
-            user_profile=self.staff_profile,
-            year=2025,
-            entitlement_days=Decimal("1.00"),
-        )
-        later_year = EmployeeLeaveYear.objects.create(
-            user_profile=self.staff_profile,
-            year=2026,
-            entitlement_days=Decimal("1.00"),
-        )
+    def set_created_at(self, profile, created_at):
+        UserProfile.objects.filter(pk=profile.pk).update(
+            created_at=created_at)
+        profile.refresh_from_db()
+
+    def test_update_changes_this_and_later_years_but_keeps_past_years(self):
+        this_year = timezone.localdate().year
+        self.set_created_at(
+            self.staff_profile,
+            timezone.make_aware(datetime(this_year - 2, 6, 1, 12, 0)))
+        past_years = [
+            EmployeeLeaveYear.objects.create(
+                user_profile=self.staff_profile, year=year,
+                entitlement_days=Decimal("1.00"))
+            for year in (this_year - 2, this_year - 1)
+        ]
+        current_and_next = [
+            EmployeeLeaveYear.objects.create(
+                user_profile=self.staff_profile, year=year,
+                entitlement_days=Decimal("1.00"))
+            for year in (this_year, this_year + 1)
+        ]
         self.login(self.owner_user)
 
         response = self.client.post(self.url_for(self.staff_profile), {
@@ -911,31 +970,52 @@ class EmployeeLeaveAgreementUpdateViewTests(BusinessTestMixin, TestCase):
             "annual_leave_days": "28",
         })
 
-        self.staff_profile.refresh_from_db()
-        first_year.refresh_from_db()
-        later_year.refresh_from_db()
         self.assertRedirects(response, reverse("leave_agreements"))
+        self.staff_profile.refresh_from_db()
         self.assertEqual(self.staff_profile.initial_leave_days,
                          Decimal("12.50"))
         self.assertEqual(self.staff_profile.annual_leave_days,
                          Decimal("28.00"))
-        self.assertEqual(first_year.entitlement_days, Decimal("12.50"))
-        self.assertEqual(later_year.entitlement_days, Decimal("28.00"))
+        for leave_year in past_years:
+            leave_year.refresh_from_db()
+            self.assertEqual(leave_year.entitlement_days, Decimal("1.00"))
+        for leave_year in current_and_next:
+            leave_year.refresh_from_db()
+            self.assertEqual(leave_year.entitlement_days, Decimal("28.00"))
+
+    def test_update_fills_missing_past_years_with_the_previous_agreement(self):
+        # Without this, a later calculation would create the missing rows
+        # with the new agreement, changing the past after all.
+        this_year = timezone.localdate().year
+        self.set_created_at(
+            self.staff_profile,
+            timezone.make_aware(datetime(this_year - 2, 6, 1, 12, 0)))
+        self.login(self.owner_user)
+
+        self.client.post(self.url_for(self.staff_profile), {
+            "initial_leave_days": "5",
+            "annual_leave_days": "28",
+        })
+
+        entitlements = dict(EmployeeLeaveYear.objects.filter(
+            user_profile=self.staff_profile,
+        ).values_list("year", "entitlement_days"))
+        # Previous agreement: 20 days in the first year, 30 after that.
+        self.assertEqual(entitlements, {
+            this_year - 2: Decimal("20.00"),
+            this_year - 1: Decimal("30.00"),
+        })
 
     def test_first_year_is_determined_in_local_time(self):
         # 23:30 UTC on 31 Dec is already 1 Jan in Europe/Berlin, so the
-        # profile's "first year" must be 2026, not 2025.
-        created_at = datetime(2025, 12, 31, 23, 30, tzinfo=dt.timezone.utc)
-        UserProfile.objects.filter(pk=self.staff_profile.pk).update(
-            created_at=created_at,
-        )
-        self.staff_profile.refresh_from_db()
-        year_2025 = EmployeeLeaveYear.objects.create(
-            user_profile=self.staff_profile, year=2025,
-            entitlement_days=Decimal("1.00"),
-        )
-        year_2026 = EmployeeLeaveYear.objects.create(
-            user_profile=self.staff_profile, year=2026,
+        # profile's first year is this year, and this year's row gets the
+        # initial days, not the annual ones.
+        this_year = timezone.localdate().year
+        self.set_created_at(
+            self.staff_profile,
+            datetime(this_year - 1, 12, 31, 23, 30, tzinfo=dt.timezone.utc))
+        current_year = EmployeeLeaveYear.objects.create(
+            user_profile=self.staff_profile, year=this_year,
             entitlement_days=Decimal("1.00"),
         )
         self.login(self.owner_user)
@@ -945,10 +1025,11 @@ class EmployeeLeaveAgreementUpdateViewTests(BusinessTestMixin, TestCase):
             "annual_leave_days": "28",
         })
 
-        year_2025.refresh_from_db()
-        year_2026.refresh_from_db()
-        self.assertEqual(year_2026.entitlement_days, Decimal("12.00"))
-        self.assertEqual(year_2025.entitlement_days, Decimal("28.00"))
+        current_year.refresh_from_db()
+        self.assertEqual(current_year.entitlement_days, Decimal("12.00"))
+        # No past year exists for a profile that started this year.
+        self.assertFalse(EmployeeLeaveYear.objects.filter(
+            user_profile=self.staff_profile, year__lt=this_year).exists())
 
     def test_update_does_not_touch_other_employees_leave_years(self):
         other_staff_user, other_staff = self.make_user_profile(
@@ -969,7 +1050,9 @@ class EmployeeLeaveAgreementUpdateViewTests(BusinessTestMixin, TestCase):
         untouched.refresh_from_db()
         self.assertEqual(untouched.entitlement_days, Decimal("7.00"))
 
-    def test_leave_agreement_update_does_not_create_missing_leave_years(self):
+    def test_update_does_not_create_this_years_row(self):
+        # The current year's row is created on the next calculation, with
+        # the new agreement; only missing past years are filled in now.
         self.login(self.owner_user)
 
         response = self.client.post(self.url_for(self.staff_profile), {
@@ -1114,6 +1197,17 @@ class ExportDataTests(BusinessTestMixin, TestCase):
             self.assertEqual(data[key][0]["profile_id"]
                              if "profile_id" in data[key][0] else None,
                              self.owner.pk)
+        for key in ("subdivision_history", "work_weekends_history"):
+            self.assertTrue(data[key], key)
+            self.assertLessEqual(
+                {row["profile_id"] for row in data[key]},
+                {self.owner.pk, self.staff.pk},
+                key,
+            )
+        self.assertEqual(
+            [row["email"] for row in data["invitations"]],
+            ["new@example.com"],
+        )
 
     def test_formula_prefix_for_text_but_not_for_numbers(self):
         files = self.read_zip(self.download(self.owner_user))
@@ -1160,9 +1254,57 @@ class ExportDataTests(BusinessTestMixin, TestCase):
     def test_every_field_path_resolves_on_real_rows(self):
         # _get raises AttributeError for a misspelled attribute.
         for category in CATEGORIES:
-            for obj in category.queryset(self.account):
+            rows = list(category.queryset(self.account))
+            # Without a row, a misspelled path would go unnoticed here.
+            self.assertTrue(rows, f"setUp has no {category.key} row")
+            for obj in rows:
                 for field in category.fields:
                     _get(obj, field.path)
+
+    def test_every_formula_prefix_is_escaped_in_csv(self):
+        # Listed here, not read from FORMULA_PREFIXES, so that removing
+        # a prefix from the code makes this test fail.
+        for prefix in ("=", "+", "-", "@", "\t", "\r"):
+            with self.subTest(prefix=repr(prefix)):
+                self.assertEqual(_csv_cell(f"{prefix}x"), f"'{prefix}x")
+        self.assertEqual(_csv_cell("normal"), "normal")
+        self.assertEqual(_csv_cell(Decimal("-2.50")), "-2.5")
+
+    def test_deactivated_profiles_are_exported(self):
+        # The schema promises "auch deaktivierte" profiles.
+        _, removed = self.make_user_profile(
+            "removed", account=self.account, role=UserProfile.Role.STAFF,
+            is_active=False)
+
+        files = self.read_zip(self.download(self.owner_user))
+
+        profiles = json.loads(files["data.json"])["data"]["profiles"]
+        removed_row = next(p for p in profiles if p["id"] == removed.pk)
+        self.assertIs(removed_row["is_active"], False)
+
+    def test_timestamps_are_iso_8601_in_berlin_time(self):
+        # 11:00 UTC in January is 12:00 in Berlin (CET, +01:00).
+        UserProfile.objects.filter(pk=self.owner.pk).update(
+            created_at=datetime(2026, 1, 15, 11, 0, tzinfo=dt.timezone.utc))
+
+        files = self.read_zip(self.download(self.owner_user))
+
+        profiles = json.loads(files["data.json"])["data"]["profiles"]
+        owner_row = next(p for p in profiles if p["id"] == self.owner.pk)
+        self.assertEqual(owner_row["created_at"], "2026-01-15T12:00:00+01:00")
+        self.assertIn(
+            ";2026-01-15T12:00:00+01:00",
+            files["profiles.csv"].decode("utf-8-sig"))
+
+    def test_export_text_stays_german_for_english_users(self):
+        self.owner.preferred_language = "en"
+        self.owner.save()
+
+        files = self.read_zip(self.download(self.owner_user))
+
+        schema = json.loads(files["schema.json"])["files"]
+        profiles = next(c for c in schema if c["key"] == "profiles")
+        self.assertTrue(profiles["description"].startswith("Nutzerprofile"))
 
     def test_schema_json_matches_schema_page_source(self):
         files = self.read_zip(self.download(self.owner_user))

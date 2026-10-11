@@ -9,11 +9,13 @@ from .models import UserProfile, Invitation
 
 
 @receiver(post_save, sender=User)
-def create_or_update_user_profile(sender, instance, created, **kwargs):
+def create_user_profile(sender, instance, created, **kwargs):
+    # Only on creation. Saving the profile on every User save (e.g. the
+    # last_login update at each login) wrote the cached, possibly stale
+    # profile back to the database and could undo a change made to the
+    # profile in the meantime. Code that changes a profile saves it.
     if created:
         UserProfile.objects.create(user=instance)
-    else:
-        instance.userprofile.save()
 
 
 @receiver(user_signed_up)

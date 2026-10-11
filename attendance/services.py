@@ -218,3 +218,32 @@ def get_employee_leave_year_summary(profile, year, as_of=None,
         previous_summary = summary
 
     return summary
+
+
+def apply_leave_agreement_change(previous_profile, profile, as_of=None):
+    """
+    Called after an owner changed an employee's leave agreement
+    (initial_leave_days / annual_leave_days). The change applies from the
+    current year on; past years keep the entitlement of the agreement
+    that was in force then.
+
+    previous_profile: the profile as it was before the change, e.g. a
+    fresh copy from the database taken before saving the form.
+
+    Leave-year rows are created lazily, with the profile's current
+    entitlement. So every past year is first calculated with the previous
+    agreement: existing rows keep their entitlement, missing ones are
+    created with the old values, and a later calculation can't fill them
+    in with the new ones.
+    """
+    as_of = as_of or timezone.localdate()
+
+    if as_of.year > first_leave_year(previous_profile):
+        get_employee_leave_year_summary(
+            previous_profile, as_of.year - 1, as_of=as_of)
+
+    for leave_year in EmployeeLeaveYear.objects.filter(
+            user_profile=profile, year__gte=as_of.year):
+        leave_year.entitlement_days = entitlement_for_year(
+            profile, leave_year.year)
+        leave_year.save(update_fields=["entitlement_days"])

@@ -1,6 +1,7 @@
 # profiles/tests.py
 import uuid
 from datetime import date, datetime, time, timedelta
+from decimal import Decimal
 from io import StringIO
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -254,6 +255,19 @@ class UserProfileSignalAndModelTests(ProfilesTestMixin, TestCase):
         user.save()
 
         self.assertEqual(UserProfile.objects.filter(user=user).count(), 1)
+
+    def test_saving_user_does_not_write_back_a_stale_profile(self):
+        # user.userprofile is cached on the User. Logging in saves the
+        # User (last_login); that must not overwrite a change another
+        # request made to the profile in the meantime.
+        user, profile = self.make_user_profile("stale-user")
+        UserProfile.objects.filter(pk=profile.pk).update(
+            annual_leave_days=Decimal("12.00"))
+
+        self.client.force_login(user)  # saves user.last_login
+
+        profile.refresh_from_db()
+        self.assertEqual(profile.annual_leave_days, Decimal("12.00"))
 
     def test_profile_save_records_subdivision_and_weekend_history(self):
         _, profile = self.make_user_profile(
