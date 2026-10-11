@@ -28,7 +28,13 @@ from .forms import (
     CompactDecimalField,
     EmployeeLeaveAgreementForm,
 )
-from .export import CATEGORIES, SCHEMA_VERSION, _get, get_schema
+from .export import (
+    CATEGORIES,
+    SCHEMA_VERSION,
+    _csv_cell,
+    _get,
+    get_schema,
+)
 from .models import BusinessDetails
 from .utils import OwnerRequiredMixin, owner_required
 
@@ -1114,6 +1120,17 @@ class ExportDataTests(BusinessTestMixin, TestCase):
             self.assertEqual(data[key][0]["profile_id"]
                              if "profile_id" in data[key][0] else None,
                              self.owner.pk)
+        for key in ("subdivision_history", "work_weekends_history"):
+            self.assertTrue(data[key], key)
+            self.assertLessEqual(
+                {row["profile_id"] for row in data[key]},
+                {self.owner.pk, self.staff.pk},
+                key,
+            )
+        self.assertEqual(
+            [row["email"] for row in data["invitations"]],
+            ["new@example.com"],
+        )
 
     def test_formula_prefix_for_text_but_not_for_numbers(self):
         files = self.read_zip(self.download(self.owner_user))
@@ -1160,9 +1177,61 @@ class ExportDataTests(BusinessTestMixin, TestCase):
     def test_every_field_path_resolves_on_real_rows(self):
         # _get raises AttributeError for a misspelled attribute.
         for category in CATEGORIES:
-            for obj in category.queryset(self.account):
+            rows = list(category.queryset(self.account))
+            # Without a row, a misspelled path would go unnoticed here.
+            self.assertTrue(rows, f"setUp has no {category.key} row")
+            for obj in rows:
                 for field in category.fields:
                     _get(obj, field.path)
+
+    def test_every_formula_prefix_is_escaped_in_csv(self):
+        # Listed here, not read from FORMULA_PREFIXES, so that removing
+        # a prefix from the code makes this test fail.
+        for prefix in ("=", "+", "-", "@", "\t", "\r"):
+            with self.subTest(prefix=repr(prefix)):
+                self.assertEqual(_csv_cell(f"{prefix}x"), f"'{prefix}x")
+        self.assertEqual(_csv_cell("normal"), "normal")
+        self.assertEqual(_csv_cell(Decimal("-2.50")), "-2.5")
+
+    def test_deactivated_profiles_are_exported(self):
+        # The schema promises "auch deaktivierte" profiles.
+        _, removed = self.make_user_profile(
+            "removed", account=self.account, role=UserProfile.Role.STAFF,
+            is_active=False)
+
+        files = self.read_zip(self.download(self.owner_user))
+
+        profiles = json.loads(files["data.json"])["data"]["profiles"]
+        removed_row = next(p for p in profiles if p["id"] == removed.pk)
+        self.assertIs(removed_row["is_active"], False)
+
+    def test_timestamps_are_iso_8601_in_berlin_time(self):
+        # 11:00 UTC in January is 12:00 in Berlin (CET, +01:00).
+        # Log in first: logging in saves the User, and the post_save
+        # signal saves the cached profile, which would write the old
+        # created_at back.
+        self.login(self.owner_user)
+        UserProfile.objects.filter(pk=self.owner.pk).update(
+            created_at=datetime(2026, 1, 15, 11, 0, tzinfo=dt.timezone.utc))
+
+        files = self.read_zip(self.download())
+
+        profiles = json.loads(files["data.json"])["data"]["profiles"]
+        owner_row = next(p for p in profiles if p["id"] == self.owner.pk)
+        self.assertEqual(owner_row["created_at"], "2026-01-15T12:00:00+01:00")
+        self.assertIn(
+            ";2026-01-15T12:00:00+01:00",
+            files["profiles.csv"].decode("utf-8-sig"))
+
+    def test_export_text_stays_german_for_english_users(self):
+        self.owner.preferred_language = "en"
+        self.owner.save()
+
+        files = self.read_zip(self.download(self.owner_user))
+
+        schema = json.loads(files["schema.json"])["files"]
+        profiles = next(c for c in schema if c["key"] == "profiles")
+        self.assertTrue(profiles["description"].startswith("Nutzerprofile"))
 
     def test_schema_json_matches_schema_page_source(self):
         files = self.read_zip(self.download(self.owner_user))
