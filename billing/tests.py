@@ -1,6 +1,9 @@
 # billing/tests.py
 
+import hashlib
+import hmac
 import json
+import time
 from datetime import datetime, timedelta, timezone as dt_timezone
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -57,6 +60,31 @@ FAST_TEST_SETTINGS = override_settings(
 
 TAX_ID = "12/345/67890"
 TAX_ID_FIELDS = [{"name": "Steuernummer", "value": TAX_ID}]
+
+
+def stripe_subscription_payload(
+    *,
+    subscription_id="sub_test",
+    item_id="si_test",
+    price_id="price_micro",
+    period_end=1_790_000_000,
+    cancel_at_period_end=False,
+):
+    """A subscription as Stripe sends it in JSON, for real Stripe objects."""
+    return {
+        "id": subscription_id,
+        "object": "subscription",
+        "cancel_at_period_end": cancel_at_period_end,
+        "items": {
+            "object": "list",
+            "data": [{
+                "id": item_id,
+                "object": "subscription_item",
+                "current_period_end": period_end,
+                "price": {"id": price_id, "object": "price"},
+            }],
+        },
+    }
 
 
 class AttrDict(dict):
@@ -483,6 +511,22 @@ class RejectNonEuCheckoutTests(BillingTestMixin, TestCase):
         stripe_client.v1.subscriptions.cancel.assert_not_called()
         stripe_client.v1.refunds.create.assert_not_called()
         self.assertEqual(mail.outbox, [])
+
+    @patch("billing.utils.send_non_eu_billing_rejected_email")
+    @patch("billing.utils.client")
+    def test_refund_still_happens_when_email_fails(
+        self,
+        stripe_client,
+        send_email,
+    ):
+        self.mock_non_eu_stripe(stripe_client)
+        send_email.side_effect = RuntimeError("brevo down")
+
+        with self.assertLogs("billing.utils", level="ERROR"):
+            reject_non_eu_checkout(self.session, self.account)  # no raise
+
+        stripe_client.v1.subscriptions.cancel.assert_called_once()
+        stripe_client.v1.refunds.create.assert_called_once()
 
 
 @FAST_TEST_SETTINGS
@@ -1528,6 +1572,27 @@ class BillingSubscriptionManagementViewTests(BillingTestMixin, TestCase):
         self.assertEqual(self.account.subscription_plan, self.micro)
 
     @patch("billing.views.client")
+    def test_change_plan_reads_the_item_from_a_real_stripe_subscription(
+        self,
+        stripe_client,
+    ):
+        # The other tests use SimpleNamespace; this one checks that
+        # subscription.items.data[0] also works on the real Stripe class.
+        stripe_client.v1.subscriptions.retrieve.return_value = (
+            stripe.Subscription.construct_from(
+                stripe_subscription_payload(item_id="si_real"), "sk_test")
+        )
+
+        response = self.client.post(reverse("change_plan"), {
+            "plan_key": "small",
+        })
+
+        self.assertRedirects(response, reverse("dashboard"))
+        params = stripe_client.v1.subscriptions.update.call_args.kwargs["params"]  # noqa
+        self.assertEqual(
+            params["items"], [{"id": "si_real", "price": "price_small"}])
+
+    @patch("billing.views.client")
     def test_change_plan_resumes_cancelled_subscription_even_on_same_plan(
         self,
         stripe_client,
@@ -1748,6 +1813,7 @@ class StripeWebhookViewTests(BillingTestMixin, TestCase):
             "invoice.paid": "handle_invoice_paid",
             "invoice.payment_failed": "handle_payment_failed",
             "customer.subscription.deleted": "handle_subscription_deleted",
+            "customer.tax_id.updated": "handle_tax_id_updated",
         }
         for event_type, handler_name in routes.items():
             with self.subTest(event_type=event_type):
@@ -2111,7 +2177,8 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         self.assertEqual(account.account_status, Account.Status.TRIAL)
 
     def test_invoice_paid_is_noop_for_unknown_customer(self):
-        handle_invoice_paid(SimpleNamespace(customer="cus_unknown"))
+        with self.assertLogs("billing.webhooks", level="ERROR"):
+            handle_invoice_paid(SimpleNamespace(customer="cus_unknown"))
 
     # --- invoice.payment_failed ---
 
@@ -2132,6 +2199,20 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         account.refresh_from_db()
         self.assertEqual(account.account_status, Account.Status.GRACE)
         send_email.assert_called_once_with(account)
+
+    @patch("billing.webhooks.send_payment_failed_email")
+    def test_payment_failed_survives_email_failure(self, send_email):
+        account = self.make_account(
+            status=Account.Status.ACTIVE,
+            stripe_customer_id="cus_failed",
+        )
+        send_email.side_effect = RuntimeError("brevo down")
+
+        with self.assertLogs("billing.webhooks", level="ERROR"):
+            handle_payment_failed(SimpleNamespace(customer="cus_failed"))
+
+        account.refresh_from_db()
+        self.assertEqual(account.account_status, Account.Status.GRACE)
 
     @patch("billing.webhooks.send_payment_failed_email")
     def test_payment_failed_is_noop_for_unknown_customer(self, send_email):
@@ -2325,10 +2406,11 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
         send_email.assert_not_called()
 
     def test_subscription_updated_is_noop_for_unknown_subscription(self):
-        handle_subscription_updated(
-            self.stripe_subscription_object(subscription_id="sub_unknown"),
-            previous_attributes={},
-        )
+        with self.assertLogs("billing.webhooks", level="ERROR"):
+            handle_subscription_updated(
+                self.stripe_subscription_object(subscription_id="sub_unknown"),
+                previous_attributes={},
+            )
 
     # --- customer.subscription.deleted ---
 
@@ -2407,3 +2489,118 @@ class TaxIdUpdatedWebhookTests(TestCase):
         handle_tax_id_updated(self.make_tax_id("unverified", "gb_vat"))
 
         client.v1.customers.tax_ids.delete.assert_not_called()
+
+    @patch("billing.utils.client")
+    def test_failed_removal_is_raised_so_stripe_retries(self, client):
+        # The webhook view turns the exception into a 500, and Stripe
+        # resends the event, instead of the invalid VAT ID staying on the
+        # customer (and reverse charge being applied) without anyone
+        # noticing.
+        client.v1.customers.tax_ids.delete.side_effect = stripe.StripeError(
+            "boom")
+
+        with self.assertLogs("billing.utils", level="ERROR"):
+            with self.assertRaises(stripe.StripeError):
+                handle_tax_id_updated(self.make_tax_id("unverified"))
+
+
+@FAST_TEST_SETTINGS
+class SignedStripeWebhookTests(BillingTestMixin, TestCase):
+    """
+    The other webhook tests mock construct_event and use SimpleNamespace.
+    These send a real signed payload, so the signature check, Stripe's
+    own event objects and the handlers are tested together.
+    """
+
+    def post_signed(self, event, secret="whsec_test"):
+        payload = json.dumps(event)
+        timestamp = int(time.time())
+        signature = hmac.new(
+            secret.encode(),
+            f"{timestamp}.{payload}".encode(),
+            hashlib.sha256,
+        ).hexdigest()
+        return self.client.post(
+            reverse("stripe_webhook"),
+            data=payload,
+            content_type="application/json",
+            HTTP_STRIPE_SIGNATURE=f"t={timestamp},v1={signature}",
+        )
+
+    def event(self, event_type, obj):
+        return {
+            "id": "evt_test",
+            "object": "event",
+            "type": event_type,
+            "data": {"object": obj},
+        }
+
+    def test_subscription_update_changes_plan_and_period(self):
+        micro = self.make_plan(plan_key="micro", stripe_price_id="price_micro")
+        small = self.make_plan(plan_key="small", stripe_price_id="price_small")
+        account = self.make_account(plan=micro, stripe_subscription_id="sub_1")
+
+        # No previous_attributes in the event: the view must cope with that.
+        response = self.post_signed(self.event(
+            "customer.subscription.updated",
+            stripe_subscription_payload(
+                subscription_id="sub_1", price_id="price_small"),
+        ))
+
+        self.assertEqual(response.status_code, 200)
+        account.refresh_from_db()
+        self.assertEqual(account.subscription_plan, small)
+        self.assertEqual(
+            account.current_period_end,
+            datetime.fromtimestamp(1_790_000_000, tz=dt_timezone.utc),
+        )
+
+    @patch("billing.webhooks.get_plan_from_subscription")
+    def test_checkout_completed_activates_account(self, get_plan):
+        get_plan.return_value = self.make_plan()
+        account = self.make_account(
+            status=Account.Status.TRIAL,
+            stripe_customer_id="cus_new",
+            stripe_subscription_id=None,
+        )
+        self.make_user_profile(
+            "signed-owner", account=account, email="signed@example.com")
+
+        response = self.post_signed(self.event(
+            "checkout.session.completed",
+            {
+                "id": "cs_test",
+                "object": "checkout.session",
+                "customer": "cus_new",
+                "subscription": "sub_new",
+                "created": 1_700_000_000,
+                "customer_details": {
+                    "email": "signed@example.com",
+                    "address": {"country": "DE"},
+                },
+            },
+        ))
+
+        self.assertEqual(response.status_code, 200)
+        account.refresh_from_db()
+        self.assertEqual(account.account_status, Account.Status.ACTIVE)
+        self.assertEqual(account.stripe_subscription_id, "sub_new")
+        self.assertEqual(mail.outbox[0].to, ["signed@example.com"])
+
+    def test_event_signed_with_another_secret_is_rejected(self):
+        micro = self.make_plan(plan_key="micro", stripe_price_id="price_micro")
+        self.make_plan(plan_key="small", stripe_price_id="price_small")
+        account = self.make_account(plan=micro, stripe_subscription_id="sub_1")
+
+        response = self.post_signed(
+            self.event(
+                "customer.subscription.updated",
+                stripe_subscription_payload(
+                    subscription_id="sub_1", price_id="price_small"),
+            ),
+            secret="whsec_attacker",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        account.refresh_from_db()
+        self.assertEqual(account.subscription_plan, micro)
