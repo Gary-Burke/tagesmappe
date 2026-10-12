@@ -916,6 +916,22 @@ class AttendanceFormTests(AttendanceTestMixin, TestCase):
         self.assertEqual(form.fields["date_start"].widget.input_type, "date")
         self.assertEqual(form.fields["date_end"].widget.input_type, "date")
 
+    def test_date_fields_have_datepicker_class_and_translated_placeholder(
+        self,
+    ):
+        # flatpickr's visible input copies the class (styling: pointer
+        # cursor, calendar icon) and the placeholder (format hint).
+        expected = {"de": "TT.MM.JJJJ", "en": "DD.MM.YYYY"}
+        for language, placeholder in expected.items():
+            for form in (LeaveRequestForm, LeaveSummaryForm):
+                with self.subTest(language=language, form=form.__name__):
+                    with translation.override(language):
+                        html = str(form()["date_start"])
+                        html += str(form()["date_end"])
+                    self.assertEqual(
+                        html.count(f'placeholder="{placeholder}"'), 2)
+                    self.assertEqual(html.count("datepicker"), 2)
+
     def test_leave_summary_form_is_valid_without_any_filters(self):
         self.assertTrue(LeaveSummaryForm(data={}).is_valid())
 

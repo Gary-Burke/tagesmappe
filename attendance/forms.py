@@ -3,6 +3,9 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 from .models import Leave
 
+# Format hint shown in the date fields (flatpickr's visible input copies it)
+DATE_PLACEHOLDER = _("TT.MM.JJJJ")
+
 
 class LeaveRequestForm(forms.ModelForm):
     class Meta:
@@ -21,10 +24,12 @@ class LeaveRequestForm(forms.ModelForm):
         }
         widgets = {
             "date_start": forms.DateInput(
-                attrs={"type": "date", "class": "datepicker"}
+                attrs={"type": "date", "class": "datepicker",
+                       "placeholder": DATE_PLACEHOLDER}
             ),
             "date_end": forms.DateInput(
-                attrs={"type": "date", "class": "datepicker"}
+                attrs={"type": "date", "class": "datepicker",
+                       "placeholder": DATE_PLACEHOLDER}
             ),
             "category": forms.Select(
                 attrs={"class": "category"}
@@ -57,12 +62,18 @@ class LeaveSummaryForm(forms.Form):
     date_start = forms.DateField(
         required=False,
         label=_("Startdatum"),
-        widget=forms.DateInput(attrs={"type": "date"})
+        widget=forms.DateInput(
+            attrs={"type": "date", "class": "datepicker",
+                   "placeholder": DATE_PLACEHOLDER}
+        )
     )
     date_end = forms.DateField(
         required=False,
         label=_("Enddatum"),
-        widget=forms.DateInput(attrs={"type": "date"})
+        widget=forms.DateInput(
+            attrs={"type": "date", "class": "datepicker",
+                   "placeholder": DATE_PLACEHOLDER}
+        )
     )
 
 
