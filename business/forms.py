@@ -1,5 +1,8 @@
 # business/forms.py
 from django import forms
+from django.utils.functional import lazy
+from django.utils.html import format_html
+from django.utils.safestring import SafeString
 from django.utils.translation import gettext_lazy as _
 from .models import BusinessDetails
 from profiles.models import UserProfile
@@ -31,14 +34,20 @@ def validate_half_days(value):
         )
 
 
+format_html_lazy = lazy(format_html, SafeString)
+
+
 class BusinessDetailsForm(forms.ModelForm):
     class Meta:
         model = BusinessDetails
         fields = ("name", "local_tax_id",)
         labels = {
             "name": _("Name des Unternehmens"),
-            "local_tax_id": _("Steuernummer auf der Rechnung (optional "
-                              "- falls keine USt.-ID vorhanden ist)"),
+            "local_tax_id": format_html_lazy(
+                "{} <small>({})</small>",
+                _("Steuernummer auf der Rechnung"),
+                _("optional - falls keine USt.-ID vorhanden ist"),
+            ),
         }
 
 

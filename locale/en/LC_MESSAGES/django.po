@@ -1282,10 +1282,13 @@ msgstr "Time of consent"
 msgid "Bitte geben Sie ganze oder halbe Tage ein (z. B. 12 oder 12,5)."
 msgstr "Please enter whole or half days (e.g. 12 or 12.5)."
 
-#: .\business\forms.py:40
-msgid ""
-"Steuernummer auf der Rechnung (optional - falls keine USt.-ID vorhanden ist)"
-msgstr "Tax number on the invoice (optional - if no VAT ID is available)"
+#: .\business\forms.py:43
+msgid "Steuernummer auf der Rechnung"
+msgstr "Tax number on the invoice"
+
+#: .\business\forms.py:44
+msgid "optional - falls keine USt.-ID vorhanden ist"
+msgstr "optional - if no VAT ID is available"
 
 #: .\business\forms.py:51
 msgid "Urlaubsansatz*"
