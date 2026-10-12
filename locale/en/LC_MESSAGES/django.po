@@ -4781,3 +4781,7 @@ msgstr ""
 #: .\profiles\templates\profiles\emails\invite_accepted_body.html:119
 msgid "Urlaubsvereinbarung festlegen"
 msgstr "Set leave agreement"
+
+#: .\attendance\forms.py:7
+msgid "TT.MM.JJJJ"
+msgstr "DD.MM.YYYY"
