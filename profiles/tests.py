@@ -1284,6 +1284,25 @@ class LanguageAndPricingViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(response.cookies[settings.LANGUAGE_COOKIE_NAME].value,
                          "en")
 
+    def test_set_language_keeps_query_string_of_next_url(self):
+        request = self.factory.post(
+            reverse("set_language"),
+            {"language": "en", "next": "/billing/?subscription_plan=basic"},
+        )
+        request.user = AnonymousUser()
+
+        response = set_language(request)
+
+        self.assertEqual(response.url, "/billing/?subscription_plan=basic")
+
+    def test_language_form_next_includes_query_string(self):
+        response = self.client.get(reverse("pricing") + "?foo=bar")
+
+        self.assertContains(
+            response,
+            f'name="next" value="{reverse("pricing")}?foo=bar"',
+        )
+
     @patch("profiles.views.sync_customer_locale")
     def test_set_language_syncs_stripe_locale_on_change(self, sync_locale):
         account = self.make_account()
