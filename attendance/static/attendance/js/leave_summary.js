@@ -22,6 +22,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+    // Date filters: the inputs hold ISO dates (what the form submits), the
+    // visible alt input shows dd.mm.yyyy. The calendar's language comes from
+    // static/js/flatpickr_locale.js. Both filters are optional, so typing
+    // is allowed to be able to clear them.
+    ["id_date_start", "id_date_end"].forEach(id => {
+        const input = document.getElementById(id);
+        if (!input) return;
+
+        flatpickr(input, {
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "d.m.Y",
+            altInputClass: input.className,
+            allowInput: true,
+            locale: {
+                firstDayOfWeek: 1
+            }
+        });
+    });
+
     // Change colour of Leave Remaining based on values
     document.querySelectorAll("[data-id='remaining-days']").forEach(element => {
         let remainingDays = element.innerHTML;
