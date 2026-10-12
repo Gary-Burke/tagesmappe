@@ -1,0 +1,14 @@
+{% load i18n %}{% blocktrans trimmed with first_name=owner.first_name %}Hallo {{ first_name }},{% endblocktrans %}
+
+{% blocktrans trimmed %}Dies ist eine Bestätigungs-E-Mail von Tagesmappe, dass {{ employee_email }} Ihre Einladung angenommen hat und Ihrem Konto beigetreten ist.{% endblocktrans %}
+
+{% trans "Mitarbeiter/in" %}: {{ employee_email }}
+
+{% trans "Nächster Schritt: Urlaubsvereinbarung festlegen" %}
+{% trans "Bitte legen Sie jetzt die Urlaubsvereinbarung für diesen Mitarbeiter fest. Tragen Sie dazu den Urlaubsansatz (Urlaub im Eintrittsjahr, anteilig) und den Jahresurlaub Anspruch ein." %}
+{{ leave_agreement_url }}
+
+{% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} support@tagesmappe.de
+
+{% trans "Mit freundlichen Grüßen" %}
+{% trans "Ihr Tagesmappe-Team" %}
