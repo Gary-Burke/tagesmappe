@@ -66,17 +66,9 @@
 {% block extras %}
 <!-- Flatpickr JS -->
 <script src="{% static 'vendor/flatpickr/flatpickr.min.js' %}"></script>
+<script src="{% static 'vendor/flatpickr/l10n/de.js' %}"></script>
+<script src="{% static 'js/flatpickr_locale.js' %}"></script>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const dateStart = document.getElementById("id_date_start");
-        const dateEnd = document.getElementById("id_date_end");
-
-        dateStart.addEventListener("change", function () {
-            if (!dateEnd.value) {
-                dateEnd.value = dateStart.value;
-            }
-        });
-    });
-</script>
+<!-- Custom JS -->
+<script src="{% static 'attendance/js/leave_request.js' %}"></script>
 {% endblock %}
