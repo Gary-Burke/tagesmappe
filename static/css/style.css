@@ -39,10 +39,11 @@ main {
     /* Compensate for fixed navbar */
     padding-top: 5.8rem;
     background-color: var(--light-color);
+    min-height: 100vh;
 }
 
 .main-free {
-    padding-top: 7.5rem;
+    padding-top: 8rem;
 }
 
 .table {
@@ -317,7 +318,7 @@ footer ul li {
 /* Small screen sizes - 360px up*/
 @media screen and (min-width: 360px) {
     .main-free {
-        padding-top: 6rem;
+        padding-top: 7rem;
     }
 }
 
