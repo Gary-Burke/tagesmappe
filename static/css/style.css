@@ -38,6 +38,7 @@ h3 {
 main {
     /* Compensate for fixed navbar */
     padding-top: 5.8rem;
+    padding-bottom: 5rem;
     background-color: var(--light-color);
     min-height: 100vh;
 }

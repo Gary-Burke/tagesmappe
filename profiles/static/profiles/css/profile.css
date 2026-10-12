@@ -82,6 +82,15 @@
     font-size: 0.9rem;
 }
 
+.export-link {
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.export-link i {
+    font-size: 0.75rem;    
+}
+
 /* ----- Media Queries ----- */
 
 
