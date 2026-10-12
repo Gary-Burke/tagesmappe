@@ -1781,17 +1781,15 @@ msgid "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben."
 msgstr "Try Tagesmappe for free, with no payment details required."
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:203
-#, fuzzy, python-format
-#| msgid ""
-#| "Sie möchten auch Urlaub und Abwesenheiten verwalten? Mehr zur <a "
-#| "href=\"%(leave_management_url)s\">Urlaubsverwaltung mit Tagesmappe</a>."
+#, python-format
 msgid ""
 "Sie möchten auch Urlaub und Abwesenheiten verwalten? Mehr zur <a "
 "href=\"%(leave_management_url)s\" class=\"closing-link\">Urlaubsverwaltung "
 "mit Tagesmappe</a>."
 msgstr ""
 "Would you also like to manage leave and absences? Learn more about <a "
-"href=\"%(leave_management_url)s\">leave management with Tagesmappe</a>."
+"href=\"%(leave_management_url)s\" class=\"closing-link\">leave management "
+"with Tagesmappe</a>."
 
 #: .\pages\templates\pages\avv.html:4 .\pages\templates\pages\avv.html:6
 #: .\profiles\templates\profiles\account_settings.html:58
@@ -2398,22 +2396,15 @@ msgid ""
 msgstr "No hidden costs. No appointment required. Just click and subscribe."
 
 #: .\pages\templates\pages\index.html:53
-#, fuzzy
-#| msgid ""
-#| "<strong>Tagesmappe</strong> wurde speziell für <strong>Deutschland</"
-#| "strong> entwickelt. Unser Hauptziel ist es, <u>kleinen Unternehmen</u> "
-#| "die Möglichkeit zu geben, die <u>gesetzlichen</u> Anforderungen zur "
-#| "digitalen <strong>Arbeitszeiterfassung</strong> zu erfüllen."
 msgid ""
 "<strong>Tagesmappe</strong> wurde speziell für <strong>Deutschland</strong> "
 "entwickelt. Unser Hauptziel ist es, kleinen Unternehmen die Möglichkeit zu "
 "geben, die gesetzlichen Anforderungen zur digitalen "
 "<strong>Arbeitszeiterfassung</strong> zu erfüllen."
 msgstr ""
-"<strong>Tagesmappe</strong> was developed specifically for <strong>Germany</"
-"strong>. Our main goal is to enable <u>small businesses</u> to meet the "
-"<u>legal</u> requirements for digital <strong>working time recording</"
-"strong>."
+"<strong>Tagesmappe</strong> was developed specifically for "
+"<strong>Germany</strong>. Our main goal is to enable small businesses to meet"
+" the legal requirements for digital <strong>working time recording</strong>."
 
 #: .\pages\templates\pages\index.html:62
 msgid "<strong>Einfach. Günstig. Sicher.</strong>"
@@ -2552,30 +2543,22 @@ msgid "Ist Arbeitszeiterfassung in Deutschland Pflicht?"
 msgstr "Is time tracking mandatory in Germany?"
 
 #: .\pages\templates\pages\index.html:260
-#, fuzzy, python-format
-#| msgid ""
-#| "Ja. Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden (Rs. "
-#| "C-55/18), dass Arbeitgeber ein objektives, verlässliches und zugängliches "
-#| "System zur Erfassung der täglichen Arbeitszeit einrichten müssen. Das "
-#| "Bundesarbeitsgericht hat mit Beschluss vom 13. September 2022 (<a "
-#| "href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Az. 1 ABR 22/21 "
-#| "<i class=\"fa-solid fa-up-right-from-square\"></i></a>) klargestellt, "
-#| "dass diese Pflicht in Deutschland bereits heute gilt."
+#, python-format
 msgid ""
 "Ja. Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden (Rs. "
 "C-55/18), dass Arbeitgeber ein objektives, verlässliches und zugängliches "
 "System zur Erfassung der täglichen Arbeitszeit einrichten müssen. Das "
 "Bundesarbeitsgericht hat mit Beschluss vom 13. September 2022 (<a "
-"href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Az. 1 ABR 22/21</"
-"a>) klargestellt, dass diese Pflicht in Deutschland bereits heute gilt."
+"href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Az. 1 ABR "
+"22/21</a>) klargestellt, dass diese Pflicht in Deutschland bereits heute "
+"gilt."
 msgstr ""
 "Yes. On 14 May 2019, the Court of Justice of the European Union ruled (Case "
 "C-55/18) that employers must set up an objective, reliable and accessible "
-"system for recording daily working time. In its decision of 13 September "
-"2022 (<a href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Ref. 1 "
-"ABR 22/21 <i class=\"fa-solid fa-up-right-from-square\"></i></a>), the "
-"German Federal Labour Court clarified that this obligation already applies "
-"in Germany today."
+"system for recording daily working time. In its decision of 13 September 2022"
+" (<a href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Ref. 1 ABR "
+"22/21</a>), the German Federal Labour Court clarified that this obligation "
+"already applies in Germany today."
 
 #: .\pages\templates\pages\index.html:268
 msgid ""
@@ -2888,18 +2871,15 @@ msgstr ""
 "Transparent: no hidden costs, and the subscription can be cancelled monthly."
 
 #: .\pages\templates\pages\ueber_uns.html:42
-#, fuzzy, python-format
-#| msgid ""
-#| "Sicher: Alle Daten werden auf Servern innerhalb der EU gespeichert. Den "
-#| "<a href=\"%(avv_url)s\">Auftragsverarbeitungsvertrag (AVV)</a> können Sie "
-#| "jederzeit einsehen."
+#, python-format
 msgid ""
 "Sicher: Alle Daten werden auf Servern innerhalb der EU gespeichert. Den <a "
-"href=\"%(avv_url)s\" target=\"_blank\">Auftragsverarbeitungsvertrag (AVV)</"
-"a> können Sie jederzeit einsehen."
+"href=\"%(avv_url)s\" target=\"_blank\">Auftragsverarbeitungsvertrag (AVV)</a>"
+" können Sie jederzeit einsehen."
 msgstr ""
 "Secure: all data is stored on servers within the EU. You can view the <a "
-"href=\"%(avv_url)s\">Data Processing Agreement (DPA)</a> at any time."
+"href=\"%(avv_url)s\" target=\"_blank\">Data Processing Agreement (DPA)</a> at"
+" any time."
 
 #: .\pages\templates\pages\ueber_uns.html:45
 msgid ""
@@ -3135,17 +3115,15 @@ msgid "Bereit für eine einfache Urlaubsverwaltung?"
 msgstr "Ready for simple leave management?"
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:229
-#, fuzzy, python-format
-#| msgid ""
-#| "Sie möchten auch Arbeitszeiten erfassen? Mehr zur <a "
-#| "href=\"%(time_tracking_url)s\">Arbeitszeiterfassung mit Tagesmappe</a>."
+#, python-format
 msgid ""
 "Sie möchten auch Arbeitszeiten erfassen? Mehr zur <a "
 "href=\"%(time_tracking_url)s\" class=\"closing-link\">Arbeitszeiterfassung "
 "mit Tagesmappe</a>."
 msgstr ""
 "Would you also like to track working hours? Learn more about <a "
-"href=\"%(time_tracking_url)s\">time tracking with Tagesmappe</a>."
+"href=\"%(time_tracking_url)s\" class=\"closing-link\">time tracking with "
+"Tagesmappe</a>."
 
 #: .\profiles\forms.py:17
 msgid "— Bundesland auswählen —"
@@ -4162,21 +4140,19 @@ msgstr "Choose a plan now"
 
 #: .\templates\base.html:320
 msgid "Rechtliches"
-msgstr ""
+msgstr "Legal"
 
 #: .\templates\base.html:336
 msgid "Entdecken"
-msgstr ""
+msgstr "Discover"
 
 #: .\templates\base.html:341
 msgid "Ratgeber"
 msgstr "Guides (in German)"
 
 #: .\templates\base.html:352
-#, fuzzy
-#| msgid "<strong>Einfach. Günstig. Sicher.</strong>"
 msgid "Einfach. Günstig. Sicher"
-msgstr "<strong>Simple. Affordable. Secure.</strong>"
+msgstr "Simple. Affordable. Secure"
 
 #: .\templates\errors\404.html:6 .\templates\errors\404.html:9
 msgid "Seite nicht gefunden."
