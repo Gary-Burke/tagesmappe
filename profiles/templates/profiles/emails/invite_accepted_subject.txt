@@ -1,0 +1,1 @@
+{% load i18n %}{% trans "Mitarbeiter hat die Einladung angenommen" %} | {{ employee_email }} | Tagesmappe

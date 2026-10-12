@@ -4436,3 +4436,37 @@ msgstr "You can find answers to frequently asked questions in the <a href=\"%(he
 #: .\pages\templates\pages\ueber_uns.html:73
 msgid "Tagesmappe ausprobieren"
 msgstr "Try Tagesmappe"
+
+#: .\profiles\templates\profiles\emails\invite_accepted_subject.txt:1
+msgid "Mitarbeiter hat die Einladung angenommen"
+msgstr "Employee has accepted the invitation"
+
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:84
+#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:3
+#, python-format
+msgid ""
+"Dies ist eine Bestätigungs-E-Mail von Tagesmappe, dass %(employee_email)s "
+"Ihre Einladung angenommen hat und Ihrem Konto beigetreten ist."
+msgstr ""
+"This is a confirmation email from Tagesmappe that %(employee_email)s has "
+"accepted your invitation and joined your account."
+
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:104
+#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:7
+msgid "Nächster Schritt: Urlaubsvereinbarung festlegen"
+msgstr "Next step: set the leave agreement"
+
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:108
+#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:8
+msgid ""
+"Bitte legen Sie jetzt die Urlaubsvereinbarung für diesen Mitarbeiter fest. "
+"Tragen Sie dazu den Urlaubsansatz (Urlaub im Eintrittsjahr, anteilig) und "
+"den Jahresurlaub Anspruch ein."
+msgstr ""
+"Please set the leave agreement for this employee now. To do so, enter the "
+"initial leave allowance (leave in the year of joining, pro rata) and the "
+"annual leave entitlement."
+
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:119
+msgid "Urlaubsvereinbarung festlegen"
+msgstr "Set leave agreement"

@@ -540,6 +540,75 @@ class InviteSignupSignalTests(ProfilesTestMixin, TestCase):
         self.assertNotIn("invite_token", request.session)
         self.assertNotIn("invite_email", request.session)
 
+    def accept_invite_as(self, username, email):
+        invitation = self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email=email,
+        )
+        user = self.make_new_user(username, email)
+        request = SimpleNamespace(session={
+            "invite_token": str(invitation.token),
+            "invite_email": invitation.email,
+        })
+        handle_invite_signup(sender=None, request=request, user=user)
+        return user
+
+    def test_accepted_invite_emails_owner_with_leave_agreement_link(self):
+        user = self.accept_invite_as("joined-staff", "joined@example.com")
+
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        html, mimetype = message.alternatives[0]
+        leave_agreement_url = settings.SITE_URL + reverse(
+            "employee-leave-agreement", args=[user.userprofile.pk])
+        self.assertEqual(message.to, [self.owner_profile.user.email])
+        self.assertIn("joined@example.com", message.subject)
+        self.assertIn("joined@example.com", message.body)
+        self.assertIn("Urlaubsvereinbarung", message.body)
+        self.assertIn(leave_agreement_url, message.body)
+        self.assertEqual(mimetype, "text/html")
+        self.assertIn("joined@example.com", html)
+        self.assertIn(leave_agreement_url, html)
+
+    def test_accepted_invite_email_uses_owner_language(self):
+        self.owner_profile.preferred_language = "en"
+        self.owner_profile.save()
+
+        self.accept_invite_as("joined-en", "joined-en@example.com")
+
+        message = mail.outbox[0]
+        self.assertIn("Set leave agreement", message.alternatives[0][0])
+        self.assertIn("Next step: set the leave agreement", message.body)
+        self.assertNotIn("Nächster Schritt", message.body)
+
+    def test_accepted_invite_signup_survives_email_failure(self):
+        with patch(
+            "profiles.signals.send_invite_accepted_email",
+            side_effect=RuntimeError("smtp down"),
+        ), self.assertLogs("profiles.signals", level="ERROR"):
+            user = self.accept_invite_as("mail-down", "mail-down@example.com")
+
+        user.userprofile.refresh_from_db()
+        self.assertEqual(user.userprofile.account, self.account)
+        self.assertEqual(user.userprofile.role, UserProfile.Role.STAFF)
+
+    def test_no_email_when_invite_is_not_accepted(self):
+        invitation = self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="invited@example.com",
+        )
+        user = self.make_new_user("wrong-email-2", "wrong@example.com")
+        request = SimpleNamespace(session={
+            "invite_token": str(invitation.token),
+            "invite_email": invitation.email,
+        })
+
+        handle_invite_signup(sender=None, request=request, user=user)
+
+        self.assertEqual(len(mail.outbox), 0)
+
     def fill_seats(self, count):
         for i in range(count):
             self.make_user_profile(

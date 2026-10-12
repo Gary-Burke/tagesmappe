@@ -9,6 +9,7 @@ from django.contrib.auth.models import User
 from allauth.account.signals import user_signed_up
 
 from .models import Account, Invitation, UserProfile
+from .utils import send_invite_accepted_email
 
 logger = logging.getLogger(__name__)
 
@@ -78,3 +79,13 @@ def handle_invite_signup(sender, request, user, **kwargs):
 
     request.session.pop('invite_token', None)
     request.session.pop('invite_email', None)
+
+    # The invitation is accepted exactly once (only PENDING ones get here),
+    # so the owner is told exactly once. A mail failure must not break the
+    # employee's signup.
+    try:
+        send_invite_accepted_email(invitation, profile)
+    except Exception:
+        logger.exception(
+            "Failed to send invite accepted email for invite %s",
+            invitation.pk)
