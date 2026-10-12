@@ -44,7 +44,7 @@ class BusinessDetailsForm(forms.ModelForm):
         labels = {
             "name": _("Name des Unternehmens"),
             "local_tax_id": format_html_lazy(
-                "{} <br><small>({})</small>",
+                '{} <br><small class="text-secondary">({})</small>',
                 _("Steuernummer auf der Rechnung"),
                 _("optional - falls keine USt.-ID vorhanden ist"),
             ),

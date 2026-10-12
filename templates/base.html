@@ -180,7 +180,7 @@
 
                     <form id="language-form" method="post" action="{% url 'set_language' %}" class="w-auto">
                         {% csrf_token %}
-                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
                         <input type="hidden" name="language" id="language-input">
 
                         <div class="dropdown">
