@@ -36,24 +36,24 @@
 
         <h2 class="mt-5">{% trans "Wofür Tagesmappe steht" %}</h2>
         <ul class="feature-list">
-            <li>{% trans "Einfach: Ihre Mitarbeiter tragen ihre Zeiten im Browser ein, ohne etwas zu installieren." %}</li>
+            <li>{% trans "Einfach: Ihre Mitarbeiter tragen ihre Zeiten im Browser ein, ohne etwas zu installieren." %}
+            </li>
             <li>{% trans "Transparent: keine versteckten Kosten, und das Abonnement ist monatlich kündbar." %}</li>
             <li>{% blocktrans trimmed %}Sicher: Alle Daten werden auf Servern innerhalb der EU gespeichert. Den
                 <a href="{{ avv_url }}" target="_blank">Auftragsverarbeitungsvertrag (AVV)</a> können Sie jederzeit
                 einsehen.{% endblocktrans %}</li>
-            <li>{% trans "Fair: Tagesmappe dient der Arbeitszeiterfassung, nicht der Leistungskontrolle von Mitarbeitern." %}</li>
-            <li>{% trans "Für Unternehmen: Tagesmappe richtet sich ausschließlich an Unternehmen, nicht an Verbraucher." %}</li>
+            <li>{% trans "Fair: Tagesmappe dient der Arbeitszeiterfassung, nicht der Leistungskontrolle von Mitarbeitern." %}
+            </li>
+            <li>{% trans "Für Unternehmen: Tagesmappe richtet sich ausschließlich an Unternehmen, nicht an Verbraucher." %}
+            </li>
         </ul>
 
         <h2 class="mt-5">{% trans "Kontakt" %}</h2>
         <ul>
-            <li>{% blocktrans trimmed %}Fragen zur Nutzung: <a
-                    href="mailto:support@tagesmappe.de">support@tagesmappe.de</a>{% endblocktrans %}</li>
-            <li>{% blocktrans trimmed %}Allgemeine Anfragen: <a
-                    href="mailto:info@tagesmappe.de">info@tagesmappe.de</a>{% endblocktrans %}</li>
+            <li>{% trans "Fragen zur Nutzung"%}: <a href="mailto:support@tagesmappe.de">support@tagesmappe.de</a></li>
+            <li>{% trans "Allgemeine Anfragen"%}: <a href="mailto:info@tagesmappe.de">info@tagesmappe.de</a></li>
             <li>{% blocktrans trimmed %}Antworten auf häufige Fragen finden Sie in der
                 <a href="{{ help_url }}">Hilfe</a>.{% endblocktrans %}</li>
-            
         </ul>
     </div>
 </section>
@@ -63,7 +63,8 @@
 <section class="container mt-4 py-lg-4 text-center content-page" aria-labelledby="cta-heading">
     <h2 id="cta-heading">{% trans "Tagesmappe ausprobieren" %}</h2>
     <p class="fs-5 mt-3">{% trans "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben." %}</p>
-    <a href="{{ pricing_url }}" class="button button-primary fs-5 rounded-pill mt-3 px-4">{% trans "Kostenlos testen" %}</a>
+    <a href="{{ pricing_url }}"
+        class="button button-primary fs-5 rounded-pill mt-3 px-4">{% trans "Kostenlos testen" %}</a>
 </section>
 {% endif %}
 
