@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-12 07:32+0200\n"
+"POT-Creation-Date: 2026-10-13 15:42+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -17,36 +17,40 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: .\attendance\forms.py:17 .\attendance\forms.py:42
+#: .\attendance\forms.py:7
+msgid "TT.MM.JJJJ"
+msgstr "DD.MM.YYYY"
+
+#: .\attendance\forms.py:20 .\attendance\forms.py:47
 #: .\attendance\templates\attendance\leave_summary.html:62
 msgid "Kategorie"
 msgstr "Category"
 
-#: .\attendance\forms.py:18 .\attendance\forms.py:59
+#: .\attendance\forms.py:21 .\attendance\forms.py:64
 msgid "Startdatum"
 msgstr "Start date"
 
-#: .\attendance\forms.py:19 .\attendance\forms.py:64
+#: .\attendance\forms.py:22 .\attendance\forms.py:72
 msgid "Enddatum"
 msgstr "End date"
 
-#: .\attendance\forms.py:20 .\attendance\forms.py:48
+#: .\attendance\forms.py:23 .\attendance\forms.py:53
 #: .\attendance\templates\attendance\leave_summary.html:65
 msgid "Art"
 msgstr "Type"
 
-#: .\attendance\forms.py:54
+#: .\attendance\forms.py:59
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:130
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:7
 #: .\attendance\templates\attendance\leave_summary.html:66
 msgid "Status"
 msgstr "Status"
 
-#: .\attendance\forms.py:80 .\attendance\models.py:13
+#: .\attendance\forms.py:91 .\attendance\models.py:13
 msgid "Genehmigt"
 msgstr "Approved"
 
-#: .\attendance\forms.py:81 .\attendance\models.py:14
+#: .\attendance\forms.py:92 .\attendance\models.py:14
 msgid "Abgelehnt"
 msgstr "Rejected"
 
@@ -119,6 +123,8 @@ msgstr ""
 
 #: .\attendance\templates\attendance\emails\leave_request_body.html:109
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:5
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:108
+#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:5
 msgid "Mitarbeiter/in"
 msgstr "Employee"
 
@@ -154,7 +160,11 @@ msgstr "Please sign in to your account to approve or reject this request."
 #: .\billing\templates\billing\emails\subscription_reactivated_body.txt:11
 #: .\billing\templates\billing\emails\subscription_updated_body.html:161
 #: .\billing\templates\billing\emails\subscription_updated_body.txt:11
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:140
+#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:11
 #: .\profiles\templates\profiles\emails\invite_email_body.html:130
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:143
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:12
 msgid "Bei Fragen erreichen Sie uns jederzeit unter"
 msgstr "If you have any questions, you can reach us at any time at"
 
@@ -176,8 +186,12 @@ msgstr "If you have any questions, you can reach us at any time at"
 #: .\billing\templates\billing\emails\subscription_reactivated_body.txt:13
 #: .\billing\templates\billing\emails\subscription_updated_body.html:167
 #: .\billing\templates\billing\emails\subscription_updated_body.txt:13
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:146
+#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:13
 #: .\profiles\templates\profiles\emails\invite_email_body.html:136
 #: .\profiles\templates\profiles\emails\invite_email_body.txt:8
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:149
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:14
 msgid "Mit freundlichen Grüßen"
 msgstr "Kind regards"
 
@@ -199,8 +213,12 @@ msgstr "Kind regards"
 #: .\billing\templates\billing\emails\subscription_reactivated_body.txt:14
 #: .\billing\templates\billing\emails\subscription_updated_body.html:168
 #: .\billing\templates\billing\emails\subscription_updated_body.txt:14
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:147
+#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:14
 #: .\profiles\templates\profiles\emails\invite_email_body.html:137
 #: .\profiles\templates\profiles\emails\invite_email_body.txt:9
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:150
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:15
 msgid "Ihr Tagesmappe-Team"
 msgstr "Your Tagesmappe Team"
 
@@ -220,6 +238,10 @@ msgstr "Your Tagesmappe Team"
 #: .\billing\templates\billing\emails\subscription_reactivated_body.txt:1
 #: .\billing\templates\billing\emails\subscription_updated_body.html:95
 #: .\billing\templates\billing\emails\subscription_updated_body.txt:1
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:95
+#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:1
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:95
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:1
 #, python-format
 msgid "Hallo %(first_name)s,"
 msgstr "Hello %(first_name)s,"
@@ -387,7 +409,7 @@ msgstr "Sick days"
 
 #: .\attendance\templates\attendance\leave_summary.html:121
 #: .\attendance\templates\attendance\team_leave_overview.html:59
-#: .\business\forms.py:58
+#: .\business\forms.py:67
 #: .\business\templates\business\leave_agreements.html:39
 msgid "Jahresurlaub Anspruch"
 msgstr "Annual leave entitlement"
@@ -1180,7 +1202,7 @@ msgstr "Time of calculation"
 msgid "Unternehmensdaten."
 msgstr "Business data."
 
-#: .\business\export.py:163 .\business\forms.py:39
+#: .\business\export.py:163 .\business\forms.py:45
 msgid "Name des Unternehmens"
 msgstr "Company name"
 
@@ -1278,19 +1300,19 @@ msgstr "Checksum (SHA-256) of the accepted text"
 msgid "Zeitpunkt der Zustimmung"
 msgstr "Time of consent"
 
-#: .\business\forms.py:28
+#: .\business\forms.py:31
 msgid "Bitte geben Sie ganze oder halbe Tage ein (z. B. 12 oder 12,5)."
 msgstr "Please enter whole or half days (e.g. 12 or 12.5)."
 
-#: .\business\forms.py:43
+#: .\business\forms.py:48
 msgid "Steuernummer auf der Rechnung"
 msgstr "Tax number on the invoice"
 
-#: .\business\forms.py:44
+#: .\business\forms.py:49
 msgid "optional - falls keine USt.-ID vorhanden ist"
 msgstr "optional - if no VAT ID is available"
 
-#: .\business\forms.py:51
+#: .\business\forms.py:60
 msgid "Urlaubsansatz*"
 msgstr "Initial leave allowance*"
 
@@ -2405,9 +2427,9 @@ msgid ""
 "geben, die gesetzlichen Anforderungen zur digitalen "
 "<strong>Arbeitszeiterfassung</strong> zu erfüllen."
 msgstr ""
-"<strong>Tagesmappe</strong> was developed specifically for "
-"<strong>Germany</strong>. Our main goal is to enable small businesses to meet"
-" the legal requirements for digital <strong>working time recording</strong>."
+"<strong>Tagesmappe</strong> was developed specifically for <strong>Germany</"
+"strong>. Our main goal is to enable small businesses to meet the legal "
+"requirements for digital <strong>working time recording</strong>."
 
 #: .\pages\templates\pages\index.html:62
 msgid "<strong>Einfach. Günstig. Sicher.</strong>"
@@ -2552,16 +2574,15 @@ msgid ""
 "C-55/18), dass Arbeitgeber ein objektives, verlässliches und zugängliches "
 "System zur Erfassung der täglichen Arbeitszeit einrichten müssen. Das "
 "Bundesarbeitsgericht hat mit Beschluss vom 13. September 2022 (<a "
-"href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Az. 1 ABR "
-"22/21</a>) klargestellt, dass diese Pflicht in Deutschland bereits heute "
-"gilt."
+"href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Az. 1 ABR 22/21</"
+"a>) klargestellt, dass diese Pflicht in Deutschland bereits heute gilt."
 msgstr ""
 "Yes. On 14 May 2019, the Court of Justice of the European Union ruled (Case "
 "C-55/18) that employers must set up an objective, reliable and accessible "
-"system for recording daily working time. In its decision of 13 September 2022"
-" (<a href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Ref. 1 ABR "
-"22/21</a>), the German Federal Labour Court clarified that this obligation "
-"already applies in Germany today."
+"system for recording daily working time. In its decision of 13 September "
+"2022 (<a href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Ref. 1 "
+"ABR 22/21</a>), the German Federal Labour Court clarified that this "
+"obligation already applies in Germany today."
 
 #: .\pages\templates\pages\index.html:268
 msgid ""
@@ -2877,12 +2898,12 @@ msgstr ""
 #, python-format
 msgid ""
 "Sicher: Alle Daten werden auf Servern innerhalb der EU gespeichert. Den <a "
-"href=\"%(avv_url)s\" target=\"_blank\">Auftragsverarbeitungsvertrag (AVV)</a>"
-" können Sie jederzeit einsehen."
+"href=\"%(avv_url)s\" target=\"_blank\">Auftragsverarbeitungsvertrag (AVV)</"
+"a> können Sie jederzeit einsehen."
 msgstr ""
 "Secure: all data is stored on servers within the EU. You can view the <a "
-"href=\"%(avv_url)s\" target=\"_blank\">Data Processing Agreement (DPA)</a> at"
-" any time."
+"href=\"%(avv_url)s\" target=\"_blank\">Data Processing Agreement (DPA)</a> "
+"at any time."
 
 #: .\pages\templates\pages\ueber_uns.html:45
 msgid ""
@@ -3258,6 +3279,40 @@ msgstr "Do you really want to cancel your subscription?"
 msgid "Kündigen"
 msgstr "Cancel subscription"
 
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:99
+#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:3
+#, python-format
+msgid ""
+"Dies ist eine Bestätigungs-E-Mail von Tagesmappe, dass %(employee_email)s "
+"Ihre Einladung angenommen hat und Ihrem Konto beigetreten ist."
+msgstr ""
+"This is a confirmation email from Tagesmappe that %(employee_email)s has "
+"accepted your invitation and joined your account."
+
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:118
+#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:7
+msgid "Nächster Schritt: Urlaubsvereinbarung festlegen"
+msgstr "Next step: set the leave agreement"
+
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:122
+#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:8
+msgid ""
+"Bitte legen Sie jetzt die Urlaubsvereinbarung für diesen Mitarbeiter fest. "
+"Tragen Sie dazu den Urlaubsansatz (Urlaub im Eintrittsjahr, anteilig) und "
+"den Jahresurlaub Anspruch ein."
+msgstr ""
+"Please set the leave agreement for this employee now. To do so, enter the "
+"initial leave allowance (leave in the year of joining, pro rata) and the "
+"annual leave entitlement."
+
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:130
+msgid "Urlaubsvereinbarung festlegen"
+msgstr "Set leave agreement"
+
+#: .\profiles\templates\profiles\emails\invite_accepted_subject.txt:1
+msgid "Mitarbeiter hat die Einladung angenommen"
+msgstr "Employee has accepted the invitation"
+
 #: .\profiles\templates\profiles\emails\invite_email_body.html:92
 #: .\profiles\templates\profiles\emails\invite_email_body.txt:1
 msgid "Guten Tag,"
@@ -3304,6 +3359,61 @@ msgstr "If you were not expecting this invitation, you can ignore this email."
 #, python-format
 msgid "Einladung zu Tagesmappe - %(business_name)s"
 msgstr "Invitation to Tagesmappe - %(business_name)s"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:99
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:3
+#, python-format
+msgid ""
+"herzlich willkommen bei Tagesmappe! Sie nutzen Tagesmappe jetzt seit "
+"%(days)s Tag. Wir hoffen, Sie und Ihr Team haben sich gut eingelebt."
+msgid_plural ""
+"herzlich willkommen bei Tagesmappe! Sie nutzen Tagesmappe jetzt seit "
+"%(days)s Tagen. Wir hoffen, Sie und Ihr Team haben sich gut eingelebt."
+msgstr[0] ""
+"a warm welcome to Tagesmappe! You have now been using Tagesmappe for "
+"%(days)s day. We hope you and your team have settled in well."
+msgstr[1] ""
+"a warm welcome to Tagesmappe! You have now been using Tagesmappe for "
+"%(days)s days. We hope you and your team have settled in well."
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:109
+msgid "Verbleibende Tage der Testphase"
+msgstr "Days left in your trial"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:119
+msgid "Testphase endet am"
+msgstr "Trial ends on"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:129
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:8
+msgid ""
+"Damit Sie Tagesmappe nach der Testphase ohne Unterbrechung weiter nutzen "
+"können, wählen Sie rechtzeitig einen passenden Tarif. Alle Daten, die Sie "
+"bisher erfasst haben, bleiben dabei erhalten."
+msgstr ""
+"To keep using Tagesmappe without interruption after your trial, choose a "
+"plan that suits you in good time. All the data you have entered so far is "
+"kept."
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:137
+msgid "Jetzt Tarif wählen"
+msgstr "Choose a plan now"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:5
+msgid "Verbleibende Tage der Testphase:"
+msgstr "Days left in your trial:"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:6
+msgid "Testphase endet am:"
+msgstr "Trial ends on:"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:10
+msgid "Jetzt Tarif wählen:"
+msgstr "Choose a plan now:"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_subject.txt:1
+msgid "Ihre erste Woche mit Tagesmappe"
+msgstr "Your first week with Tagesmappe"
 
 #: .\profiles\templates\profiles\employee_onboard.html:16
 msgid "Willkommen bei Tagesmappe"
@@ -3414,8 +3524,8 @@ msgid "Plan wechseln"
 msgstr "Switch plan"
 
 #: .\profiles\templates\profiles\pricing.html:70
-msgid "Kostenlos Testen"
-msgstr "Try for free"
+msgid "30 Tage kostenlos testen"
+msgstr "30-day free trial"
 
 #: .\profiles\templates\profiles\pricing.html:75
 msgid "Abo monatlich kündbar"
@@ -4749,97 +4859,3 @@ msgstr "Current"
 #: .\templates\usersessions\usersession_list.html:72
 msgid "Sign Out Other Sessions"
 msgstr "Sign Out Other Sessions"
-
-
-#: .\profiles\templates\profiles\emails\invite_accepted_subject.txt:1
-msgid "Mitarbeiter hat die Einladung angenommen"
-msgstr "Employee has accepted the invitation"
-
-#: .\profiles\templates\profiles\emails\invite_accepted_body.html:84
-#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:3
-#, python-format
-msgid ""
-"Dies ist eine Bestätigungs-E-Mail von Tagesmappe, dass %(employee_email)s "
-"Ihre Einladung angenommen hat und Ihrem Konto beigetreten ist."
-msgstr ""
-"This is a confirmation email from Tagesmappe that %(employee_email)s has "
-"accepted your invitation and joined your account."
-
-#: .\profiles\templates\profiles\emails\invite_accepted_body.html:104
-#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:7
-msgid "Nächster Schritt: Urlaubsvereinbarung festlegen"
-msgstr "Next step: set the leave agreement"
-
-#: .\profiles\templates\profiles\emails\invite_accepted_body.html:108
-#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:8
-msgid ""
-"Bitte legen Sie jetzt die Urlaubsvereinbarung für diesen Mitarbeiter fest. "
-"Tragen Sie dazu den Urlaubsansatz (Urlaub im Eintrittsjahr, anteilig) und "
-"den Jahresurlaub Anspruch ein."
-msgstr ""
-"Please set the leave agreement for this employee now. To do so, enter the "
-"initial leave allowance (leave in the year of joining, pro rata) and the "
-"annual leave entitlement."
-
-#: .\profiles\templates\profiles\emails\invite_accepted_body.html:119
-msgid "Urlaubsvereinbarung festlegen"
-msgstr "Set leave agreement"
-
-#: .\attendance\forms.py:7
-msgid "TT.MM.JJJJ"
-msgstr "DD.MM.YYYY"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_subject.txt:1
-msgid "Ihre erste Woche mit Tagesmappe"
-msgstr "Your first week with Tagesmappe"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:99
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:3
-#, python-format
-msgid ""
-"herzlich willkommen bei Tagesmappe! Sie nutzen Tagesmappe jetzt seit "
-"%(days)s Tag. Wir hoffen, Sie und Ihr Team haben sich gut eingelebt."
-msgid_plural ""
-"herzlich willkommen bei Tagesmappe! Sie nutzen Tagesmappe jetzt seit "
-"%(days)s Tagen. Wir hoffen, Sie und Ihr Team haben sich gut eingelebt."
-msgstr[0] ""
-"a warm welcome to Tagesmappe! You have now been using Tagesmappe for "
-"%(days)s day. We hope you and your team have settled in well."
-msgstr[1] ""
-"a warm welcome to Tagesmappe! You have now been using Tagesmappe for "
-"%(days)s days. We hope you and your team have settled in well."
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:109
-msgid "Verbleibende Tage der Testphase"
-msgstr "Days left in your trial"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:119
-msgid "Testphase endet am"
-msgstr "Trial ends on"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:5
-msgid "Verbleibende Tage der Testphase:"
-msgstr "Days left in your trial:"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:6
-msgid "Testphase endet am:"
-msgstr "Trial ends on:"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:129
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:8
-msgid ""
-"Damit Sie Tagesmappe nach der Testphase ohne Unterbrechung weiter nutzen "
-"können, wählen Sie rechtzeitig einen passenden Tarif. Alle Daten, die Sie "
-"bisher erfasst haben, bleiben dabei erhalten."
-msgstr ""
-"To keep using Tagesmappe without interruption after your trial, choose a "
-"plan that suits you in good time. All the data you have entered so far is "
-"kept."
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:137
-msgid "Jetzt Tarif wählen"
-msgstr "Choose a plan now"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:10
-msgid "Jetzt Tarif wählen:"
-msgstr "Choose a plan now:"

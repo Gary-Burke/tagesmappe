@@ -40,17 +40,17 @@
 {% block content %}
 
 <section class="container pricing">
-    <h1 class="h3 text-center mb-4">{% trans "Preise für Zeiterfassung und Urlaubsverwaltung" %}</h1>
+    <h1 class="h3 text-center mb-4">{% trans "Preise für Zeiterfassung und Urlaubsverwaltung" %}</h1>    
     <div class="row justify-content-center ">
         {% if pricing_list %}
         {% for plan in pricing_list %}
         <div class="card" id="{{ plan.plan_key }}">
             <div class="card-body">
-                <h2 class="card-title">{{ plan.display_name }}</h2>
+                <h2 class="card-title mb-3">{{ plan.display_name }}</h2>
                 <p class="price mb-0">{{ plan.price_eur|floatformat:-2 }}€ <span
                         class="fs-6 fw-normal">{% trans "/ Monat" %}</span></p>
                 <span class="small">{% trans "(zzgl. gesetzlicher USt.)" %}</span>
-                <p class="card-text mt-4">{% blocktrans trimmed with seats=plan.max_seats %}Bis zu <span
+                <p class="card-text mt-3">{% blocktrans trimmed with seats=plan.max_seats %}Bis zu <span
                         class="fw-bold fs-5">{{ seats }}</span> Mitarbeiter{% endblocktrans %}</p>
 
                 {% if plan.plan_key == current_plan_key %}
@@ -67,14 +67,14 @@
                 {% elif request.user.is_authenticated %}
                 <button class="button button-primary col-12" data-action="new">{% trans "Jetzt abonnieren" %}</button>
                 {% else %}
-                <button class="button button-primary col-12" data-action="trial">{% trans "Kostenlos Testen" %}</button>
+                <button class="button button-primary col-12 rounded-pill" data-action="trial">{% trans "30 Tage kostenlos testen" %}</button>
                 {% endif %}
 
                 <p class="error-msg"></p>
                 {% if request.user.is_authenticated %}
-                <p class="text-center"><small>* {% trans "Abo monatlich kündbar" %}</small></p>
+                <p class="text-center pt-2"><small>* {% trans "Abo monatlich kündbar" %}</small></p>
                 {% else %}
-                <p class="text-center"><small>* {% trans "Keine Zahlungsangaben erforderlich" %}</small></p>
+                <p class="text-center pt-2"><small>* {% trans "Keine Zahlungsangaben erforderlich" %}</small></p>
                 {% endif %}
                 <hr>
                 <ul class="list-unstyled">

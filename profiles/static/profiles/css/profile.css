@@ -4,8 +4,8 @@
     border-radius: 1rem;
     border-color: var(--grey-offset-color);
     padding: 1.5rem;
-    width: 290px;
-    margin: 1.25rem;    
+    width: 300px;
+    margin: 1.4rem;    
     box-shadow: 0 0 8px 4px rgba(0, 0, 0, 0.1);
 
 }
@@ -29,8 +29,8 @@
 }
 
 .card-body button {
-    font-size: 1.2rem;
-    border-radius: 1.4rem;
+    font-size: 1.1rem;
+    padding: 0.4rem 0rem;
 }
 
 .edit-button {
