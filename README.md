@@ -241,13 +241,14 @@ Handled events (`billing/webhooks.py`):
 
 #### Scheduled commands
 
-Both are defined in `cron.json` and run daily on **Scalingo** (the scheduler
-picks up `cron.json` on deploy). The order matters:
+They are defined in `cron.json` and run daily on **Scalingo** (the scheduler
+picks up `cron.json` on deploy). The order of the lock and purge jobs matters:
 
 | Time | Command | Purpose |
 |---|---|---|
 | 01:00 | `lock_expired_trials` | Locks `TRIAL` accounts whose `trial_end_date` has passed. |
 | 02:00 | `purge_locked_accounts` | Deletes expired locked accounts and expired consent archive rows. |
+| 09:00 | `send_trial_onboarding_emails` | Sends the owner of each running trial a personal onboarding email on day `TRIAL_ONBOARDING_EMAIL_DAY` (7) of the trial: welcome, days since start, days left, link to the plans. Missed runs are caught up for `TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS` (2) more days. `Account.trial_onboarding_email_sent_at` makes sure it goes out only once. |
 
 #### Read-only phase (`LOCKED`)
 
@@ -465,12 +466,14 @@ provided as a Scalingo add-on:
   error, which `StaticReferenceTests` in `pages/tests.py` catches.
 - `gunicorn` is included in `requirements.txt` as the production WSGI
   server.
-- Two management commands run daily via **Scalingo Scheduler**. They are
+- Three management commands run daily via **Scalingo Scheduler**. They are
   defined in `cron.json` (read on deploy), in this order:
   - `lock_expired_trials` (01:00) — locks `TRIAL` accounts whose trial has ended
   - `purge_locked_accounts` (02:00) — deletes accounts that have been `LOCKED`
     for more than `LOCKED_PERIOD_DAYS`, and expired consent archive rows
-  - Check the Scalingo dashboard after a deploy that both jobs are listed (see
+  - `send_trial_onboarding_emails` (09:00) — sends the day-7 onboarding email
+    to trial owners
+  - Check the Scalingo dashboard after a deploy that all jobs are listed (see
     [Data Retention / GDPR Purge](#data-retention--gdpr-purge)).
 - Production-only settings (SSL redirect, HSTS, secure cookies, Sentry) are
   gated on the **absence** of a `DEVELOPMENT` environment variable — ensure
