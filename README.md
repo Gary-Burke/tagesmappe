@@ -485,27 +485,37 @@ provided as a Scalingo add-on:
 
 ### ERD
 
+`PK` primary key, `FK` foreign key, `UK` unique. Solid lines are foreign keys,
+dashed lines are links without a foreign key. Every model has an `id` primary
+key; Django's `User` is shown with the fields the project uses.
+
 ```mermaid
 erDiagram
-    User ||--|| UserProfile : "user (O2O)"
-    SubscriptionPlan ||--o{ Account : "subscription_plan (nullable)"
-    Account ||--|| BusinessDetails : "account (O2O)"
-    Account ||--o{ UserProfile : "account (nullable)"
-    Account ||--o{ Invitation : "account"
+    User ||--|| UserProfile : "user (O2O, CASCADE)"
+    SubscriptionPlan |o--o{ Account : "subscription_plan (nullable, SET_NULL)"
+    Account ||--|| BusinessDetails : "account (O2O, CASCADE)"
+    Account |o--o{ UserProfile : "account (nullable, SET_NULL)"
+    Account ||--o{ Invitation : "account (CASCADE)"
 
-    UserProfile ||--o{ ConsentRecord : "user_profile"
-    UserProfile ||--o{ Leave : "user_profile"
-    UserProfile ||--o{ Leave : "approved_by (nullable)"
-    UserProfile ||--o{ EmployeeLeaveYear : "user_profile"
-    UserProfile ||--o{ WorkingHours : "user_profile"
-    UserProfile ||--o{ WorkWeekendsHistory : "user_profile"
-    UserProfile ||--o{ SubdivisionHistory : "user_profile"
-    UserProfile ||--o{ Invitation : "invited_by"
+    UserProfile ||--o{ ConsentRecord : "user_profile (PROTECT)"
+    UserProfile ||--o{ Leave : "user_profile (CASCADE)"
+    UserProfile |o--o{ Leave : "approved_by (nullable, SET_NULL)"
+    UserProfile ||--o{ EmployeeLeaveYear : "user_profile (CASCADE)"
+    UserProfile ||--o{ WorkingHours : "user_profile (CASCADE)"
+    UserProfile ||--o{ WorkWeekendsHistory : "user_profile (CASCADE)"
+    UserProfile ||--o{ SubdivisionHistory : "user_profile (CASCADE)"
+    UserProfile ||--o{ Invitation : "invited_by (CASCADE)"
+
+    ConsentRecord }o..o| LegalTextSnapshot : "document_hash = text_hash"
+    ConsentRecord ||..o| ConsentArchive : "copied on purge"
 
     User {
-        string username
+        int id PK
+        string username UK
         string email
         string password
+        string first_name
+        string last_name
         bool is_active
         bool is_staff
         bool is_superuser
@@ -514,7 +524,8 @@ erDiagram
     }
 
     SubscriptionPlan {
-        string plan_key
+        int id PK
+        string plan_key UK "micro, small, plus"
         string display_name
         decimal price_eur
         int max_seats
@@ -523,62 +534,104 @@ erDiagram
     }
 
     Account {
-        string account_status
+        int id PK
+        int subscription_plan_id FK
+        string account_status "trial, active, grace, locked, cancelled"
         datetime trial_start_date
         datetime trial_end_date
         datetime subscription_start_date
         datetime current_period_end
-        string stripe_customer_id
-        string stripe_subscription_id
+        string stripe_customer_id UK
+        string stripe_subscription_id UK
+        datetime created_at
         datetime locked_at "set when LOCKED, cleared on reactivation"
+        datetime trial_onboarding_email_sent_at "day-7 trial email sent"
         datetime data_purged_at "unused since the full purge"
     }
 
     BusinessDetails {
+        int id PK
+        int account_id FK, UK
         string name
-        string country
         string local_tax_id
+        string country "default DE"
     }
 
     UserProfile {
+        int id PK
+        int user_id FK, UK
+        int account_id FK
         string first_name
         string last_name
         bool work_weekends
         string subdivision
-        string role
-        string preferred_language
+        string role "owner, staff"
+        string preferred_language "de, en"
         bool has_consented
         bool is_active
         decimal initial_leave_days
         decimal annual_leave_days
+        datetime created_at
+    }
+
+    Invitation {
+        int id PK
+        int account_id FK
+        int invited_by_id FK
+        string email
+        uuid token UK
+        string status "pending, accepted, expired, revoked"
+        datetime expires_at "created_at + 7 days"
+        datetime created_at
     }
 
     ConsentRecord {
+        int id PK
+        int user_profile_id FK
         string document_type
+        string document_hash
         string document_url
         datetime consented_at
         string ip_address
         string user_agent
     }
 
-    Invitation {
+    ConsentArchive {
+        int id PK
         string email
-        uuid token
-        string status
-        datetime expires_at
+        string ip_address
+        string document_type
+        string document_hash
+        datetime consented_at
+        datetime account_locked_at
+        datetime archived_at
+    }
+
+    LegalTextSnapshot {
+        int id PK
+        string doc_type
+        string text_hash UK
+        text text
+        datetime first_seen
     }
 
     Leave {
-        string category
+        int id PK
+        int user_profile_id FK
+        int approved_by_id FK
+        string category "annual, special, sick"
         date date_start
         date date_end
-        string status
-        string leave_type
+        string status "pending, approved, denied, completed, withdrawn"
+        string leave_type "full_day, half_day"
         datetime approved_at
+        datetime created_at
     }
 
     EmployeeLeaveYear {
-        int year
+        int id PK
+        int user_profile_id FK "unique with year"
+        int year "unique with user_profile"
         decimal entitlement_days
         decimal carried_over_days
         decimal carryover_used_days
@@ -586,30 +639,112 @@ erDiagram
         decimal annual_leave_taken_days
         decimal current_year_used_days
         decimal remaining_days
+        datetime calculated_at
+        datetime created_at
     }
 
     WorkingHours {
-        date workday
+        int id PK
+        int user_profile_id FK "unique with workday"
+        date workday "unique with user_profile"
         time time_arrived
         time time_departed
         int lunch_duration_minutes
         bool submitted
+        datetime created_at
     }
 
     WorkWeekendsHistory {
+        int id PK
+        int user_profile_id FK
         bool work_weekends
         date effective_from
+        datetime created_at
     }
 
     SubdivisionHistory {
+        int id PK
+        int user_profile_id FK
         string subdivision
         date effective_from
+        datetime created_at
     }
 ```
 
 ### Accounts life cycle
 
-![screenshot](documentation/readme/erd.png)
+Rounded boxes are user actions, hexagons are decisions, and the coloured
+boxes are the `Account.account_status` values. The scheduled jobs
+(`lock_expired_trials`, `purge_locked_accounts`,
+`send_trial_onboarding_emails`) are described under
+[Scheduled commands](#scheduled-commands).
+
+```mermaid
+flowchart TD
+    %% ---------- Sign up and trial ----------
+    visit([User visits site]) --> try([Clicks 'Kostenlos testen'])
+    try --> signup([allauth sign up])
+    signup --> verify([Email verification])
+    verify --> signin([allauth sign in])
+    signin --> onboard["Onboarding<br/>Consent, business details, profile<br/>trial_end_date = today + TRIAL_DAYS, 23:59:59"]
+    onboard --> TRIAL
+
+    TRIAL -. "Day 7, 09:00<br/>send_trial_onboarding_emails" .-> day7["Personal onboarding email<br/>Days used, days left, link to plans"]
+    TRIAL -- "trial_end_date passed" --> trialRO["Read-only at once<br/>(AccountAccessMiddleware)"]
+    trialRO -- "01:00 lock_expired_trials" --> lockTrial["Status → LOCKED<br/>locked_at = now"]
+    lockTrial --> LOCKED
+
+    %% ---------- Checkout ----------
+    TRIAL -- "Owner chooses a plan" --> pricing([Pricing page → chooses plan])
+    LOCKED -- "Owner subscribes again" --> pricing
+    pricing --> checkout([Embedded Stripe Checkout<br/>card payment, billing address])
+    checkout --> eu{{"Billing address in the EU?<br/>checkout.session.completed<br/>or return_url (row lock)"}}
+    eu -- No --> reject["Cancel subscription, refund payment<br/>Email: non-EU billing rejected<br/>Status → LOCKED"]
+    reject --> LOCKED
+    eu -- Yes --> activate["Status → ACTIVE, locked_at cleared<br/>Order confirmation email"]
+    activate --> ACTIVE
+
+    %% ---------- Paid subscription ----------
+    ACTIVE -- "invoice.paid<br/>current_period_end updated" --> ACTIVE
+    ACTIVE -- "invoice.payment_failed" --> toGrace["Status → GRACE<br/>Payment failed email<br/>Full access continues"]
+    toGrace --> GRACE
+    GRACE --> retry{{"Stripe retries the payment<br/>(Stripe Dashboard retry settings)<br/>Payment successful?"}}
+    retry -- "Yes: invoice.paid" --> ACTIVE
+    retry -- "No: Stripe ends the subscription" --> ended
+
+    %% ---------- Cancel and resume ----------
+    ACTIVE -- "Owner cancels<br/>(app or Stripe Dashboard)" --> cancel["cancel_at_period_end = true<br/>Status → CANCELLED<br/>Cancellation email<br/>Access until period end"]
+    GRACE -- "Owner cancels" --> cancel
+    cancel --> CANCELLED
+    CANCELLED -- "Owner resumes / picks a plan<br/>(change_plan, cancel_at_period_end = false)" --> resume["customer.subscription.updated<br/>Status → ACTIVE<br/>Reactivated email"]
+    resume --> ACTIVE
+    CANCELLED -- "Period ends" --> ended["customer.subscription.deleted<br/>Status → LOCKED, locked_at = now<br/>Plan and Stripe subscription cleared<br/>Access ended email"]
+    ended --> LOCKED
+
+    %% ---------- Change plan ----------
+    ACTIVE -- "Owner changes plan" --> seats{{"Active staff + open invitations<br/>> seats of the new plan?"}}
+    GRACE -- "Owner changes plan" --> seats
+    seats -- Yes --> blocked["Blocked: deactivate staff or<br/>revoke invitations first<br/>Redirect to account settings"]
+    seats -- No --> changed["Stripe subscription updated (prorated)<br/>customer.subscription.updated sets the plan<br/>Plan updated email, status unchanged"]
+
+    %% ---------- Locked and purge ----------
+    LOCKED --> lockedRO["Read-only for owner and staff<br/>View data, export ZIP, subscribe again"]
+    LOCKED -- "Locked longer than LOCKED_PERIOD_DAYS<br/>02:00 purge_locked_accounts" --> purge["Consent proof → ConsentArchive<br/>Users, profiles, attendance data,<br/>business details and Account deleted"]
+    purge --> deleted([Account deleted])
+
+    classDef status fill:#133453,stroke:#133453,color:#ffffff,font-weight:bold
+    classDef trial fill:#1f7a6d,stroke:#1f7a6d,color:#ffffff,font-weight:bold
+    classDef warn fill:#f0ad4e,stroke:#c98a2e,color:#222222,font-weight:bold
+    classDef locked fill:#b02a37,stroke:#b02a37,color:#ffffff,font-weight:bold
+    classDef email fill:#eef4fa,stroke:#133453,color:#222222
+
+    TRIAL[TRIAL]:::trial
+    ACTIVE[ACTIVE]:::status
+    GRACE[GRACE]:::warn
+    CANCELLED[CANCELLED]:::warn
+    LOCKED[LOCKED]:::locked
+    class day7 email
+```
 
 
 ## Credits
