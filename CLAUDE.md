@@ -11,11 +11,11 @@ Use these commands inside your cloud sandbox to inspect, build, and test the pro
 - **Dependency Management:** Use `pip install -r requirements.txt` for Python packages. Use `npm install` for JavaScript packages.
 - **Django Development Server:** `python manage.py runserver`
 - **Database Migrations (Check-only):** Run `python manage.py makemigrations --check` or `python manage.py showmigrations`. Do not run live migrations against production.
-- **Testing:** Run Python tests with `python manage.py test` or `pytest`. Run JS tests with `npm test`.
+- **Testing:** Run Python tests with `python manage.py test`. Run JS tests with `npm test`.
 - **Code Quality:** Run `flake8` for Python linting. Run `npm run lint` for JavaScript.
 
 ## Code Style & Architecture
-- **Python / Django:** Adhere to PEP 8 standards. Use explicit type hinting where possible. Keep Django views thin and encapsulate business logic inside models, services, or selectors.
+- **Python / Django:** Adhere to PEP 8 standards. Keep Django views thin and encapsulate business logic inside models, services, or selectors.
 - **JavaScript:** Follow modern ES6+ syntax. Prioritize clean, asynchronous code (`async/await`) and avoid legacy global variables.
 - **Security:** Never hardcode secret keys, API tokens, or credentials. Use `django-environ` or `os.environ` to read values from environment variables.
 
