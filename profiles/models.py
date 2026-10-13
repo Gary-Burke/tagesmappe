@@ -33,6 +33,9 @@ class Account(models.Model):
         max_length=255, null=True, blank=True, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     locked_at = models.DateTimeField(null=True, blank=True)
+    # Set by send_trial_onboarding_emails, so the email goes out only once
+    trial_onboarding_email_sent_at = models.DateTimeField(
+        null=True, blank=True)
     data_purged_at = models.DateTimeField(null=True, blank=True)
 
     @property
@@ -45,6 +48,18 @@ class Account(models.Model):
             return None
         delta = timezone.localtime(
             self.trial_end_date).date() - timezone.localdate()
+        return max(delta.days, 0)
+
+    @property
+    def trial_days_since_start(self):
+        """
+        Whole calendar days since the trial started (0 on the first day).
+        Returns None if there is no trial_start_date.
+        """
+        if not self.trial_start_date:
+            return None
+        delta = timezone.localdate() - timezone.localtime(
+            self.trial_start_date).date()
         return max(delta.days, 0)
 
     @property

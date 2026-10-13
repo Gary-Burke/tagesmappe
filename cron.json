@@ -1,6 +1,9 @@
 {
   "jobs": [
     {
+      "command": "0 9 * * * python manage.py send_trial_onboarding_emails"
+    },
+    {
       "command": "0 1 * * * python manage.py lock_expired_trials"
     },
     {

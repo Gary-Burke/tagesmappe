@@ -35,6 +35,9 @@ from .management.commands.purge_locked_accounts import (
     Command as PurgeLockedAccountsCommand,
     consent_archive_cutoff,
 )
+from .management.commands.send_trial_onboarding_emails import (
+    Command as SendTrialOnboardingEmailsCommand,
+)
 from .middleware import (
     AccountAccessMiddleware,
     LanguagePreferenceMiddleware,
@@ -239,6 +242,23 @@ class AccountModelTests(ProfilesTestMixin, TestCase):
         )
 
         self.assertEqual(account.trial_days_left, 0)
+
+    def test_trial_days_since_start_is_none_without_trial_start_date(self):
+        account = self.make_account(status=Account.Status.TRIAL)
+        account.trial_start_date = None
+
+        self.assertIsNone(account.trial_days_since_start)
+
+    def test_trial_days_since_start_counts_calendar_days(self):
+        account = self.make_account(status=Account.Status.TRIAL)
+        account.trial_start_date = self.local_midday(-7)
+
+        self.assertEqual(account.trial_days_since_start, 7)
+
+    def test_trial_days_since_start_is_zero_on_first_day(self):
+        account = self.make_account(status=Account.Status.TRIAL)
+
+        self.assertEqual(account.trial_days_since_start, 0)
 
 
 @FAST_TEST_SETTINGS
@@ -3697,3 +3717,173 @@ class LockExpiredTrialsCommandTests(ProfilesTestMixin, TestCase):
         self.assertIn("Purged 0 account(s).", output)
         self.assertEqual(account.account_status, Account.Status.LOCKED)
         self.assertEqual(profile.first_name, "Trial")
+
+
+# ======================================================================
+# send_trial_onboarding_emails management command
+# ======================================================================
+@FAST_TEST_SETTINGS
+@override_settings(
+    TRIAL_ONBOARDING_EMAIL_DAY=7,
+    TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS=2,
+)
+class SendTrialOnboardingEmailsCommandTests(ProfilesTestMixin, TestCase):
+    def run_command(self):
+        out = StringIO()
+        call_command("send_trial_onboarding_emails", stdout=out)
+        return out.getvalue()
+
+    def make_trial(self, *, started_days_ago=7, ends_in_days=23,
+                   status=Account.Status.TRIAL, owner="owner",
+                   preferred_language="de"):
+        account = self.make_account(
+            status=status,
+            trial_end_date=self.local_midday(ends_in_days),
+        )
+        Account.objects.filter(pk=account.pk).update(
+            trial_start_date=self.local_midday(-started_days_ago))
+        account.refresh_from_db()
+        if owner:
+            self.make_user_profile(
+                owner, account=account, first_name="Anna",
+                preferred_language=preferred_language)
+        return account
+
+    def test_sends_on_day_seven_with_days_since_start_and_days_left(self):
+        account = self.make_trial()
+
+        before = timezone.now()
+        output = self.run_command()
+
+        account.refresh_from_db()
+        self.assertIn("Sent 1 trial onboarding email(s).", output)
+        self.assertGreaterEqual(account.trial_onboarding_email_sent_at, before)
+        self.assertEqual(len(mail.outbox), 1)
+        email = mail.outbox[0]
+        self.assertEqual(email.to, ["owner@example.com"])
+        self.assertIn("Ihre erste Woche mit Tagesmappe", email.subject)
+        self.assertIn("Hallo Anna,", email.body)
+        self.assertIn("seit 7 Tagen", email.body)
+        self.assertIn("Verbleibende Tage der Testphase: 23", email.body)
+        self.assertIn(settings.SITE_URL + reverse("pricing"), email.body)
+        html, mimetype = email.alternatives[0]
+        self.assertEqual(mimetype, "text/html")
+        self.assertIn("Jetzt Tarif wählen", html)
+        self.assertIn(settings.SITE_URL + reverse("pricing"), html)
+
+    def test_email_is_written_in_the_owners_language(self):
+        self.make_trial(preferred_language="en")
+
+        self.run_command()
+
+        email = mail.outbox[0]
+        self.assertIn("Your first week with Tagesmappe", email.subject)
+        self.assertIn("for 7 days", email.body)
+        self.assertIn("Days left in your trial: 23", email.body)
+
+    def test_sends_only_once(self):
+        account = self.make_trial()
+
+        self.run_command()
+        account.refresh_from_db()
+        first_sent_at = account.trial_onboarding_email_sent_at
+        second = self.run_command()
+
+        account.refresh_from_db()
+        self.assertIn("Sent 0 trial onboarding email(s).", second)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(
+            account.trial_onboarding_email_sent_at, first_sent_at)
+
+    def test_catches_up_missed_runs_within_the_window(self):
+        self.make_trial(started_days_ago=9, owner="late")
+
+        self.run_command()
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("seit 9 Tagen", mail.outbox[0].body)
+
+    def test_skips_trials_outside_the_window_and_other_states(self):
+        too_early = self.make_trial(started_days_ago=6, owner="early")
+        too_late = self.make_trial(started_days_ago=10, owner="late")
+        active = self.make_trial(
+            status=Account.Status.ACTIVE, owner="active")
+        locked = self.make_trial(
+            status=Account.Status.LOCKED, owner="locked")
+        expired = self.make_trial(ends_in_days=-1, owner="expired")
+
+        output = self.run_command()
+
+        self.assertIn("Sent 0 trial onboarding email(s).", output)
+        self.assertEqual(mail.outbox, [])
+        for account in (too_early, too_late, active, locked, expired):
+            account.refresh_from_db()
+            self.assertIsNone(account.trial_onboarding_email_sent_at)
+
+    def test_a_failed_send_is_retried_on_the_next_run(self):
+        account = self.make_trial()
+
+        with patch(
+            "profiles.management.commands.send_trial_onboarding_emails."
+            "send_trial_onboarding_email",
+            side_effect=RuntimeError("brevo down"),
+        ), self.assertLogs(
+            "profiles.management.commands.send_trial_onboarding_emails",
+            level="ERROR",
+        ):
+            output = self.run_command()
+
+        account.refresh_from_db()
+        self.assertIn("Sent 0 trial onboarding email(s).", output)
+        self.assertIsNone(account.trial_onboarding_email_sent_at)
+
+        self.run_command()
+
+        account.refresh_from_db()
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIsNotNone(account.trial_onboarding_email_sent_at)
+
+    def test_a_failing_account_does_not_stop_the_others(self):
+        failing = self.make_trial(owner="failing")
+        other = self.make_trial(owner="other")
+        send = SendTrialOnboardingEmailsCommand._send
+
+        def send_or_fail(command, account_id):
+            if account_id == failing.pk:
+                raise RuntimeError("database hiccup")
+            return send(command, account_id)
+
+        with patch.object(
+            SendTrialOnboardingEmailsCommand, "_send",
+            autospec=True, side_effect=send_or_fail,
+        ), self.assertLogs(
+            "profiles.management.commands.send_trial_onboarding_emails",
+            level="ERROR",
+        ):
+            output = self.run_command()
+
+        other.refresh_from_db()
+        self.assertIn("Sent 1 trial onboarding email(s).", output)
+        self.assertEqual(mail.outbox[0].to, ["other@example.com"])
+        self.assertIsNotNone(other.trial_onboarding_email_sent_at)
+
+    def test_account_without_owner_is_logged_once_and_not_retried(self):
+        account = self.make_trial(owner=None)
+
+        with self.assertLogs("profiles.utils", level="ERROR"):
+            output = self.run_command()
+
+        account.refresh_from_db()
+        self.assertIn("Sent 0 trial onboarding email(s).", output)
+        self.assertEqual(mail.outbox, [])
+        self.assertIsNotNone(account.trial_onboarding_email_sent_at)
+
+    def test_a_trial_paid_for_in_the_meantime_gets_no_email(self):
+        account = self.make_trial()
+        Account.objects.filter(pk=account.pk).update(
+            account_status=Account.Status.ACTIVE)
+
+        sent = SendTrialOnboardingEmailsCommand()._send(account.pk)
+
+        self.assertFalse(sent)
+        self.assertEqual(mail.outbox, [])

@@ -4788,3 +4788,58 @@ msgstr "Set leave agreement"
 #: .\attendance\forms.py:7
 msgid "TT.MM.JJJJ"
 msgstr "DD.MM.YYYY"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_subject.txt:1
+msgid "Ihre erste Woche mit Tagesmappe"
+msgstr "Your first week with Tagesmappe"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:99
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:3
+#, python-format
+msgid ""
+"herzlich willkommen bei Tagesmappe! Sie nutzen Tagesmappe jetzt seit "
+"%(days)s Tag. Wir hoffen, Sie und Ihr Team haben sich gut eingelebt."
+msgid_plural ""
+"herzlich willkommen bei Tagesmappe! Sie nutzen Tagesmappe jetzt seit "
+"%(days)s Tagen. Wir hoffen, Sie und Ihr Team haben sich gut eingelebt."
+msgstr[0] ""
+"a warm welcome to Tagesmappe! You have now been using Tagesmappe for "
+"%(days)s day. We hope you and your team have settled in well."
+msgstr[1] ""
+"a warm welcome to Tagesmappe! You have now been using Tagesmappe for "
+"%(days)s days. We hope you and your team have settled in well."
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:109
+msgid "Verbleibende Tage der Testphase"
+msgstr "Days left in your trial"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:119
+msgid "Testphase endet am"
+msgstr "Trial ends on"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:5
+msgid "Verbleibende Tage der Testphase:"
+msgstr "Days left in your trial:"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:6
+msgid "Testphase endet am:"
+msgstr "Trial ends on:"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:129
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:8
+msgid ""
+"Damit Sie Tagesmappe nach der Testphase ohne Unterbrechung weiter nutzen "
+"können, wählen Sie rechtzeitig einen passenden Tarif. Alle Daten, die Sie "
+"bisher erfasst haben, bleiben dabei erhalten."
+msgstr ""
+"To keep using Tagesmappe without interruption after your trial, choose a "
+"plan that suits you in good time. All the data you have entered so far is "
+"kept."
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:137
+msgid "Jetzt Tarif wählen"
+msgstr "Choose a plan now"
+
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:10
+msgid "Jetzt Tarif wählen:"
+msgstr "Choose a plan now:"
