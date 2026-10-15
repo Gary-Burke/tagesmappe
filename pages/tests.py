@@ -555,7 +555,7 @@ class PageTitleAndHeadingTests(PagesTestBase):
             plan_key="micro", display_name="Mikro", price_eur="1.00",
             max_seats=3)
         response = self.client.get(reverse("pricing"))
-        self.assertContains(response, '<h2 class="card-title">Mikro</h2>')
+        self.assertContains(response, '<h2 class="card-title mb-3">Mikro</h2>')
 
 
 class PublicPageAccessTests(PagesTestBase):
