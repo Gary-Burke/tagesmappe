@@ -2635,6 +2635,44 @@ class TeamHoursOverviewViewTests(AttendanceTestMixin, TestCase):
             response.context["prev_anchor"], self.anchor - timedelta(weeks=8))
 
 
+@FAST_TEST_SETTINGS
+class OwnerWithoutAccountViewTests(AttendanceTestMixin, TestCase):
+    """
+    A superuser created via createsuperuser has an owner profile but no
+    account and so no business details. The team views must not crash.
+    (OnboardingMiddleware lets superusers through without an account.)
+    """
+
+    def setUp(self):
+        self.user, self.profile = self.make_user_profile(
+            "superuser", role=UserProfile.Role.OWNER)
+        UserProfile.objects.filter(pk=self.profile.pk).update(account=None)
+        User.objects.filter(pk=self.user.pk).update(is_superuser=True)
+        self.login(self.user)
+
+    def test_team_hours_overview_renders(self):
+        response = self.client.get(
+            reverse("team_hours_overview"), {"anchor": "2026-01-12"})
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_team_hours_overview_counts_no_holidays(self):
+        response = self.client.get(
+            reverse("team_hours_overview"), {"anchor": "2026-01-12"})
+
+        row = row_by_name(response.context["holiday_rows"], "Test User")
+        self.assertTrue(all(
+            week["value"] == minutes_to_display(0)
+            for week in row["weekly_holiday_totals"]
+        ))
+
+    def test_team_calendar_renders(self):
+        response = self.client.get(
+            reverse("team_calendar"), {"week": "2026-01-05"})
+
+        self.assertEqual(response.status_code, 200)
+
+
 # --------------------------------------------------------------------------
 # Team calendar
 # --------------------------------------------------------------------------

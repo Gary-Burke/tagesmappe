@@ -455,6 +455,25 @@ class UserProfileSignalAndModelTests(ProfilesTestMixin, TestCase):
         self.assertIsNone(profile.country)
         self.assertEqual(profile.get_holidays(2026), {})
 
+    def test_profile_country_code_returns_the_business_country_code(self):
+        account = self.make_account(country="AT")
+        _, profile = self.make_user_profile("code-user", account=account)
+
+        self.assertEqual(profile.country_code, "AT")
+
+    def test_profile_country_code_is_none_without_account(self):
+        _, profile = self.make_user_profile("no-account-code")
+
+        self.assertIsNone(profile.country_code)
+
+    def test_profile_country_code_is_none_without_business_details(self):
+        account = Account.objects.create(
+            account_status=Account.Status.TRIAL)
+        _, profile = self.make_user_profile(
+            "no-business-code", account=account)
+
+        self.assertIsNone(profile.country_code)
+
     @patch("holidays.country_holidays")
     def test_get_holidays_uses_account_country_and_requested_subdivision(
         self,

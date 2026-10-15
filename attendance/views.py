@@ -379,9 +379,7 @@ def team_hours_overview(request):
 
     def get_cached_holidays(profile, day):
         subdivision = profile.get_subdivision_on(day)
-        key = (
-            profile.account.business_details.country.code,
-            subdivision, day.year)
+        key = (profile.country_code, subdivision, day.year)
         if key not in _holiday_cache:
             _holiday_cache[key] = profile.get_holidays(
                 day.year, subdivision=subdivision)
@@ -891,11 +889,7 @@ class TeamCalendar(OwnerRequiredMixin, ListView):
 
         def get_cached_holidays(profile, day):
             subdivision = profile.get_subdivision_on(day)
-            key = (
-                profile.account.business_details.country.code,
-                subdivision,
-                day.year,
-            )
+            key = (profile.country_code, subdivision, day.year)
             if key not in holiday_cache:
                 holiday_cache[key] = profile.get_holidays(
                     day.year, subdivision=subdivision)
