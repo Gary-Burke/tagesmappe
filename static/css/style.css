@@ -60,6 +60,9 @@ main {
     display: none;
     position: fixed;
     cursor: pointer;
+    padding: 0;
+    border: 0;
+    background: none;
     bottom: 20vh;
     right: 0.5rem;
     z-index: 999;

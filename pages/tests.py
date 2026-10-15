@@ -164,6 +164,22 @@ class DashboardViewTests(PagesTestBase):
         self.assertNotContains(response, "Abwesenheit")
 
 
+class BaseTemplateAccessibilityTests(PagesTestBase):
+
+    def test_icon_controls_have_labels(self):
+        response = self.client.get(reverse("index"))
+        self.assertContains(response, 'aria-label="Menü"')
+        self.assertContains(
+            response, '<button type="button" id="scroll-top" '
+            'aria-label="Nach oben">')
+
+    def test_icon_control_labels_translated(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        response = self.client.get(reverse("index"))
+        self.assertContains(response, 'aria-label="Menu"')
+        self.assertContains(response, 'aria-label="Back to top"')
+
+
 class HelpViewTests(PagesTestBase):
 
     def test_help_page_accessible_anonymous(self):

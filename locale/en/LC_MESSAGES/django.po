@@ -4859,3 +4859,15 @@ msgstr "Current"
 #: .\templates\usersessions\usersession_list.html:72
 msgid "Sign Out Other Sessions"
 msgstr "Sign Out Other Sessions"
+
+#: .\templates\base.html:79
+msgid "Menü (offene Abwesenheitsanträge)"
+msgstr "Menu (pending absence requests)"
+
+#: .\templates\base.html:86
+msgid "Menü"
+msgstr "Menu"
+
+#: .\templates\base.html:313
+msgid "Nach oben"
+msgstr "Back to top"

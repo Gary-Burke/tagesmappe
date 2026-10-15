@@ -75,14 +75,16 @@
                 <!-- Burger Icon -->
                 <div class="btn-group">
                     {% if request.user.userprofile.role == "owner" and leave_to_approve %}
-                    <a href="#" data-bs-toggle="dropdown" aria-expanded="false"
+                    <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                        aria-label="{% trans 'Menü (offene Abwesenheitsanträge)' %}"
                         class="d-flex align-items-baseline position-relative" style="left: 0.9rem;">
-                        <i class="fa-solid fa-bars burger-icon"></i>
+                        <i class="fa-solid fa-bars burger-icon" aria-hidden="true"></i>
                         <div class="leave-notify position-relative" style="top: 0.35rem; right: 0.6rem;"></div>
                     </a>
                     {% else %}
-                    <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
-                        <i class="fa-solid fa-bars burger-icon"></i>
+                    <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                        aria-label="{% trans 'Menü' %}" class="d-flex align-items-baseline">
+                        <i class="fa-solid fa-bars burger-icon" aria-hidden="true"></i>
                     </a>
                     {% endif %}
                     <!-- Dropdown Menu -->
@@ -129,8 +131,9 @@
 
                 <!-- Account Icon -->
                 <div class="btn-group ms-3">
-                    <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
-                        <i class="fa-solid fa-user"></i>
+                    <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                        class="d-flex align-items-baseline">
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
                         {% if request.user.is_authenticated and request.user.userprofile.first_name %}
                         <p class="m-0 ms-1 position-relative" style="top: 2px;">
                             {{ request.user.userprofile.first_name }}</p>
@@ -307,9 +310,9 @@
     </main>
 
     <!-- Scroll to Top Button -->
-    <div id="scroll-top">
-        <i class="fa-regular fa-circle-up"></i>        
-    </div>
+    <button type="button" id="scroll-top" aria-label="{% trans 'Nach oben' %}">
+        <i class="fa-regular fa-circle-up" aria-hidden="true"></i>
+    </button>
 
     <!-- Footer Section -->
     <footer class="mt-auto">
