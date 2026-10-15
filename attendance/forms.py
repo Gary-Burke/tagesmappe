@@ -3,8 +3,14 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 from .models import Leave
 
-# Format hint shown in the date fields (flatpickr's visible input copies it)
+# Format hint shown in the date fields. It is a data attribute because
+# "placeholder" is not valid on type="date" inputs; the flatpickr init
+# scripts copy it to the visible input (onReady).
 DATE_PLACEHOLDER = _("TT.MM.JJJJ")
+
+# <input type="date"> and flatpickr (dateFormat "Y-m-d") both need ISO
+# values; Django would otherwise render the locale format (dd.mm.yyyy).
+ISO_DATE = "%Y-%m-%d"
 
 
 class LeaveRequestForm(forms.ModelForm):
@@ -24,12 +30,14 @@ class LeaveRequestForm(forms.ModelForm):
         }
         widgets = {
             "date_start": forms.DateInput(
+                format=ISO_DATE,
                 attrs={"type": "date", "class": "datepicker",
-                       "placeholder": DATE_PLACEHOLDER}
+                       "data-placeholder": DATE_PLACEHOLDER}
             ),
             "date_end": forms.DateInput(
+                format=ISO_DATE,
                 attrs={"type": "date", "class": "datepicker",
-                       "placeholder": DATE_PLACEHOLDER}
+                       "data-placeholder": DATE_PLACEHOLDER}
             ),
             "category": forms.Select(
                 attrs={"class": "category"}
@@ -63,16 +71,18 @@ class LeaveSummaryForm(forms.Form):
         required=False,
         label=_("Startdatum"),
         widget=forms.DateInput(
+            format=ISO_DATE,
             attrs={"type": "date", "class": "datepicker",
-                   "placeholder": DATE_PLACEHOLDER}
+                   "data-placeholder": DATE_PLACEHOLDER}
         )
     )
     date_end = forms.DateField(
         required=False,
         label=_("Enddatum"),
         widget=forms.DateInput(
+            format=ISO_DATE,
             attrs={"type": "date", "class": "datepicker",
-                   "placeholder": DATE_PLACEHOLDER}
+                   "data-placeholder": DATE_PLACEHOLDER}
         )
     )
 

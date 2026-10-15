@@ -25,7 +25,9 @@ document.addEventListener("DOMContentLoaded", function () {
     // Date filters: the inputs hold ISO dates (what the form submits), the
     // visible alt input shows dd.mm.yyyy. The calendar's language comes from
     // static/js/flatpickr_locale.js. Both filters are optional, so typing
-    // is allowed to be able to clear them.
+    // is allowed to be able to clear them. The format hint lives in
+    // data-placeholder (placeholder is invalid on type="date") and is copied
+    // to the visible alt input once it exists.
     ["id_date_start", "id_date_end"].forEach(id => {
         const input = document.getElementById(id);
         if (!input) return;
@@ -38,6 +40,9 @@ document.addEventListener("DOMContentLoaded", function () {
             allowInput: true,
             locale: {
                 firstDayOfWeek: 1
+            },
+            onReady: function (selectedDates, dateStr, instance) {
+                instance.altInput.placeholder = input.dataset.placeholder || "";
             }
         });
     });

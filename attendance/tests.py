@@ -916,11 +916,25 @@ class AttendanceFormTests(AttendanceTestMixin, TestCase):
         self.assertEqual(form.fields["date_start"].widget.input_type, "date")
         self.assertEqual(form.fields["date_end"].widget.input_type, "date")
 
+    def test_date_fields_render_initial_values_as_iso_in_every_language(self):
+        leave = Leave(
+            date_start=date(2026, 11, 2), date_end=date(2026, 11, 3))
+        for language in ("de", "en"):
+            with self.subTest(language=language):
+                with translation.override(language):
+                    form = LeaveRequestForm(instance=leave)
+                    html = str(form["date_start"]) + str(form["date_end"])
+                self.assertIn('value="2026-11-02"', html)
+                self.assertIn('value="2026-11-03"', html)
+                self.assertNotIn("02.11.2026", html)
+
     def test_date_fields_have_datepicker_class_and_translated_placeholder(
         self,
     ):
         # flatpickr's visible input copies the class (styling: pointer
-        # cursor, calendar icon) and the placeholder (format hint).
+        # cursor, calendar icon). The format hint is a data attribute
+        # (placeholder is invalid on type="date"); the init scripts copy
+        # it to the visible input.
         expected = {"de": "TT.MM.JJJJ", "en": "DD.MM.YYYY"}
         for language, placeholder in expected.items():
             for form in (LeaveRequestForm, LeaveSummaryForm):
@@ -929,7 +943,8 @@ class AttendanceFormTests(AttendanceTestMixin, TestCase):
                         html = str(form()["date_start"])
                         html += str(form()["date_end"])
                     self.assertEqual(
-                        html.count(f'placeholder="{placeholder}"'), 2)
+                        html.count(f'data-placeholder="{placeholder}"'), 2)
+                    self.assertNotIn(' placeholder=', html)
                     self.assertEqual(html.count("datepicker"), 2)
 
     def test_leave_summary_form_is_valid_without_any_filters(self):
@@ -1381,6 +1396,21 @@ class LeaveRequestViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response.context["leave_request_form"].instance, leave)
+
+    def test_edit_page_renders_existing_dates_as_iso(self):
+        # type="date" and flatpickr (dateFormat "Y-m-d") need ISO values.
+        # The German locale format (02.11.2026) is not parsed: flatpickr
+        # showed 01.01.2026 and native date inputs stayed empty.
+        leave = self.make_leave(
+            self.profile, start=date(2026, 11, 2), end=date(2026, 11, 3))
+        self.login(self.user)
+
+        response = self.client.get(reverse("leave_edit", args=[leave.pk]))
+
+        self.assertContains(response, 'value="2026-11-02"')
+        self.assertContains(response, 'value="2026-11-03"')
+        self.assertNotContains(response, "02.11.2026")
+        self.assertNotContains(response, "03.11.2026")
 
     def test_editing_approved_leave_resets_status_to_pending(self):
         leave = self.make_leave(

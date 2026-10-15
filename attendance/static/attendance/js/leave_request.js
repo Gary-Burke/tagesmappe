@@ -7,7 +7,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // The inputs hold ISO dates (what the form submits). The visible
     // alt input shows them as dd.mm.yyyy. The calendar's language comes
-    // from static/js/flatpickr_locale.js.
+    // from static/js/flatpickr_locale.js. The format hint is kept in
+    // data-placeholder (placeholder is invalid on type="date") and copied
+    // to the visible alt input once it exists.
     function pickerOptions(input, extra = {}) {
         return {
             dateFormat: "Y-m-d",
@@ -15,6 +17,9 @@ document.addEventListener("DOMContentLoaded", function () {
             altFormat: "d.m.Y",
             altInputClass: input.className,
             allowInput: false,
+            onReady: function (selectedDates, dateStr, instance) {
+                instance.altInput.placeholder = input.dataset.placeholder || "";
+            },
             locale: {
                 firstDayOfWeek: 1
             },
