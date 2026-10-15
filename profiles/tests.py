@@ -40,6 +40,7 @@ from .management.commands.send_trial_onboarding_emails import (
 )
 from .middleware import (
     AccountAccessMiddleware,
+    DefaultLanguageMiddleware,
     LanguagePreferenceMiddleware,
     MaintenanceModeMiddleware,
     OnboardingMiddleware,
@@ -1244,6 +1245,31 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         )(request)
 
         response.set_cookie.assert_not_called()
+
+    # --- DefaultLanguageMiddleware -------------------------------------
+    def test_default_language_middleware_ignores_browser_language(self):
+        request = self.factory.get("/", HTTP_ACCEPT_LANGUAGE="en-US,en")
+
+        DefaultLanguageMiddleware(ok_response)(request)
+
+        self.assertNotIn("HTTP_ACCEPT_LANGUAGE", request.META)
+
+    def test_logged_out_visitor_gets_german_despite_english_browser(self):
+        response = self.client.get(
+            reverse("index"), HTTP_ACCEPT_LANGUAGE="en-US,en;q=0.9")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["Content-Language"], "de")
+        self.assertContains(response, '<html lang="de">')
+
+    def test_logged_out_visitor_language_cookie_still_wins(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+
+        response = self.client.get(
+            reverse("index"), HTTP_ACCEPT_LANGUAGE="de-DE,de")
+
+        self.assertEqual(response.headers["Content-Language"], "en")
+        self.assertContains(response, '<html lang="en">')
 
     # --- MaintenanceModeMiddleware -------------------------------------
     @override_settings(MAINTENANCE_MODE=True)

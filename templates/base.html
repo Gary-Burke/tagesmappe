@@ -1,4 +1,4 @@
-<!-- Base.html -->
+{# Base.html #}
 {% load static %}
 {% load i18n %}
 {% get_current_language as LANGUAGE_CODE %}
@@ -95,7 +95,7 @@
                                 href="{% url 'owner_hours_dashboard' %}">{% trans "Arbeitszeit" %}</a></li>
                         {% else %}
                         <li><a class="dropdown-item" href="{% url 'working_hours' %}">{% trans "Arbeitszeit" %}</a></li>
-                        {%  endif %}
+                        {% endif %}
 
                         {% if request.user.userprofile.role == "owner" and leave_to_approve %}
                         <li class="d-flex align-items-center">
@@ -190,7 +190,7 @@
                                 <img src="{% static 'images/flag-de.png' %}" alt="German flag">
                                 <span>DE</span>
                                 {% else %}
-                                <img src="{% static 'images/flag-en.png' %}" alt="Uk flag">
+                                <img src="{% static 'images/flag-en.png' %}" alt="UK flag">
                                 <span>EN</span>
                                 {% endif %}
                             </button>
@@ -217,7 +217,7 @@
     <!-- Alert Messages -->
     <div class="col-11 col-lg-10 col-xl-9 col-xxl-8 text-center" id="messages">
         {% for message in messages %}
-        <div class="alert {{ message.tags }} alert-dismissible fade show ps-2 pe-5" id="msg" role="alert"
+        <div class="alert {{ message.tags }} alert-dismissible fade show ps-2 pe-5" role="alert"
             {% if message.level == 40 or message.level == 25 %}data-bs-theme="dark" {% endif %}>
             {% with message.level as level %}
             <!-- Error -->
@@ -327,8 +327,6 @@
                     <!-- Leistungsbeschreibung -->
                     <li><a href="{% url 'service_description' %}"
                             target="_blank">{% trans "Leistungsbeschreibung" %}</a></li>
-                    <!-- Copyright -->
-                    <li></li>
                 </ul>
 
                 <!-- General -->
