@@ -38,6 +38,10 @@ def business_dashboard(request):
 @owner_required
 def business_details(request):
     account = request.user.userprofile.account
+    if not account:
+        # e.g. a superuser: nothing to attach the business details to.
+        return redirect('onboarding')
+
     business, _created = BusinessDetails.objects.get_or_create(account=account)
 
     if request.method == "POST":

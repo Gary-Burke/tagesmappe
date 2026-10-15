@@ -604,6 +604,19 @@ class BusinessDetailsViewTests(BusinessTestMixin, TestCase):
         self.assertRedirects(
             response, reverse("dashboard"), fetch_redirect_response=False)
 
+    def test_superuser_without_account_is_redirected_to_onboarding(self):
+        # Superusers skip OnboardingMiddleware, so this reaches the view.
+        UserProfile.objects.filter(pk=self.owner_profile.pk).update(
+            account=None)
+        User.objects.filter(pk=self.owner_user.pk).update(is_superuser=True)
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertRedirects(
+            response, reverse("onboarding"), fetch_redirect_response=False)
+        self.assertEqual(BusinessDetails.objects.count(), 1)
+
     @patch("business.views.sync_customer_tax_id")
     def test_staff_cannot_update_business_details(self, mock_sync):
         self.login(self.staff_user)

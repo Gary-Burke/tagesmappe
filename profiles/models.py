@@ -144,6 +144,16 @@ class UserProfile(models.Model):
         except AttributeError:
             return None
 
+    @property
+    def country_code(self):
+        """
+        ISO country code (e.g. "DE") of the linked business, or None when
+        the profile has no account or the account has no business details
+        (e.g. a superuser created via createsuperuser).
+        """
+        country = self.country
+        return country.code if country else None
+
     def get_holidays(self, year, subdivision=None):
         """
         Country comes from the linked business; subdivision defaults to
