@@ -181,7 +181,7 @@
                     <form id="language-form" method="post" action="{% url 'set_language' %}" class="w-auto">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                        <input type="hidden" name="language" id="language-input">
+                        <input type="hidden" name="language">
 
                         <div class="dropdown">
                             <button class="language-btn py-0 px-2 rounded-pill dropdown-toggle" type="button"
@@ -195,15 +195,16 @@
                                 {% endif %}
                             </button>
 
-                            <!-- Language names stay in their native form (not translated) -->
+                            <!-- Language names stay in their native form (not translated).
+                                 Click handling lives in static/js/base.js -->
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li>
-                                    <button type="button" class="dropdown-item"
-                                        onclick="setLanguage('de')">Deutsch</button>
+                                    <button type="button" class="dropdown-item" data-language="de"
+                                        lang="de">Deutsch</button>
                                 </li>
                                 <li>
-                                    <button type="button" class="dropdown-item"
-                                        onclick="setLanguage('en')">English</button>
+                                    <button type="button" class="dropdown-item" data-language="en"
+                                        lang="en">English</button>
                                 </li>
                             </ul>
                         </div>
@@ -359,13 +360,6 @@
 
     <!-- Custom JS -->
     <script src="{% static 'js/base.js' %}" defer></script>
-
-    <script>
-        function setLanguage(lang) {
-            document.getElementById("language-input").value = lang;
-            document.getElementById("language-form").submit();
-        }
-    </script>
 
     {% block extras %}
     {% endblock %}

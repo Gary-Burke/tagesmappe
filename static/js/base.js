@@ -14,6 +14,18 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // Language switcher: put the chosen language in the form and submit it
+    const languageForm = document.getElementById("language-form");
+
+    if (languageForm) {
+        languageForm.querySelectorAll("[data-language]").forEach(button => {
+            button.addEventListener("click", () => {
+                languageForm.elements.language.value = button.dataset.language;
+                languageForm.submit();
+            });
+        });
+    }
+
      // Scroll to top button function
     let mybutton = document.getElementById("scroll-top");
 
