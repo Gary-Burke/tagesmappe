@@ -150,6 +150,25 @@ class AccountAccessMiddleware:
         return self.get_response(request)
 
 
+class DefaultLanguageMiddleware:
+    """
+    Makes German (LANGUAGE_CODE) the default for visitors who have not
+    chosen a language yet, instead of following the browser's
+    Accept-Language header. Must run before LocaleMiddleware.
+
+    A language cookie (set via the language switcher) still wins, and
+    LanguagePreferenceMiddleware restores a logged-in user's saved
+    preference on a new device.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        request.META.pop('HTTP_ACCEPT_LANGUAGE', None)
+        return self.get_response(request)
+
+
 class LanguagePreferenceMiddleware:
     """
     Restores a returning authenticated user's saved language preference

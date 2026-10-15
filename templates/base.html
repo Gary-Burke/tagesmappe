@@ -1,4 +1,4 @@
-<!-- Base.html -->
+{# Base.html #}
 {% load static %}
 {% load i18n %}
 {% get_current_language as LANGUAGE_CODE %}
@@ -75,14 +75,16 @@
                 <!-- Burger Icon -->
                 <div class="btn-group">
                     {% if request.user.userprofile.role == "owner" and leave_to_approve %}
-                    <a href="#" data-bs-toggle="dropdown" aria-expanded="false"
+                    <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                        aria-label="{% trans 'Menü (offene Abwesenheitsanträge)' %}"
                         class="d-flex align-items-baseline position-relative" style="left: 0.9rem;">
-                        <i class="fa-solid fa-bars burger-icon"></i>
+                        <i class="fa-solid fa-bars burger-icon" aria-hidden="true"></i>
                         <div class="leave-notify position-relative" style="top: 0.35rem; right: 0.6rem;"></div>
                     </a>
                     {% else %}
-                    <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
-                        <i class="fa-solid fa-bars burger-icon"></i>
+                    <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                        aria-label="{% trans 'Menü' %}" class="d-flex align-items-baseline">
+                        <i class="fa-solid fa-bars burger-icon" aria-hidden="true"></i>
                     </a>
                     {% endif %}
                     <!-- Dropdown Menu -->
@@ -95,7 +97,7 @@
                                 href="{% url 'owner_hours_dashboard' %}">{% trans "Arbeitszeit" %}</a></li>
                         {% else %}
                         <li><a class="dropdown-item" href="{% url 'working_hours' %}">{% trans "Arbeitszeit" %}</a></li>
-                        {%  endif %}
+                        {% endif %}
 
                         {% if request.user.userprofile.role == "owner" and leave_to_approve %}
                         <li class="d-flex align-items-center">
@@ -129,8 +131,9 @@
 
                 <!-- Account Icon -->
                 <div class="btn-group ms-3">
-                    <a href="#" data-bs-toggle="dropdown" aria-expanded="false" class="d-flex align-items-baseline">
-                        <i class="fa-solid fa-user"></i>
+                    <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                        class="d-flex align-items-baseline">
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
                         {% if request.user.is_authenticated and request.user.userprofile.first_name %}
                         <p class="m-0 ms-1 position-relative" style="top: 2px;">
                             {{ request.user.userprofile.first_name }}</p>
@@ -181,7 +184,7 @@
                     <form id="language-form" method="post" action="{% url 'set_language' %}" class="w-auto">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                        <input type="hidden" name="language" id="language-input">
+                        <input type="hidden" name="language">
 
                         <div class="dropdown">
                             <button class="language-btn py-0 px-2 rounded-pill dropdown-toggle" type="button"
@@ -190,20 +193,21 @@
                                 <img src="{% static 'images/flag-de.png' %}" alt="German flag">
                                 <span>DE</span>
                                 {% else %}
-                                <img src="{% static 'images/flag-en.png' %}" alt="Uk flag">
+                                <img src="{% static 'images/flag-en.png' %}" alt="UK flag">
                                 <span>EN</span>
                                 {% endif %}
                             </button>
 
-                            <!-- Language names stay in their native form (not translated) -->
+                            <!-- Language names stay in their native form (not translated).
+                                 Click handling lives in static/js/base.js -->
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li>
-                                    <button type="button" class="dropdown-item"
-                                        onclick="setLanguage('de')">Deutsch</button>
+                                    <button type="button" class="dropdown-item" data-language="de"
+                                        lang="de">Deutsch</button>
                                 </li>
                                 <li>
-                                    <button type="button" class="dropdown-item"
-                                        onclick="setLanguage('en')">English</button>
+                                    <button type="button" class="dropdown-item" data-language="en"
+                                        lang="en">English</button>
                                 </li>
                             </ul>
                         </div>
@@ -217,7 +221,7 @@
     <!-- Alert Messages -->
     <div class="col-11 col-lg-10 col-xl-9 col-xxl-8 text-center" id="messages">
         {% for message in messages %}
-        <div class="alert {{ message.tags }} alert-dismissible fade show ps-2 pe-5" id="msg" role="alert"
+        <div class="alert {{ message.tags }} alert-dismissible fade show ps-2 pe-5" role="alert"
             {% if message.level == 40 or message.level == 25 %}data-bs-theme="dark" {% endif %}>
             {% with message.level as level %}
             <!-- Error -->
@@ -248,44 +252,44 @@
         <aside class="list-group side-nav border-end rounded-0">
             <div>
                 <a href="{% url 'dashboard' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == dashboard_url %}active"
-                    aria-current="true{% endif %}">{% trans "Dashboard" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == dashboard_url %} active{% endif %}"
+                    {% if request.path == dashboard_url %}aria-current="page"{% endif %}>{% trans "Dashboard" %}</a>
 
                 {% if request.user.userprofile.role == "owner" %}
                 <a href="{% url 'owner_hours_dashboard' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == owner_hours_dashboard_url %}active"
-                    aria-current="true{% endif %}">{% trans "Arbeitszeit" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == owner_hours_dashboard_url %} active{% endif %}"
+                    {% if request.path == owner_hours_dashboard_url %}aria-current="page"{% endif %}>{% trans "Arbeitszeit" %}</a>
                 {% else %}
                 <a href="{% url 'working_hours' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == working_hours_url %}active"
-                    aria-current="true{% endif %}">{% trans "Arbeitszeit" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == working_hours_url %} active{% endif %}"
+                    {% if request.path == working_hours_url %}aria-current="page"{% endif %}>{% trans "Arbeitszeit" %}</a>
                 {% endif %}
 
                 <a href="{% url 'leave_dashboard' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == leave_dashboard_url %}active"
-                    aria-current="true{% endif %}">{% trans "Abwesenheit" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == leave_dashboard_url %} active{% endif %}"
+                    {% if request.path == leave_dashboard_url %}aria-current="page"{% endif %}>{% trans "Abwesenheit" %}</a>
 
                 <a href="#" data-user-id="{{ request.user.userprofile.id }}"
-                    class="list-group-item border-0 list-group-item-action {% if request.resolver_match.url_name == 'userprofile' %}active"
-                    aria-current="true{% endif %}">{% trans "Mein Profil" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.resolver_match.url_name == 'userprofile' %} active{% endif %}"
+                    {% if request.resolver_match.url_name == 'userprofile' %}aria-current="page"{% endif %}>{% trans "Mein Profil" %}</a>
 
                 {% if request.user.userprofile.role == "owner" %}
                 <a href="{% url 'business_dashboard' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == business_dashboard_url %}active"
-                    aria-current="true{% endif %}">{% trans "Unternehmen" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == business_dashboard_url %} active{% endif %}"
+                    {% if request.path == business_dashboard_url %}aria-current="page"{% endif %}>{% trans "Unternehmen" %}</a>
 
                 <a href="{% url 'account_settings' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == account_settings_url %}active"
-                    aria-current="true{% endif %}">{% trans "Konto" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == account_settings_url %} active{% endif %}"
+                    {% if request.path == account_settings_url %}aria-current="page"{% endif %}>{% trans "Konto" %}</a>
                 {% endif %}
 
                 <a href="{% url 'pricing' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == pricing_url %}active"
-                    aria-current="true{% endif %}">{% trans "Preise" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == pricing_url %} active{% endif %}"
+                    {% if request.path == pricing_url %}aria-current="page"{% endif %}>{% trans "Preise" %}</a>
 
                 <a href="{% url 'help' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == help_url %}active"
-                    aria-current="true{% endif %}">{% trans "Hilfe" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == help_url %} active{% endif %}"
+                    {% if request.path == help_url %}aria-current="page"{% endif %}>{% trans "Hilfe" %}</a>
             </div>
         </aside>
         {% endif %}
@@ -306,9 +310,9 @@
     </main>
 
     <!-- Scroll to Top Button -->
-    <div id="scroll-top">
-        <i class="fa-regular fa-circle-up"></i>        
-    </div>
+    <button type="button" id="scroll-top" aria-label="{% trans 'Nach oben' %}">
+        <i class="fa-regular fa-circle-up" aria-hidden="true"></i>
+    </button>
 
     <!-- Footer Section -->
     <footer class="mt-auto">
@@ -327,8 +331,6 @@
                     <!-- Leistungsbeschreibung -->
                     <li><a href="{% url 'service_description' %}"
                             target="_blank">{% trans "Leistungsbeschreibung" %}</a></li>
-                    <!-- Copyright -->
-                    <li></li>
                 </ul>
 
                 <!-- General -->
@@ -361,13 +363,6 @@
 
     <!-- Custom JS -->
     <script src="{% static 'js/base.js' %}" defer></script>
-
-    <script>
-        function setLanguage(lang) {
-            document.getElementById("language-input").value = lang;
-            document.getElementById("language-form").submit();
-        }
-    </script>
 
     {% block extras %}
     {% endblock %}

@@ -164,6 +164,22 @@ class DashboardViewTests(PagesTestBase):
         self.assertNotContains(response, "Abwesenheit")
 
 
+class BaseTemplateAccessibilityTests(PagesTestBase):
+
+    def test_icon_controls_have_labels(self):
+        response = self.client.get(reverse("index"))
+        self.assertContains(response, 'aria-label="Menü"')
+        self.assertContains(
+            response, '<button type="button" id="scroll-top" '
+            'aria-label="Nach oben">')
+
+    def test_icon_control_labels_translated(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        response = self.client.get(reverse("index"))
+        self.assertContains(response, 'aria-label="Menu"')
+        self.assertContains(response, 'aria-label="Back to top"')
+
+
 class HelpViewTests(PagesTestBase):
 
     def test_help_page_accessible_anonymous(self):
@@ -465,7 +481,8 @@ class CanonicalUrlTests(PagesTestBase):
             response, f'<link rel="canonical" href="{canonical}">')
         self.assertContains(
             response, f'<meta property="og:url" content="{canonical}">')
-        self.assertNotContains(response, "utm_source")
+        # No page-wide check for "utm_source": the language switcher's
+        # hidden "next" field keeps the query string on purpose.
 
     def test_og_image_is_on_the_canonical_host(self):
         response = self.client.get(reverse("index"), HTTP_HOST="localhost")
@@ -555,7 +572,7 @@ class PageTitleAndHeadingTests(PagesTestBase):
             plan_key="micro", display_name="Mikro", price_eur="1.00",
             max_seats=3)
         response = self.client.get(reverse("pricing"))
-        self.assertContains(response, '<h2 class="card-title">Mikro</h2>')
+        self.assertContains(response, '<h2 class="card-title mb-3">Mikro</h2>')
 
 
 class PublicPageAccessTests(PagesTestBase):

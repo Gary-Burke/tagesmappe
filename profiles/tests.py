@@ -40,6 +40,7 @@ from .management.commands.send_trial_onboarding_emails import (
 )
 from .middleware import (
     AccountAccessMiddleware,
+    DefaultLanguageMiddleware,
     LanguagePreferenceMiddleware,
     MaintenanceModeMiddleware,
     OnboardingMiddleware,
@@ -1244,6 +1245,31 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         )(request)
 
         response.set_cookie.assert_not_called()
+
+    # --- DefaultLanguageMiddleware -------------------------------------
+    def test_default_language_middleware_ignores_browser_language(self):
+        request = self.factory.get("/", HTTP_ACCEPT_LANGUAGE="en-US,en")
+
+        DefaultLanguageMiddleware(ok_response)(request)
+
+        self.assertNotIn("HTTP_ACCEPT_LANGUAGE", request.META)
+
+    def test_logged_out_visitor_gets_german_despite_english_browser(self):
+        response = self.client.get(
+            reverse("index"), HTTP_ACCEPT_LANGUAGE="en-US,en;q=0.9")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["Content-Language"], "de")
+        self.assertContains(response, '<html lang="de">')
+
+    def test_logged_out_visitor_language_cookie_still_wins(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+
+        response = self.client.get(
+            reverse("index"), HTTP_ACCEPT_LANGUAGE="de-DE,de")
+
+        self.assertEqual(response.headers["Content-Language"], "en")
+        self.assertContains(response, '<html lang="en">')
 
     # --- MaintenanceModeMiddleware -------------------------------------
     @override_settings(MAINTENANCE_MODE=True)
@@ -3508,6 +3534,28 @@ class LockedAccountReadOnlyTests(ProfilesTestMixin, TestCase):
 # Read-only phase: action buttons are hidden (templates)
 # ======================================================================
 @FAST_TEST_SETTINGS
+class SideNavActiveLinkTests(ProfilesTestMixin, TestCase):
+    def test_only_current_page_link_is_active(self):
+        account = self.make_account(status=Account.Status.ACTIVE)
+        user, _ = self.make_user_profile("nav-owner", account=account)
+        self.login(user)
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertContains(
+            response,
+            '<a href="%s" class="list-group-item border-0 '
+            'list-group-item-action active" aria-current="page">'
+            'Dashboard</a>' % reverse("dashboard"),
+            html=True)
+        self.assertContains(
+            response,
+            '<a href="%s" class="list-group-item border-0 '
+            'list-group-item-action">Preise</a>' % reverse("pricing"),
+            html=True)
+        self.assertContains(response, 'aria-current="page"', count=1)
+
+
 class LockedAccountHidesActionsTests(ProfilesTestMixin, TestCase):
     def setUp(self):
         super().setUp()
