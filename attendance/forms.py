@@ -8,6 +8,10 @@ from .models import Leave
 # scripts copy it to the visible input (onReady).
 DATE_PLACEHOLDER = _("TT.MM.JJJJ")
 
+# <input type="date"> and flatpickr (dateFormat "Y-m-d") both need ISO
+# values; Django would otherwise render the locale format (dd.mm.yyyy).
+ISO_DATE = "%Y-%m-%d"
+
 
 class LeaveRequestForm(forms.ModelForm):
     class Meta:
@@ -26,10 +30,12 @@ class LeaveRequestForm(forms.ModelForm):
         }
         widgets = {
             "date_start": forms.DateInput(
+                format=ISO_DATE,
                 attrs={"type": "date", "class": "datepicker",
                        "data-placeholder": DATE_PLACEHOLDER}
             ),
             "date_end": forms.DateInput(
+                format=ISO_DATE,
                 attrs={"type": "date", "class": "datepicker",
                        "data-placeholder": DATE_PLACEHOLDER}
             ),
@@ -65,6 +71,7 @@ class LeaveSummaryForm(forms.Form):
         required=False,
         label=_("Startdatum"),
         widget=forms.DateInput(
+            format=ISO_DATE,
             attrs={"type": "date", "class": "datepicker",
                    "data-placeholder": DATE_PLACEHOLDER}
         )
@@ -73,6 +80,7 @@ class LeaveSummaryForm(forms.Form):
         required=False,
         label=_("Enddatum"),
         widget=forms.DateInput(
+            format=ISO_DATE,
             attrs={"type": "date", "class": "datepicker",
                    "data-placeholder": DATE_PLACEHOLDER}
         )
