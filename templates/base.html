@@ -248,44 +248,44 @@
         <aside class="list-group side-nav border-end rounded-0">
             <div>
                 <a href="{% url 'dashboard' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == dashboard_url %}active"
-                    aria-current="true{% endif %}">{% trans "Dashboard" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == dashboard_url %} active{% endif %}"
+                    {% if request.path == dashboard_url %}aria-current="page"{% endif %}>{% trans "Dashboard" %}</a>
 
                 {% if request.user.userprofile.role == "owner" %}
                 <a href="{% url 'owner_hours_dashboard' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == owner_hours_dashboard_url %}active"
-                    aria-current="true{% endif %}">{% trans "Arbeitszeit" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == owner_hours_dashboard_url %} active{% endif %}"
+                    {% if request.path == owner_hours_dashboard_url %}aria-current="page"{% endif %}>{% trans "Arbeitszeit" %}</a>
                 {% else %}
                 <a href="{% url 'working_hours' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == working_hours_url %}active"
-                    aria-current="true{% endif %}">{% trans "Arbeitszeit" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == working_hours_url %} active{% endif %}"
+                    {% if request.path == working_hours_url %}aria-current="page"{% endif %}>{% trans "Arbeitszeit" %}</a>
                 {% endif %}
 
                 <a href="{% url 'leave_dashboard' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == leave_dashboard_url %}active"
-                    aria-current="true{% endif %}">{% trans "Abwesenheit" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == leave_dashboard_url %} active{% endif %}"
+                    {% if request.path == leave_dashboard_url %}aria-current="page"{% endif %}>{% trans "Abwesenheit" %}</a>
 
                 <a href="#" data-user-id="{{ request.user.userprofile.id }}"
-                    class="list-group-item border-0 list-group-item-action {% if request.resolver_match.url_name == 'userprofile' %}active"
-                    aria-current="true{% endif %}">{% trans "Mein Profil" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.resolver_match.url_name == 'userprofile' %} active{% endif %}"
+                    {% if request.resolver_match.url_name == 'userprofile' %}aria-current="page"{% endif %}>{% trans "Mein Profil" %}</a>
 
                 {% if request.user.userprofile.role == "owner" %}
                 <a href="{% url 'business_dashboard' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == business_dashboard_url %}active"
-                    aria-current="true{% endif %}">{% trans "Unternehmen" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == business_dashboard_url %} active{% endif %}"
+                    {% if request.path == business_dashboard_url %}aria-current="page"{% endif %}>{% trans "Unternehmen" %}</a>
 
                 <a href="{% url 'account_settings' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == account_settings_url %}active"
-                    aria-current="true{% endif %}">{% trans "Konto" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == account_settings_url %} active{% endif %}"
+                    {% if request.path == account_settings_url %}aria-current="page"{% endif %}>{% trans "Konto" %}</a>
                 {% endif %}
 
                 <a href="{% url 'pricing' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == pricing_url %}active"
-                    aria-current="true{% endif %}">{% trans "Preise" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == pricing_url %} active{% endif %}"
+                    {% if request.path == pricing_url %}aria-current="page"{% endif %}>{% trans "Preise" %}</a>
 
                 <a href="{% url 'help' %}"
-                    class="list-group-item border-0 list-group-item-action {% if request.path == help_url %}active"
-                    aria-current="true{% endif %}">{% trans "Hilfe" %}</a>
+                    class="list-group-item border-0 list-group-item-action{% if request.path == help_url %} active{% endif %}"
+                    {% if request.path == help_url %}aria-current="page"{% endif %}>{% trans "Hilfe" %}</a>
             </div>
         </aside>
         {% endif %}

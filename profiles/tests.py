@@ -3534,6 +3534,28 @@ class LockedAccountReadOnlyTests(ProfilesTestMixin, TestCase):
 # Read-only phase: action buttons are hidden (templates)
 # ======================================================================
 @FAST_TEST_SETTINGS
+class SideNavActiveLinkTests(ProfilesTestMixin, TestCase):
+    def test_only_current_page_link_is_active(self):
+        account = self.make_account(status=Account.Status.ACTIVE)
+        user, _ = self.make_user_profile("nav-owner", account=account)
+        self.login(user)
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertContains(
+            response,
+            '<a href="%s" class="list-group-item border-0 '
+            'list-group-item-action active" aria-current="page">'
+            'Dashboard</a>' % reverse("dashboard"),
+            html=True)
+        self.assertContains(
+            response,
+            '<a href="%s" class="list-group-item border-0 '
+            'list-group-item-action">Preise</a>' % reverse("pricing"),
+            html=True)
+        self.assertContains(response, 'aria-current="page"', count=1)
+
+
 class LockedAccountHidesActionsTests(ProfilesTestMixin, TestCase):
     def setUp(self):
         super().setUp()
