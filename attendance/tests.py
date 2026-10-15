@@ -920,7 +920,9 @@ class AttendanceFormTests(AttendanceTestMixin, TestCase):
         self,
     ):
         # flatpickr's visible input copies the class (styling: pointer
-        # cursor, calendar icon) and the placeholder (format hint).
+        # cursor, calendar icon). The format hint is a data attribute
+        # (placeholder is invalid on type="date"); the init scripts copy
+        # it to the visible input.
         expected = {"de": "TT.MM.JJJJ", "en": "DD.MM.YYYY"}
         for language, placeholder in expected.items():
             for form in (LeaveRequestForm, LeaveSummaryForm):
@@ -929,7 +931,8 @@ class AttendanceFormTests(AttendanceTestMixin, TestCase):
                         html = str(form()["date_start"])
                         html += str(form()["date_end"])
                     self.assertEqual(
-                        html.count(f'placeholder="{placeholder}"'), 2)
+                        html.count(f'data-placeholder="{placeholder}"'), 2)
+                    self.assertNotIn(' placeholder=', html)
                     self.assertEqual(html.count("datepicker"), 2)
 
     def test_leave_summary_form_is_valid_without_any_filters(self):

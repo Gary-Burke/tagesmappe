@@ -3,7 +3,9 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 from .models import Leave
 
-# Format hint shown in the date fields (flatpickr's visible input copies it)
+# Format hint shown in the date fields. It is a data attribute because
+# "placeholder" is not valid on type="date" inputs; the flatpickr init
+# scripts copy it to the visible input (onReady).
 DATE_PLACEHOLDER = _("TT.MM.JJJJ")
 
 
@@ -25,11 +27,11 @@ class LeaveRequestForm(forms.ModelForm):
         widgets = {
             "date_start": forms.DateInput(
                 attrs={"type": "date", "class": "datepicker",
-                       "placeholder": DATE_PLACEHOLDER}
+                       "data-placeholder": DATE_PLACEHOLDER}
             ),
             "date_end": forms.DateInput(
                 attrs={"type": "date", "class": "datepicker",
-                       "placeholder": DATE_PLACEHOLDER}
+                       "data-placeholder": DATE_PLACEHOLDER}
             ),
             "category": forms.Select(
                 attrs={"class": "category"}
@@ -64,7 +66,7 @@ class LeaveSummaryForm(forms.Form):
         label=_("Startdatum"),
         widget=forms.DateInput(
             attrs={"type": "date", "class": "datepicker",
-                   "placeholder": DATE_PLACEHOLDER}
+                   "data-placeholder": DATE_PLACEHOLDER}
         )
     )
     date_end = forms.DateField(
@@ -72,7 +74,7 @@ class LeaveSummaryForm(forms.Form):
         label=_("Enddatum"),
         widget=forms.DateInput(
             attrs={"type": "date", "class": "datepicker",
-                   "placeholder": DATE_PLACEHOLDER}
+                   "data-placeholder": DATE_PLACEHOLDER}
         )
     )
 

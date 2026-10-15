@@ -275,8 +275,10 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
         for url_name in ("avv", "service_description", "privacy_supplement"):
             with self.subTest(page=url_name):
                 response = self.client.get(reverse(url_name))
-                self.assertTemplateUsed(
-                    response, "legal/_document_styles.html")
+                self.assertContains(
+                    response, "legal/css/legal.css")
+                # no inline <style> in the body (invalid HTML)
+                self.assertNotContains(response, ".avv {")
 
     def test_privacy_policy_page_links_to_the_supplement(self):
         response = self.client.get(reverse("privacy_policy"))

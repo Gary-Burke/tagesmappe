@@ -1,13 +1,17 @@
 {% extends "base.html" %}
+{% load static %}
 {% load i18n %}
 {% load seo_tags %}
 {% block title %}{% trans "Leistungsbeschreibung" %} - Tagesmappe{% endblock %}
 {% block meta_description %}{% trans "Leistungsbeschreibung von Tagesmappe: die Funktionen für Arbeitszeiterfassung und Urlaubsverwaltung." %}{% endblock %}
 {% block schema %}{% breadcrumb_json_ld _("Leistungsbeschreibung") %}{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'legal/css/legal.css' %}">
+{% endblock %}
+
 {% block content %}
 <section class="container">
-    {% include "legal/_document_styles.html" %}
     {% include "legal/service_description_text.html" %}
 
     <div class="d-flex justify-content-center">
