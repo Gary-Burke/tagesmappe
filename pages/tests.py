@@ -481,7 +481,8 @@ class CanonicalUrlTests(PagesTestBase):
             response, f'<link rel="canonical" href="{canonical}">')
         self.assertContains(
             response, f'<meta property="og:url" content="{canonical}">')
-        self.assertNotContains(response, "utm_source")
+        # No page-wide check for "utm_source": the language switcher's
+        # hidden "next" field keeps the query string on purpose.
 
     def test_og_image_is_on_the_canonical_host(self):
         response = self.client.get(reverse("index"), HTTP_HOST="localhost")
