@@ -122,7 +122,7 @@
                         <li>
                             <hr class="dropdown-divider">
                         </li>
-                        {% endif %}                        
+                        {% endif %}
                         <li><a class="dropdown-item" href="{% url 'pricing' %}">{% trans "Preise" %}</a></li>
                         <li><a class="dropdown-item" href="{% url 'help' %}">{% trans "Hilfe" %}</a></li>
                         <li><a class="dropdown-item" href="{% url 'about' %}">{% trans "Über uns" %}</a></li>
@@ -245,51 +245,55 @@
     {% endif %}
 
     <!-- Main section -->
-    <main
-        class="flex-grow-1 {% if request.user.userprofile.account.account_status == 'trial' %}main-free{% endif %}">
+    <main class="flex-grow-1 {% if request.user.userprofile.account.account_status == 'trial' %}main-free{% endif %}">
         {% if request.user.is_authenticated %}
         <!-- Side Navbar -->
         <aside class="list-group side-nav border-end rounded-0">
             <div>
                 <a href="{% url 'dashboard' %}"
                     class="list-group-item border-0 list-group-item-action{% if request.path == dashboard_url %} active{% endif %}"
-                    {% if request.path == dashboard_url %}aria-current="page"{% endif %}>{% trans "Dashboard" %}</a>
+                    {% if request.path == dashboard_url %}aria-current="page" {% endif %}>{% trans "Dashboard" %}</a>
 
                 {% if request.user.userprofile.role == "owner" %}
                 <a href="{% url 'owner_hours_dashboard' %}"
                     class="list-group-item border-0 list-group-item-action{% if request.path == owner_hours_dashboard_url %} active{% endif %}"
-                    {% if request.path == owner_hours_dashboard_url %}aria-current="page"{% endif %}>{% trans "Arbeitszeit" %}</a>
+                    {% if request.path == owner_hours_dashboard_url %}aria-current="page"
+                    {% endif %}>{% trans "Arbeitszeit" %}</a>
                 {% else %}
                 <a href="{% url 'working_hours' %}"
                     class="list-group-item border-0 list-group-item-action{% if request.path == working_hours_url %} active{% endif %}"
-                    {% if request.path == working_hours_url %}aria-current="page"{% endif %}>{% trans "Arbeitszeit" %}</a>
+                    {% if request.path == working_hours_url %}aria-current="page"
+                    {% endif %}>{% trans "Arbeitszeit" %}</a>
                 {% endif %}
 
                 <a href="{% url 'leave_dashboard' %}"
                     class="list-group-item border-0 list-group-item-action{% if request.path == leave_dashboard_url %} active{% endif %}"
-                    {% if request.path == leave_dashboard_url %}aria-current="page"{% endif %}>{% trans "Abwesenheit" %}</a>
+                    {% if request.path == leave_dashboard_url %}aria-current="page"
+                    {% endif %}>{% trans "Abwesenheit" %}</a>
 
                 <a href="#" data-user-id="{{ request.user.userprofile.id }}"
                     class="list-group-item border-0 list-group-item-action{% if request.resolver_match.url_name == 'userprofile' %} active{% endif %}"
-                    {% if request.resolver_match.url_name == 'userprofile' %}aria-current="page"{% endif %}>{% trans "Mein Profil" %}</a>
+                    {% if request.resolver_match.url_name == 'userprofile' %}aria-current="page"
+                    {% endif %}>{% trans "Mein Profil" %}</a>
 
                 {% if request.user.userprofile.role == "owner" %}
                 <a href="{% url 'business_dashboard' %}"
                     class="list-group-item border-0 list-group-item-action{% if request.path == business_dashboard_url %} active{% endif %}"
-                    {% if request.path == business_dashboard_url %}aria-current="page"{% endif %}>{% trans "Unternehmen" %}</a>
+                    {% if request.path == business_dashboard_url %}aria-current="page"
+                    {% endif %}>{% trans "Unternehmen" %}</a>
 
                 <a href="{% url 'account_settings' %}"
                     class="list-group-item border-0 list-group-item-action{% if request.path == account_settings_url %} active{% endif %}"
-                    {% if request.path == account_settings_url %}aria-current="page"{% endif %}>{% trans "Konto" %}</a>
+                    {% if request.path == account_settings_url %}aria-current="page" {% endif %}>{% trans "Konto" %}</a>
                 {% endif %}
 
                 <a href="{% url 'pricing' %}"
                     class="list-group-item border-0 list-group-item-action{% if request.path == pricing_url %} active{% endif %}"
-                    {% if request.path == pricing_url %}aria-current="page"{% endif %}>{% trans "Preise" %}</a>
+                    {% if request.path == pricing_url %}aria-current="page" {% endif %}>{% trans "Preise" %}</a>
 
                 <a href="{% url 'help' %}"
                     class="list-group-item border-0 list-group-item-action{% if request.path == help_url %} active{% endif %}"
-                    {% if request.path == help_url %}aria-current="page"{% endif %}>{% trans "Hilfe" %}</a>
+                    {% if request.path == help_url %}aria-current="page" {% endif %}>{% trans "Hilfe" %}</a>
             </div>
         </aside>
         {% endif %}
@@ -317,15 +321,13 @@
     <!-- Footer Section -->
     <footer class="mt-auto">
         <div class="container py-4">
-            <div class="d-flex flex-row flex-wrap justify-content-evenly">
+            <div class="d-flex flex-column ms-5 ms-sm-0 flex-sm-row flex-wrap justify-content-between">
 
                 <!-- Legal -->
-                <ul class="list-unstyled d-block col-8 col-sm-6 col-lg-4 col-xl-3 m-0">
+                <ul class="list-unstyled d-block col-3 order-last order-sm-first mt-2 mt-sm-0">
                     <li class="footer-heading">{% trans "Rechtliches" %}</li>
                     <!-- AGB -->
                     <li><a href="{% url 'agb' %}" target="_blank">{% trans "AGB" %}</a></li>
-                    <!-- Impressum -->
-                    <li><a href="{% url 'impressum' %}" target="_blank">{% trans "Impressum" %}</a></li>
                     <!-- Privacy Policy -->
                     <li><a href="{% url 'privacy_policy' %}" target="_blank">{% trans "Datenschutzerklärung" %}</a></li>
                     <!-- Leistungsbeschreibung -->
@@ -333,22 +335,27 @@
                             target="_blank">{% trans "Leistungsbeschreibung" %}</a></li>
                 </ul>
 
-                <!-- General -->
-                <ul class="list-unstyled d-block col-8 col-sm-6 col-lg-4 col-xl-3 mt-3 mt-sm-0 m-0">
+                <!-- Explore -->
+                <ul class="list-unstyled d-block col-3">
                     <li class="footer-heading">{% trans "Entdecken" %}</li>
-                    <!-- Kontakt -->
-                    <li><a href="{% url 'help' %}">{% trans "Kontakt" %}</a></li>
-                    <!-- Product pages and guides -->
-                    <li><a href="{% url 'about' %}">{% trans "Über uns" %}</a></li>
-                    <li><a href="{% url 'guide_index' %}">{% trans "Ratgeber" %}</a></li>
-                    <li><a href="{% url 'leave_management' %}">{% trans "Urlaubsverwaltung" %}</a></li>
                     <li><a href="{% url 'time_tracking' %}">{% trans "Arbeitszeiterfassung" %}</a></li>
+                    <li><a href="{% url 'leave_management' %}">{% trans "Urlaubsverwaltung" %}</a></li>
+                    <li><a href="{% url 'guide_index' %}">{% trans "Ratgeber" %}</a></li>
+                </ul>
+
+                <!-- Contact -->
+                <ul class="list-unstyled d-block col-3 mt-2 mt-sm-0" style="max-width: 5rem;">
+                    <li class="footer-heading">{% trans "Kontakt" %}</li>
+                    <li><a href="{% url 'about' %}">{% trans "Über uns" %}</a></li>
+                    <li><a href="{% url 'help' %}">{% trans "Kontakt" %}</a></li>
+                    <!-- Impressum -->
+                    <li><a href="{% url 'impressum' %}" target="_blank">{% trans "Impressum" %}</a></li>
                 </ul>
 
             </div>
 
             <!-- Bottom Bar -->
-            <div class="contains-inline footer-bottom mt-4 pt-3 border-top border-secondary-subtle">
+            <div class="contains-inline footer-bottom mt-3 pt-3 border-top border-secondary-subtle">
                 <ul class="list-group list-group-horizontal list-unstyled text-secondary-emphasis">
                     <li class="">&copy; 2026 Tagesmappe</li>
                     <li class=" ms-auto">{% trans "Einfach. Günstig. Sicher" %}</li>
