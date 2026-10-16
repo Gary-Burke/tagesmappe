@@ -3,7 +3,7 @@
 {% load static %}
 {% load seo_tags %}
 
-{% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}
+{% block title %}Tagesmappe - Arbeitszeiterfassung und Urlaubsverwaltung | DSGVO-konform{% endblock %}
 {% block meta_description %}Tagesmappe hilft Teams, Arbeitszeit zu erfassen und Urlaub zu verwalten - einfach,
 transparent, DSGVO-konform.{% endblock %}
 
@@ -32,34 +32,32 @@ transparent, DSGVO-konform.{% endblock %}
         <div class="col col-lg-5">
 
             <!-- Logo  -->
-            <img class="logo mb-4 mt-2" src="{% static 'images/logo-hero-trans.webp' %}" alt="" width="361" height="184">
+            <img class="logo mb-4 mt-2" src="{% static 'images/logo-hero-trans.webp' %}" alt="" width="361"
+                height="184">
 
-            <!-- Main heading: the topic of the page for search engines -->            
-            <h1 class="mt-2">
+            <!-- Main heading: the topic of the page for search engines -->
+            <h1 class="mt-1 h2">
                 <span class="d-block">{% trans "Arbeitszeit erfassen." %}</span>
                 <span class="d-block" style="color: var(--alt-color);">{% trans "Urlaub verwalten." %}</span>
-                <span class="d-block"
-                    style="color: var(--alt-color);">{% trans "Arbeit vereinfachen." %}</span>
+                <span class="d-block" style="color: var(--alt-color);">{% trans "Arbeit vereinfachen." %}</span>
             </h1>
 
             <!-- Text Body -->
-            <p class="h4 mt-4">
-                {% trans "Tagesmappe hilft Ihrem Team, Arbeitszeiten zu erfassen und Urlaubstage zu verwalten." %}
-            </p>
             <p class="fs-5 mt-4">
-                {% trans "Keine versteckten Kosten. Kein Termin erforderlich. Einfach anklicken und abonnieren." %}
+                {% trans "DSGVO-konform, auf Deutsch und Englisch. Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU gespeichert." %}
             </p>
-            <p class="mt-4">
-                {% blocktrans trimmed %}<strong>Tagesmappe</strong> wurde speziell für <strong>Deutschland</strong>
+            <p class="mt-4 smaller">
+                {% blocktrans trimmed %}<strong>Tagesmappe</strong> wurde in <strong>Deutschland</strong>
                 entwickelt. Unser Hauptziel ist es, kleinen Unternehmen die Möglichkeit zu geben, die
                 gesetzlichen Anforderungen zur digitalen <strong>Arbeitszeiterfassung</strong> zu
                 erfüllen.{% endblocktrans %}
             </p>
-            <p class="">
-                {% trans "Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU gespeichert." %}
+            <p class="mb-3" style="font-size: 1.05rem;">
+                {% trans "Keine versteckten Kosten. Kein Termin erforderlich. Einfach anklicken und abonnieren." %}
             </p>
-            <p class="fs-4">
-                {% blocktrans trimmed %}<strong>Einfach. Günstig. Sicher.</strong>{% endblocktrans %}
+            <h2 class="h2 mb-2 mt-4">Tages<span>Mappe</span><br></h2>
+            <p class="fs-4 fw-semibold">
+                {% blocktrans trimmed %}Einfach. Günstig. Sicher.{% endblocktrans %}
             </p>
         </div>
 
@@ -217,7 +215,7 @@ transparent, DSGVO-konform.{% endblock %}
                 <li>{% trans "Abgeschlossene Arbeitstage sind vor nachträglichen Änderungen geschützt" %}</li>
                 <li> <a href="{{ time_tracking_url }}">{% trans "Mehr zur Arbeitszeiterfassung" %}</a></li>
             </ul>
-           
+
         </div>
         <div class="col-12 col-md-6 col-lg-4">
             <i class="fa-solid fa-umbrella-beach mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
@@ -231,7 +229,7 @@ transparent, DSGVO-konform.{% endblock %}
                 <li>{% trans "Resturlaub wird automatisch ins Folgejahr übertragen" %}</li>
                 <li><a href="{{ leave_management_url }}">{% trans "Mehr zur Urlaubsverwaltung" %}</a></li>
             </ul>
-            
+
         </div>
 
         <div class="col-12 col-md-6 col-lg-4">
