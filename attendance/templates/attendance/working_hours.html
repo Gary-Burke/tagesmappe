@@ -28,7 +28,8 @@
 {% block content %}
 <section class="container-lg">
     <div class="row justify-content-center working-hours">
-        <form method="POST" class="col-12 col-xl-10 col-xxl-9" id="working-hours-form">
+        <form method="POST" class="col-12 col-xl-10 col-xxl-9" id="working-hours-form"
+            data-now-label="{% trans "Jetzt" %}">
             {% csrf_token %}
 
             <!-- Week navigation -->

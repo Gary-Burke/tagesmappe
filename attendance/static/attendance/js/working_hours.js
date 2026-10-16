@@ -65,6 +65,26 @@ document.addEventListener("DOMContentLoaded", function () {
             `${hours}h ${String(minutes).padStart(2, '0')}min`;
     }
 
+    // "Jetzt" button under the time picker: fills in the current time with
+    // one tap. Exact minute, not rounded to minuteIncrement. The label comes
+    // from the template so it is translated.
+    const nowLabel = document.getElementById('working-hours-form')?.dataset.nowLabel || 'Jetzt';
+
+    function addNowButton(selectedDates, dateStr, instance) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'flatpickr-now-button';
+        button.textContent = nowLabel;
+        button.addEventListener('click', () => {
+            const now = new Date();
+            now.setSeconds(0, 0);
+            // true: fire onChange so the row total updates
+            instance.setDate(now, true);
+            instance.close();
+        });
+        instance.calendarContainer.appendChild(button);
+    }
+
     // Time slot selector - input
     flatpickr(".timepicker", {
         enableTime: true,
@@ -72,6 +92,7 @@ document.addEventListener("DOMContentLoaded", function () {
         dateFormat: "H:i",
         time_24hr: true,
         minuteIncrement: 15,
+        onReady: addNowButton,
         onChange: function (selectedDates, dateStr, instance) {
             const row = instance.input.closest('tr');
             updateTotalHours(row);
