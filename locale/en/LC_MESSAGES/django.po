@@ -705,6 +705,10 @@ msgstr ""
 "to keep your entire history. After that, all data will be permanently "
 "deleted."
 
+#: .\attendance\templates\attendance\working_hours.html:32
+msgid "Jetzt"
+msgstr "Now"
+
 #: .\billing\templates\billing\emails\access_ended_body.html:112
 msgid "Jetzt erneut abonnieren"
 msgstr "Subscribe again now"
