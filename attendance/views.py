@@ -42,16 +42,19 @@ MAX_LUNCH_MINUTES = 240  # 4 hours
 
 def _parse_time_field(value):
     """
-    Validates a HH:MM time string from the flatpickr input.
-    Returns the string unchanged if valid, or None if missing/malformed.
+    Validates a HH:MM time string from the flatpickr or native time input.
+    Returns HH:MM if valid, or None if missing/malformed. HH:MM:SS is also
+    accepted (a native <input type="time"> may send seconds); the seconds
+    are dropped.
     """
     if not value:
         return None
-    try:
-        datetime.strptime(value, '%H:%M')
-    except ValueError:
-        return None
-    return value
+    for fmt in ('%H:%M', '%H:%M:%S'):
+        try:
+            return datetime.strptime(value, fmt).strftime('%H:%M')
+        except ValueError:
+            continue
+    return None
 
 
 def _parse_lunch_minutes(value):

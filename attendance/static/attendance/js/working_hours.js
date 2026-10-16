@@ -65,39 +65,67 @@ document.addEventListener("DOMContentLoaded", function () {
             `${hours}h ${String(minutes).padStart(2, '0')}min`;
     }
 
-    // "Jetzt" button under the time picker: fills in the current time with
-    // one tap. Exact minute, not rounded to minuteIncrement. The label comes
-    // from the template so it is translated.
+    // "Jetzt" button: fills in the current time with one tap. Exact minute,
+    // not rounded to minuteIncrement. The label comes from the template so
+    // it is translated.
     const nowLabel = document.getElementById('working-hours-form')?.dataset.nowLabel || 'Jetzt';
 
-    function addNowButton(selectedDates, dateStr, instance) {
+    function createNowButton(className, onClick) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'flatpickr-now-button';
+        button.className = className;
         button.textContent = nowLabel;
-        button.addEventListener('click', () => {
-            const now = new Date();
-            now.setSeconds(0, 0);
-            // true: fire onChange so the row total updates
-            instance.setDate(now, true);
-            instance.close();
-        });
-        instance.calendarContainer.appendChild(button);
+        button.addEventListener('click', onClick);
+        return button;
     }
 
-    // Time slot selector - input
-    flatpickr(".timepicker", {
-        enableTime: true,
-        noCalendar: true,
-        dateFormat: "H:i",
-        time_24hr: true,
-        minuteIncrement: 15,
-        onReady: addNowButton,
-        onChange: function (selectedDates, dateStr, instance) {
-            const row = instance.input.closest('tr');
-            updateTotalHours(row);
-        }
-    });
+    // Touch screens get the native <input type="time"> (the iOS/Android time
+    // wheel); flatpickr's picker is fiddly with a thumb. Same "HH:MM" value
+    // either way. The date fields keep flatpickr (see flatpickr_locale.js).
+    if (window.matchMedia('(pointer: coarse)').matches) {
+        document.querySelectorAll('.timepicker').forEach(input => {
+            input.type = 'time';
+            const row = input.closest('tr');
+            input.addEventListener('input', () => updateTotalHours(row));
+            input.addEventListener('change', () => updateTotalHours(row));
+
+            if (input.disabled) return;
+
+            input.parentElement.classList.add('text-nowrap');
+            input.after(createNowButton('time-now-button', () => {
+                const now = new Date();
+                input.value = [now.getHours(), now.getMinutes()]
+                    .map(n => String(n).padStart(2, '0'))
+                    .join(':');
+                updateTotalHours(row);
+            }));
+        });
+    } else {
+        // Time slot selector - input
+        flatpickr(".timepicker", {
+            enableTime: true,
+            noCalendar: true,
+            dateFormat: "H:i",
+            time_24hr: true,
+            minuteIncrement: 15,
+            onReady: function (selectedDates, dateStr, instance) {
+                // "Jetzt" button under the picker
+                instance.calendarContainer.appendChild(
+                    createNowButton('flatpickr-now-button', () => {
+                        const now = new Date();
+                        now.setSeconds(0, 0);
+                        // true: fire onChange so the row total updates
+                        instance.setDate(now, true);
+                        instance.close();
+                    })
+                );
+            },
+            onChange: function (selectedDates, dateStr, instance) {
+                const row = instance.input.closest('tr');
+                updateTotalHours(row);
+            }
+        });
+    }
 
     document.querySelectorAll('input[name^="lunch_"]').forEach(input => {
         input.addEventListener('input', function () {
