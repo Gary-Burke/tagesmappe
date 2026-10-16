@@ -2206,6 +2206,19 @@ class WorkingHoursViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(self.message_levels(response), [messages.ERROR])
 
     @patch(HOLIDAYS_PATH, return_value={})
+    def test_time_with_seconds_is_saved_without_seconds(self, holidays_mock):
+        # A native <input type="time"> (touch screens) may send HH:MM:SS
+        response = self.post_week({
+            "arrived_2026-01-05": "09:00:00",
+            "departed_2026-01-05": "17:30:45",
+        })
+
+        record = WorkingHours.objects.get(workday=self.monday)
+        self.assertEqual(record.time_arrived, time(9, 0))
+        self.assertEqual(record.time_departed, time(17, 30))
+        self.assertEqual(self.message_levels(response), [messages.SUCCESS])
+
+    @patch(HOLIDAYS_PATH, return_value={})
     def test_departure_without_arrival_saves_nothing(self, holidays_mock):
         self.post_week({"departed_2026-01-05": "17:00"})
 
