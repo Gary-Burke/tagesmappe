@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-16 09:16+0200\n"
+"POT-Creation-Date: 2026-10-16 15:15+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -132,7 +132,7 @@ msgstr "Employee"
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:6
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:109
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:5
-#: .\attendance\templates\attendance\working_hours.html:69
+#: .\attendance\templates\attendance\working_hours.html:70
 #: .\attendance\templates\attendance\working_hours_detail.html:70
 msgid "Datum"
 msgstr "Date"
@@ -285,8 +285,8 @@ msgstr "Absence request from %(profile_name)s %(profile_surname)s"
 #: .\attendance\templates\attendance\team_hours_overview.html:121
 #: .\attendance\templates\attendance\team_leave_overview.html:96
 #: .\attendance\templates\attendance\team_leave_requests.html:46
-#: .\attendance\templates\attendance\working_hours.html:147
-#: .\attendance\templates\attendance\working_hours.html:149
+#: .\attendance\templates\attendance\working_hours.html:148
+#: .\attendance\templates\attendance\working_hours.html:150
 #: .\attendance\templates\attendance\working_hours_detail.html:129
 #: .\business\templates\business\business_details.html:39
 #: .\business\templates\business\employee_leave_agreement.html:35
@@ -296,7 +296,7 @@ msgid "Zurück"
 msgstr "Back"
 
 #: .\attendance\templates\attendance\employee_leave_request.html:44
-#: .\attendance\templates\attendance\working_hours.html:152
+#: .\attendance\templates\attendance\working_hours.html:153
 #: .\business\templates\business\business_details.html:41
 #: .\business\templates\business\employee_leave_agreement.html:37
 #: .\profiles\templates\profiles\userprofile.html:37
@@ -304,7 +304,7 @@ msgid "Speichern"
 msgstr "Save"
 
 #: .\attendance\templates\attendance\leave_dashboard.html:29
-#: .\attendance\templates\attendance\working_hours.html:74
+#: .\attendance\templates\attendance\working_hours.html:75
 #: .\attendance\templates\attendance\working_hours_detail.html:75
 #: .\pages\templates\pages\dashboard.html:56 .\templates\base.html:105
 #: .\templates\base.html:109 .\templates\base.html:278
@@ -464,7 +464,7 @@ msgstr "Cancel request"
 
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:27
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:35
-#: .\attendance\templates\attendance\working_hours.html:73
+#: .\attendance\templates\attendance\working_hours.html:74
 #: .\attendance\templates\attendance\working_hours_detail.html:74
 #: .\pages\templates\pages\dashboard.html:41
 #: .\pages\templates\pages\dashboard.html:48 .\templates\base.html:97
@@ -474,7 +474,7 @@ msgstr "Working hours"
 
 #: .\attendance\templates\attendance\team_calendar.html:53
 #: .\attendance\templates\attendance\team_hours_overview.html:48
-#: .\attendance\templates\attendance\working_hours.html:56
+#: .\attendance\templates\attendance\working_hours.html:57
 #: .\attendance\templates\attendance\working_hours_detail.html:57
 msgid "Heute"
 msgstr "Today"
@@ -490,7 +490,7 @@ msgid "Keine aktiven Mitarbeiter gefunden."
 msgstr "No active employees found."
 
 #: .\attendance\templates\attendance\team_calendar.html:99
-#: .\attendance\views.py:928
+#: .\attendance\views.py:931
 msgid "U"
 msgstr "L"
 
@@ -499,7 +499,7 @@ msgid "Urlaub ganztägig"
 msgstr "Full-day leave"
 
 #: .\attendance\templates\attendance\team_calendar.html:100
-#: .\attendance\views.py:931
+#: .\attendance\views.py:934
 msgid "H"
 msgstr "½"
 
@@ -508,22 +508,22 @@ msgid "Urlaub halbtägig"
 msgstr "Half-day leave"
 
 #: .\attendance\templates\attendance\team_calendar.html:101
-#: .\attendance\views.py:920
+#: .\attendance\views.py:923
 msgid "F"
 msgstr "H"
 
 #: .\attendance\templates\attendance\team_calendar.html:101
-#: .\attendance\views.py:921
+#: .\attendance\views.py:924
 msgid "Feiertag"
 msgstr "Public holiday"
 
 #: .\attendance\templates\attendance\team_calendar.html:102
-#: .\attendance\views.py:925
+#: .\attendance\views.py:928
 msgid "K"
 msgstr "S"
 
 #: .\attendance\templates\attendance\team_calendar.html:103
-#: .\attendance\views.py:938
+#: .\attendance\views.py:941
 msgid "W"
 msgstr "W"
 
@@ -555,38 +555,42 @@ msgstr "Absence requests"
 msgid "Es liegt aktuell keine Abwesenheitsanträge vor"
 msgstr "There are currently no absence requests"
 
-#: .\attendance\templates\attendance\working_hours.html:68
+#: .\attendance\templates\attendance\working_hours.html:32
+msgid "Jetzt"
+msgstr "Now"
+
+#: .\attendance\templates\attendance\working_hours.html:69
 #: .\attendance\templates\attendance\working_hours_detail.html:69
 msgid "Tag"
 msgstr "Day"
 
-#: .\attendance\templates\attendance\working_hours.html:70
+#: .\attendance\templates\attendance\working_hours.html:71
 #: .\attendance\templates\attendance\working_hours_detail.html:71
 msgid "Arbeitsbeginn"
 msgstr "Start of work"
 
-#: .\attendance\templates\attendance\working_hours.html:71
+#: .\attendance\templates\attendance\working_hours.html:72
 #: .\attendance\templates\attendance\working_hours_detail.html:72
 msgid "Arbeitsende"
 msgstr "End of work"
 
-#: .\attendance\templates\attendance\working_hours.html:72
+#: .\attendance\templates\attendance\working_hours.html:73
 #: .\attendance\templates\attendance\working_hours_detail.html:73
 msgid "Mittagspause (Minuten)"
 msgstr "Lunch break (minutes)"
 
-#: .\attendance\templates\attendance\working_hours.html:112
+#: .\attendance\templates\attendance\working_hours.html:113
 #: .\attendance\templates\attendance\working_hours_detail.html:101
 #, python-format
 msgid "Feiertag: %(holiday_name)s"
 msgstr "Public holiday: %(holiday_name)s"
 
-#: .\attendance\templates\attendance\working_hours.html:130
+#: .\attendance\templates\attendance\working_hours.html:131
 #: .\attendance\templates\attendance\working_hours_detail.html:119
 msgid "Gesamtwochenstunden"
 msgstr "Total weekly hours"
 
-#: .\attendance\templates\attendance\working_hours.html:141
+#: .\attendance\templates\attendance\working_hours.html:142
 msgid ""
 "<strong>Wichtig:</strong> Sobald das <strong>Arbeitsende</strong> "
 "gespeichert wurde, kann diese gesamte Zeile <u>nicht mehr</u> geändert "
@@ -604,7 +608,7 @@ msgstr "This week"
 msgid "KW %(week_number)s"
 msgstr "Week %(week_number)s"
 
-#: .\attendance\views.py:252
+#: .\attendance\views.py:255
 #, python-format
 msgid ""
 "Für folgende Tage wurden ungültige Werte übermittelt und nicht gespeichert: "
@@ -613,15 +617,15 @@ msgstr ""
 "Invalid values were submitted for the following days and were not saved: "
 "%(days)s"
 
-#: .\attendance\views.py:258
+#: .\attendance\views.py:261
 msgid "Ihre Arbeitszeit wurde gespeichert."
 msgstr "Your working hours have been saved."
 
-#: .\attendance\views.py:553 .\attendance\views.py:1107
+#: .\attendance\views.py:556 .\attendance\views.py:1110
 msgid "Das Enddatum muss nach dem Startdatum liegen"
 msgstr "The end date must be after the start date"
 
-#: .\attendance\views.py:564 .\attendance\views.py:1119
+#: .\attendance\views.py:567 .\attendance\views.py:1122
 msgid ""
 "Ihr Antrag überschneidet sich mit einem bestehenden Urlaubsantrag. Bitte "
 "wählen Sie einen anderen Zeitraum."
@@ -629,27 +633,27 @@ msgstr ""
 "Your request overlaps with an existing leave request. Please choose a "
 "different period."
 
-#: .\attendance\views.py:577
+#: .\attendance\views.py:580
 msgid "Ihr Urlaubsantrag wurde abgesendet."
 msgstr "Your leave request has been submitted."
 
-#: .\attendance\views.py:1024
+#: .\attendance\views.py:1027
 msgid "Der Antrag wurde aktualisiert."
 msgstr "The request has been updated."
 
-#: .\attendance\views.py:1061
+#: .\attendance\views.py:1064
 msgid "Dieser Antrag kann nicht mehr abgesagt werden."
 msgstr "This request can no longer be cancelled."
 
-#: .\attendance\views.py:1067
+#: .\attendance\views.py:1070
 msgid "Ihr Antrag wurde abgesagt."
 msgstr "Your request has been cancelled."
 
-#: .\attendance\views.py:1093
+#: .\attendance\views.py:1096
 msgid "Dieser Antrag kann nicht mehr geändert werden."
 msgstr "This request can no longer be changed."
 
-#: .\attendance\views.py:1133
+#: .\attendance\views.py:1136
 msgid "Ihr Antrag wurde aktualisiert."
 msgstr "Your request has been updated."
 
@@ -704,10 +708,6 @@ msgstr ""
 "decoration:underline;\">My Account</a>. Choose a plan within %(days)s days "
 "to keep your entire history. After that, all data will be permanently "
 "deleted."
-
-#: .\attendance\templates\attendance\working_hours.html:32
-msgid "Jetzt"
-msgstr "Now"
 
 #: .\billing\templates\billing\emails\access_ended_body.html:112
 msgid "Jetzt erneut abonnieren"
@@ -2417,9 +2417,8 @@ msgid ""
 "DSGVO-konform, auf Deutsch und Englisch. Alle Ihre Daten verbleiben in "
 "Europa und werden sicher auf Servern innerhalb der EU gespeichert."
 msgstr ""
-"GDPR-compliant, in German and English. All your data stays "
-"in Europe and is stored securely on servers within the "
-"EU."
+"GDPR-compliant, in German and English. All your data stays in Europe and is "
+"stored securely on servers within the EU."
 
 #: .\pages\templates\pages\index.html:50
 msgid ""
@@ -2428,9 +2427,9 @@ msgid ""
 "geben, die gesetzlichen Anforderungen zur digitalen "
 "<strong>Arbeitszeiterfassung</strong> zu erfüllen."
 msgstr ""
-"<strong>Tagesmappe</strong> was developed in <strong>Germany</"
-"strong>. Our main goal is to enable small businesses to meet the legal "
-"requirements for digital <strong>time tracking</strong>."
+"<strong>Tagesmappe</strong> was developed in <strong>Germany</strong>. Our "
+"main goal is to enable small businesses to meet the legal requirements for "
+"digital <strong>time tracking</strong>."
 
 #: .\pages\templates\pages\index.html:56
 msgid ""
@@ -4287,7 +4286,17 @@ msgstr "Discover"
 msgid "Ratgeber"
 msgstr "Guides (in German)"
 
-#: .\templates\base.html:367
+#: .\templates\base.html:364
+msgid ""
+"<strong>Datenschutz als Erstes:</strong> Wir verwenden ausschließlich "
+"notwendige Cookies, die für den sicheren Betrieb dieser Website erforderlich "
+"sind. Kein Tracking. Keine Werbung."
+msgstr ""
+"<strong>Privacy First:</strong> We only use essential cookies "
+"that are absolutely necessary for the secure operation of this website. "
+"No tracking. No advertising."
+
+#: .\templates\base.html:373
 msgid "Einfach. Günstig. Sicher"
 msgstr "Simple. Affordable. Secure"
 
