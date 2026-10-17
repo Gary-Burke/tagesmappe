@@ -1129,6 +1129,24 @@ class LeaveEmailTests(AttendanceTestMixin, TestCase):
                     mail.outbox[0].subject,
                 )
 
+    def test_request_email_greets_the_owner_by_name(self):
+        self.owner_profile.first_name = "Olivia"
+        self.owner_profile.save(update_fields=["first_name"])
+
+        for owner_language, greeting in (
+            ("de", "Hallo Olivia,"),
+            ("en", "Hello Olivia,"),
+        ):
+            with self.subTest(owner=owner_language):
+                mail.outbox = []
+                self.set_language(self.owner_profile, owner_language)
+
+                send_leave_request_email(self.account, self.leave)
+
+                email = mail.outbox[0]
+                self.assertIn(greeting, email.body)
+                self.assertIn(greeting, email.alternatives[0][0])
+
 
 # --------------------------------------------------------------------------
 # Access control (all attendance URLs)
