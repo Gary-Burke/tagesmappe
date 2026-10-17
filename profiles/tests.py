@@ -4015,6 +4015,16 @@ class LoginRecordTests(ProfilesTestMixin, TestCase):
         self.assertNotEqual(response.status_code, 429)
         self.assertIn("_auth_user_id", self.client.session)
 
+    def test_colleagues_typos_on_the_office_ip_do_not_lock_anyone_out(self):
+        for n in range(settings.AXES_FAILURE_LIMIT):
+            colleague = self.make_login_user(f"colleague-{n}")
+            self.log_in("wrong-password", email=colleague.email)
+
+        response = self.log_in(self.password)
+
+        self.assertNotEqual(response.status_code, 429)
+        self.assertIn("_auth_user_id", self.client.session)
+
     # allauth's own rate limit would also block the 6th attempt; turn it
     # off so this checks axes.
     @override_settings(ACCOUNT_RATE_LIMITS=False)

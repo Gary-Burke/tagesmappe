@@ -114,8 +114,8 @@ def get_axes_username(request, credentials=None):
     axes looks for a "username" field by default, but allauth
     authenticates with ``email=...`` and its login form posts the address
     as "login". Without this every failed attempt was stored with
-    username=None, so AXES_LOCKOUT_PARAMETERS locked out everyone behind
-    the same IP (e.g. a whole office) instead of one person.
+    username=None, so the "username" lockout rule counted all failed
+    logins site-wide and locked out every user instead of one person.
 
     Lower-cased so changing the case of the address doesn't start a new
     failure count.
