@@ -202,6 +202,11 @@ AXES_USERNAME_CALLABLE = 'profiles.utils.get_axes_username'
 # be kept indefinitely for every active account.
 AXES_DISABLE_ACCESS_LOG = True
 
+# axes.W006 wants 'ip_address' in AXES_LOCKOUT_PARAMETERS. We lock out by
+# username only so a shared office IP can't lock out a whole team; allauth
+# still limits failed logins per IP (10/min).
+SILENCED_SYSTEM_CHECKS = ['axes.W006']
+
 if DEVELOPMENT:
     AXES_IP_WHITELIST = ['127.0.0.1']
     AXES_NEVER_LOCKOUT_WHITELIST = True
