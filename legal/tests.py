@@ -289,7 +289,7 @@ class LocalDocTests(TestCase):
         "service":
             "9b0a3bf949d6dfad91b0985d95bf85c95cda7616906128c0dafbf077ce524ba4",
         "gdpr_supplement":
-            "57f3ef08b1f71ab22b40e4cd88da1ada13facc1302971c58cce13c76abb4e4cc",
+            "fc397647c053bcca68e1bf590b99da293c31695f5b9accdecd26a592a61fe74d",
     }
 
     def test_local_doc_hashes_only_change_on_purpose(self):

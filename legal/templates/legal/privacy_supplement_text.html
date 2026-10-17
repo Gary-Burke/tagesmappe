@@ -37,15 +37,17 @@
         <h2>4. Anmelde- und Sicherheitsprotokolle</h2>
         <div class="avv-clause"><span class="avv-num">4.1</span>
             <p>Zum Schutz vor Missbrauch und unbefugtem Zugriff (Art. 32 DSGVO) speichert unser Brute-Force-Schutz
-                bei jeder Anmeldung und jedem fehlgeschlagenen Anmeldeversuch den Benutzernamen (die
-                E-Mail-Adresse), die IP-Adresse, die Browserkennung (User-Agent), die aufgerufene Seite und den
-                Zeitpunkt. Nach 5 fehlgeschlagenen
-                Anmeldeversuchen wird die Anmeldung für 1 Stunde gesperrt. Rechtsgrundlage ist unser berechtigtes
-                Interesse an der Sicherheit der Anwendung (Art. 6 Abs. 1 lit. f DSGVO).</p>
+                bei jedem fehlgeschlagenen Anmeldeversuch den Benutzernamen (die E-Mail-Adresse), die IP-Adresse,
+                die Browserkennung (User-Agent), die aufgerufene Seite und den Zeitpunkt. Erfolgreiche Anmeldungen
+                werden nicht protokolliert. Nach 5 fehlgeschlagenen Anmeldeversuchen wird die Anmeldung für das
+                betroffene Benutzerkonto für 1 Stunde gesperrt. Zusätzlich begrenzen wir fehlgeschlagene
+                Anmeldeversuche je IP-Adresse; dazu wird die IP-Adresse für wenige Minuten im Arbeitsspeicher
+                verarbeitet. Rechtsgrundlage ist unser berechtigtes Interesse an der Sicherheit der Anwendung
+                (Art. 6 Abs. 1 lit. f DSGVO).</p>
         </div>
         <div class="avv-clause"><span class="avv-num">4.2</span>
-            <p>Diese Protokolle werden nach 30 Tagen gelöscht, die Protokolle eines Kontos zusätzlich sofort bei
-                dessen Löschung.</p>
+            <p>Diese Protokolle werden spätestens nach 30 Tagen gelöscht, die Protokolle eines Kontos zusätzlich
+                sofort bei dessen Löschung.</p>
         </div>
         <h2>5. Nachweis Ihrer Zustimmungen</h2>
         <div class="avv-clause"><span class="avv-num">5.1</span>
@@ -102,6 +104,12 @@
                         <td>django_language</td>
                         <td>Merkt die gewählte Sprache (Deutsch oder Englisch).</td>
                         <td>Bis zum Schließen des Browsers</td>
+                    </tr>
+                    <tr>
+                        <td>messages</td>
+                        <td>Zeigt nach einer Aktion eine einmalige Hinweismeldung an (z. B. „Einladung wurde gesendet“).
+                        </td>
+                        <td>Bis zur Anzeige der Meldung, längstens bis zum Schließen des Browsers</td>
                     </tr>
                 </tbody>
             </table>

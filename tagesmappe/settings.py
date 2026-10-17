@@ -197,9 +197,8 @@ AXES_COOLOFF_TIME = 1            # lock for 1 hour
 # whole team. allauth still limits failed logins per IP (10/min).
 AXES_LOCKOUT_PARAMETERS = ['username']
 AXES_USERNAME_CALLABLE = 'profiles.utils.get_axes_username'
-# Don't log successful logins (email, IP, user agent): they aren't
-# needed for lockouts, which use AccessAttempt, and would otherwise
-# be kept indefinitely for every active account.
+# Don't log successful logins (email, IP, user agent): lockouts only
+# need failed attempts (AccessAttempt). Data minimisation, Art. 5 DSGVO.
 AXES_DISABLE_ACCESS_LOG = True
 
 # axes.W006 wants 'ip_address' in AXES_LOCKOUT_PARAMETERS. We lock out by
