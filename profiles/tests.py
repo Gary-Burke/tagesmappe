@@ -3954,3 +3954,34 @@ class SendTrialOnboardingEmailsCommandTests(ProfilesTestMixin, TestCase):
 
         self.assertFalse(sent)
         self.assertEqual(mail.outbox, [])
+
+
+@FAST_TEST_SETTINGS
+@override_settings(AXES_IP_WHITELIST=None, AXES_NEVER_LOCKOUT_WHITELIST=False)
+class LoginRecordTests(ProfilesTestMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.user, _ = self.make_user_profile("login-user")
+        EmailAddress.objects.create(
+            user=self.user, email=self.user.email, verified=True,
+            primary=True)
+
+    def log_in(self, password):
+        # Outside DEVELOPMENT, allauth rejects requests without the
+        # ALLAUTH_TRUSTED_CLIENT_IP_HEADER (X-Real-IP).
+        return self.client.post(reverse("account_login"), {
+            "login": self.user.email,
+            "password": password,
+        }, HTTP_X_REAL_IP="203.0.113.7")
+
+    def test_successful_login_is_not_logged(self):
+        self.log_in(self.password)
+
+        self.assertIn("_auth_user_id", self.client.session)
+        self.assertFalse(AccessLog.objects.exists())
+
+    def test_failed_login_is_still_counted_for_lockout(self):
+        self.log_in("wrong-password")
+
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertTrue(AccessAttempt.objects.exists())

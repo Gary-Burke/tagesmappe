@@ -193,6 +193,10 @@ if DEBUG:
 AXES_FAILURE_LIMIT = 5           # lock after 5 failed attempts
 AXES_COOLOFF_TIME = 1            # lock for 1 hour
 AXES_LOCKOUT_PARAMETERS = ['username', 'ip_address']
+# Don't log successful logins (email, IP, user agent): they aren't
+# needed for lockouts, which use AccessAttempt, and would otherwise
+# be kept indefinitely for every active account.
+AXES_DISABLE_ACCESS_LOG = True
 
 if DEVELOPMENT:
     AXES_IP_WHITELIST = ['127.0.0.1']

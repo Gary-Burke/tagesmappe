@@ -8,6 +8,9 @@
     },
     {
       "command": "0 2 * * * python manage.py purge_locked_accounts"
+    },
+    {
+      "command": "0 3 * * * python manage.py clearsessions"
     }
   ]
 }
