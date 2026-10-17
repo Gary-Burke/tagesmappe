@@ -192,7 +192,15 @@ if DEBUG:
 # Axes configuration - brute-force login protection package
 AXES_FAILURE_LIMIT = 5           # lock after 5 failed attempts
 AXES_COOLOFF_TIME = 1            # lock for 1 hour
-AXES_LOCKOUT_PARAMETERS = ['username', 'ip_address']
+# Lock out the person, not the IP: a small business's staff usually
+# share one office IP, so an IP rule let a few typos lock out the
+# whole team. allauth still limits failed logins per IP (10/min).
+AXES_LOCKOUT_PARAMETERS = ['username']
+AXES_USERNAME_CALLABLE = 'profiles.utils.get_axes_username'
+# Don't log successful logins (email, IP, user agent): they aren't
+# needed for lockouts, which use AccessAttempt, and would otherwise
+# be kept indefinitely for every active account.
+AXES_DISABLE_ACCESS_LOG = True
 
 if DEVELOPMENT:
     AXES_IP_WHITELIST = ['127.0.0.1']

@@ -3954,3 +3954,84 @@ class SendTrialOnboardingEmailsCommandTests(ProfilesTestMixin, TestCase):
 
         self.assertFalse(sent)
         self.assertEqual(mail.outbox, [])
+
+
+@FAST_TEST_SETTINGS
+@override_settings(AXES_IP_WHITELIST=None, AXES_NEVER_LOCKOUT_WHITELIST=False)
+class LoginRecordTests(ProfilesTestMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.user = self.make_login_user("login-user")
+
+    def make_login_user(self, username):
+        user, _ = self.make_user_profile(username)
+        EmailAddress.objects.create(
+            user=user, email=user.email, verified=True, primary=True)
+        return user
+
+    def log_in(self, password, email=None, ip="203.0.113.7"):
+        # Outside DEVELOPMENT the client IP comes from X-Real-IP (and
+        # allauth rejects requests without it), in DEVELOPMENT from
+        # REMOTE_ADDR.
+        return self.client.post(reverse("account_login"), {
+            "login": email or self.user.email,
+            "password": password,
+        }, HTTP_X_REAL_IP=ip, REMOTE_ADDR=ip)
+
+    def lock_out(self, email):
+        for _ in range(settings.AXES_FAILURE_LIMIT):
+            self.log_in("wrong-password", email=email)
+
+    def test_successful_login_is_not_logged(self):
+        self.log_in(self.password)
+
+        self.assertIn("_auth_user_id", self.client.session)
+        self.assertFalse(AccessLog.objects.exists())
+
+    def test_failed_login_is_still_counted_for_lockout(self):
+        self.log_in("wrong-password")
+
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertTrue(AccessAttempt.objects.exists())
+
+    def test_failed_login_is_recorded_under_the_lower_cased_email(self):
+        self.log_in("wrong-password", email="Login-User@Example.com")
+
+        self.assertEqual(
+            list(AccessAttempt.objects.values_list("username", flat=True)),
+            ["login-user@example.com"],
+        )
+
+    def test_other_peoples_failed_logins_do_not_lock_anyone_out(self):
+        # With username=None on every attempt, the "username" lockout
+        # rule matched all failed logins site-wide.
+        for n in range(settings.AXES_FAILURE_LIMIT):
+            other = self.make_login_user(f"other-{n}")
+            self.log_in(
+                "wrong-password", email=other.email, ip=f"198.51.100.{n}")
+
+        response = self.log_in(self.password, ip="192.0.2.1")
+
+        self.assertNotEqual(response.status_code, 429)
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_colleagues_typos_on_the_office_ip_do_not_lock_anyone_out(self):
+        for n in range(settings.AXES_FAILURE_LIMIT):
+            colleague = self.make_login_user(f"colleague-{n}")
+            self.log_in("wrong-password", email=colleague.email)
+
+        response = self.log_in(self.password)
+
+        self.assertNotEqual(response.status_code, 429)
+        self.assertIn("_auth_user_id", self.client.session)
+
+    # allauth's own rate limit would also block the 6th attempt; turn it
+    # off so this checks axes.
+    @override_settings(ACCOUNT_RATE_LIMITS=False)
+    def test_locked_out_user_is_blocked_even_with_the_right_password(self):
+        self.lock_out(self.user.email.upper())
+
+        response = self.log_in(self.password, ip="192.0.2.1")
+
+        self.assertEqual(response.status_code, 429)
+        self.assertNotIn("_auth_user_id", self.client.session)
