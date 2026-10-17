@@ -193,6 +193,7 @@ if DEBUG:
 AXES_FAILURE_LIMIT = 5           # lock after 5 failed attempts
 AXES_COOLOFF_TIME = 1            # lock for 1 hour
 AXES_LOCKOUT_PARAMETERS = ['username', 'ip_address']
+AXES_USERNAME_CALLABLE = 'profiles.utils.get_axes_username'
 # Don't log successful logins (email, IP, user agent): they aren't
 # needed for lockouts, which use AccessAttempt, and would otherwise
 # be kept indefinitely for every active account.
