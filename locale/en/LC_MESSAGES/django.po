@@ -105,12 +105,6 @@ msgstr "Employee leave years"
 msgid "Working hours"
 msgstr "Working hours"
 
-#: .\attendance\templates\attendance\emails\leave_request_body.html:95
-#: .\attendance\templates\attendance\emails\leave_request_body.txt:1
-#, python-format
-msgid "Hallo %(recipient.first_name)s,"
-msgstr "Hello %(recipient.first_name)s,"
-
 #: .\attendance\templates\attendance\emails\leave_request_body.html:99
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:3
 msgid ""
@@ -222,6 +216,8 @@ msgstr "Kind regards"
 msgid "Ihr Tagesmappe-Team"
 msgstr "Your Tagesmappe Team"
 
+#: .\attendance\templates\attendance\emails\leave_request_body.html:95
+#: .\attendance\templates\attendance\emails\leave_request_body.txt:1
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:95
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:1
 #: .\billing\templates\billing\emails\access_ended_body.html:90
