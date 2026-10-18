@@ -3,9 +3,9 @@
     background-color: var(--secondary-color);
     border-radius: 1rem;
     border-color: var(--grey-offset-color);
-    padding: 1.5rem;
-    width: 300px;
-    margin: 1.4rem;    
+    padding: 1.3rem;
+    width: 280px;
+    margin: 1.5rem;    
     box-shadow: 0 0 8px 4px rgba(0, 0, 0, 0.1);
 
 }

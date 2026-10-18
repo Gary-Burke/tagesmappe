@@ -25,23 +25,15 @@
             display: block;
         }
     }
-
-    /* XXL screen sizes - 1600px up*/
-    @media screen and (min-width: 1600px) {
-
-        .pricing {
-            padding-right: 9rem;
-        }
-    }
 </style>
 {% endif %}
 {% endblock %}
 
 {% block content %}
 
-<section class="container pricing">
-    <h1 class=" text-center fw-light mb-3">{% trans "Finden Sie Ihren passenden Plan" %}</h1>    
-    <p class="text-center small mb-4">* {% trans "Tagesmappe ist derzeit nur in der EU verfügbar." %}</p>   
+<section class="pricing">
+    <h1 class=" text-center fw-light mb-4 h2">{% trans "Finden Sie Ihren passenden Plan" %}</h1>
+
     <div class="row justify-content-center">
         {% if pricing_list %}
         {% for plan in pricing_list %}
@@ -56,19 +48,21 @@
 
                 {% if plan.plan_key == current_plan_key %}
                 {% if is_cancelled %}
-                <button class="button button-primary col-12" data-action="change"
+                <button class="button button-primary col-12 my-2" data-action="change"
                     data-action-url="{% url 'change_plan' %}"
                     data-account="cancelled">{% trans "Abo reaktivieren" %}</button>
                 {% else %}
-                <button class="button button-secondary col-12" disabled>{% trans "Aktueller Plan" %}</button>
+                <button class="button button-secondary col-12 my-2" disabled>{% trans "Aktueller Plan" %}</button>
                 {% endif %}
                 {% elif has_active_subscription %}
-                <button class="button button-primary col-12" data-action="change"
+                <button class="button button-primary col-12 my-2" data-action="change"
                     data-action-url="{% url 'change_plan' %}">{% trans "Plan wechseln" %}</button>
                 {% elif request.user.is_authenticated %}
-                <button class="button button-primary col-12" data-action="new">{% trans "Jetzt abonnieren" %}</button>
+                <button class="button button-primary col-12 my-2"
+                    data-action="new">{% trans "Jetzt abonnieren" %}</button>
                 {% else %}
-                <button class="button button-primary col-12 rounded-pill" data-action="trial">{% trans "30 Tage kostenlos testen" %}</button>
+                <button class="button button-primary col-12 my-2 rounded-pill"
+                    data-action="trial">{% trans "30 Tage kostenlos testen" %}</button>
                 {% endif %}
 
                 <p class="error-msg"></p>
@@ -82,7 +76,7 @@
                     <li><span class="me-2">&#10004;</span>{% blocktrans trimmed with seats=plan.max_seats %}Sie plus
                         {{ seats }} Mitarbeiter{% endblocktrans %}</li>
                     <li><span class="me-2">&#10004;</span>{% trans "Arbeitszeiterfassung" %}</li>
-                    <li><span class="me-2">&#10004;</span>{% trans "Urlaubsverwaltung" %}</li>                    
+                    <li><span class="me-2">&#10004;</span>{% trans "Urlaubsverwaltung" %}</li>
                 </ul>
             </div>
         </div>
@@ -94,9 +88,10 @@
             <a href="/help/">Support</a>.{% endblocktrans %}
         </p>
         {% endif %}
-        
     </div>
 
+    <p class="text-center small mt-4">* {% trans "Tagesmappe ist derzeit nur in der EU verfügbar." %}</p>
+    
     <!-- Change Plan Modal -->
     <div class="modal" tabindex="-1" id="change-modal">
         <div class="modal-dialog">
