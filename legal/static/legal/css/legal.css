@@ -1,6 +1,7 @@
-/* Styles shared by the legal document pages (AGB, privacy policy, AVV,
-   service description). The IT-Recht Kanzlei texts only use plain
-   headings, paragraphs and lists, so the element rules style them too. */
+/* Styles shared by the legal document pages (AGB, privacy policy,
+   Impressum, AVV, service description). The IT-Recht Kanzlei texts only
+   use plain headings, paragraphs and lists, so the element rules style
+   them too. */
 .avv {
     margin: 0 auto;
     max-width: 52rem;

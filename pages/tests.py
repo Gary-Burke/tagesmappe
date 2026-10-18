@@ -272,7 +272,7 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
         self.assertContains(response, "Version 1.0 - Stand 08.10.2026")
 
     def test_documents_use_the_shared_styles(self):
-        for url_name in ("agb", "privacy_policy", "avv",
+        for url_name in ("agb", "privacy_policy", "impressum", "avv",
                          "service_description"):
             with self.subTest(page=url_name):
                 response = self.client.get(reverse(url_name))
@@ -282,10 +282,11 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
                 # no inline <style> in the body (invalid HTML)
                 self.assertNotContains(response, ".avv {")
 
-    def test_agb_and_privacy_policy_are_self_hosted(self):
+    def test_it_recht_texts_are_self_hosted(self):
         stand = {
             "agb": "Stand: 18.10.2026, 07:52:22",
             "privacy_policy": "Stand: 18.10.2026, 07:52:10",
+            "impressum": "Stand: 18.10.2026, 11:06:14",
         }
         for url_name, stand_line in stand.items():
             with self.subTest(page=url_name):
@@ -294,6 +295,13 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
                 self.assertContains(response, 'id="itkanzlei_txt_copyright"')
                 # no IT-Recht script loading the text in the browser
                 self.assertNotContains(response, "itrk-legaltext")
+
+    def test_impressum_shows_the_provider_details(self):
+        response = self.client.get(reverse("impressum"))
+        for detail in ("Gary Lewis Burke", "20459 Hamburg",
+                       "E-Mail: info@tagesmappe.de", "DE465281938"):
+            with self.subTest(detail=detail):
+                self.assertContains(response, detail)
 
     def test_privacy_policy_shows_the_it_recht_text_first(self):
         content = self.client.get(reverse("privacy_policy")).content.decode()

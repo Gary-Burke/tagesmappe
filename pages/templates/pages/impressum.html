@@ -1,22 +1,21 @@
 {% extends "base.html" %}
+{% load static %}
 {% load i18n %}
 {% load seo_tags %}
 {% block title %}{% trans "Impressum" %} - Tagesmappe{% endblock %}
 {% block meta_description %}{% trans "Impressum und Kontaktdaten von Tagesmappe." %}{% endblock %}
 {% block schema %}{% breadcrumb_json_ld _("Impressum") %}{% endblock %}
 
-{% block content %}
-<section class="container">
-    <div class="col-12 col-md-10 col-lg-8 mx-auto">
-        <h1 class="h2 mb-4">Impressum & Kontakt</h1>
-        <div class="itrk-legaltext" data-itrk-legaltext-url="https://itrk.legal/1CZZ.0.1ckR-de-iframe.html"></div>
-        <div class="d-flex justify-content-center">
-            <a href="{% url 'index' %}" class="button button-primary mt-3">Startseite</a>
-        </div>
-    </div>
-</section>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'legal/css/legal.css' %}">
 {% endblock %}
 
-{% block extras %}
-<script src="https://www.it-recht-kanzlei.de/js/itrk-legaltext.js"></script>
+{% block content %}
+<section class="container">
+    {% include "legal/impressum_text.html" %}
+
+    <div class="d-flex justify-content-center">
+        <a href="{% url 'index' %}" class="button button-primary mt-5">Startseite</a>
+    </div>
+</section>
 {% endblock %}
