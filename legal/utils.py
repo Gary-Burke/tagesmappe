@@ -17,11 +17,10 @@ logger = logging.getLogger(__name__)
 # agb and gdpr hold the HTML from IT-Recht Kanzlei unchanged (its "Stand:"
 # line dates the version); gdpr adds our own supplement after it. Bump the
 # version line of our own texts whenever their wording changes.
-AVV_TEMPLATE = "legal/avv_text.html"
 LOCAL_DOCS = {
     "agb": "legal/agb_text.html",
     "gdpr": "legal/gdpr_text.html",
-    "avv": AVV_TEMPLATE,
+    "avv": "legal/avv_text.html",
 }
 
 # Single source for the B2B checkbox text: the onboarding template renders
