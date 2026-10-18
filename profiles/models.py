@@ -73,9 +73,24 @@ class Account(models.Model):
             return self.subscription_plan.max_seats
         return settings.TRIAL_MAX_SEATS
 
+    @property
+    def max_admins(self):
+        """
+        Employees the owner may promote to Admin: the plan's limit, or
+        none while there is no plan (trial).
+        """
+        if self.subscription_plan:
+            return self.subscription_plan.max_admins
+        return 0
+
     def active_staff_count(self):
+        """Active employees (staff and admins); each takes a seat."""
         return self.user_profiles.filter(
-            role=UserProfile.Role.STAFF, is_active=True).count()
+            role__in=UserProfile.EMPLOYEE_ROLES, is_active=True).count()
+
+    def active_admin_count(self):
+        return self.user_profiles.filter(
+            role=UserProfile.Role.ADMIN, is_active=True).count()
 
     def has_free_seat(self):
         """
@@ -85,6 +100,9 @@ class Account(models.Model):
         accepted get the free seats.
         """
         return self.active_staff_count() < self.max_seats
+
+    def has_free_admin_slot(self):
+        return self.active_admin_count() < self.max_admins
 
     def open_invitation_count(self):
         """
@@ -104,7 +122,12 @@ class Account(models.Model):
 class UserProfile(models.Model):
     class Role(models.TextChoices):
         OWNER = 'owner', 'Owner'
+        ADMIN = 'admin', 'Admin'
         STAFF = 'staff', 'Staff'
+
+    # Employees of the account: each takes a seat, the owner does not.
+    # An admin is an employee the owner has promoted.
+    EMPLOYEE_ROLES = (Role.STAFF, Role.ADMIN)
 
     user = models.OneToOneField(
         User, on_delete=models.CASCADE)
@@ -131,6 +154,22 @@ class UserProfile(models.Model):
         max_digits=5, decimal_places=2, default=0, blank=True,
         validators=[MinValueValidator(0)])
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def is_owner(self):
+        return self.role == self.Role.OWNER
+
+    @property
+    def is_admin(self):
+        return self.role == self.Role.ADMIN
+
+    @property
+    def is_team_admin(self):
+        """
+        Owner or admin: may see the whole team and decide on leave
+        requests. Business details, billing and seats stay with the owner.
+        """
+        return self.role in (self.Role.OWNER, self.Role.ADMIN)
 
     @property
     def country(self):

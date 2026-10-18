@@ -316,13 +316,13 @@ def seat_management(request):
 
     staff = UserProfile.objects.filter(
         account=account,
-        role=UserProfile.Role.STAFF,
+        role__in=UserProfile.EMPLOYEE_ROLES,
         is_active=True,
     ).select_related('user').order_by('last_name', 'first_name')
 
     former_staff = UserProfile.objects.filter(
         account=account,
-        role=UserProfile.Role.STAFF,
+        role__in=UserProfile.EMPLOYEE_ROLES,
         is_active=False,
     ).select_related('user').order_by('last_name', 'first_name')
 
@@ -376,7 +376,7 @@ def seat_management(request):
         removed_employee = UserProfile.objects.filter(
             account=account,
             user__email__iexact=email,
-            role=UserProfile.Role.STAFF,
+            role__in=UserProfile.EMPLOYEE_ROLES,
             is_active=False,
         ).select_related('user').first()
 
@@ -614,7 +614,7 @@ def remove_employee(request, profile_id):
         UserProfile,
         pk=profile_id,
         account=profile.account,
-        role=UserProfile.Role.STAFF,
+        role__in=UserProfile.EMPLOYEE_ROLES,
     )
 
     if not employee.is_active:

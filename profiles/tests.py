@@ -90,12 +90,14 @@ class ProfilesTestMixin:
     # ------------------------------------------------------------------
     # Factories
     # ------------------------------------------------------------------
-    def make_plan(self, *, plan_key="micro", max_seats=3, price="9.00"):
+    def make_plan(self, *, plan_key="micro", max_seats=3, price="9.00",
+                  max_admins=0):
         return SubscriptionPlan.objects.create(
             plan_key=plan_key,
             display_name=plan_key.title(),
             price_eur=price,
             max_seats=max_seats,
+            max_admins=max_admins,
             is_active=True,
         )
 
@@ -260,6 +262,79 @@ class AccountModelTests(ProfilesTestMixin, TestCase):
         account = self.make_account(status=Account.Status.TRIAL)
 
         self.assertEqual(account.trial_days_since_start, 0)
+
+    def test_max_admins_comes_from_the_plan(self):
+        plan = self.make_plan(plan_key="premium", max_seats=50, max_admins=2)
+        account = self.make_account(plan=plan)
+
+        self.assertEqual(account.max_admins, 2)
+
+    def test_no_admins_without_a_plan(self):
+        # Trial: the Admin role is a feature of the paid plans.
+        account = self.make_account(status=Account.Status.TRIAL)
+
+        self.assertEqual(account.max_admins, 0)
+        self.assertFalse(account.has_free_admin_slot())
+
+    def test_admins_take_a_seat_and_the_owner_does_not(self):
+        plan = self.make_plan(plan_key="plus", max_seats=2, max_admins=1)
+        account = self.make_account(plan=plan)
+        self.make_user_profile(
+            "seat-owner", account=account, role=UserProfile.Role.OWNER)
+        self.make_user_profile(
+            "seat-staff", account=account, role=UserProfile.Role.STAFF)
+        self.make_user_profile(
+            "seat-admin", account=account, role=UserProfile.Role.ADMIN)
+
+        self.assertEqual(account.active_staff_count(), 2)
+        self.assertFalse(account.has_free_seat())
+
+    def test_inactive_employees_do_not_take_a_seat(self):
+        account = self.make_account()
+        self.make_user_profile(
+            "gone-admin", account=account, role=UserProfile.Role.ADMIN,
+            is_active=False)
+
+        self.assertEqual(account.active_staff_count(), 0)
+        self.assertEqual(account.active_admin_count(), 0)
+
+    def test_has_free_admin_slot_until_the_plan_limit(self):
+        plan = self.make_plan(plan_key="premium", max_seats=50, max_admins=2)
+        account = self.make_account(plan=plan)
+        self.make_user_profile(
+            "admin-1", account=account, role=UserProfile.Role.ADMIN)
+        self.assertTrue(account.has_free_admin_slot())
+
+        self.make_user_profile(
+            "admin-2", account=account, role=UserProfile.Role.ADMIN)
+        self.assertEqual(account.active_admin_count(), 2)
+        self.assertFalse(account.has_free_admin_slot())
+
+
+class UserProfileRoleTests(ProfilesTestMixin, TestCase):
+    def test_owner(self):
+        _, profile = self.make_user_profile(
+            "role-owner", role=UserProfile.Role.OWNER)
+
+        self.assertTrue(profile.is_owner)
+        self.assertFalse(profile.is_admin)
+        self.assertTrue(profile.is_team_admin)
+
+    def test_admin(self):
+        _, profile = self.make_user_profile(
+            "role-admin", role=UserProfile.Role.ADMIN)
+
+        self.assertFalse(profile.is_owner)
+        self.assertTrue(profile.is_admin)
+        self.assertTrue(profile.is_team_admin)
+
+    def test_staff(self):
+        _, profile = self.make_user_profile(
+            "role-staff", role=UserProfile.Role.STAFF)
+
+        self.assertFalse(profile.is_owner)
+        self.assertFalse(profile.is_admin)
+        self.assertFalse(profile.is_team_admin)
 
 
 @FAST_TEST_SETTINGS
@@ -2370,6 +2445,22 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         # 1 active staff + 1 open invitation; the former staff is free
         self.assertEqual(response.context["staff_count"], 1)
         self.assertEqual(response.context["seats_used"], 2)
+        self.assertFalse(response.context["seats_available"])
+
+    def test_seat_management_lists_and_counts_admins_as_employees(self):
+        _, admin_profile = self.make_user_profile(
+            "seat-admin",
+            email="admin@example.com",
+            account=self.account,
+            role=UserProfile.Role.ADMIN,
+        )
+        self.login(self.owner_user)
+
+        response = self.client.get(reverse("seat_management"))
+
+        self.assertIn(admin_profile, response.context["staff"])
+        # max_seats=2: staff + admin fill the plan, the owner is extra
+        self.assertEqual(response.context["staff_count"], 2)
         self.assertFalse(response.context["seats_available"])
 
     def test_staff_is_redirected_from_seat_management(self):
