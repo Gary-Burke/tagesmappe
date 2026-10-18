@@ -269,6 +269,25 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
         self.assertIn("Version 1.0", text)
 
 
+class LegalTemplateMarkupTests(SimpleTestCase):
+
+    TEMPLATES = (
+        "legal/agb_text.html",
+        "legal/gdpr_text.html",
+        "legal/impressum_text.html",
+        "legal/avv_text.html",
+        "legal/service_description_text.html",
+    )
+
+    def test_void_elements_have_no_trailing_slash(self):
+        # The HTML checker flags "<br />". A new IT-Recht text brings the
+        # slashes back: write <br> and <img ...> without them.
+        for template_name in self.TEMPLATES:
+            with self.subTest(template=template_name):
+                source = get_template(template_name).template.source
+                self.assertNotIn("/>", source)
+
+
 class B2BTests(TestCase):
     def test_b2b_text_is_snapshotted_and_hash_is_stable(self):
         first = utils.b2b_hash()

@@ -326,11 +326,13 @@ tests in `legal/tests.py` fail if a setting and its legal text disagree.
   Keep those templates free of template tags (HTML comments are fine,
   they are not part of the hashed text).
 - AGB and Datenschutzerklärung are self-hosted: the HTML from the IT-Recht
-  Kanzlei portal sits unchanged between the `<!-- IT-Recht Kanzlei: start`
-  and `<!-- IT-Recht Kanzlei: end -->` comments. To update, replace that
-  part with the content of `<body>` of the new file; its "Stand:" line
-  dates the version. In `gdpr_text.html` our own supplement follows the
-  end comment.
+  Kanzlei portal sits between the `<!-- IT-Recht Kanzlei: start` and
+  `<!-- IT-Recht Kanzlei: end -->` comments, unchanged except for trailing
+  slashes. To update, replace that part with the content of `<body>` of
+  the new file; its "Stand:" line dates the version. Then write `<br />`
+  as `<br>` and drop the trailing slash of the `<img ... />` logo: the
+  HTML checker flags those, and `legal/tests.py` fails until they are
+  gone. In `gdpr_text.html` our own supplement follows the end comment.
 - The Impressum (`/impressum/`) is self-hosted the same way in
   `legal/templates/legal/impressum_text.html`, with our own `<h1>` before
   the start comment (the IT-Recht text has none). It is not a consent
