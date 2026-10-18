@@ -7,6 +7,7 @@ class SubscriptionPlan(models.Model):
         MICRO = 'micro', 'Mikro'
         SMALL = 'small', 'Klein'
         PLUS = 'plus', 'Plus'
+        PREMIUM = 'premium', 'Premium'
 
     plan_key = models.CharField(
         max_length=30, choices=PlanKey.choices, unique=True)
