@@ -341,7 +341,7 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
     def test_service_description_shows_version_and_terms(self):
         response = self.client.get(reverse("service_description"))
         self.assertContains(response, "Leistungsbeschreibung")
-        self.assertContains(response, "Version 1.1 - Stand 18.10.2026")
+        self.assertContains(response, "Version 1.2 - Stand 18.10.2026")
         self.assertContains(response, "zuzüglich der gesetzlichen")
         self.assertContains(response, "ausschließlich an Unternehmer")
         self.assertNotContains(response, "/privacy-supplement/")
@@ -349,13 +349,13 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
     def test_privacy_policy_shows_the_supplement_and_cookie_table(self):
         response = self.client.get(reverse("privacy_policy"))
         self.assertContains(response, 'id="ergaenzende-datenschutzhinweise"')
-        self.assertContains(response, "Version 1.1 - Stand 18.10.2026")
+        self.assertContains(response, "Version 1.2 - Stand 18.10.2026")
         for cookie in ("sessionid", "csrftoken", "django_language"):
             self.assertContains(response, cookie)
 
-    def test_avv_is_version_1_0(self):
+    def test_avv_is_version_1_1(self):
         response = self.client.get(reverse("avv"))
-        self.assertContains(response, "Version 1.0 - Stand 08.10.2026")
+        self.assertContains(response, "Version 1.1 - Stand 18.10.2026")
 
     def test_documents_use_the_shared_styles(self):
         for url_name in ("agb", "privacy_policy", "impressum", "avv",

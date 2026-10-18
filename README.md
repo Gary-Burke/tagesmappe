@@ -40,7 +40,8 @@ belongs to exactly one Account via a **UserProfile**.
 ## Features
 
 - Multi-tenant account model (one business = one Account, many UserProfiles)
-- Owner / Staff roles with distinct permissions
+- Owner / Admin / Staff roles with distinct permissions (Admin on plans with
+  `max_admins`, e.g. Plus and Premium)
 - Email-based authentication via `django-allauth` (mandatory email verification)
 - Brute-force login protection via `django-axes`
 - Staff invitation system with expiring, single-use tokens
@@ -135,8 +136,26 @@ tagesmappe (project)
   via a `post_save` signal on `User`).
 - A `UserProfile` optionally belongs to an `Account` (`null` until
   onboarding/invite-acceptance is complete).
-- `UserProfile.role` is either `OWNER` (created the Account during
-  onboarding) or `STAFF` (joined via an invitation).
+- `UserProfile.role` is `OWNER` (created the Account during onboarding),
+  `STAFF` (joined via an invitation) or `ADMIN` (a staff member the owner
+  promoted). Staff and admins are the employees: each takes a seat, the
+  owner does not.
+- **Admins** see the whole team (hours, absences incl. sick leave, team
+  calendar), decide on leave requests except their own and the owner's
+  (`Leave.objects.decidable_by`) and edit staff leave agreements only
+  (`UserProfile.editable_leave_agreements`). Business details, billing,
+  seats and the data export stay with the owner.
+- Access is checked with exactly one decorator or mixin per view, both
+  including the login check (`business/utils.py`): `owner_required` /
+  `OwnerRequiredMixin` for the owner only, `team_admin_required` /
+  `TeamAdminRequiredMixin` for the owner or an admin.
+- The owner promotes and demotes admins on the seat page
+  (`profiles/services.py`). Only active, onboarded staff can be promoted,
+  up to `SubscriptionPlan.max_admins` (0 without a plan, so none during the
+  trial), and the owner confirms AVV § 8.2 each time (stored as a
+  `ConsentRecord`). A switch to a plan with fewer admin places, or the end
+  of the subscription, turns every admin back into staff (Stripe
+  webhooks).
 - `Account` holds subscription/billing state and is the anchor for
   `BusinessDetails`, `Invitation`s, and all staff `UserProfile`s.
 
@@ -541,10 +560,11 @@ erDiagram
 
     SubscriptionPlan {
         int id PK
-        string plan_key UK "micro, small, plus"
+        string plan_key UK "micro, small, plus, premium"
         string display_name
         decimal price_eur
         int max_seats
+        int max_admins
         string stripe_price_id
         bool is_active
     }
@@ -581,7 +601,7 @@ erDiagram
         string last_name
         bool work_weekends
         string subdivision
-        string role "owner, staff"
+        string role "owner, admin, staff"
         string preferred_language "de, en"
         bool has_consented
         bool is_active
@@ -741,7 +761,7 @@ flowchart TD
     ACTIVE -- "Owner changes plan" --> seats{{"Active staff + open invitations<br/>> seats of the new plan?"}}
     GRACE -- "Owner changes plan" --> seats
     seats -- Yes --> blocked["Blocked: deactivate staff or<br/>revoke invitations first<br/>Redirect to account settings"]
-    seats -- No --> changed["Stripe subscription updated (prorated)<br/>customer.subscription.updated sets the plan<br/>Plan updated email, status unchanged"]
+    seats -- No --> changed["Stripe subscription updated (prorated)<br/>customer.subscription.updated sets the plan<br/>Fewer admin places: all admins → staff<br/>Plan updated email, status unchanged"]
 
     %% ---------- Locked and purge ----------
     LOCKED --> lockedRO["Read-only for owner and staff<br/>View data, export ZIP, subscribe again"]

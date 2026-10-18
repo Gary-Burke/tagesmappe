@@ -119,8 +119,8 @@ class LocalDocTests(TestCase):
     # The "Stand:" line of an IT-Recht text, the version line of our own
     VERSIONS = {
         "agb": "Stand: 18.10.2026, 07:52:22",
-        "gdpr": "Version 1.1 - Stand 18.10.2026",
-        "avv": "Version 1.0 - Stand 08.10.2026",
+        "gdpr": "Version 1.2 - Stand 18.10.2026",
+        "avv": "Version 1.1 - Stand 18.10.2026",
     }
 
     def test_every_local_doc_shows_its_version(self):
@@ -145,7 +145,7 @@ class LocalDocTests(TestCase):
         self.assertLess(
             text.index("Stand: 18.10.2026, 07:52:10"),
             text.index("Ergänzende Datenschutzhinweise\nTagesmappe · "
-                       "Version 1.1"))
+                       "Version 1.2"))
 
         # The separating comment is in the template, not in the hash
         source = get_template(utils.LOCAL_DOCS["gdpr"]).template.source
@@ -191,9 +191,9 @@ class LocalDocTests(TestCase):
         "agb":
             "56184cb97ee6f7fd894cd0b9c202e77f95615ae3de71dad9b9f12729c19355a3",
         "gdpr":
-            "ed1b240ca791caf3dc4a91f75f6716491196bdbb3a91436ad86048513cc4beee",
+            "d2c3fbd2a99e2e9505f53158339f8051ec8c884ac2f6a2907ff41ba4d4547235",
         "avv":
-            "a1114cd1c71ad4115c750c50ede3952eee9ee18067780ede1759c2768b8067ef",
+            "69d6c561980be17bf28b9eab76151f32e33361c1c7c62c4a1bb3cac28d69c98e",
     }
 
     def test_local_doc_hashes_only_change_on_purpose(self):
@@ -266,7 +266,35 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
     def test_avv_no_fee_for_switching(self):
         text = self.text(utils.LOCAL_DOCS["avv"])
         self.assertIn("hierfür wird keine Vergütung berechnet", text)
-        self.assertIn("Version 1.0", text)
+        self.assertIn("Version 1.1", text)
+
+
+class AdminRoleLegalTextTests(SimpleTestCase):
+    """The legal texts must describe who sees sick leave: owner and admins."""
+
+    def text(self, template_name):
+        source = get_template(template_name).template.source
+        return " ".join(utils.extract_text(source).split())
+
+    def test_service_description_names_the_admin_rights(self):
+        text = self.text("legal/service_description_text.html")
+        self.assertIn("Rollen „Inhaber“, „Admin“ und „Mitarbeiter“", text)
+        self.assertIn("sehen nur der Inhaber, die Admins und die betroffene "
+                      "Person selbst", text)
+        self.assertIn("Admins stehen in der Testphase nicht zur Verfügung",
+                      text)
+
+    def test_avv_requires_authorisation_for_admins(self):
+        text = self.text(utils.LOCAL_DOCS["avv"])
+        self.assertIn("Rolle (Inhaber/Admin/Mitarbeiter)", text)
+        self.assertIn("vergibt die Rollen „Inhaber“ und „Admin“ nur an "
+                      "Personen, die zur Kenntnis von Gesundheitsdaten", text)
+        self.assertIn("(Inhaber, Admin, Mitarbeiter)", text)
+
+    def test_privacy_supplement_names_the_admins(self):
+        text = self.text(utils.LOCAL_DOCS["gdpr"])
+        self.assertIn("die vom Inhaber ernannten Admins und die betroffene "
+                      "Person selbst", text)
 
 
 class LegalTemplateMarkupTests(SimpleTestCase):

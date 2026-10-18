@@ -1,6 +1,6 @@
-    <article class="avv" lang="de" data-avv-version="1.0">
+    <article class="avv" lang="de" data-avv-version="1.1">
         <h1 class="avv-title">Vertrag über die Auftragsverarbeitung personenbezogener Daten</h1>
-        <p class="avv-meta">gemäß Art. 28 DSGVO · Tagesmappe · Version 1.0 - Stand 08.10.2026</p>
+        <p class="avv-meta">gemäß Art. 28 DSGVO · Tagesmappe · Version 1.1 - Stand 18.10.2026</p>
         <div class="avv-parties">
             <div><strong>zwischen</strong>
                 <p>Gary Lewis Burke, Einzelunternehmer<br>c/o IP-Management #11797<br>Ludwig-Erhard-Straße
@@ -87,7 +87,7 @@
         </div>
         <div class="avv-clause avv-sub"><span class="avv-num">a)</span>
             <p>Nutzerstammdaten: Vor- und Nachname, E-Mail-Adresse, Passwort (nur als Hash), Spracheinstellung,
-                Rolle (Inhaber/Mitarbeiter), Arbeitsort (Bundesland), Einstellung zur Wochenendarbeit,
+                Rolle (Inhaber/Admin/Mitarbeiter), Arbeitsort (Bundesland), Einstellung zur Wochenendarbeit,
                 Aktivitätsstatus.</p>
         </div>
         <div class="avv-clause avv-sub"><span class="avv-num">b)</span>
@@ -277,8 +277,10 @@
                 Zugangsdaten geheim, gibt nur die für den Zweck erforderlichen Daten ein und informiert den
                 Auftragnehmer unverzüglich über Fehler oder Unregelmäßigkeiten. Er stellt sicher, dass seine
                 Nutzer keine Gesundheitsangaben über den Abwesenheitsgrund Krankheit hinaus eingeben (Ziffer
-                3.4), und vergibt die Rolle „Inhaber“ nur an Personen, die zur Kenntnis von Gesundheitsdaten
-                der Beschäftigten befugt sind (z. B. Geschäftsleitung oder Personalverantwortliche).</p>
+                3.4), und vergibt die Rollen „Inhaber“ und „Admin“ nur an Personen, die zur Kenntnis von
+                Gesundheitsdaten der Beschäftigten befugt sind (z. B. Geschäftsleitung oder
+                Personalverantwortliche). Diese Befugnis bestätigt der Inhaber bei jeder Ernennung eines Admins
+                in Tagesmappe; der Auftragnehmer dokumentiert Zeitpunkt und Fassung dieses Vertrags.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">8.3</span>
             <p>Der Auftraggeber erteilt Weisungen in Textform. In Eilfällen sind mündliche Weisungen zulässig;
@@ -487,10 +489,15 @@
                 und Domain-Registrar.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">1.3</span>
-            <p>Zugriffskontrolle: Rollenbasiertes Berechtigungskonzept (Inhaber, Mitarbeiter). Mitarbeiter sehen
-                nur ihre eigenen Daten, Inhaber nur Daten ihres eigenen Kontos; die Kontozugehörigkeit wird bei
-                jedem Zugriff serverseitig geprüft. Zugriff des Auftragnehmers auf Produktivdaten nur, soweit
-                für Betrieb und Support erforderlich.</p>
+            <p>Zugriffskontrolle: Rollenbasiertes Berechtigungskonzept (Inhaber, Admin, Mitarbeiter).
+                Mitarbeiter sehen nur ihre eigenen Daten, Inhaber nur Daten ihres eigenen Kontos. Admins werden
+                in Tarifen mit Admin-Plätzen vom Inhaber aus den aktiven Mitarbeitern ernannt; sie sehen die
+                Arbeitszeit- und Abwesenheitsdaten aller Nutzer ihres Kontos einschließlich des
+                Abwesenheitsgrunds, entscheiden über Abwesenheitsanträge (nicht über eigene und die des
+                Inhabers) und ändern Urlaubsansprüche von Mitarbeitern. Zugriff auf Unternehmens- und
+                Abrechnungsdaten, die Nutzerverwaltung und den Datenexport haben sie nicht. Kontozugehörigkeit
+                und Rolle werden bei jedem Zugriff serverseitig geprüft. Zugriff des Auftragnehmers auf
+                Produktivdaten nur, soweit für Betrieb und Support erforderlich.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">1.4</span>
             <p>Trennungskontrolle: Logische Trennung der Daten verschiedener Auftraggeber nach Konto. Entwicklung und Tests erfolgen ausschließlich mit Testdaten, nicht mit Produktivdaten.
@@ -655,7 +662,10 @@
         <h3>1. Weisungserteilung (Auftraggeber)</h3>
         <p>Weisungsberechtigt sind die Nutzer mit der Rolle „Inhaber“ im Konto des Auftraggebers sowie weitere
             Personen, die der Auftraggeber dem Auftragnehmer in Textform benennt. Weisungen werden über die
-            Funktionen von Tagesmappe oder in Textform an info@tagesmappe.de erteilt.</p>
+            Funktionen von Tagesmappe oder in Textform an info@tagesmappe.de erteilt. Nutzer mit der Rolle
+            „Admin“ handeln im Rahmen ihrer Berechtigungen in Tagesmappe (Anlage 1 Ziffer 1.3) für den
+            Auftraggeber; darüber hinausgehende Weisungen erteilen sie nur, wenn der Auftraggeber sie dem
+            Auftragnehmer in Textform benennt.</p>
         <h3>2. Weisungsentgegennahme (Auftragnehmer)</h3>
         <p>Gary Lewis Burke, Inhaber, E-Mail: info@tagesmappe.de, Telefon: 01794331021</p>
     </article>
