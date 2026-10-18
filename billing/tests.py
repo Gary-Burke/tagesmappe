@@ -106,6 +106,7 @@ class BillingTestMixin:
         display_name=None,
         price="9.00",
         max_seats=3,
+        max_admins=0,
         stripe_price_id=None,
         is_active=True,
     ):
@@ -114,6 +115,7 @@ class BillingTestMixin:
             display_name=display_name or plan_key.title(),
             price_eur=price,
             max_seats=max_seats,
+            max_admins=max_admins,
             stripe_price_id=stripe_price_id or f"price_{plan_key}",
             is_active=is_active,
         )
@@ -2579,6 +2581,115 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
 
         account.refresh_from_db()
         self.assertEqual(account.account_status, Account.Status.LOCKED)
+
+
+@FAST_TEST_SETTINGS
+class AdminResetOnPlanChangeTests(BillingTestMixin, TestCase):
+    """A switch to fewer admin places turns every admin back into staff."""
+
+    def setUp(self):
+        self.small = self.make_plan(
+            plan_key="small", max_seats=10, max_admins=0)
+        self.plus = self.make_plan(
+            plan_key="plus", max_seats=25, max_admins=1)
+        self.premium = self.make_plan(
+            plan_key="premium", max_seats=50, max_admins=2)
+
+    def make_account_with_admins(self, plan, admins=2, suffix="a"):
+        account = self.make_account(
+            plan=plan, stripe_customer_id=f"cus_{suffix}",
+            stripe_subscription_id=f"sub_{suffix}")
+        self.make_user_profile(f"owner-{suffix}", account=account)
+        profiles = [
+            self.make_user_profile(
+                f"admin-{suffix}-{i}", account=account,
+                role=UserProfile.Role.ADMIN)[1]
+            for i in range(admins)
+        ]
+        return account, profiles
+
+    def roles(self, profiles):
+        for profile in profiles:
+            profile.refresh_from_db()
+        return [profile.role for profile in profiles]
+
+    def change_plan_via_webhook(self, account, plan):
+        handle_subscription_updated(
+            self.stripe_subscription_object(
+                subscription_id=account.stripe_subscription_id,
+                price_id=plan.stripe_price_id,
+            ),
+            previous_attributes={},
+        )
+
+    @patch("billing.webhooks.send_subscription_updated_email")
+    def test_downgrade_to_fewer_admin_places_resets_every_admin(self, _):
+        # Premium (2) -> Plus (1): both go back, not just one
+        account, admins = self.make_account_with_admins(self.premium)
+
+        self.change_plan_via_webhook(account, self.plus)
+
+        account.refresh_from_db()
+        self.assertEqual(account.subscription_plan, self.plus)
+        self.assertEqual(
+            self.roles(admins), [UserProfile.Role.STAFF] * 2)
+
+    @patch("billing.webhooks.send_subscription_updated_email")
+    def test_downgrade_to_a_plan_without_admins_resets_the_admin(self, _):
+        account, admins = self.make_account_with_admins(self.plus, admins=1)
+
+        self.change_plan_via_webhook(account, self.small)
+
+        self.assertEqual(self.roles(admins), [UserProfile.Role.STAFF])
+
+    @patch("billing.webhooks.send_subscription_updated_email")
+    def test_upgrade_keeps_the_admins(self, _):
+        account, admins = self.make_account_with_admins(self.plus, admins=1)
+
+        self.change_plan_via_webhook(account, self.premium)
+
+        self.assertEqual(self.roles(admins), [UserProfile.Role.ADMIN])
+
+    @patch("billing.webhooks.send_subscription_updated_email")
+    def test_other_accounts_keep_their_admins(self, _):
+        account, _admins = self.make_account_with_admins(self.premium)
+        _other, other_admins = self.make_account_with_admins(
+            self.premium, suffix="b")
+
+        self.change_plan_via_webhook(account, self.small)
+
+        self.assertEqual(
+            self.roles(other_admins), [UserProfile.Role.ADMIN] * 2)
+
+    @patch("billing.webhooks.send_access_ended_email")
+    def test_ended_subscription_resets_every_admin(self, _):
+        account, admins = self.make_account_with_admins(self.premium)
+
+        handle_subscription_deleted(
+            SimpleNamespace(id=account.stripe_subscription_id))
+
+        self.assertEqual(
+            self.roles(admins), [UserProfile.Role.STAFF] * 2)
+
+    @patch("billing.views.client")
+    def test_change_plan_does_not_block_a_downgrade_with_admins(
+        self, stripe_client,
+    ):
+        account, admins = self.make_account_with_admins(self.premium)
+        owner = account.user_profiles.get(role=UserProfile.Role.OWNER)
+        self.login(owner.user)
+        stripe_client.v1.subscriptions.retrieve.return_value = (
+            self.stripe_subscription_object(item_id="si_existing")
+        )
+
+        response = self.client.post(
+            reverse("change_plan"), {"plan_key": "small"})
+
+        self.assertRedirects(response, reverse("dashboard"))
+        stripe_client.v1.subscriptions.update.assert_called_once()
+        # The reset happens when Stripe confirms (webhook), not here
+        self.assertEqual(
+            self.roles(admins), [UserProfile.Role.ADMIN] * 2)
 
 
 class TaxIdUpdatedWebhookTests(TestCase):

@@ -114,6 +114,8 @@ class PricingListView(ListView):
         current_plan_key = None
         has_active_subscription = False
         is_cancelled = False
+        admin_count = 0
+        current_max_admins = 0
 
         if self.request.user.is_authenticated:
             profile = getattr(self.request.user, 'userprofile', None)
@@ -128,10 +130,16 @@ class PricingListView(ListView):
                 )
                 if account.subscription_plan:
                     current_plan_key = account.subscription_plan.plan_key
+                admin_count = account.active_admin_count()
+                current_max_admins = account.max_admins
 
         context['has_active_subscription'] = has_active_subscription
         context['is_cancelled'] = is_cancelled
         context['current_plan_key'] = current_plan_key
+        # A switch to a plan with fewer admin places turns every admin back
+        # into staff (see handle_subscription_updated); the modal warns.
+        context['admin_count'] = admin_count
+        context['current_max_admins'] = current_max_admins
         return context
 
 

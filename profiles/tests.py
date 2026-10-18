@@ -1590,6 +1590,37 @@ class LanguageAndPricingViewTests(ProfilesTestMixin, TestCase):
         self.assertTrue(response.context["is_cancelled"])
         self.assertEqual(response.context["current_plan_key"], "micro")
 
+    def test_pricing_warns_before_a_switch_to_fewer_admin_places(self):
+        self.make_plan(plan_key="small", max_admins=0, price="19.00")
+        self.make_plan(plan_key="plus", max_admins=1, price="39.00")
+        premium = self.make_plan(
+            plan_key="premium", max_seats=50, max_admins=2, price="69.00")
+        account = self.make_account(plan=premium)
+        user, _ = self.make_user_profile("pricing-owner", account=account)
+        self.make_user_profile(
+            "pricing-admin", account=account, role=UserProfile.Role.ADMIN)
+        self.login(user)
+
+        response = self.client.get(reverse("pricing"))
+
+        self.assertEqual(response.context["admin_count"], 1)
+        self.assertEqual(response.context["current_max_admins"], 2)
+        # Small and Plus have fewer admin places than Premium
+        self.assertContains(response, 'data-resets-admins="true"', count=2)
+        self.assertContains(response, 'id="modal-admin-warning"')
+
+    def test_pricing_does_not_warn_without_admins(self):
+        self.make_plan(plan_key="small", max_admins=0, price="19.00")
+        premium = self.make_plan(
+            plan_key="premium", max_seats=50, max_admins=2, price="69.00")
+        account = self.make_account(plan=premium)
+        user, _ = self.make_user_profile("pricing-owner", account=account)
+        self.login(user)
+
+        response = self.client.get(reverse("pricing"))
+
+        self.assertNotContains(response, 'data-resets-admins="true"')
+
     def test_pricing_for_locked_account_shows_no_active_subscription(self):
         self.make_plan(plan_key="micro")
         account = self.make_account(status=Account.Status.LOCKED)

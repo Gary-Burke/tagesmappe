@@ -56,7 +56,8 @@
                 {% endif %}
                 {% elif has_active_subscription %}
                 <button class="button button-primary col-12 my-2" data-action="change"
-                    data-action-url="{% url 'change_plan' %}">{% trans "Plan wechseln" %}</button>
+                    data-action-url="{% url 'change_plan' %}"
+                    {% if admin_count and plan.max_admins < current_max_admins %}data-resets-admins="true"{% endif %}>{% trans "Plan wechseln" %}</button>
                 {% elif request.user.is_authenticated %}
                 <button class="button button-primary col-12 my-2"
                     data-action="new">{% trans "Jetzt abonnieren" %}</button>
@@ -104,6 +105,11 @@
                     <p id="modal-subheading">{% trans "Möchten Sie wirklich Ihren Plan wechseln?" %}</p>
                     <p id="modal-text">
                         {% trans "Etwaige Gutschriften oder zusätzliche Kosten werden auf Ihrer nächsten Rechnung berücksichtigt." %}
+                    </p>
+                    <p id="modal-admin-warning" class="alert alert-warning d-none">
+                        {% blocktrans trimmed %}Der neue Plan hat weniger Admin-Plätze. Alle Admins werden zu
+                        Mitarbeitern zurückgestuft. Sie können sie danach im Rahmen des neuen Plans erneut
+                        ernennen.{% endblocktrans %}
                     </p>
                 </div>
                 <div class="modal-footer">
