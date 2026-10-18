@@ -238,7 +238,7 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
         self.assertIn("drei Jahre nach dem Ende des Kalenderjahres", text)
 
     def test_avv_matches_retention_settings(self):
-        text = self.text(utils.AVV_TEMPLATE)
+        text = self.text(utils.LOCAL_DOCS["avv"])
         self.assertIn(
             f"länger als {settings.LOCKED_PERIOD_DAYS} Tage gesperrt", text)
         self.assertIn(
@@ -264,7 +264,7 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
         self.assertIn("Bis zum Schließen des Browsers", text)
 
     def test_avv_no_fee_for_switching(self):
-        text = self.text(utils.AVV_TEMPLATE)
+        text = self.text(utils.LOCAL_DOCS["avv"])
         self.assertIn("hierfür wird keine Vergütung berechnet", text)
         self.assertIn("Version 1.0", text)
 
