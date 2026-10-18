@@ -224,6 +224,92 @@ class HelpViewTests(PagesTestBase):
         self.assertNotContains(response, 'href=""')
 
 
+class AdminTemplateTests(PagesTestBase):
+    """What an admin sees: the team pages, not the owner's business pages."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.admin = User.objects.create_user(
+            username="admin@example.com",
+            email="admin@example.com",
+            password="testpass123",
+        )
+        admin_profile = cls.admin.userprofile
+        admin_profile.account = cls.account
+        admin_profile.role = UserProfile.Role.ADMIN
+        admin_profile.first_name = "Alex"
+        admin_profile.save()
+
+    def test_dashboard_and_nav_link_the_team_pages_only(self):
+        self.login(self.admin)
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertContains(
+            response, f'href="{reverse("owner_hours_dashboard")}"')
+        for url_name in ("business_dashboard", "account_settings"):
+            with self.subTest(url_name=url_name):
+                self.assertNotContains(
+                    response, f'href="{reverse(url_name)}"')
+
+    def test_leave_dashboard_shows_team_tiles_and_leave_agreements(self):
+        self.login(self.admin)
+
+        response = self.client.get(reverse("leave_dashboard"))
+
+        for url_name in ("team_leave_requests", "employee_overview",
+                         "team_calendar", "leave_agreements"):
+            with self.subTest(url_name=url_name):
+                self.assertContains(response, f'href="{reverse(url_name)}"')
+
+    def test_owner_finds_leave_agreements_under_business_not_leave(self):
+        self.login(self.user)
+
+        response = self.client.get(reverse("leave_dashboard"))
+
+        self.assertContains(
+            response, f'href="{reverse("team_leave_requests")}"')
+        self.assertNotContains(
+            response, f'href="{reverse("leave_agreements")}"')
+
+    def test_staff_leave_dashboard_has_no_team_tiles(self):
+        self.login(self.staff)
+
+        response = self.client.get(reverse("leave_dashboard"))
+
+        self.assertNotContains(
+            response, f'href="{reverse("team_leave_requests")}"')
+
+    def test_help_shows_the_admin_section_to_admins_only(self):
+        self.login(self.admin)
+        response = self.client.get(reverse("help"))
+        self.assertContains(response, "Für Admins")
+        self.assertNotContains(response, "Für Inhaber")
+        self.assertNotContains(response, 'href=""')
+
+        self.login(self.user)
+        response = self.client.get(reverse("help"))
+        self.assertNotContains(response, "Für Admins")
+        self.assertContains(response, "Wie ernenne ich einen Admin?")
+
+    def test_pricing_lists_the_admin_seats_of_a_plan(self):
+        SubscriptionPlan.objects.create(
+            plan_key="plus", display_name="Plus", price_eur="39.00",
+            max_seats=25, max_admins=1)
+        SubscriptionPlan.objects.create(
+            plan_key="premium", display_name="Premium", price_eur="69.00",
+            max_seats=50, max_admins=2)
+
+        response = self.client.get(reverse("pricing"))
+        self.assertContains(response, "1 Admin-Platz")
+        self.assertContains(response, "2 Admin-Plätze")
+
+        response = self.client.get(
+            reverse("pricing"), HTTP_COOKIE="django_language=en")
+        self.assertContains(response, "2 admin seats")
+
+
 class LegalPagesTests(PagesTestBase):
     PAGES = [
         ("privacy_policy", "pages/privacy_policy.html"),

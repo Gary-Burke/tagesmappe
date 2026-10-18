@@ -31,7 +31,7 @@ from profiles.models import (
 
 from .models import BusinessDetails
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 
 CSV_DELIMITER = ";"  # German Excel opens this directly
 # Cells starting with these characters can be run as formulas by Excel.
@@ -70,8 +70,8 @@ CATEGORIES = (
             Field("email", "text", _("E-Mail-Adresse"), "user.email"),
             Field("first_name", "text", _("Vorname")),
             Field("last_name", "text", _("Nachname")),
-            Field("role", "text", _("Rolle: owner (Inhaber) oder staff "
-                                    "(Mitarbeiter)")),
+            Field("role", "text", _("Rolle: owner (Inhaber), admin (Admin) "
+                                    "oder staff (Mitarbeiter)")),
             Field("preferred_language", "text", _("Spracheinstellung "
                                                   "(de oder en)")),
             Field("subdivision", "text", _("Arbeitsort (Bundesland-Kürzel)")),

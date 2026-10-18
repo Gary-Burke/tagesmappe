@@ -74,7 +74,7 @@
 
                 <!-- Burger Icon -->
                 <div class="btn-group">
-                    {% if request.user.userprofile.role == "owner" and leave_to_approve %}
+                    {% if request.user.userprofile.is_team_admin and leave_to_approve %}
                     <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
                         aria-label="{% trans 'Menü (offene Abwesenheitsanträge)' %}"
                         class="d-flex align-items-baseline position-relative" style="left: 0.9rem;">
@@ -92,14 +92,14 @@
                         {% if request.user.is_authenticated %}
                         <li><a class="dropdown-item" href="{% url 'dashboard' %}">{% trans "Dashboard" %}</a></li>
 
-                        {% if request.user.userprofile.role == "owner" %}
+                        {% if request.user.userprofile.is_team_admin %}
                         <li><a class="dropdown-item"
                                 href="{% url 'owner_hours_dashboard' %}">{% trans "Arbeitszeit" %}</a></li>
                         {% else %}
                         <li><a class="dropdown-item" href="{% url 'working_hours' %}">{% trans "Arbeitszeit" %}</a></li>
                         {% endif %}
 
-                        {% if request.user.userprofile.role == "owner" and leave_to_approve %}
+                        {% if request.user.userprofile.is_team_admin and leave_to_approve %}
                         <li class="d-flex align-items-center">
                             <a class="dropdown-item" href="{% url 'leave_dashboard' %}"
                                 style="width: fit-content;">{% trans "Abwesenheit" %}</a>
@@ -113,7 +113,7 @@
                         <li><a class="dropdown-item" href="#"
                                 data-user-id="{{ request.user.userprofile.id }}">{% trans "Mein Profil" %}</a></li>
 
-                        {% if request.user.userprofile.role == "owner" %}
+                        {% if request.user.userprofile.is_owner %}
                         <li><a class="dropdown-item" href="{% url 'business_dashboard' %}">{% trans "Unternehmen" %}</a>
                         </li>
                         <li><a class="dropdown-item" href="{% url 'account_settings' %}">{% trans "Mein Konto" %}</a>
@@ -260,7 +260,7 @@
                     class="list-group-item border-0 list-group-item-action{% if request.path == dashboard_url %} active{% endif %}"
                     {% if request.path == dashboard_url %}aria-current="page" {% endif %}>{% trans "Dashboard" %}</a>
 
-                {% if request.user.userprofile.role == "owner" %}
+                {% if request.user.userprofile.is_team_admin %}
                 <a href="{% url 'owner_hours_dashboard' %}"
                     class="list-group-item border-0 list-group-item-action{% if request.path == owner_hours_dashboard_url %} active{% endif %}"
                     {% if request.path == owner_hours_dashboard_url %}aria-current="page"
@@ -282,7 +282,7 @@
                     {% if request.resolver_match.url_name == 'userprofile' %}aria-current="page"
                     {% endif %}>{% trans "Mein Profil" %}</a>
 
-                {% if request.user.userprofile.role == "owner" %}
+                {% if request.user.userprofile.is_owner %}
                 <a href="{% url 'business_dashboard' %}"
                     class="list-group-item border-0 list-group-item-action{% if request.path == business_dashboard_url %} active{% endif %}"
                     {% if request.path == business_dashboard_url %}aria-current="page"
@@ -309,7 +309,7 @@
             {% if request.account_read_only %}
             <div class="alert alert-warning text-center mx-3" role="alert">
                 {% trans "Ihr Konto ist schreibgeschützt. Sie können Ihre Daten ansehen und exportieren." %}
-                {% if request.user.userprofile.role == "owner" %}
+                {% if request.user.userprofile.is_owner %}
                 <a href="{% url 'pricing' %}" class="alert-link">{% trans "Jetzt Plan wählen" %}</a>
                 {% endif %}
             </div>

@@ -34,7 +34,7 @@
     <!-- dashboard Icons -->
     <div class="d-flex flex-wrap justify-content-center text-center icons gap-4 gap-lg-5">
 
-      {% if user.userprofile.role == "owner" %}
+      {% if user.userprofile.is_team_admin %}
       <div class="p-2" style="min-width: 9.2rem;">
         <a href="{% url 'owner_hours_dashboard' %}">
           <i class="fa-solid fa-clock"></i>
@@ -64,7 +64,7 @@
         </a>
       </div>
 
-      {% if user.userprofile.role == "owner" %}
+      {% if user.userprofile.is_owner %}
       <div class="p-2" style="min-width: 9.2rem;">
         <a href="{% url 'business_dashboard' %}">
           <i class="fa-solid fa-sitemap"></i>
