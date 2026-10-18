@@ -23,6 +23,15 @@ LOCAL_DOCS = {
     "avv": "legal/avv_text.html",
 }
 
+# Where each consented document can be found; stored with each
+# ConsentRecord.
+DOCUMENT_URLS = {
+    'agb': 'www.tagesmappe.de/agb/',
+    'gdpr': 'www.tagesmappe.de/privacy-policy/',
+    'avv': 'www.tagesmappe.de/avv/',
+    'b2b': 'www.tagesmappe.de/profiles/onboarding/',
+}
+
 # Single source for the B2B checkbox text: the onboarding template renders
 # it and b2b_hash() hashes it. Keep the msgid identical to the existing
 # translation entry so the English version keeps working.

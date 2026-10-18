@@ -11,12 +11,13 @@ from business.utils import owner_required
 from business.forms import BusinessDetailsForm
 from legal.forms import ConsentForm
 from legal.models import ConsentRecord
-from legal.utils import B2B_TEXT, resolve_consent_hashes
+from legal.utils import B2B_TEXT, DOCUMENT_URLS, resolve_consent_hashes
 from billing.models import SubscriptionPlan
 from billing.utils import sync_customer_locale
 
 from .forms import UserProfileForm
 from .models import UserProfile, Account, Invitation
+from . import services
 
 
 from django.db import transaction
@@ -132,14 +133,6 @@ class PricingListView(ListView):
         context['is_cancelled'] = is_cancelled
         context['current_plan_key'] = current_plan_key
         return context
-
-
-DOCUMENT_URLS = {
-    'agb': 'www.tagesmappe.de/agb/',
-    'gdpr': 'www.tagesmappe.de/privacy-policy/',
-    'avv': 'www.tagesmappe.de/avv/',
-    'b2b': 'www.tagesmappe.de/profiles/onboarding/',
-}
 
 
 @login_required
@@ -336,6 +329,9 @@ def seat_management(request):
     max_seats = account.max_seats
     seats_available = max_seats is None or seats_used < max_seats
 
+    max_admins = account.max_admins
+    admin_count = account.active_admin_count()
+
     if request.method == "POST":
         email = request.POST.get('email', '').strip().lower()
 
@@ -473,6 +469,9 @@ def seat_management(request):
         'seats_used': seats_used,
         'max_seats': max_seats,
         'seats_available': seats_available,
+        'max_admins': max_admins,
+        'admin_count': admin_count,
+        'admin_slots_available': admin_count < max_admins,
     }
 
     return render(request, template, context)
@@ -625,7 +624,10 @@ def remove_employee(request, profile_id):
         employee.user.is_active = False
         employee.user.save()
 
+        # A removed admin loses the admin role; if reactivated later,
+        # they come back as staff.
         employee.is_active = False
+        employee.role = UserProfile.Role.STAFF
         employee.save()
 
         Leave.objects.filter(
@@ -641,5 +643,82 @@ def remove_employee(request, profile_id):
         request,
         _("{email} wurde entfernt. Arbeitszeit- und Urlaubsdaten "
           "bleiben für Berichte erhalten.").format(email=employee.user.email)
+    )
+    return redirect('seat_management')
+
+
+def _get_seat_employee(request, profile_id):
+    """An active employee (staff or admin) of the owner's account."""
+    return get_object_or_404(
+        UserProfile,
+        pk=profile_id,
+        account=request.user.userprofile.account,
+        role__in=UserProfile.EMPLOYEE_ROLES,
+        is_active=True,
+    )
+
+
+@owner_required
+def promote_admin(request, profile_id):
+    """
+    Makes an employee an admin. POST only. The owner must confirm that
+    the person may see health data (sick leave) of the employees.
+    """
+    if request.method != "POST":
+        return redirect('seat_management')
+
+    profile = request.user.userprofile
+    if not profile.account:
+        return redirect('onboarding')
+
+    employee = _get_seat_employee(request, profile_id)
+
+    if not request.POST.get('confirm_health_data'):
+        messages.error(
+            request,
+            _("Bitte bestätigen Sie, dass die Person Krankmeldungen der "
+              "Mitarbeiter einsehen darf.")
+        )
+        return redirect('seat_management')
+
+    try:
+        services.promote_to_admin(
+            employee,
+            owner=profile,
+            ip_address=_get_client_ip(request),
+            user_agent=request.META.get('HTTP_USER_AGENT', ''),
+        )
+    except services.AdminRoleError as e:
+        messages.error(request, str(e))
+        return redirect('seat_management')
+
+    messages.success(
+        request,
+        _("{email} ist jetzt Admin.").format(email=employee.user.email)
+    )
+    return redirect('seat_management')
+
+
+@owner_required
+def demote_admin(request, profile_id):
+    """Turns an admin back into staff. POST only."""
+    if request.method != "POST":
+        return redirect('seat_management')
+
+    if not request.user.userprofile.account:
+        return redirect('onboarding')
+
+    employee = _get_seat_employee(request, profile_id)
+
+    try:
+        services.demote_admin(employee)
+    except services.AdminRoleError as e:
+        messages.error(request, str(e))
+        return redirect('seat_management')
+
+    messages.success(
+        request,
+        _("{email} hat keine Admin-Rechte mehr.").format(
+            email=employee.user.email)
     )
     return redirect('seat_management')
