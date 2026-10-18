@@ -231,7 +231,6 @@ class LegalPagesTests(PagesTestBase):
         ("impressum", "pages/impressum.html"),
         ("avv", "pages/avv.html"),
         ("service_description", "pages/service_description.html"),
-        ("privacy_supplement", "pages/privacy_supplement.html"),
     ]
 
     def test_legal_pages_accessible_anonymous(self):
@@ -256,14 +255,15 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
     def test_service_description_shows_version_and_terms(self):
         response = self.client.get(reverse("service_description"))
         self.assertContains(response, "Leistungsbeschreibung")
-        self.assertContains(response, "Version 1.0 - Stand 08.10.2026")
+        self.assertContains(response, "Version 1.1 - Stand 18.10.2026")
         self.assertContains(response, "zuzüglich der gesetzlichen")
         self.assertContains(response, "ausschließlich an Unternehmer")
+        self.assertNotContains(response, "/privacy-supplement/")
 
-    def test_privacy_supplement_shows_version_and_cookie_table(self):
-        response = self.client.get(reverse("privacy_supplement"))
-        self.assertContains(response, "Ergänzende Datenschutzhinweise")
-        self.assertContains(response, "Version 1.0 - Stand 08.10.2026")
+    def test_privacy_policy_shows_the_supplement_and_cookie_table(self):
+        response = self.client.get(reverse("privacy_policy"))
+        self.assertContains(response, 'id="ergaenzende-datenschutzhinweise"')
+        self.assertContains(response, "Version 1.1 - Stand 18.10.2026")
         for cookie in ("sessionid", "csrftoken", "django_language"):
             self.assertContains(response, cookie)
 
@@ -272,22 +272,45 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
         self.assertContains(response, "Version 1.0 - Stand 08.10.2026")
 
     def test_documents_use_the_shared_styles(self):
-        for url_name in ("avv", "service_description", "privacy_supplement"):
+        for url_name in ("agb", "privacy_policy", "avv",
+                         "service_description"):
             with self.subTest(page=url_name):
                 response = self.client.get(reverse(url_name))
                 self.assertContains(
                     response, "legal/css/legal.css")
+                self.assertContains(response, '<article class="avv"')
                 # no inline <style> in the body (invalid HTML)
                 self.assertNotContains(response, ".avv {")
 
-    def test_privacy_policy_page_links_to_the_supplement(self):
-        response = self.client.get(reverse("privacy_policy"))
-        self.assertContains(response, reverse("privacy_supplement"))
-        # the IT-Recht text stays first, our link comes after it
-        content = response.content.decode()
+    def test_agb_and_privacy_policy_are_self_hosted(self):
+        stand = {
+            "agb": "Stand: 18.10.2026, 07:52:22",
+            "privacy_policy": "Stand: 18.10.2026, 07:52:10",
+        }
+        for url_name, stand_line in stand.items():
+            with self.subTest(page=url_name):
+                response = self.client.get(reverse(url_name))
+                self.assertContains(response, stand_line)
+                self.assertContains(response, 'id="itkanzlei_txt_copyright"')
+                # no IT-Recht script loading the text in the browser
+                self.assertNotContains(response, "itrk-legaltext")
+
+    def test_privacy_policy_shows_the_it_recht_text_first(self):
+        content = self.client.get(reverse("privacy_policy")).content.decode()
         self.assertLess(
-            content.index("itrk-legaltext\""),
-            content.index(reverse("privacy_supplement")))
+            content.index("<h1>Datenschutzerkl&auml;rung</h1>"),
+            content.index("<!-- IT-Recht Kanzlei: end -->"))
+        self.assertLess(
+            content.index("<!-- IT-Recht Kanzlei: end -->"),
+            content.index('id="ergaenzende-datenschutzhinweise"'))
+        self.assertEqual(content.count("<h1"), 1)
+
+    def test_privacy_supplement_redirects_to_the_privacy_policy(self):
+        response = self.client.get("/privacy-supplement/")
+        self.assertRedirects(
+            response,
+            reverse("privacy_policy") + "#ergaenzende-datenschutzhinweise",
+            status_code=301)
 
     def test_agb_page_links_to_the_service_description(self):
         response = self.client.get(reverse("agb"))
@@ -301,10 +324,10 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
     def test_new_pages_are_in_the_sitemap(self):
         items = StaticViewSitemap().items()
         self.assertIn("service_description", items)
-        self.assertIn("privacy_supplement", items)
+        self.assertNotIn("privacy_supplement", items)  # a redirect now
         response = self.client.get(reverse("sitemap"))
         self.assertContains(response, "/service-description/")
-        self.assertContains(response, "/privacy-supplement/")
+        self.assertNotContains(response, "/privacy-supplement/")
 
 
 class UrlTests(PagesTestBase):
@@ -415,7 +438,7 @@ CANONICAL_SITE_URL = "https://www.tagesmappe.de"
 # Public, indexable pages without URL arguments (all in the sitemap)
 PUBLIC_PAGES = [
     "index", "pricing", "help", "privacy_policy", "agb", "impressum", "avv",
-    "data_schema", "service_description", "privacy_supplement",
+    "data_schema", "service_description",
     "time_tracking", "leave_management", "guide_index", "about",
 ]
 

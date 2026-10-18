@@ -11,13 +11,7 @@ from business.utils import owner_required
 from business.forms import BusinessDetailsForm
 from legal.forms import ConsentForm
 from legal.models import ConsentRecord
-from legal.utils import (
-    B2B_TEXT,
-    LegalTextError,
-    fetch_current_hashes,
-    make_legal_token,
-    resolve_consent_hashes,
-)
+from legal.utils import B2B_TEXT, resolve_consent_hashes
 from billing.models import SubscriptionPlan
 from billing.utils import sync_customer_locale
 
@@ -144,41 +138,8 @@ DOCUMENT_URLS = {
     'agb': 'www.tagesmappe.de/agb/',
     'gdpr': 'www.tagesmappe.de/privacy-policy/',
     'avv': 'www.tagesmappe.de/avv/',
-    'service': 'www.tagesmappe.de/service-description/',
-    'gdpr_supplement': 'www.tagesmappe.de/privacy-supplement/',
     'b2b': 'www.tagesmappe.de/profiles/onboarding/',
 }
-
-
-def _get_legal_token(request):
-    """Signed token with the hashes of the legal texts shown on this page."""
-    try:
-        return make_legal_token(fetch_current_hashes())
-    except LegalTextError:
-        logger.error("Could not fetch legal texts for consent page",
-                     exc_info=True)
-        messages.error(
-            request,
-            _("Die rechtlichen Texte konnten gerade nicht geladen werden. "
-              "Bitte versuchen Sie es in einigen Minuten erneut.")
-        )
-        return ""
-
-
-def _resolve_document_hashes(request, doc_types):
-    """Returns {doc_type: hash}, or None if the page can't be verified."""
-    try:
-        return resolve_consent_hashes(
-            request.POST.get("legal_token", ""), doc_types)
-    except LegalTextError:
-        logger.error("Could not verify legal texts on consent POST",
-                     exc_info=True)
-        messages.error(
-            request,
-            _("Die rechtlichen Texte konnten nicht verifiziert werden. "
-              "Bitte laden Sie die Seite neu und versuchen Sie es erneut.")
-        )
-        return None
 
 
 @login_required
@@ -197,12 +158,8 @@ def onboarding(request):
         business_details_form = BusinessDetailsForm(request.POST)
         profile_form = UserProfileForm(request.POST)
 
-        document_hashes = None
         if consent_form.is_valid() and business_details_form.is_valid() and profile_form.is_valid():  # noqa
-            document_hashes = _resolve_document_hashes(
-                request, documents.keys())
-
-        if document_hashes is not None:
+            document_hashes = resolve_consent_hashes(documents)
             with transaction.atomic():
                 ip_address = _get_client_ip(request)
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
@@ -263,7 +220,6 @@ def onboarding(request):
         "business_details_form": business_details_form,
         "documents": documents,
         'profile_form': profile_form,
-        'legal_token': _get_legal_token(request),
         'b2b_text': B2B_TEXT,
     }
 

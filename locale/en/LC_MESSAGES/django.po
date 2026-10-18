@@ -2786,34 +2786,6 @@ msgid ""
 "verarbeiten und schützen."
 msgstr "Tagesmappe Privacy Policy: how we process and protect personal data."
 
-#: .\pages\templates\pages\privacy_policy.html:13
-#: .\pages\templates\pages\privacy_supplement.html:5
-#: .\pages\templates\pages\privacy_supplement.html:7
-msgid "Ergänzende Datenschutzhinweise"
-msgstr "Supplementary Privacy Information"
-
-#: .\pages\templates\pages\privacy_policy.html:14
-msgid ""
-"Zusätzlich zu dieser Datenschutzerklärung gelten unsere Ergänzenden "
-"Datenschutzhinweise, unter anderem zu Beschäftigtendaten, "
-"Anmeldeprotokollen, Zustimmungsnachweisen, Cookies und Löschfristen."
-msgstr ""
-"In addition to this Privacy Policy, our Supplementary Privacy Information "
-"applies. It covers, among other things, employee data, login records, proof "
-"of consent, cookies and deletion periods."
-
-#: .\pages\templates\pages\privacy_policy.html:15
-msgid "Ergänzende Datenschutzhinweise öffnen"
-msgstr "Open Supplementary Privacy Information"
-
-#: .\pages\templates\pages\privacy_supplement.html:6
-msgid ""
-"Ergänzende Datenschutzhinweise von Tagesmappe, unter anderem zu "
-"Beschäftigtendaten, Anmeldeprotokollen, Cookies und Löschfristen."
-msgstr ""
-"Tagesmappe Supplementary Privacy Information, including employee data, login "
-"logs, cookies and deletion periods."
-
 #: .\pages\templates\pages\service_description.html:6
 msgid ""
 "Leistungsbeschreibung von Tagesmappe: die Funktionen für "
@@ -3423,18 +3395,14 @@ msgstr "Your first week with Tagesmappe"
 msgid "Willkommen bei Tagesmappe"
 msgstr "Welcome to Tagesmappe"
 
-#: .\profiles\templates\profiles\employee_onboard.html:27
+#: .\profiles\templates\profiles\employee_onboard.html:26
 #, python-format
 msgid ""
 "Informationen zur Verarbeitung Ihrer Daten finden Sie in der <a "
-"href=\"%(privacy_url)s\" target=\"_blank\">Datenschutzerklärung</a> und in "
-"den <a href=\"%(supplement_url)s\" target=\"_blank\">Ergänzenden "
-"Datenschutzhinweisen</a>."
+"href=\"%(privacy_url)s\" target=\"_blank\">Datenschutzerklärung</a>."
 msgstr ""
 "You can find information on how your data is processed in the <a "
-"href=\"%(privacy_url)s\" target=\"_blank\">Privacy Policy</a> and the <a "
-"href=\"%(supplement_url)s\" target=\"_blank\">Supplementary Privacy "
-"Information</a>."
+"href=\"%(privacy_url)s\" target=\"_blank\">Privacy Policy</a>."
 
 #: .\profiles\templates\profiles\invite_invalid.html:7
 msgid "Einladung ungültig"
@@ -3452,16 +3420,14 @@ msgstr ""
 msgid "Bitte geben Sie die folgenden Angaben ein"
 msgstr "Please enter the following details"
 
-#: .\profiles\templates\profiles\onboarding.html:34
+#: .\profiles\templates\profiles\onboarding.html:32
 #, python-format
 msgid ""
-"Ich habe die <a href=\"%(agb_url)s\" target=\"_blank\">AGB</a> und die <a "
-"href=\"%(service_url)s\" target=\"_blank\">Leistungsbeschreibung</a> gelesen "
-"und akzeptiere sie.*"
+"Ich habe die <a href=\"%(agb_url)s\" target=\"_blank\">AGB</a> gelesen und "
+"akzeptiere sie.*"
 msgstr ""
 "I have read and accept the <a href=\"%(agb_url)s\" target=\"_blank\">Terms "
-"and Conditions</a> and the <a href=\"%(service_url)s\" "
-"target=\"_blank\">Service Description</a>.*"
+"and Conditions</a>.*"
 
 #: .\profiles\templates\profiles\onboarding.html:52
 #, python-format
@@ -3473,17 +3439,14 @@ msgstr ""
 "I have read and accept the <a href=\"%(avv_url)s\" target=\"_blank\">Data "
 "Processing Agreement</a>.*"
 
-#: .\profiles\templates\profiles\onboarding.html:70
+#: .\profiles\templates\profiles\onboarding.html:65
 #, python-format
 msgid ""
 "Ich habe die <a href=\"%(privacy_url)s\" "
-"target=\"_blank\">Datenschutzerklärung</a> und die <a "
-"href=\"%(supplement_url)s\" target=\"_blank\">Ergänzenden "
-"Datenschutzhinweise</a> gelesen und akzeptiere sie.*"
+"target=\"_blank\">Datenschutzerklärung</a> gelesen und akzeptiere sie.*"
 msgstr ""
 "I have read and accept the <a href=\"%(privacy_url)s\" "
-"target=\"_blank\">Privacy Policy</a> and the <a href=\"%(supplement_url)s\" "
-"target=\"_blank\">Supplementary Privacy Information</a>.*"
+"target=\"_blank\">Privacy Policy</a>.*"
 
 #: .\profiles\templates\profiles\pricing.html:6
 #: .\profiles\templates\profiles\pricing.html:8
@@ -3575,21 +3538,6 @@ msgid ""
 "Rechnung berücksichtigt."
 msgstr ""
 "Any credits or additional charges will be reflected on your next invoice."
-
-#: .\profiles\views.py:162
-msgid ""
-"Die rechtlichen Texte konnten gerade nicht geladen werden. Bitte versuchen "
-"Sie es in einigen Minuten erneut."
-msgstr ""
-"The legal documents could not be loaded at this time. Please try again in a "
-"few minutes."
-
-#: .\profiles\views.py:178
-msgid ""
-"Die rechtlichen Texte konnten nicht verifiziert werden. Bitte laden Sie die "
-"Seite neu und versuchen Sie es erneut."
-msgstr ""
-"The legal texts could not be verified. Please refresh the page and try again."
 
 #: .\profiles\views.py:250 .\profiles\views.py:625
 msgid "Ihr Konto wurde erfolgreich erstellt."

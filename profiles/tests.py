@@ -25,7 +25,7 @@ from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
 from billing.models import SubscriptionPlan
 from business.models import BusinessDetails
 from legal.models import ConsentArchive, ConsentRecord
-from legal.utils import LegalTextError, make_legal_token
+from legal.utils import LOCAL_DOCS, b2b_hash, local_doc_hash
 
 from .forms import UserProfileForm, get_subdivision_choices
 from .management.commands.lock_expired_trials import (
@@ -1577,22 +1577,9 @@ class LanguageAndPricingViewTests(ProfilesTestMixin, TestCase):
 
 @FAST_TEST_SETTINGS
 class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
-    # Fake hashes for the IT-Recht texts (agb, gdpr). The real view fetches
-    # these over HTTP; tests must never hit the network.
-    LEGAL_HASHES = {"agb": "a" * 64, "gdpr": "b" * 64}
-
-    def setUp(self):
-        super().setUp()
-        patcher = patch(
-            "profiles.views.fetch_current_hashes",
-            return_value=self.LEGAL_HASHES,
-        )
-        patcher.start()
-        self.addCleanup(patcher.stop)
 
     def onboarding_payload(self, **overrides):
         data = {
-            "legal_token": make_legal_token(self.LEGAL_HASHES),
             "agb": "on",
             "datenschutz": "on",
             "av_vertrag": "on",
@@ -1638,24 +1625,6 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         self.assertIn("consent_form", response.context)
         self.assertIn("business_details_form", response.context)
         self.assertIn("profile_form", response.context)
-        self.assertTrue(response.context["legal_token"])
-
-    def test_onboarding_get_shows_error_when_legal_texts_are_unavailable(
-        self,
-    ):
-        user, _ = self.make_user_profile(
-            "onboarding-no-texts", account=None, has_consented=False)
-        self.login(user)
-
-        with patch(
-            "profiles.views.fetch_current_hashes",
-            side_effect=LegalTextError("IT-Recht Kanzlei unreachable"),
-        ), self.assertLogs("profiles.views", level="ERROR"):
-            response = self.client.get(reverse("onboarding"))
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context["legal_token"], "")
-        self.assertIn(django_messages.ERROR, self.message_levels(response))
 
     def test_onboarding_post_creates_account_business_and_consent_records(self):  # noqa
         user, profile = self.make_user_profile(
@@ -1681,49 +1650,14 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(profile.account.business_details.name, "New Company")
         self.assertEqual(
             profile.account.business_details.local_tax_id, "12/345/67890")
-        # agb, service, gdpr, gdpr_supplement, avv and b2b are all
-        # recorded for owners
-        self.assertEqual(profile.consent_records.count(), 6)
-        self.assertEqual(
-            set(profile.consent_records.values_list(
-                "document_type", flat=True)),
-            {"agb", "service", "gdpr", "gdpr_supplement", "avv", "b2b"},
-        )
+        # agb, gdpr, avv and b2b are all recorded for owners
+        self.assertEqual(profile.consent_records.count(), 4)
         hashes = dict(profile.consent_records.values_list(
             "document_type", "document_hash"))
-        self.assertEqual(hashes["agb"], self.LEGAL_HASHES["agb"])
-        self.assertEqual(hashes["gdpr"], self.LEGAL_HASHES["gdpr"])
-        self.assertEqual(len(hashes["avv"]), 64)
-        self.assertEqual(len(hashes["service"]), 64)
-        self.assertEqual(len(hashes["gdpr_supplement"]), 64)
-        self.assertEqual(len(hashes["b2b"]), 64)
-
-    def test_onboarding_without_valid_legal_token_creates_nothing(self):
-        user, profile = self.make_user_profile(
-            "onboarding-bad-token", account=None, has_consented=False)
-        self.login(user)
-
-        with self.assertLogs("profiles.views", level="ERROR"):
-            missing = self.client.post(
-                reverse("onboarding"),
-                self.onboarding_payload(legal_token=None),
-            )
-            tampered = self.client.post(
-                reverse("onboarding"),
-                self.onboarding_payload(legal_token="not-a-valid-token"),
-            )
-
-        profile.refresh_from_db()
-        self.assertEqual(missing.status_code, 200)
-        self.assertEqual(tampered.status_code, 200)
-        self.assertIn(
-            django_messages.ERROR, self.message_levels(missing))
-        self.assertIn(
-            django_messages.ERROR, self.message_levels(tampered))
-        self.assertIsNone(profile.account)
-        self.assertFalse(profile.has_consented)
-        self.assertEqual(Account.objects.count(), 0)
-        self.assertEqual(ConsentRecord.objects.count(), 0)
+        self.assertEqual(set(hashes), {"agb", "gdpr", "avv", "b2b"})
+        for doc_type in LOCAL_DOCS:
+            self.assertEqual(hashes[doc_type], local_doc_hash(doc_type))
+        self.assertEqual(hashes["b2b"], b2b_hash())
 
     def test_onboarding_starts_a_trial_ending_on_the_last_second_of_the_day(
         self,
@@ -1862,6 +1796,24 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         self.assertTemplateUsed(response, "profiles/employee_onboard.html")
         self.assertIn("profile_form", response.context)
         self.assertNotIn("consent_form", response.context)
+
+    def test_employee_onboard_privacy_note_is_translated(self):
+        account = self.make_account()
+        user, _ = self.make_user_profile(
+            "employee-onboard-en",
+            account=account,
+            role=UserProfile.Role.STAFF,
+        )
+        self.login(user)
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+
+        response = self.client.get(reverse("employee_onboard"))
+
+        self.assertContains(
+            response,
+            "You can find information on how your data is processed in the "
+            f'<a href="{reverse("privacy_policy")}" target="_blank">'
+            "Privacy Policy</a>.")
 
     def test_employee_onboard_post_updates_existing_staff_profile(self):
         account = self.make_account()
@@ -3025,7 +2977,7 @@ class ProfilesAdminTests(ProfilesTestMixin, TestCase):
 # purge_locked_accounts management command
 # ======================================================================
 PURGE_LOGGER = "profiles.management.commands.purge_locked_accounts"
-OWNER_DOCS = ("agb", "service", "gdpr", "gdpr_supplement", "avv", "b2b")
+OWNER_DOCS = ("agb", "gdpr", "avv", "b2b")
 STAFF_DOCS = ("agb", "gdpr")
 
 

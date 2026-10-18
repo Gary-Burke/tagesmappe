@@ -4,9 +4,6 @@ import logging
 import re
 from html.parser import HTMLParser
 
-import requests
-from django.conf import settings
-from django.core import signing
 from django.template import TemplateDoesNotExist
 from django.template.loader import get_template
 from django.utils.translation import gettext_lazy
@@ -15,19 +12,16 @@ from .models import LegalTextSnapshot
 
 logger = logging.getLogger(__name__)
 
-# Maintained by IT-Recht Kanzlei. The browser shows them via their
-# snippet; the server fetches the same text (settings.LEGAL_TEXT_URLS)
-# so it can hash it and keep a snapshot as evidence.
-EXTERNAL_DOCS = ("agb", "gdpr")
-
-# Documents we write ourselves. The template source is the text that gets
-# hashed, so keep these templates free of template tags and variables.
-# Bump the version line in the template whenever the wording changes.
+# The documents an owner consents to. The template source is the text that
+# gets hashed, so keep these templates free of template tags and variables.
+# agb and gdpr hold the HTML from IT-Recht Kanzlei unchanged (its "Stand:"
+# line dates the version); gdpr adds our own supplement after it. Bump the
+# version line of our own texts whenever their wording changes.
 AVV_TEMPLATE = "legal/avv_text.html"
 LOCAL_DOCS = {
+    "agb": "legal/agb_text.html",
+    "gdpr": "legal/gdpr_text.html",
     "avv": AVV_TEMPLATE,
-    "service": "legal/service_description_text.html",
-    "gdpr_supplement": "legal/privacy_supplement_text.html",
 }
 
 # Single source for the B2B checkbox text: the onboarding template renders
@@ -38,19 +32,9 @@ B2B_TEXT = gettext_lazy(
     "selbstständige berufliche Zwecke (B2B) erwerbe.*"
 )
 
-FETCH_TIMEOUT = 5  # seconds
-MIN_TEXT_LENGTH = 500  # shorter than this = error page, not a legal text
-TOKEN_SALT = "legal-consent-hashes"
-TOKEN_MAX_AGE = 2 * 60 * 60  # 2 hours
-
-# IT-Recht adds "Stand: 06.10.2026, 06:16:05" to the page. It is
-# generated per request, so it must not be part of the hash.
-STAND_RE = re.compile(
-    r"Stand:\s*\d{2}\.\d{2}\.\d{4},?\s*\d{2}:\d{2}(?::\d{2})?")
-
 
 class LegalTextError(Exception):
-    """A legal text could not be fetched, read or verified."""
+    """A legal text could not be read or verified."""
 
 
 class _TextExtractor(HTMLParser):
@@ -93,14 +77,12 @@ def normalize_text(text):
     return "\n".join(line for line in lines if line)
 
 
-def extract_text(html, strip_stand=False):
+def extract_text(html):
+    """Visible text of the HTML. HTML comments are not part of it."""
     parser = _TextExtractor()
     parser.feed(html)
     parser.close()
-    text = "".join(parser.parts)
-    if strip_stand:
-        text = STAND_RE.sub("", text)
-    return normalize_text(text)
+    return normalize_text("".join(parser.parts))
 
 
 def sha256_text(text):
@@ -121,32 +103,8 @@ def snapshot_text(doc_type, text):
     return text_hash
 
 
-def fetch_legal_text(doc_type):
-    url = settings.LEGAL_TEXT_URLS[doc_type]
-    try:
-        response = requests.get(url, timeout=FETCH_TIMEOUT)
-        response.raise_for_status()
-    except requests.RequestException as e:
-        raise LegalTextError(f"Could not fetch {doc_type}: {e}") from e
-
-    response.encoding = "utf-8"
-    text = extract_text(response.text, strip_stand=True)
-    if len(text) < MIN_TEXT_LENGTH:
-        raise LegalTextError(
-            f"Fetched text for {doc_type} is too short ({len(text)} chars)")
-    return text
-
-
-def fetch_current_hashes():
-    """Fetches the IT-Recht texts, snapshots them, returns their hashes."""
-    return {
-        doc_type: snapshot_text(doc_type, fetch_legal_text(doc_type))
-        for doc_type in EXTERNAL_DOCS
-    }
-
-
 def local_doc_hash(doc_type):
-    """Hash of one of our own documents (see LOCAL_DOCS)."""
+    """Hash of one of the documents in LOCAL_DOCS."""
     template_name = LOCAL_DOCS[doc_type]
     try:
         source = get_template(template_name).template.source
@@ -164,32 +122,14 @@ def b2b_hash():
     return snapshot_text("b2b", normalize_text(str(B2B_TEXT)))
 
 
-def make_legal_token(hashes):
-    return signing.dumps(hashes, salt=TOKEN_SALT)
-
-
-def read_legal_token(token):
-    try:
-        data = signing.loads(token, salt=TOKEN_SALT, max_age=TOKEN_MAX_AGE)
-    except signing.BadSignature as e:  # includes SignatureExpired
-        raise LegalTextError(f"Invalid or expired legal token: {e}") from e
-    if not isinstance(data, dict) or not all(k in data for k in EXTERNAL_DOCS):
-        raise LegalTextError("Legal token has unexpected content")
-    return data
-
-
-def resolve_consent_hashes(token, doc_types):
+def resolve_consent_hashes(doc_types):
     """
-    Returns {doc_type: hash} for the documents being consented to.
-    agb/gdpr come from the signed token (what the page showed),
-    our own documents (LOCAL_DOCS) and b2b are hashed from our own files.
+    Returns {doc_type: hash} for the documents being consented to:
+    LOCAL_DOCS are hashed from their templates, b2b from B2B_TEXT.
     """
-    signed = read_legal_token(token)
     hashes = {}
     for doc_type in doc_types:
-        if doc_type in EXTERNAL_DOCS:
-            hashes[doc_type] = signed[doc_type]
-        elif doc_type in LOCAL_DOCS:
+        if doc_type in LOCAL_DOCS:
             hashes[doc_type] = local_doc_hash(doc_type)
         elif doc_type == "b2b":
             hashes[doc_type] = b2b_hash()
