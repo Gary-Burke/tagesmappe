@@ -61,8 +61,13 @@
     bottom: 0.1rem;
 }
 
-.account table a {
+.links {
     color: var(--dark-color);
+    text-decoration: none;
+}
+
+.links:hover {
+    font-weight: bold;
 }
 
 .data-export {
