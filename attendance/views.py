@@ -33,7 +33,7 @@ from .forms import (
 )
 
 from profiles.models import UserProfile
-from business.utils import OwnerRequiredMixin, owner_required
+from business.utils import TeamAdminRequiredMixin, team_admin_required
 
 logger = logging.getLogger(__name__)
 
@@ -75,8 +75,7 @@ def _parse_lunch_minutes(value):
     return minutes
 
 
-@login_required
-@owner_required
+@team_admin_required
 def owner_hours_dashboard(request):
     template = "attendance/owner_hours_dashboard.html"
 
@@ -282,8 +281,7 @@ def working_hours(request):
     return render(request, template, context)
 
 
-@login_required
-@owner_required
+@team_admin_required
 def team_hours_overview(request):
     template = "attendance/team_hours_overview.html"
     num_weeks = 8
@@ -723,7 +721,7 @@ class LeaveList(LoginRequiredMixin, ListView):
         return context
 
 
-class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
+class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
     """
     Displays a list to the owner with an overview of all employee leave.
     Also calculates and siaplys the remaining days of leave per employee.
@@ -822,7 +820,7 @@ class EmployeeLeaveOverviewList(OwnerRequiredMixin, ListView):
         return context
 
 
-class TeamCalendar(OwnerRequiredMixin, ListView):
+class TeamCalendar(TeamAdminRequiredMixin, ListView):
     """
     Displays a 14-day (this week + next week) calendar to the owner:
     one row per active employee, one column per day, each cell
@@ -981,9 +979,10 @@ class TeamCalendar(OwnerRequiredMixin, ListView):
         return context
 
 
-class LeaveRequestsList(OwnerRequiredMixin, ListView):
+class LeaveRequestsList(TeamAdminRequiredMixin, ListView):
     """
-    Displays list of all requested leave to the owner - pending leave
+    Displays the pending leave requests the owner or admin may decide on
+    (an admin not their own or the owner's).
     model: attendance/Leave
     """
     template_name = "attendance/team_leave_requests.html"
@@ -991,15 +990,16 @@ class LeaveRequestsList(OwnerRequiredMixin, ListView):
     model = Leave
 
     def get_queryset(self):
-        return (Leave.objects.filter(
-            user_profile__account=self.request.user.userprofile.account,
-            status=Leave.Status.PENDING
-        ).order_by("date_start"))
+        return Leave.objects.decidable_by(
+            self.request.user.userprofile,
+        ).filter(status=Leave.Status.PENDING).order_by("date_start")
 
 
-class EmployeeLeaveRequestUpdate(OwnerRequiredMixin, UpdateView):
+class EmployeeLeaveRequestUpdate(TeamAdminRequiredMixin, UpdateView):
     """
-    Lets owner update the status for the leave request to approved or denied
+    Lets the owner or an admin approve or deny a pending leave request.
+    Requests they may not decide on (see Leave.objects.decidable_by)
+    return 404.
     Form: attendance/EmployeeLeaveRequestUpdateForm
     Model: attendance/Leave
     """
@@ -1009,10 +1009,9 @@ class EmployeeLeaveRequestUpdate(OwnerRequiredMixin, UpdateView):
     success_url = reverse_lazy("team_leave_requests")
 
     def get_queryset(self):
-        return Leave.objects.filter(
-            user_profile__account=self.request.user.userprofile.account,
-            status=Leave.Status.PENDING,
-        )
+        return Leave.objects.decidable_by(
+            self.request.user.userprofile,
+        ).filter(status=Leave.Status.PENDING)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -1154,8 +1153,7 @@ def leave_edit(request, pk):
     return render(request, template, context)
 
 
-@login_required
-@owner_required
+@team_admin_required
 def working_hours_detail(request, pk):
     template = 'attendance/working_hours_detail.html'
     profile = get_object_or_404(UserProfile, pk=pk)

@@ -11,7 +11,6 @@ from django.conf import settings
 from django.urls import reverse
 from django.db import transaction
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.utils.translation import gettext as _
 
 from django_ratelimit.decorators import ratelimit
@@ -32,7 +31,6 @@ logger = logging.getLogger(__name__)
 client = stripe.StripeClient(settings.STRIPE_SECRET_KEY)
 
 
-@login_required
 @owner_required
 @ratelimit(key='user', rate='10/m', method='POST', block=True)
 def billing(request):
@@ -183,7 +181,6 @@ def billing(request):
     return render(request, template, context)
 
 
-@login_required
 @owner_required
 def complete(request):
     session_id = request.GET.get('session_id')
@@ -266,7 +263,6 @@ def complete(request):
     return render(request, template, context)
 
 
-@login_required
 @owner_required
 def billing_portal(request):
     """
@@ -304,7 +300,6 @@ def billing_portal(request):
     return redirect(session.url)
 
 
-@login_required
 @owner_required
 def cancel_subscription(request):
     """
@@ -392,7 +387,6 @@ def cancel_subscription(request):
     return redirect("account_settings")
 
 
-@login_required
 @owner_required
 def change_plan(request):
     """

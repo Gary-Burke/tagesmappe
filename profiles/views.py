@@ -226,7 +226,6 @@ def onboarding(request):
     return render(request, template, context)
 
 
-@login_required
 @owner_required
 def account_settings(request):
     account = request.user.userprofile.account
@@ -302,7 +301,6 @@ def accept_invite(request, token):
     return redirect(f"{reverse('account_signup')}?{query}")
 
 
-@login_required
 @owner_required
 @ratelimit(key='user', rate='20/h', method='POST', block=True)
 def seat_management(request):
@@ -535,7 +533,6 @@ def _reactivate_employee(request, employee_profile):
     return redirect('seat_management')
 
 
-@login_required
 @owner_required
 def revoke_invite(request, token):
     if request.method != "POST":
@@ -567,7 +564,7 @@ def employee_onboard(request):
     profile = request.user.userprofile
     template = 'profiles/employee_onboard.html'
 
-    if profile.role != UserProfile.Role.STAFF:
+    if profile.role not in UserProfile.EMPLOYEE_ROLES:
         return redirect('dashboard')
 
     if request.method == "POST":
@@ -591,7 +588,6 @@ def employee_onboard(request):
     return render(request, template, context)
 
 
-@login_required
 @owner_required
 def remove_employee(request, profile_id):
     """

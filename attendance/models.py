@@ -6,7 +6,25 @@ from datetime import timedelta
 from profiles.models import UserProfile
 
 
+class LeaveQuerySet(models.QuerySet):
+    def decidable_by(self, profile):
+        """
+        Leave of the profile's account that the profile may approve or
+        deny: the owner decides on everyone's, an admin on everyone's
+        except their own and the owner's. Staff decide on none.
+        """
+        if not profile.account_id or not profile.is_team_admin:
+            return self.none()
+        leaves = self.filter(user_profile__account_id=profile.account_id)
+        if profile.is_admin:
+            leaves = leaves.exclude(user_profile=profile).exclude(
+                user_profile__role=UserProfile.Role.OWNER)
+        return leaves
+
+
 class Leave(models.Model):
+
+    objects = LeaveQuerySet.as_manager()
 
     class Status(models.TextChoices):
         PENDING = 'pending',   _('Ausstehend')

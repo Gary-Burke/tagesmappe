@@ -171,6 +171,23 @@ class UserProfile(models.Model):
         """
         return self.role in (self.Role.OWNER, self.Role.ADMIN)
 
+    def editable_leave_agreements(self):
+        """
+        Active profiles whose leave agreement this profile may change:
+        the owner everyone's in the account, an admin only staff — not
+        their own, not the other admin's and not the owner's, so nobody
+        can raise their own leave entitlement.
+        """
+        if not self.account_id:
+            return UserProfile.objects.none()
+        profiles = UserProfile.objects.filter(
+            account_id=self.account_id, is_active=True)
+        if self.is_owner:
+            return profiles
+        if self.is_admin:
+            return profiles.filter(role=self.Role.STAFF)
+        return profiles.none()
+
     @property
     def country(self):
         """

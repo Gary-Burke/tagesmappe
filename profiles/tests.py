@@ -958,6 +958,26 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse("employee_onboard"))
 
+    def test_onboarding_middleware_treats_admin_like_staff(self):
+        # Normally impossible (only onboarded staff are promoted), but an
+        # admin without a name must not loop between onboarding pages.
+        account = self.make_account()
+        user, _ = self.make_user_profile(
+            "admin-needs-onboard",
+            account=account,
+            role=UserProfile.Role.ADMIN,
+            first_name="",
+        )
+        request = self.factory.get("/dashboard/")
+        request.user = user
+
+        response = OnboardingMiddleware(ok_response)(request)
+
+        self.assertEqual(response.url, reverse("employee_onboard"))
+        self.login(user)
+        self.assertEqual(
+            self.client.get(reverse("employee_onboard")).status_code, 200)
+
     def test_onboarding_middleware_redirects_staff_with_null_first_name(self):
         account = self.make_account()
         user, profile = self.make_user_profile(

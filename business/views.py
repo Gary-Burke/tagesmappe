@@ -1,5 +1,4 @@
 # business/views.py
-from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.contrib import messages
@@ -18,12 +17,11 @@ from django_ratelimit.decorators import ratelimit
 from .export import build_export_zip
 from .models import BusinessDetails
 from .forms import BusinessDetailsForm, EmployeeLeaveAgreementForm
-from .utils import OwnerRequiredMixin, owner_required
+from .utils import TeamAdminRequiredMixin, owner_required
 
 # Create your views here.
 
 
-@login_required
 @owner_required
 def business_dashboard(request):
     account = request.user.userprofile.account
@@ -34,7 +32,6 @@ def business_dashboard(request):
     return render(request, template, context)
 
 
-@login_required
 @owner_required
 def business_details(request):
     account = request.user.userprofile.account
@@ -67,7 +64,6 @@ def business_details(request):
     return render(request, template, context)
 
 
-@login_required
 @owner_required
 @ratelimit(key='user', rate='10/h', method='GET', block=True)
 def export_data(request):
@@ -86,10 +82,12 @@ def export_data(request):
     return response
 
 
-class LeaveAgreementsList(OwnerRequiredMixin, ListView):
+class LeaveAgreementsList(TeamAdminRequiredMixin, ListView):
     """
-    Displays a list to the owner with an overview of all employee leave
-    agreements - amount of leave per year allocated to each employee.
+    Displays a list to the owner or an admin with an overview of all
+    employee leave agreements - amount of leave per year allocated to each
+    employee. Edit links only for the agreements they may change (an
+    admin: staff only).
     Model: profiles/UserProfile
     """
     template_name = "business/leave_agreements.html"
@@ -103,11 +101,20 @@ class LeaveAgreementsList(OwnerRequiredMixin, ListView):
 
         return qs.order_by("first_name", "last_name")
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["editable_ids"] = set(
+            self.request.user.userprofile.editable_leave_agreements()
+            .values_list("pk", flat=True)
+        )
+        return context
 
-class EmployeeLeaveAgreementUpdate(OwnerRequiredMixin, UpdateView):
+
+class EmployeeLeaveAgreementUpdate(TeamAdminRequiredMixin, UpdateView):
     """
-    Allows owner to update amount of leave the employee is entitled to per year
-    agreements - amount of leave per year allocated to each employee.
+    Allows the owner or an admin to update amount of leave the employee is
+    entitled to per year. An admin only for staff, any other profile
+    returns 404 (see UserProfile.editable_leave_agreements).
     Model: profiles/UserProfile
     Form: business/EmployeeLeaveAgreementForm
     """
@@ -117,10 +124,7 @@ class EmployeeLeaveAgreementUpdate(OwnerRequiredMixin, UpdateView):
     success_url = reverse_lazy("leave_agreements")
 
     def get_queryset(self):
-        return UserProfile.objects.filter(
-            account=self.request.user.userprofile.account,
-            is_active=True,
-        )
+        return self.request.user.userprofile.editable_leave_agreements()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

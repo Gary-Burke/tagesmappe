@@ -2865,3 +2865,115 @@ class OwnerHoursDashboardViewTests(AttendanceTestMixin, TestCase):
         response = self.client.get(reverse("owner_hours_dashboard"))
 
         self.assertEqual(response.status_code, 200)
+
+
+# --------------------------------------------------------------------------
+# Admin role: team access and leave decisions
+# --------------------------------------------------------------------------
+
+@FAST_TEST_SETTINGS
+class AdminLeaveDecisionTests(AttendanceTestMixin, TestCase):
+    def setUp(self):
+        self.account = self.make_account()
+        self.owner_user, self.owner_profile = self.make_user_profile(
+            "dec-owner", account=self.account, role=UserProfile.Role.OWNER)
+        self.admin_user, self.admin_profile = self.make_user_profile(
+            "dec-admin", account=self.account, role=UserProfile.Role.ADMIN)
+        _, self.other_admin_profile = self.make_user_profile(
+            "dec-admin-2", account=self.account,
+            role=UserProfile.Role.ADMIN)
+        _, self.staff_profile = self.make_user_profile(
+            "dec-staff", account=self.account, role=UserProfile.Role.STAFF)
+
+        self.staff_leave = self.make_leave(
+            self.staff_profile, start=date(2026, 1, 5))
+        self.other_admin_leave = self.make_leave(
+            self.other_admin_profile, start=date(2026, 1, 6))
+        self.own_leave = self.make_leave(
+            self.admin_profile, start=date(2026, 1, 7))
+        self.owner_leave = self.make_leave(
+            self.owner_profile, start=date(2026, 1, 8))
+
+    def test_admin_sees_staff_and_other_admin_requests_only(self):
+        self.login(self.admin_user)
+
+        response = self.client.get(reverse("team_leave_requests"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            list(response.context["leave_requests"]),
+            [self.staff_leave, self.other_admin_leave],
+        )
+
+    def test_owner_sees_every_request_including_admins(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(reverse("team_leave_requests"))
+
+        self.assertEqual(
+            list(response.context["leave_requests"]),
+            [self.staff_leave, self.other_admin_leave, self.own_leave,
+             self.owner_leave],
+        )
+
+    def test_admin_can_approve_a_staff_request(self):
+        self.login(self.admin_user)
+
+        response = self.client.post(
+            reverse("employee_leave_request", args=[self.staff_leave.pk]),
+            {"status": Leave.Status.APPROVED},
+        )
+
+        self.assertRedirects(response, reverse("team_leave_requests"))
+        self.staff_leave.refresh_from_db()
+        self.assertEqual(self.staff_leave.status, Leave.Status.APPROVED)
+        self.assertEqual(self.staff_leave.approved_by, self.admin_profile)
+
+    def test_admin_cannot_decide_own_or_owners_request(self):
+        self.login(self.admin_user)
+
+        for leave in (self.own_leave, self.owner_leave):
+            with self.subTest(leave=leave.user_profile.user.username):
+                response = self.client.post(
+                    reverse("employee_leave_request", args=[leave.pk]),
+                    {"status": Leave.Status.APPROVED},
+                )
+
+                self.assertEqual(response.status_code, 404)
+                leave.refresh_from_db()
+                self.assertEqual(leave.status, Leave.Status.PENDING)
+
+    def test_admin_is_notified_only_of_requests_they_can_decide(self):
+        request = RequestFactory().get("/")
+        request.user = self.admin_user
+        self.assertTrue(leave_notify(request)["leave_to_approve"])
+
+        Leave.objects.filter(
+            pk__in=[self.staff_leave.pk, self.other_admin_leave.pk],
+        ).update(status=Leave.Status.APPROVED)
+
+        # Only the admin's own and the owner's requests are left
+        self.assertFalse(leave_notify(request)["leave_to_approve"])
+
+    def test_admin_can_open_team_pages(self):
+        self.login(self.admin_user)
+
+        for url in (
+            reverse("owner_hours_dashboard"),
+            reverse("team_hours_overview"),
+            reverse("working_hours_detail", args=[self.staff_profile.pk]),
+            reverse("employee_overview"),
+            reverse("team_calendar"),
+        ):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_admin_cannot_see_hours_of_another_account(self):
+        _, other_profile = self.make_user_profile(
+            "dec-other", account=self.make_account(name="Other GmbH"))
+        self.login(self.admin_user)
+
+        response = self.client.get(
+            reverse("working_hours_detail", args=[other_profile.pk]))
+
+        self.assertRedirects(response, reverse("dashboard"))

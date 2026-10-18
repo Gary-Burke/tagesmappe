@@ -36,7 +36,12 @@ from .export import (
     get_schema,
 )
 from .models import BusinessDetails
-from .utils import OwnerRequiredMixin, owner_required
+from .utils import (
+    OwnerRequiredMixin,
+    TeamAdminRequiredMixin,
+    owner_required,
+    team_admin_required,
+)
 
 
 FAST_TEST_SETTINGS = override_settings(
@@ -531,6 +536,193 @@ class OwnerAccessUtilityTests(BusinessTestMixin, TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertIn("/accounts/login/", response.url)
+
+    def run_view(self, decorator, user):
+        request = self.factory.get("/attendance/team-calendar/")
+        request.user = user
+
+        @decorator
+        def view(request):
+            return "allowed"
+
+        return view(request)
+
+    def test_owner_required_redirects_admin(self):
+        admin_user, _ = self.make_user_profile(
+            "utility-admin", account=self.account,
+            role=UserProfile.Role.ADMIN)
+
+        response = self.run_view(owner_required, admin_user)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("dashboard"))
+
+    def test_owner_required_sends_anonymous_to_login(self):
+        response = self.run_view(owner_required, AnonymousUser())
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response.url)
+
+    def test_team_admin_required_allows_owner_and_admin(self):
+        for role in (UserProfile.Role.OWNER, UserProfile.Role.ADMIN):
+            with self.subTest(role=role):
+                user, _ = self.make_user_profile(
+                    f"team-{role}", account=self.account, role=role)
+
+                self.assertEqual(
+                    self.run_view(team_admin_required, user), "allowed")
+
+    def test_team_admin_required_redirects_staff(self):
+        staff_user, _ = self.make_user_profile(
+            "team-staff", account=self.account, role=UserProfile.Role.STAFF)
+
+        response = self.run_view(team_admin_required, staff_user)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("dashboard"))
+
+    def test_team_admin_required_sends_anonymous_to_login(self):
+        response = self.run_view(team_admin_required, AnonymousUser())
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response.url)
+
+    def test_team_admin_required_preserves_view_name(self):
+        @team_admin_required
+        def my_view(request):
+            return "ok"
+
+        self.assertEqual(my_view.__name__, "my_view")
+
+    def test_team_admin_mixin_allows_admin_and_redirects_staff(self):
+        class TeamView(TeamAdminRequiredMixin, View):
+            def get(self, request):
+                return "allowed"
+
+        admin_user, _ = self.make_user_profile(
+            "mixin-admin", account=self.account,
+            role=UserProfile.Role.ADMIN)
+        staff_user, _ = self.make_user_profile(
+            "mixin-team-staff", account=self.account,
+            role=UserProfile.Role.STAFF)
+
+        request = self.factory.get("/attendance/team-calendar/")
+        request.user = admin_user
+        self.assertEqual(TeamView.as_view()(request), "allowed")
+
+        request.user = staff_user
+        response = TeamView.as_view()(request)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("dashboard"))
+
+
+@FAST_TEST_SETTINGS
+class AdminAccessTests(BusinessTestMixin, TestCase):
+    """Which pages an admin may open: team pages yes, owner pages no."""
+
+    def setUp(self):
+        cache.clear()
+        self.account = self.make_account()
+        self.owner_user, self.owner_profile = self.make_user_profile(
+            "acc-owner", account=self.account, role=UserProfile.Role.OWNER)
+        self.admin_user, self.admin_profile = self.make_user_profile(
+            "acc-admin", account=self.account, role=UserProfile.Role.ADMIN)
+        _, self.other_admin_profile = self.make_user_profile(
+            "acc-admin-2", account=self.account,
+            role=UserProfile.Role.ADMIN)
+        self.staff_user, self.staff_profile = self.make_user_profile(
+            "acc-staff", account=self.account, role=UserProfile.Role.STAFF)
+
+    def owner_urls(self):
+        invitation = Invitation.objects.create(
+            account=self.account, invited_by=self.owner_profile,
+            email="new@example.com")
+        return [
+            reverse("business_dashboard"),
+            reverse("business_details"),
+            reverse("export_data"),
+            reverse("account_settings"),
+            reverse("seat_management"),
+            reverse("revoke_invite", args=[invitation.token]),
+            reverse("remove_employee", args=[self.staff_profile.pk]),
+            reverse("billing"),
+            reverse("complete"),
+            reverse("billing_portal"),
+            reverse("cancel_subscription"),
+            reverse("change_plan"),
+        ]
+
+    def test_admin_and_staff_are_redirected_from_owner_pages(self):
+        for user in (self.admin_user, self.staff_user):
+            self.login(user)
+            for url in self.owner_urls():
+                with self.subTest(user=user.username, url=url):
+                    for method in (self.client.get, self.client.post):
+                        response = method(url)
+                        self.assertRedirects(
+                            response, reverse("dashboard"),
+                            fetch_redirect_response=False)
+
+        self.staff_profile.refresh_from_db()
+        self.assertTrue(self.staff_profile.is_active)
+
+    def test_leave_agreement_list_is_open_to_admin_with_staff_editable(self):
+        self.login(self.admin_user)
+
+        response = self.client.get(reverse("leave_agreements"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context["leave_agreements_list"]), 4)
+        self.assertEqual(
+            response.context["editable_ids"], {self.staff_profile.pk})
+
+    def test_owner_may_edit_every_leave_agreement(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(reverse("leave_agreements"))
+
+        self.assertEqual(
+            response.context["editable_ids"],
+            {self.owner_profile.pk, self.admin_profile.pk,
+             self.other_admin_profile.pk, self.staff_profile.pk},
+        )
+
+    def test_admin_can_edit_staff_leave_agreement(self):
+        self.login(self.admin_user)
+
+        response = self.client.post(
+            reverse("employee-leave-agreement",
+                    args=[self.staff_profile.pk]),
+            {"initial_leave_days": "10", "annual_leave_days": "28"},
+        )
+
+        self.assertRedirects(response, reverse("leave_agreements"))
+        self.staff_profile.refresh_from_db()
+        self.assertEqual(self.staff_profile.annual_leave_days, Decimal("28"))
+
+    def test_admin_cannot_edit_own_other_admin_or_owner_agreement(self):
+        self.login(self.admin_user)
+
+        for profile in (self.admin_profile, self.other_admin_profile,
+                        self.owner_profile):
+            with self.subTest(profile=profile.user.username):
+                url = reverse("employee-leave-agreement", args=[profile.pk])
+
+                self.assertEqual(self.client.get(url).status_code, 404)
+                response = self.client.post(
+                    url,
+                    {"initial_leave_days": "10", "annual_leave_days": "99"},
+                )
+                self.assertEqual(response.status_code, 404)
+                profile.refresh_from_db()
+                self.assertEqual(profile.annual_leave_days, Decimal("30.00"))
+
+    def test_staff_cannot_open_leave_agreements(self):
+        self.login(self.staff_user)
+
+        response = self.client.get(reverse("leave_agreements"))
+
+        self.assertRedirects(response, reverse("dashboard"))
 
 
 # ---------------------------------------------------------------------------
