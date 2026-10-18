@@ -331,6 +331,10 @@ tests in `legal/tests.py` fail if a setting and its legal text disagree.
   part with the content of `<body>` of the new file; its "Stand:" line
   dates the version. In `gdpr_text.html` our own supplement follows the
   end comment.
+- The Impressum (`/impressum/`) is self-hosted the same way in
+  `legal/templates/legal/impressum_text.html`, with our own `<h1>` before
+  the start comment (the IT-Recht text has none). It is not a consent
+  document, so it is not in `LOCAL_DOCS` and not hashed.
 - Bump the "Version x.y - Stand dd.mm.yyyy" line of our own texts
   whenever their wording changes (AVV 1.0, Ergänzende
   Datenschutzhinweise 1.1). `PINNED_HASHES` in `legal/tests.py` fails
