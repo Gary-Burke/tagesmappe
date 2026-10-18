@@ -173,18 +173,49 @@ def _send_leave_email(account, leave, recipient, template_name, log_label):
     )
     email.attach_alternative(html_body, "text/html")
     email.send()
-    logger.info("%s email sent to %s", log_label, profile.user.email)
+    logger.info("%s email sent to %s", log_label, recipient.user.email)
+
+
+def _get_leave_approvers(account, leave):
+    """
+    Everyone who can decide on the leave request: the owner, plus the
+    admins for a request from an employee. An admin never decides on
+    their own request or the owner's (see Leave.objects.decidable_by).
+    """
+    approvers = []
+    owner = _get_owner_profile(account)
+    if owner is not None:
+        approvers.append(owner)
+
+    requester = leave.user_profile
+    if not requester.is_owner:
+        approvers.extend(
+            account.user_profiles.filter(
+                role=UserProfile.Role.ADMIN, is_active=True,
+            ).exclude(pk=requester.pk).select_related("user")
+        )
+    return approvers
 
 
 def send_leave_request_email(account, leave):
-    recipient = _get_owner_profile(account)
-    _send_leave_email(
-        account,
-        leave,
-        recipient=recipient,
-        template_name="leave_request",
-        log_label="Leave Request",
-    )
+    """
+    Emails every approver separately, each in their own language. A
+    failed email is logged and does not stop the others.
+    """
+    for recipient in _get_leave_approvers(account, leave):
+        try:
+            _send_leave_email(
+                account,
+                leave,
+                recipient=recipient,
+                template_name="leave_request",
+                log_label="Leave Request",
+            )
+        except Exception:
+            logger.exception(
+                "Failed to send leave request email to %s",
+                recipient.user.email,
+            )
 
 
 def send_leave_request_decision_email(account, leave):

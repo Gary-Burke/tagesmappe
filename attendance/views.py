@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import ListView, UpdateView
 from django.views.decorators.http import require_POST
+from django.db import transaction
 from django.db.models import Prefetch
 
 from django.contrib import messages
@@ -1020,8 +1021,22 @@ class EmployeeLeaveRequestUpdate(TeamAdminRequiredMixin, UpdateView):
         return context
 
     def form_valid(self, form):
-        form.instance.approved_by = self.request.user.userprofile
-        form.instance.approved_at = timezone.now()
+        with transaction.atomic():
+            # The owner and the admins can decide: lock the request
+            # and make sure nobody else decided on it since this page was
+            # loaded, otherwise the later decision would overwrite it.
+            still_pending = Leave.objects.select_for_update().filter(
+                pk=self.object.pk, status=Leave.Status.PENDING,
+            ).exists()
+            if not still_pending:
+                messages.warning(
+                    self.request,
+                    _("Dieser Antrag wurde bereits bearbeitet."))
+                return redirect(self.success_url)
+
+            form.instance.approved_by = self.request.user.userprofile
+            form.instance.approved_at = timezone.now()
+            response = super().form_valid(form)
 
         messages.success(self.request, _("Der Antrag wurde aktualisiert."))
 
@@ -1034,7 +1049,7 @@ class EmployeeLeaveRequestUpdate(TeamAdminRequiredMixin, UpdateView):
                 f"Failed to send leave request decision to {self.object.user_profile.user.email}: {e}",  # noqa
                 exc_info=True,
             )
-        return super().form_valid(form)
+        return response
 
 
 @login_required

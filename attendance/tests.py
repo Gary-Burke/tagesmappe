@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.messages import get_messages
 from django.core import mail
+from django.core.mail import EmailMultiAlternatives
 from django.db import IntegrityError, transaction
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
@@ -48,6 +49,7 @@ from .utils import (
     send_leave_request_decision_email,
     send_leave_request_email,
 )
+from .views import EmployeeLeaveRequestUpdate
 
 # attendance.views imports UserProfile from profiles.models, so this
 # patches the one shared class no matter where it is looked up from.
@@ -1087,6 +1089,82 @@ class LeaveEmailTests(AttendanceTestMixin, TestCase):
 
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, [self.owner_user.email])
+
+    def add_admin(self, username, **kwargs):
+        user, profile = self.make_user_profile(
+            username, account=self.account, role=UserProfile.Role.ADMIN)
+        for field, value in kwargs.items():
+            setattr(profile, field, value)
+        profile.save()
+        return user, profile
+
+    def recipients(self):
+        return sorted(address for m in mail.outbox for address in m.to)
+
+    def test_staff_request_email_goes_to_owner_and_every_admin(self):
+        admin_1, _ = self.add_admin("mail-admin-1")
+        admin_2, _ = self.add_admin("mail-admin-2")
+
+        send_leave_request_email(self.account, self.leave)
+
+        # One email per approver, nobody sees the other addresses
+        self.assertEqual(len(mail.outbox), 3)
+        self.assertTrue(all(len(m.to) == 1 for m in mail.outbox))
+        self.assertEqual(self.recipients(), sorted([
+            self.owner_user.email, admin_1.email, admin_2.email]))
+
+    def test_admin_request_email_skips_the_requesting_admin(self):
+        _, requesting_admin = self.add_admin("mail-admin-1")
+        other_admin, _ = self.add_admin("mail-admin-2")
+        leave = self.make_leave(requesting_admin)
+
+        send_leave_request_email(self.account, leave)
+
+        self.assertEqual(self.recipients(), sorted([
+            self.owner_user.email, other_admin.email]))
+
+    def test_owner_request_email_goes_to_the_owner_only(self):
+        self.add_admin("mail-admin-1")
+        leave = self.make_leave(self.owner_profile)
+
+        send_leave_request_email(self.account, leave)
+
+        self.assertEqual(self.recipients(), [self.owner_user.email])
+
+    def test_removed_admin_gets_no_request_email(self):
+        self.add_admin("mail-admin-gone", is_active=False)
+
+        send_leave_request_email(self.account, self.leave)
+
+        self.assertEqual(self.recipients(), [self.owner_user.email])
+
+    def test_request_email_uses_each_approvers_language(self):
+        self.set_language(self.owner_profile, "de")
+        admin_user, _ = self.add_admin(
+            "mail-admin-en", preferred_language="en")
+
+        send_leave_request_email(self.account, self.leave)
+
+        subjects = {m.to[0]: m.subject for m in mail.outbox}
+        self.assertTrue(
+            subjects[self.owner_user.email].startswith("Abwesenheitsantrag"))
+        self.assertTrue(
+            subjects[admin_user.email].startswith("Absence request"))
+
+    def test_failed_email_does_not_stop_the_other_approvers(self):
+        admin_user, _ = self.add_admin("mail-admin-1")
+        real_send = EmailMultiAlternatives.send
+
+        def send_or_fail(email, *args, **kwargs):
+            if email.to == [self.owner_user.email]:
+                raise RuntimeError("brevo down")
+            return real_send(email, *args, **kwargs)
+
+        with patch.object(EmailMultiAlternatives, "send", send_or_fail), \
+                self.assertLogs("attendance.utils", level="ERROR"):
+            send_leave_request_email(self.account, self.leave)
+
+        self.assertEqual(self.recipients(), [admin_user.email])
 
     def test_decision_email_goes_to_the_employee(self):
         send_leave_request_decision_email(self.account, self.leave)
@@ -2942,6 +3020,36 @@ class AdminLeaveDecisionTests(AttendanceTestMixin, TestCase):
                 self.assertEqual(response.status_code, 404)
                 leave.refresh_from_db()
                 self.assertEqual(leave.status, Leave.Status.PENDING)
+
+    def test_request_decided_by_someone_else_meanwhile_is_not_overwritten(
+        self,
+    ):
+        # Owner and admin open the same request; the owner denies it while
+        # the admin's page is still open, then the admin approves.
+        real_get_form = EmployeeLeaveRequestUpdate.get_form
+
+        def get_form_after_owner_decided(view, *args, **kwargs):
+            Leave.objects.filter(pk=self.staff_leave.pk).update(
+                status=Leave.Status.DENIED,
+                approved_by=self.owner_profile,
+            )
+            return real_get_form(view, *args, **kwargs)
+
+        self.login(self.admin_user)
+        with patch.object(EmployeeLeaveRequestUpdate, "get_form",
+                          get_form_after_owner_decided):
+            response = self.client.post(
+                reverse("employee_leave_request",
+                        args=[self.staff_leave.pk]),
+                {"status": Leave.Status.APPROVED},
+            )
+
+        self.assertRedirects(response, reverse("team_leave_requests"))
+        self.assertEqual(self.message_levels(response), [messages.WARNING])
+        self.staff_leave.refresh_from_db()
+        self.assertEqual(self.staff_leave.status, Leave.Status.DENIED)
+        self.assertEqual(self.staff_leave.approved_by, self.owner_profile)
+        self.assertEqual(len(mail.outbox), 0)
 
     def test_admin_is_notified_only_of_requests_they_can_decide(self):
         request = RequestFactory().get("/")
