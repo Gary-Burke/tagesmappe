@@ -101,7 +101,7 @@ tagesmappe (project)
  ├── billing      # Stripe checkout, plan changes, webhooks
  ├── business     # business details (company name, country)
  ├── legal        # consent records (AGB, privacy policy, AV contract)
- ├── pages        # public pages (home, help, legal document pages incl. `/service-description/` and `/privacy-supplement/`) and the authenticated dashboard entry point
+ ├── pages        # public pages (home, help, legal document pages incl. `/service-description/`) and the authenticated dashboard entry point
  └── profiles     # accounts, user profiles, onboarding, invitations, middleware
 ```
 
@@ -110,9 +110,9 @@ tagesmappe (project)
 | Setting | Written into |
 |---|---|
 | `TRIAL_DAYS`, `TRIAL_MAX_SEATS` | `service_description_text.html` |
-| `LOCKED_PERIOD_DAYS` | `avv_text.html`, `service_description_text.html`, `privacy_supplement_text.html` |
-| `LOGIN_LOG_RETENTION_DAYS` | `avv_text.html`, `privacy_supplement_text.html` |
-| `CONSENT_ARCHIVE_RETENTION_DAYS` | `avv_text.html`, `privacy_supplement_text.html` |
+| `LOCKED_PERIOD_DAYS` | `avv_text.html`, `service_description_text.html`, `gdpr_text.html` |
+| `LOGIN_LOG_RETENTION_DAYS` | `avv_text.html`, `gdpr_text.html` |
+| `CONSENT_ARCHIVE_RETENTION_DAYS` | `avv_text.html`, `gdpr_text.html` |
 
 ### App responsibilities
 
@@ -306,30 +306,40 @@ end date. A trial that expired long ago therefore still gets the full
 `purge_locked_accounts` also deletes every django-axes record older than
 `settings.LOGIN_LOG_RETENTION_DAYS` (30), whatever the account status.
 Records of purged users go immediately (step 4 above). The number is
-written into `avv_text.html` and `privacy_supplement_text.html`; the
+written into `avv_text.html` and `gdpr_text.html`; the
 tests in `legal/tests.py` fail if a setting and its legal text disagree.
 
 #### Consent proof
 
 - Each consent stores a SHA-256 `document_hash` of the text the user
-  accepted. Owners consent to six documents at onboarding:
+  accepted. Owners consent to four documents at onboarding:
 
   | `document_type` | Document | Where the hashed text comes from |
   |---|---|---|
-  | `agb` | AGB (IT-Recht Kanzlei) | fetched from `LEGAL_TEXT_URLS`, "Stand:" line stripped |
-  | `gdpr` | Datenschutzerklärung (IT-Recht Kanzlei) | same |
-  | `service` | Leistungsbeschreibung | `legal/templates/legal/service_description_text.html` |
-  | `gdpr_supplement` | Ergänzende Datenschutzhinweise | `legal/templates/legal/privacy_supplement_text.html` |
+  | `agb` | AGB (IT-Recht Kanzlei) | `legal/templates/legal/agb_text.html` |
+  | `gdpr` | Datenschutzerklärung (IT-Recht Kanzlei) + our Ergänzende Datenschutzhinweise | `legal/templates/legal/gdpr_text.html` |
   | `avv` | Auftragsverarbeitungsvertrag | `legal/templates/legal/avv_text.html` |
   | `b2b` | B2B checkbox text | `B2B_TEXT` in `legal/utils.py` |
 
-- Our own documents (`LOCAL_DOCS` in `legal/utils.py`) are hashed from the
-  template source. Keep those templates free of template tags and bump the
-  "Version x.y - Stand dd.mm.yyyy" line whenever the wording changes. All
-  three are at version 1.0.
-- The AGB checkbox covers AGB + Leistungsbeschreibung, the privacy
-  checkbox covers Datenschutzerklärung + Ergänzende Datenschutzhinweise;
-  one `ConsentRecord` is written per document.
+- These documents (`LOCAL_DOCS` in `legal/utils.py`) are hashed from the
+  template source and shown on `/agb/`, `/privacy-policy/` and `/avv/`.
+  Keep those templates free of template tags (HTML comments are fine,
+  they are not part of the hashed text).
+- AGB and Datenschutzerklärung are self-hosted: the HTML from the IT-Recht
+  Kanzlei portal sits unchanged between the `<!-- IT-Recht Kanzlei: start`
+  and `<!-- IT-Recht Kanzlei: end -->` comments. To update, replace that
+  part with the content of `<body>` of the new file; its "Stand:" line
+  dates the version. In `gdpr_text.html` our own supplement follows the
+  end comment.
+- Bump the "Version x.y - Stand dd.mm.yyyy" line of our own texts
+  whenever their wording changes (AVV 1.0, Ergänzende
+  Datenschutzhinweise 1.1). `PINNED_HASHES` in `legal/tests.py` fails
+  on every text change, as a reminder.
+- The Leistungsbeschreibung (`/service-description/`) is linked from the
+  AGB page and the footer but is not a separate consent. Older
+  `ConsentRecord`s with `service` and `gdpr_supplement` stay as they are;
+  `/privacy-supplement/` redirects to the privacy policy.
+- One `ConsentRecord` is written per document.
 - Staff users do not consent to documents. Their onboarding page only
   links to the privacy texts.
 

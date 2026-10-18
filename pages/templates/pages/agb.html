@@ -1,27 +1,30 @@
 {% extends "base.html" %}
+{% load static %}
 {% load i18n %}
 {% load seo_tags %}
 {% block title %}{% trans "AGB" %} - Tagesmappe{% endblock %}
 {% block meta_description %}{% trans "Allgemeine Geschäftsbedingungen (AGB) für die Nutzung von Tagesmappe." %}{% endblock %}
 {% block schema %}{% breadcrumb_json_ld _("AGB") %}{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'legal/css/legal.css' %}">
+{% endblock %}
+
 {% block content %}
 <section class="container">
-    <div class="col-12 col-lg-10 mx-auto">
-        <div class="itrk-legaltext" data-itrk-legaltext-url="https://itrk.legal/1CZZ.bu.1ckR-iframe.html"></div>
-        <div class="border rounded p-3 mt-4">
+    {% include "legal/agb_text.html" %}
+
+    <div class="avv-note">
+        <div class="border rounded p-3">
             <h2 class="h5">{% trans "Leistungsbeschreibung" %}</h2>
             <p class="mb-2">{% trans "Die Leistungen von Tagesmappe sind in unserer Leistungsbeschreibung beschrieben, auf die diese AGB verweisen." %}</p>
             <a href="{% url 'service_description' %}" target="_blank">{% trans "Leistungsbeschreibung öffnen" %}<i
                     class="fa-solid fa-up-right-from-square ms-1"></i></a>
         </div>
-        <div class="d-flex justify-content-center">
-            <a href="{% url 'index' %}" class="button button-primary mt-5">Startseite</a>
-        </div>
+    </div>
+
+    <div class="d-flex justify-content-center">
+        <a href="{% url 'index' %}" class="button button-primary mt-5">Startseite</a>
     </div>
 </section>
-{% endblock %}
-
-{% block extras %}
-<script src="https://www.it-recht-kanzlei.de/js/itrk-legaltext.js"></script>
 {% endblock %}

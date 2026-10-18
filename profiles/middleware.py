@@ -26,7 +26,7 @@ class OnboardingMiddleware:
         '/impressum/',
         '/avv/',
         '/service-description/',
-        '/privacy-supplement/',
+        '/privacy-supplement/',  # redirects to /privacy-policy/
         '/data-schema/',
         '/arbeitszeiterfassung/',
         '/urlaubsverwaltung/',
@@ -95,7 +95,7 @@ class AccountAccessMiddleware:
         '/impressum/',
         '/avv/',
         '/service-description/',
-        '/privacy-supplement/',
+        '/privacy-supplement/',  # redirects to /privacy-policy/
         '/data-schema/',
         '/arbeitszeiterfassung/',
         '/urlaubsverwaltung/',

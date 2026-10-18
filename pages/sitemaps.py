@@ -31,7 +31,7 @@ class StaticViewSitemap(SiteUrlSitemap):
         return ["index", "pricing", "time_tracking", "leave_management",
                 "guide_index", "about", "help",
                 "privacy_policy", "agb", "impressum", "avv", "data_schema",
-                "service_description", "privacy_supplement"]
+                "service_description"]
 
     def location(self, item):
         return reverse(item)

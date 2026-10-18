@@ -1,21 +1,16 @@
 # legal/tests.py
 from unittest import mock
 
-import requests
-
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth.models import User
-from django.core import signing
 from django.db.models import ProtectedError
 from django.template.loader import get_template, render_to_string
-from django.test import (
-    RequestFactory, SimpleTestCase, TestCase, override_settings)
+from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone, translation
 
 from profiles.forms import get_subdivision_choices
-from profiles.models import Account
 
 from . import utils
 from .admin import ConsentArchiveAdmin
@@ -26,41 +21,22 @@ from .models import (
     ConsentArchive
 )
 
-BODY = "<p>" + ("Dies ist ein Rechtstext. " * 40) + "</p>"
-
-
-def page(stand="06.10.2026, 06:16:05", body=BODY):
-    return (
-        "<html><head><title>Titel</title><style>p{color:red}</style></head>"
-        f"<body><h1>Datenschutz</h1>{body}"
-        f"<p>Stand: {stand}</p></body></html>"
-    )
-
-
-def fake_response(html):
-    return mock.Mock(text=html)
-
-
-def real_response(body, status=200, content_type="text/html"):
-    """A real requests.Response, so raise_for_status/encoding behave."""
-    response = requests.Response()
-    response.status_code = status
-    response.url = "https://example.test/agb"
-    response.headers["Content-Type"] = content_type
-    response._content = body.encode("utf-8")
-    return response
-
 
 class ExtractTextTests(SimpleTestCase):
 
-    def test_stand_line_is_stripped_only_when_asked(self):
-        self.assertNotIn("Stand:", utils.extract_text(page(), True))
-        self.assertIn("Stand:", utils.extract_text(page(), False))
-
     def test_head_content_is_ignored(self):
-        text = utils.extract_text(page())
+        text = utils.extract_text(
+            "<html><head><title>Titel</title><style>p{color:red}</style>"
+            "</head><body><h1>Datenschutz</h1><p>Text</p></body></html>")
         self.assertNotIn("Titel", text)
         self.assertNotIn("color:red", text)
+
+    def test_html_comments_are_ignored(self):
+        # The IT-Recht part of a template is marked with HTML comments
+        text = utils.extract_text(
+            "<!-- IT-Recht Kanzlei: start --><p>Text</p>"
+            "<!-- IT-Recht Kanzlei: end -->")
+        self.assertEqual(text, "Text")
 
     def test_line_endings_and_whitespace_do_not_change_hash(self):
         a = utils.extract_text("<p>Ein   Satz</p>\r\n<p>Zweiter</p>")
@@ -80,21 +56,13 @@ class ExtractTextTests(SimpleTestCase):
             "<html><head><title>T</title><script>var x=1;</script></head>"
             "<body><h1>Überschrift</h1>"
             "<p>Ein&nbsp;<strong>fetter</strong>   Satz.</p>"
-            "<ul><li>Eins</li><li>Zwei</li></ul>"
-            "<p>Stand: 06.10.2026, 06:16:05</p></body></html>"
+            "<ul><li>Eins</li><li>Zwei</li></ul></body></html>"
         )
-        text = utils.extract_text(html, strip_stand=True)
+        text = utils.extract_text(html)
         self.assertEqual(text, "Überschrift\nEin fetter Satz.\nEins\nZwei")
         self.assertEqual(
             utils.sha256_text(text),
             "cc691967c18479e05b849f8df089965b32da473802e2bc8ce753d351ab36eb2a")
-
-    def test_stand_line_variants_are_stripped(self):
-        for stand in ("06.10.2026, 06:16:05", "06.10.2026 06:16",
-                      "06.10.2026,06:16"):
-            with self.subTest(stand=stand):
-                self.assertNotIn(
-                    "Stand:", utils.extract_text(page(stand), True))
 
     def test_nbsp_and_lone_carriage_return_do_not_change_hash(self):
         a = utils.extract_text("<p>Ein&nbsp;Satz</p>\r<p>Zweiter</p>")
@@ -113,67 +81,6 @@ class ExtractTextTests(SimpleTestCase):
         self.assertEqual(text, "Text")
 
 
-@override_settings(LEGAL_TEXT_URLS={
-    "agb": "https://example.test/agb", "gdpr": "https://example.test/gdpr"})
-class FetchTests(TestCase):
-
-    @mock.patch("legal.utils.requests.get")
-    def test_stand_difference_gives_same_hash_and_one_snapshot(self, get):
-        get.return_value = fake_response(page("06.10.2026, 06:16:05"))
-        first = utils.fetch_current_hashes()
-        get.return_value = fake_response(page("07.10.2026, 09:00:00"))
-        second = utils.fetch_current_hashes()
-        self.assertEqual(first, second)
-        # agb and gdpr return the same text in this test -> one row
-        self.assertEqual(LegalTextSnapshot.objects.count(), 1)
-
-    @mock.patch("legal.utils.requests.get")
-    def test_too_short_text_is_rejected(self, get):
-        get.return_value = fake_response("<p>Fehler</p>")
-        with self.assertRaises(utils.LegalTextError):
-            utils.fetch_current_hashes()
-        self.assertEqual(LegalTextSnapshot.objects.count(), 0)
-
-    @mock.patch("legal.utils.requests.get",
-                side_effect=requests.ConnectionError)
-    def test_network_error_is_rejected(self, _get):
-        with self.assertRaises(utils.LegalTextError):
-            utils.fetch_current_hashes()
-
-    @mock.patch("legal.utils.requests.get",
-                side_effect=requests.Timeout)
-    def test_timeout_is_rejected(self, _get):
-        with self.assertRaises(utils.LegalTextError):
-            utils.fetch_current_hashes()
-
-    @mock.patch("legal.utils.requests.get")
-    def test_request_uses_the_configured_url_and_timeout(self, get):
-        get.return_value = fake_response(page())
-        utils.fetch_legal_text("agb")
-        get.assert_called_once_with(
-            "https://example.test/agb", timeout=utils.FETCH_TIMEOUT)
-
-    @mock.patch("legal.utils.requests.get")
-    def test_http_error_page_is_rejected(self, get):
-        # A long error page must not be hashed as if it were the AGB
-        get.return_value = real_response(page(), status=500)
-        with self.assertRaises(utils.LegalTextError):
-            utils.fetch_current_hashes()
-        self.assertEqual(LegalTextSnapshot.objects.count(), 0)
-
-    @mock.patch("legal.utils.requests.get")
-    def test_umlauts_survive_a_missing_charset(self, get):
-        # Without a charset, requests would guess ISO-8859-1 for text/html
-        body = "<p>" + ("Datenschutzerklärung für Ihre Daten. " * 20) + "</p>"
-        get.return_value = real_response(page(body=body))
-
-        text_hash = utils.snapshot_text("agb", utils.fetch_legal_text("agb"))
-
-        snapshot = LegalTextSnapshot.objects.get(text_hash=text_hash)
-        self.assertIn("Datenschutzerklärung für", snapshot.text)
-        self.assertEqual(text_hash, expected_hash(body))
-
-
 class SnapshotTests(TestCase):
 
     def test_new_text_is_stored_and_logged_once(self):
@@ -188,46 +95,12 @@ class SnapshotTests(TestCase):
         self.assertEqual(snapshot.text_hash, utils.sha256_text("Ein Text"))
 
 
-class TokenTests(SimpleTestCase):
-    hashes = {"agb": "a" * 64, "gdpr": "b" * 64}
-
-    def test_roundtrip(self):
-        token = utils.make_legal_token(self.hashes)
-        self.assertEqual(
-            utils.resolve_consent_hashes(token, ["agb", "gdpr"]), self.hashes)
-
-    def test_tampered_token_is_rejected(self):
-        token = utils.make_legal_token(self.hashes)
-        with self.assertRaises(utils.LegalTextError):
-            utils.read_legal_token(token + "x")
-
-    def test_empty_token_is_rejected(self):
-        with self.assertRaises(utils.LegalTextError):
-            utils.read_legal_token("")
-
-    def test_expired_token_is_rejected(self):
-        token = utils.make_legal_token(self.hashes)
-        later = signing.time.time() + utils.TOKEN_MAX_AGE + 1
-        with mock.patch("django.core.signing.time.time", return_value=later):
-            with self.assertRaises(utils.LegalTextError):
-                utils.read_legal_token(token)
-
-    def test_token_signed_for_another_purpose_is_rejected(self):
-        # Same SECRET_KEY, different salt (e.g. another signed value)
-        token = signing.dumps(self.hashes)
-        with self.assertRaises(utils.LegalTextError):
-            utils.read_legal_token(token)
-
-    def test_token_with_unexpected_content_is_rejected(self):
-        for content in ({"agb": "a" * 64}, ["agb", "gdpr"], "agb"):
-            with self.subTest(content=content):
-                token = utils.make_legal_token(content)
-                with self.assertRaises(utils.LegalTextError):
-                    utils.read_legal_token(token)
-
-
 class LocalDocTests(TestCase):
-    """avv, service and gdpr_supplement are hashed from our templates."""
+    """agb, gdpr and avv are hashed from our templates."""
+
+    def doc_text(self, doc_type):
+        source = get_template(utils.LOCAL_DOCS[doc_type]).template.source
+        return utils.extract_text(source)
 
     def test_every_local_doc_is_snapshotted_with_a_stable_hash(self):
         for doc_type in utils.LOCAL_DOCS:
@@ -243,27 +116,56 @@ class LocalDocTests(TestCase):
         hashes = {utils.local_doc_hash(d) for d in utils.LOCAL_DOCS}
         self.assertEqual(len(hashes), len(utils.LOCAL_DOCS))
 
-    def test_all_local_docs_are_version_1_0(self):
-        for doc_type in utils.LOCAL_DOCS:
+    # The "Stand:" line of an IT-Recht text, the version line of our own
+    VERSIONS = {
+        "agb": "Stand: 18.10.2026, 07:52:22",
+        "gdpr": "Version 1.1 - Stand 18.10.2026",
+        "avv": "Version 1.0 - Stand 08.10.2026",
+    }
+
+    def test_every_local_doc_shows_its_version(self):
+        self.assertEqual(set(self.VERSIONS), set(utils.LOCAL_DOCS))
+        for doc_type, version in self.VERSIONS.items():
             with self.subTest(doc_type=doc_type):
                 text = LegalTextSnapshot.objects.get(
                     text_hash=utils.local_doc_hash(doc_type)).text
-                self.assertIn("Version 1.0 - Stand 08.10.2026", text)
+                self.assertIn(version, text)
 
-    def test_resolve_consent_hashes_covers_local_docs(self):
-        token = utils.make_legal_token({"agb": "a" * 64, "gdpr": "b" * 64})
-        hashes = utils.resolve_consent_hashes(
-            token, ["service", "gdpr_supplement", "avv"])
-        self.assertEqual(hashes["service"], utils.local_doc_hash("service"))
-        self.assertEqual(
-            hashes["gdpr_supplement"],
-            utils.local_doc_hash("gdpr_supplement"))
-        self.assertEqual(hashes["avv"], utils.avv_hash())
+    def test_agb_is_the_complete_it_recht_text(self):
+        text = self.doc_text("agb")
+        self.assertTrue(text.startswith(
+            "Allgemeine Geschäftsbedingungen mit Kundeninformationen"))
+        self.assertIn("B. Annex: Regelungen zum Anbieterwechsel", text)
+        self.assertTrue(text.endswith("Stand: 18.10.2026, 07:52:22"))
+
+    def test_privacy_policy_is_the_it_recht_text_then_our_supplement(self):
+        text = self.doc_text("gdpr")
+        self.assertTrue(text.startswith(
+            "Datenschutzerklärung\n1) Einleitung und Kontaktdaten"))
+        self.assertLess(
+            text.index("Stand: 18.10.2026, 07:52:10"),
+            text.index("Ergänzende Datenschutzhinweise\nTagesmappe · "
+                       "Version 1.1"))
+
+        # The separating comment is in the template, not in the hash
+        source = get_template(utils.LOCAL_DOCS["gdpr"]).template.source
+        self.assertLess(
+            source.index("<!-- IT-Recht Kanzlei: end -->"),
+            source.index('<section class="avv-supplement"'))
+        self.assertNotIn("IT-Recht Kanzlei: end", text)
+
+    def test_resolve_consent_hashes_covers_all_documents(self):
+        hashes = utils.resolve_consent_hashes(["agb", "gdpr", "avv", "b2b"])
+        for doc_type in utils.LOCAL_DOCS:
+            self.assertEqual(hashes[doc_type], utils.local_doc_hash(doc_type))
+        self.assertEqual(hashes["b2b"], utils.b2b_hash())
 
     def test_unknown_doc_type_is_rejected(self):
-        token = utils.make_legal_token({"agb": "a" * 64, "gdpr": "b" * 64})
-        with self.assertRaises(utils.LegalTextError):
-            utils.resolve_consent_hashes(token, ["nope"])
+        # service and gdpr_supplement were consented to separately before
+        for doc_type in ("nope", "service", "gdpr_supplement"):
+            with self.subTest(doc_type=doc_type):
+                with self.assertRaises(utils.LegalTextError):
+                    utils.resolve_consent_hashes([doc_type])
 
     def test_missing_template_is_reported(self):
         with mock.patch.dict(utils.LOCAL_DOCS, {"avv": "legal/missing.html"}):
@@ -272,7 +174,8 @@ class LocalDocTests(TestCase):
 
     def test_hashed_text_is_the_text_the_page_shows(self):
         # The template source is hashed, not the rendered page. Any
-        # template tag, variable or comment would make them differ.
+        # template tag, variable or {# #} comment would make them differ.
+        # HTML comments are fine: they are not part of the text.
         for doc_type, template_name in utils.LOCAL_DOCS.items():
             with self.subTest(doc_type=doc_type):
                 source = get_template(template_name).template.source
@@ -281,15 +184,16 @@ class LocalDocTests(TestCase):
                     utils.extract_text(source))
 
     # Changing the wording of a document changes its hash. When this test
-    # fails: bump the version line in the template (and the "Version 1.0"
-    # tests here and in pages/tests.py), then update the hash below.
+    # fails: bump the version line in the template (a new IT-Recht text
+    # brings its own "Stand:" line) and VERSIONS here and in
+    # pages/tests.py, then update the hash below.
     PINNED_HASHES = {
+        "agb":
+            "56184cb97ee6f7fd894cd0b9c202e77f95615ae3de71dad9b9f12729c19355a3",
+        "gdpr":
+            "ed1b240ca791caf3dc4a91f75f6716491196bdbb3a91436ad86048513cc4beee",
         "avv":
             "a1114cd1c71ad4115c750c50ede3952eee9ee18067780ede1759c2768b8067ef",
-        "service":
-            "9b0a3bf949d6dfad91b0985d95bf85c95cda7616906128c0dafbf077ce524ba4",
-        "gdpr_supplement":
-            "fc397647c053bcca68e1bf590b99da293c31695f5b9accdecd26a592a61fe74d",
     }
 
     def test_local_doc_hashes_only_change_on_purpose(self):
@@ -302,19 +206,19 @@ class LocalDocTests(TestCase):
                     "then update PINNED_HASHES.")
 
 
-class LegalTextsMatchSettingsTests(TestCase):
+class LegalTextsMatchSettingsTests(SimpleTestCase):
     """
-    The legal texts are hashed as written, so numbers cannot come from
-    settings. These tests fail when a setting and its legal text drift.
+    The legal texts are hashed or versioned as written, so numbers cannot
+    come from settings. These tests fail when a setting and its legal text
+    drift.
     """
 
-    def text(self, doc_type):
-        snapshot = LegalTextSnapshot.objects.get(
-            text_hash=utils.local_doc_hash(doc_type))
-        return " ".join(snapshot.text.split())
+    def text(self, template_name):
+        source = get_template(template_name).template.source
+        return " ".join(utils.extract_text(source).split())
 
     def test_service_description_matches_trial_and_lock_settings(self):
-        text = self.text("service")
+        text = self.text("legal/service_description_text.html")
         self.assertIn(
             f"{settings.TRIAL_DAYS} Tage lang kostenlos testen, mit dem "
             f"Inhaber und bis zu {settings.TRIAL_MAX_SEATS} Mitarbeitern",
@@ -325,7 +229,7 @@ class LegalTextsMatchSettingsTests(TestCase):
             f"Nach Ablauf der {settings.LOCKED_PERIOD_DAYS} Tage", text)
 
     def test_privacy_supplement_matches_retention_settings(self):
-        text = self.text("gdpr_supplement")
+        text = self.text(utils.LOCAL_DOCS["gdpr"])
         self.assertIn(
             f"für {settings.LOCKED_PERIOD_DAYS} Tage schreibgeschützt", text)
         self.assertIn(
@@ -334,7 +238,7 @@ class LegalTextsMatchSettingsTests(TestCase):
         self.assertIn("drei Jahre nach dem Ende des Kalenderjahres", text)
 
     def test_avv_matches_retention_settings(self):
-        text = self.text("avv")
+        text = self.text(utils.AVV_TEMPLATE)
         self.assertIn(
             f"länger als {settings.LOCKED_PERIOD_DAYS} Tage gesperrt", text)
         self.assertIn(
@@ -342,8 +246,8 @@ class LegalTextsMatchSettingsTests(TestCase):
             "jeweiligen Ereignis", text)
 
     def test_cookie_table_matches_django_defaults(self):
-        # privacy_supplement_text.html: sessionid up to 14 days, csrftoken
-        # up to 1 year, django_language until the browser is closed.
+        # gdpr_text.html: sessionid up to 14 days, csrftoken up to 1 year,
+        # django_language until the browser is closed.
         self.assertEqual(settings.SESSION_COOKIE_AGE, 14 * 24 * 3600)
         self.assertEqual(settings.CSRF_COOKIE_AGE, 52 * 7 * 24 * 3600)
         self.assertEqual(settings.SESSION_COOKIE_NAME, "sessionid")
@@ -351,7 +255,7 @@ class LegalTextsMatchSettingsTests(TestCase):
         self.assertEqual(settings.LANGUAGE_COOKIE_NAME, "django_language")
         self.assertIsNone(settings.LANGUAGE_COOKIE_AGE)
 
-        text = self.text("gdpr_supplement")
+        text = self.text(utils.LOCAL_DOCS["gdpr"])
         self.assertIn("sessionid Hält Sie nach der Anmeldung angemeldet. "
                       "Längstens 14 Tage", text)
         self.assertIn("csrftoken Schutz vor gefälschten Formularaufrufen. "
@@ -360,7 +264,7 @@ class LegalTextsMatchSettingsTests(TestCase):
         self.assertIn("Bis zum Schließen des Browsers", text)
 
     def test_avv_no_fee_for_switching(self):
-        text = self.text("avv")
+        text = self.text(utils.AVV_TEMPLATE)
         self.assertIn("hierfür wird keine Vergütung berechnet", text)
         self.assertIn("Version 1.0", text)
 
@@ -507,22 +411,6 @@ class LegalAdminTests(TestCase):
         self.assertFalse(model_admin.has_view_permission(request))
 
 
-AGB_BODY = "<p>" + ("Dies sind die AGB. " * 40) + "</p>"
-GDPR_BODY = "<p>" + ("Dies ist die Datenschutzerklärung. " * 40) + "</p>"
-
-
-def fake_get(url, timeout=None):
-    body = AGB_BODY if "agb" in url else GDPR_BODY
-    return fake_response(page(body=body))
-
-
-def expected_hash(body):
-    return utils.sha256_text(
-        utils.extract_text(page(body=body), strip_stand=True))
-
-
-@override_settings(LEGAL_TEXT_URLS={
-    "agb": "https://example.test/agb", "gdpr": "https://example.test/gdpr"})
 class OnboardingConsentTests(TestCase):
 
     def setUp(self):
@@ -532,7 +420,7 @@ class OnboardingConsentTests(TestCase):
         self.client.force_login(self.user)
         self.url = reverse("onboarding")
 
-    def form_data(self, token):
+    def form_data(self):
         return {
             "name": "Test GmbH",
             "local_tax_id": "12345/67890",
@@ -544,17 +432,13 @@ class OnboardingConsentTests(TestCase):
             "av_vertrag": "on",
             "datenschutz": "on",
             "b2b": "on",
-            "legal_token": token,
         }
 
-    @mock.patch("legal.utils.requests.get", side_effect=fake_get)
-    def test_post_stores_document_hash_per_document(self, _get):
+    def test_post_stores_document_hash_per_document(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        token = response.context["legal_token"]
-        self.assertTrue(token)
 
-        response = self.client.post(self.url, self.form_data(token))
+        response = self.client.post(self.url, self.form_data())
         self.assertRedirects(
             response, reverse("index"), fetch_redirect_response=False)
 
@@ -562,18 +446,12 @@ class OnboardingConsentTests(TestCase):
             r.document_type: r
             for r in ConsentRecord.objects.filter(user_profile__user=self.user)
         }
-        self.assertEqual(
-            set(records),
-            {"agb", "service", "gdpr", "gdpr_supplement", "avv", "b2b"})
-        self.assertEqual(records["agb"].document_hash, expected_hash(AGB_BODY))
-        self.assertEqual(
-            records["gdpr"].document_hash, expected_hash(GDPR_BODY))
-        self.assertEqual(records["avv"].document_hash, utils.avv_hash())
-        self.assertEqual(
-            records["service"].document_hash, utils.local_doc_hash("service"))
-        self.assertEqual(
-            records["gdpr_supplement"].document_hash,
-            utils.local_doc_hash("gdpr_supplement"))
+        self.assertEqual(set(records), {"agb", "gdpr", "avv", "b2b"})
+        for doc_type in utils.LOCAL_DOCS:
+            with self.subTest(doc_type=doc_type):
+                self.assertEqual(
+                    records[doc_type].document_hash,
+                    utils.local_doc_hash(doc_type))
         self.assertEqual(records["b2b"].document_hash, utils.b2b_hash())
 
         # every stored hash has its text in the snapshot table
@@ -583,10 +461,25 @@ class OnboardingConsentTests(TestCase):
                 text_hash=record.document_hash,
                 doc_type=record.document_type).exists())
 
-    @mock.patch("legal.utils.requests.get", side_effect=fake_get)
-    def test_post_without_token_saves_nothing(self, _get):
-        with self.assertLogs("profiles.views", level="ERROR"):
-            response = self.client.post(self.url, self.form_data(token=""))
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(ConsentRecord.objects.count(), 0)
-        self.assertEqual(Account.objects.count(), 0)
+    def test_consent_labels_are_translated(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            f'I have read and accept the <a href="{reverse("agb")}" '
+            'target="_blank">Terms and Conditions</a>.*')
+        self.assertContains(
+            response,
+            "I have read and accept the "
+            f'<a href="{reverse("privacy_policy")}" target="_blank">'
+            "Privacy Policy</a>.*")
+
+    def test_form_links_only_the_consented_documents(self):
+        content = self.client.get(self.url).content.decode()
+        form = content.split('id="onboarding-form"')[1].split("</form>")[0]
+        for url_name in ("agb", "privacy_policy", "avv"):
+            with self.subTest(url_name=url_name):
+                self.assertIn(f'href="{reverse(url_name)}"', form)
+        # The footer still links the service description, the form doesn't
+        self.assertNotIn(reverse("service_description"), form)
+        self.assertNotIn(reverse("privacy_supplement"), form)

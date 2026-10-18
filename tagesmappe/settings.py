@@ -350,13 +350,6 @@ STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY', '')
 STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')
 STRIPE_WH_SECRET = os.environ.get('STRIPE_WH_SECRET', '')
 
-# Legal texts maintained by IT-Recht Kanzlei. Fetched server-side to hash
-# and archive them (see legal/utils.py). Never build these from user input.
-LEGAL_TEXT_URLS = {
-    "agb": "https://itrk.legal/1CZZ.bu.1ckR-iframe.html",
-    "gdpr": "https://itrk.legal/1CZZ.bg.1ckR-iframe.html",
-}
-
 # Trial Period (also written into legal/templates/legal/
 # service_description_text.html: update it on any change)
 TRIAL_DAYS = 30
@@ -372,8 +365,8 @@ TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS = 2
 # How long an account stays LOCKED before its data is purged.
 # This number is written into the legal texts (hashed, so they cannot read
 # it from here). Update legal/templates/legal/avv_text.html,
-# service_description_text.html and privacy_supplement_text.html (and the
-# tests in legal/tests.py will tell you if you forget) on any change !!
+# service_description_text.html and gdpr_text.html (and the tests in
+# legal/tests.py will tell you if you forget) on any change !!
 LOCKED_PERIOD_DAYS = 30
 
 # django-axes keeps login records (username = email, IP address, user
