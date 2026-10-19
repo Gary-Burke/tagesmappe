@@ -53,6 +53,7 @@ from .models import (
     WorkWeekendsHistory,
 )
 from .signals import handle_invite_signup
+from .services import reset_admins
 from .views import set_language
 
 
@@ -90,12 +91,14 @@ class ProfilesTestMixin:
     # ------------------------------------------------------------------
     # Factories
     # ------------------------------------------------------------------
-    def make_plan(self, *, plan_key="micro", max_seats=3, price="9.00"):
+    def make_plan(self, *, plan_key="micro", max_seats=3, price="9.00",
+                  max_admins=0):
         return SubscriptionPlan.objects.create(
             plan_key=plan_key,
             display_name=plan_key.title(),
             price_eur=price,
             max_seats=max_seats,
+            max_admins=max_admins,
             is_active=True,
         )
 
@@ -260,6 +263,79 @@ class AccountModelTests(ProfilesTestMixin, TestCase):
         account = self.make_account(status=Account.Status.TRIAL)
 
         self.assertEqual(account.trial_days_since_start, 0)
+
+    def test_max_admins_comes_from_the_plan(self):
+        plan = self.make_plan(plan_key="premium", max_seats=50, max_admins=2)
+        account = self.make_account(plan=plan)
+
+        self.assertEqual(account.max_admins, 2)
+
+    def test_no_admins_without_a_plan(self):
+        # Trial: the Admin role is a feature of the paid plans.
+        account = self.make_account(status=Account.Status.TRIAL)
+
+        self.assertEqual(account.max_admins, 0)
+        self.assertFalse(account.has_free_admin_slot())
+
+    def test_admins_take_a_seat_and_the_owner_does_not(self):
+        plan = self.make_plan(plan_key="plus", max_seats=2, max_admins=1)
+        account = self.make_account(plan=plan)
+        self.make_user_profile(
+            "seat-owner", account=account, role=UserProfile.Role.OWNER)
+        self.make_user_profile(
+            "seat-staff", account=account, role=UserProfile.Role.STAFF)
+        self.make_user_profile(
+            "seat-admin", account=account, role=UserProfile.Role.ADMIN)
+
+        self.assertEqual(account.active_staff_count(), 2)
+        self.assertFalse(account.has_free_seat())
+
+    def test_inactive_employees_do_not_take_a_seat(self):
+        account = self.make_account()
+        self.make_user_profile(
+            "gone-admin", account=account, role=UserProfile.Role.ADMIN,
+            is_active=False)
+
+        self.assertEqual(account.active_staff_count(), 0)
+        self.assertEqual(account.active_admin_count(), 0)
+
+    def test_has_free_admin_slot_until_the_plan_limit(self):
+        plan = self.make_plan(plan_key="premium", max_seats=50, max_admins=2)
+        account = self.make_account(plan=plan)
+        self.make_user_profile(
+            "admin-1", account=account, role=UserProfile.Role.ADMIN)
+        self.assertTrue(account.has_free_admin_slot())
+
+        self.make_user_profile(
+            "admin-2", account=account, role=UserProfile.Role.ADMIN)
+        self.assertEqual(account.active_admin_count(), 2)
+        self.assertFalse(account.has_free_admin_slot())
+
+
+class UserProfileRoleTests(ProfilesTestMixin, TestCase):
+    def test_owner(self):
+        _, profile = self.make_user_profile(
+            "role-owner", role=UserProfile.Role.OWNER)
+
+        self.assertTrue(profile.is_owner)
+        self.assertFalse(profile.is_admin)
+        self.assertTrue(profile.is_team_admin)
+
+    def test_admin(self):
+        _, profile = self.make_user_profile(
+            "role-admin", role=UserProfile.Role.ADMIN)
+
+        self.assertFalse(profile.is_owner)
+        self.assertTrue(profile.is_admin)
+        self.assertTrue(profile.is_team_admin)
+
+    def test_staff(self):
+        _, profile = self.make_user_profile(
+            "role-staff", role=UserProfile.Role.STAFF)
+
+        self.assertFalse(profile.is_owner)
+        self.assertFalse(profile.is_admin)
+        self.assertFalse(profile.is_team_admin)
 
 
 @FAST_TEST_SETTINGS
@@ -883,6 +959,26 @@ class ProfileMiddlewareTests(ProfilesTestMixin, TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse("employee_onboard"))
 
+    def test_onboarding_middleware_treats_admin_like_staff(self):
+        # Normally impossible (only onboarded staff are promoted), but an
+        # admin without a name must not loop between onboarding pages.
+        account = self.make_account()
+        user, _ = self.make_user_profile(
+            "admin-needs-onboard",
+            account=account,
+            role=UserProfile.Role.ADMIN,
+            first_name="",
+        )
+        request = self.factory.get("/dashboard/")
+        request.user = user
+
+        response = OnboardingMiddleware(ok_response)(request)
+
+        self.assertEqual(response.url, reverse("employee_onboard"))
+        self.login(user)
+        self.assertEqual(
+            self.client.get(reverse("employee_onboard")).status_code, 200)
+
     def test_onboarding_middleware_redirects_staff_with_null_first_name(self):
         account = self.make_account()
         user, profile = self.make_user_profile(
@@ -1493,6 +1589,37 @@ class LanguageAndPricingViewTests(ProfilesTestMixin, TestCase):
         self.assertTrue(response.context["has_active_subscription"])
         self.assertTrue(response.context["is_cancelled"])
         self.assertEqual(response.context["current_plan_key"], "micro")
+
+    def test_pricing_warns_before_a_switch_to_fewer_admin_places(self):
+        self.make_plan(plan_key="small", max_admins=0, price="19.00")
+        self.make_plan(plan_key="plus", max_admins=1, price="39.00")
+        premium = self.make_plan(
+            plan_key="premium", max_seats=50, max_admins=2, price="69.00")
+        account = self.make_account(plan=premium)
+        user, _ = self.make_user_profile("pricing-owner", account=account)
+        self.make_user_profile(
+            "pricing-admin", account=account, role=UserProfile.Role.ADMIN)
+        self.login(user)
+
+        response = self.client.get(reverse("pricing"))
+
+        self.assertEqual(response.context["admin_count"], 1)
+        self.assertEqual(response.context["current_max_admins"], 2)
+        # Small and Plus have fewer admin places than Premium
+        self.assertContains(response, 'data-resets-admins="true"', count=2)
+        self.assertContains(response, 'id="modal-admin-warning"')
+
+    def test_pricing_does_not_warn_without_admins(self):
+        self.make_plan(plan_key="small", max_admins=0, price="19.00")
+        premium = self.make_plan(
+            plan_key="premium", max_seats=50, max_admins=2, price="69.00")
+        account = self.make_account(plan=premium)
+        user, _ = self.make_user_profile("pricing-owner", account=account)
+        self.login(user)
+
+        response = self.client.get(reverse("pricing"))
+
+        self.assertNotContains(response, 'data-resets-admins="true"')
 
     def test_pricing_for_locked_account_shows_no_active_subscription(self):
         self.make_plan(plan_key="micro")
@@ -2372,6 +2499,22 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(response.context["seats_used"], 2)
         self.assertFalse(response.context["seats_available"])
 
+    def test_seat_management_lists_and_counts_admins_as_employees(self):
+        _, admin_profile = self.make_user_profile(
+            "seat-admin",
+            email="admin@example.com",
+            account=self.account,
+            role=UserProfile.Role.ADMIN,
+        )
+        self.login(self.owner_user)
+
+        response = self.client.get(reverse("seat_management"))
+
+        self.assertIn(admin_profile, response.context["staff"])
+        # max_seats=2: staff + admin fill the plan, the owner is extra
+        self.assertEqual(response.context["staff_count"], 2)
+        self.assertFalse(response.context["seats_available"])
+
     def test_staff_is_redirected_from_seat_management(self):
         self.login(self.staff_user)
 
@@ -2904,6 +3047,231 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
 # ======================================================================
 # Account settings
 # ======================================================================
+# ======================================================================
+# Admin role: promote, demote, remove
+# ======================================================================
+@FAST_TEST_SETTINGS
+class AdminPromotionTests(ProfilesTestMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.plan = self.make_plan(
+            plan_key="premium", max_seats=10, max_admins=2, price="69.00")
+        self.account = self.make_account(plan=self.plan)
+        self.owner_user, self.owner_profile = self.make_user_profile(
+            "promo-owner", account=self.account, role=UserProfile.Role.OWNER)
+        self.staff = [
+            self.make_user_profile(
+                f"promo-staff-{i}", account=self.account,
+                role=UserProfile.Role.STAFF)[1]
+            for i in range(3)
+        ]
+        self.login(self.owner_user)
+
+    def promote(self, profile, confirm=True, **extra):
+        data = {"confirm_health_data": "1"} if confirm else {}
+        return self.client.post(
+            reverse("promote_admin", args=[profile.pk]), data, **extra)
+
+    def role_of(self, profile):
+        profile.refresh_from_db()
+        return profile.role
+
+    def test_owner_promotes_staff_and_confirmation_is_recorded(self):
+        response = self.promote(
+            self.staff[0], HTTP_X_REAL_IP="203.0.113.7",
+            HTTP_USER_AGENT="Promo-Browser")
+
+        self.assertRedirects(response, reverse("seat_management"))
+        self.assertEqual(self.role_of(self.staff[0]), UserProfile.Role.ADMIN)
+        self.assertEqual(
+            self.message_levels(response), [django_messages.SUCCESS])
+        record = ConsentRecord.objects.get(user_profile=self.owner_profile)
+        self.assertEqual(record.document_type, "avv")
+        self.assertEqual(record.document_hash, local_doc_hash("avv"))
+        self.assertEqual(record.ip_address, "203.0.113.7")
+        self.assertEqual(record.user_agent, "Promo-Browser")
+
+    def test_promotion_requires_the_health_data_confirmation(self):
+        response = self.promote(self.staff[0], confirm=False)
+
+        self.assertRedirects(response, reverse("seat_management"))
+        self.assertEqual(self.role_of(self.staff[0]), UserProfile.Role.STAFF)
+        self.assertEqual(
+            self.message_levels(response), [django_messages.ERROR])
+        self.assertFalse(ConsentRecord.objects.exists())
+
+    def test_promotions_stop_at_the_plans_max_admins(self):
+        self.promote(self.staff[0])
+        self.promote(self.staff[1])
+
+        response = self.promote(self.staff[2])
+
+        self.assertEqual(self.role_of(self.staff[2]), UserProfile.Role.STAFF)
+        self.assertEqual(
+            self.message_levels(response)[-1], django_messages.ERROR)
+        self.assertEqual(self.account.active_admin_count(), 2)
+
+    def test_plan_with_one_admin_allows_one(self):
+        self.plan.max_admins = 1
+        self.plan.save()
+
+        self.promote(self.staff[0])
+        self.promote(self.staff[1])
+
+        self.assertEqual(self.account.active_admin_count(), 1)
+
+    def test_no_promotion_on_a_plan_without_admins(self):
+        self.plan.max_admins = 0
+        self.plan.save()
+
+        response = self.promote(self.staff[0])
+
+        self.assertEqual(self.role_of(self.staff[0]), UserProfile.Role.STAFF)
+        self.assertEqual(
+            self.message_levels(response), [django_messages.ERROR])
+
+    def test_no_promotion_during_the_trial(self):
+        self.account.subscription_plan = None
+        self.account.account_status = Account.Status.TRIAL
+        self.account.trial_end_date = timezone.now() + timedelta(days=5)
+        self.account.save()
+
+        self.promote(self.staff[0])
+
+        self.assertEqual(self.role_of(self.staff[0]), UserProfile.Role.STAFF)
+
+    def test_staff_who_has_not_finished_onboarding_cannot_be_promoted(self):
+        _, newcomer = self.make_user_profile(
+            "promo-new", account=self.account, role=UserProfile.Role.STAFF,
+            first_name="")
+
+        response = self.promote(newcomer)
+
+        self.assertEqual(self.role_of(newcomer), UserProfile.Role.STAFF)
+        self.assertEqual(
+            self.message_levels(response), [django_messages.ERROR])
+
+    def test_removed_or_foreign_employees_return_404(self):
+        _, removed = self.make_user_profile(
+            "promo-removed", account=self.account,
+            role=UserProfile.Role.STAFF, is_active=False)
+        _, foreign = self.make_user_profile(
+            "promo-foreign", account=self.make_account(name="Other GmbH"),
+            role=UserProfile.Role.STAFF)
+
+        for profile in (removed, foreign, self.owner_profile):
+            with self.subTest(profile=profile.user.username):
+                self.assertEqual(self.promote(profile).status_code, 404)
+
+    def test_promote_and_demote_require_post(self):
+        for url_name in ("promote_admin", "demote_admin"):
+            with self.subTest(url_name=url_name):
+                response = self.client.get(
+                    reverse(url_name, args=[self.staff[0].pk]))
+
+                self.assertRedirects(response, reverse("seat_management"))
+        self.assertEqual(self.role_of(self.staff[0]), UserProfile.Role.STAFF)
+
+    def test_only_the_owner_can_promote_or_demote(self):
+        self.promote(self.staff[0])
+        admin_user = self.staff[0].user
+
+        for user in (admin_user, self.staff[1].user):
+            self.login(user)
+            with self.subTest(user=user.username):
+                response = self.promote(self.staff[2])
+                self.assertRedirects(response, reverse("dashboard"))
+                response = self.client.post(
+                    reverse("demote_admin", args=[self.staff[0].pk]))
+                self.assertRedirects(response, reverse("dashboard"))
+
+        self.assertEqual(self.role_of(self.staff[2]), UserProfile.Role.STAFF)
+        self.assertEqual(self.role_of(self.staff[0]), UserProfile.Role.ADMIN)
+
+    def test_owner_demotes_admin_to_staff(self):
+        self.promote(self.staff[0])
+
+        response = self.client.post(
+            reverse("demote_admin", args=[self.staff[0].pk]))
+
+        self.assertRedirects(response, reverse("seat_management"))
+        self.assertEqual(self.role_of(self.staff[0]), UserProfile.Role.STAFF)
+        self.assertEqual(
+            self.message_levels(response)[-1], django_messages.SUCCESS)
+
+    def test_demoting_staff_shows_an_error(self):
+        response = self.client.post(
+            reverse("demote_admin", args=[self.staff[0].pk]))
+
+        self.assertEqual(
+            self.message_levels(response), [django_messages.ERROR])
+
+    def test_removed_admin_is_demoted_and_comes_back_as_staff(self):
+        self.promote(self.staff[0])
+
+        self.client.post(
+            reverse("remove_employee", args=[self.staff[0].pk]))
+
+        self.staff[0].refresh_from_db()
+        self.assertFalse(self.staff[0].is_active)
+        self.assertEqual(self.staff[0].role, UserProfile.Role.STAFF)
+
+        self.client.post(
+            reverse("seat_management"), {"email": self.staff[0].user.email})
+
+        self.staff[0].refresh_from_db()
+        self.assertTrue(self.staff[0].is_active)
+        self.assertEqual(self.staff[0].role, UserProfile.Role.STAFF)
+
+    def test_seat_page_offers_promotion_while_places_are_free(self):
+        _, newcomer = self.make_user_profile(
+            "promo-new", account=self.account, role=UserProfile.Role.STAFF,
+            first_name="")
+
+        response = self.client.get(reverse("seat_management"))
+
+        self.assertEqual(response.context["max_admins"], 2)
+        self.assertEqual(response.context["admin_count"], 0)
+        self.assertContains(
+            response, reverse("promote_admin", args=[self.staff[0].pk]))
+        self.assertNotContains(
+            response, reverse("promote_admin", args=[newcomer.pk]))
+        self.assertContains(response, 'id="promote-modal"')
+
+    def test_seat_page_offers_demotion_and_no_more_promotions_when_full(self):
+        self.promote(self.staff[0])
+        self.promote(self.staff[1])
+
+        response = self.client.get(reverse("seat_management"))
+
+        self.assertEqual(response.context["admin_count"], 2)
+        self.assertFalse(response.context["admin_slots_available"])
+        self.assertContains(
+            response, reverse("demote_admin", args=[self.staff[0].pk]))
+        self.assertNotContains(
+            response, reverse("promote_admin", args=[self.staff[2].pk]))
+
+    def test_seat_page_has_no_admin_controls_without_admins_in_plan(self):
+        self.plan.max_admins = 0
+        self.plan.save()
+
+        response = self.client.get(reverse("seat_management"))
+
+        self.assertNotContains(response, 'id="promote-modal"')
+        self.assertNotContains(
+            response, reverse("promote_admin", args=[self.staff[0].pk]))
+
+    def test_reset_admins_turns_every_admin_back_into_staff(self):
+        self.promote(self.staff[0])
+        self.promote(self.staff[1])
+
+        self.assertEqual(reset_admins(self.account), 2)
+
+        self.assertEqual(self.account.active_admin_count(), 0)
+        self.assertEqual(self.role_of(self.owner_profile),
+                         UserProfile.Role.OWNER)
+
+
 @FAST_TEST_SETTINGS
 class AccountSettingsViewTests(ProfilesTestMixin, TestCase):
     def test_owner_sees_account_settings(self):

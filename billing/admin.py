@@ -7,5 +7,5 @@ from .models import SubscriptionPlan
 @admin.register(SubscriptionPlan)
 class SubscriptionPlanAdmin(admin.ModelAdmin):
 
-    list_display = ("display_name", "price_eur", "max_seats",
+    list_display = ("display_name", "price_eur", "max_seats", "max_admins",
                     "is_active", "stripe_price_id", )

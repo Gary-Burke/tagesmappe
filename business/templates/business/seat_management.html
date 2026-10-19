@@ -39,6 +39,19 @@
         {% endif %}
     </h2>
 
+    {% if max_admins %}
+    <h2 class="h6 text-light rounded p-2 seats">
+        {% blocktrans trimmed %}{{ admin_count }} / {{ max_admins }} Admins{% endblocktrans %}
+    </h2>
+    <p class="text-secondary mb-4">
+        {% blocktrans trimmed %}Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter
+        (einschließlich Krankmeldungen), entscheiden über Urlaubsanträge und pflegen die
+        Urlaubsansprüche der Mitarbeiter. Unternehmensdaten, Abo, Mitarbeiterplätze und
+        Datenexport bleiben Ihnen vorbehalten. Sie können aktive Mitarbeiter unten zum Admin
+        ernennen.{% endblocktrans %}
+    </p>
+    {% endif %}
+
     <p class="text-secondary mb-4">
         {% blocktrans trimmed %}Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen
         Registrierungslink. Wurde eine E-Mail-Adresse zuvor bereits für Ihr
@@ -120,6 +133,7 @@
                 <tr>
                     <th>{% trans "Name" %}</th>
                     <th>{% trans "E-Mail" %}</th>
+                    <th>{% trans "Rolle" %}</th>
                     <th>{% trans "Dabei seit" %}</th>
                     <th></th>
                 </tr>
@@ -135,17 +149,40 @@
                         {% endif %}
                     </td>
                     <td>{{ member.user.email }}</td>
-
+                    <td>
+                        {% if member.is_admin %}
+                        <span class="badge text-bg-primary">{% trans "Admin" %}</span>
+                        {% else %}
+                        {% trans "Mitarbeiter" %}
+                        {% endif %}
+                    </td>
                     <td>{{ member.created_at|date:"d.m.Y" }}</td>
                     <td class="text-center">
                         {% if not request.account_read_only %}
-                        <form method="POST">
-                            {% csrf_token %}
-                            <button type="submit" class="button btn btn-outline-danger remove-user"
-                                data-remove-url="{% url 'remove_employee' member.pk %}">
-                                {% trans "Entfernen" %}
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            {% if member.is_admin %}
+                            <form method="POST" action="{% url 'demote_admin' member.pk %}"
+                                onsubmit="return confirm('{% blocktrans with email=member.user.email|escapejs %}Admin-Rechte von {{ email }} wirklich entziehen?{% endblocktrans %}')">
+                                {% csrf_token %}
+                                <button type="submit" class="button btn btn-outline-secondary">
+                                    {% trans "Admin-Rechte entziehen" %}
+                                </button>
+                            </form>
+                            {% elif admin_slots_available and member.first_name %}
+                            <button type="button" class="button btn btn-outline-primary promote-user"
+                                data-promote-url="{% url 'promote_admin' member.pk %}"
+                                data-promote-name="{% if member.first_name or member.last_name %}{{ member.first_name }} {{ member.last_name }}{% else %}{{ member.user.email }}{% endif %}">
+                                {% trans "Zum Admin ernennen" %}
                             </button>
-                        </form>
+                            {% endif %}
+                            <form method="POST">
+                                {% csrf_token %}
+                                <button type="submit" class="button btn btn-outline-danger remove-user"
+                                    data-remove-url="{% url 'remove_employee' member.pk %}">
+                                    {% trans "Entfernen" %}
+                                </button>
+                            </form>
+                        </div>
                         {% endif %}
                     </td>
                 </tr>
@@ -201,6 +238,42 @@
     </div>
 
 </div>
+
+{% if max_admins %}
+<!-- Promote Modal -->
+<div class="modal" tabindex="-1" id="promote-modal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="promote-form">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h3 class="modal-title h5">{% trans "Zum Admin ernennen?" %}</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="fw-bold" id="promote-name"></p>
+                    <p>{% blocktrans trimmed %}Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter
+                        einschließlich Krankmeldungen und entscheiden über Urlaubsanträge.{% endblocktrans %}</p>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="confirm_health_data" value="1"
+                            id="confirm-health-data" required>
+                        {% url 'avv' as avv_url %}
+                        <label class="form-check-label" for="confirm-health-data">
+                            {% blocktrans trimmed %}Ich bestätige, dass diese Person befugt ist, Gesundheitsdaten
+                            (Krankmeldungen) der Mitarbeiter einzusehen (Ziffer 8.2 des
+                            <a href="{{ avv_url }}" target="_blank">Auftragsverarbeitungsvertrags</a>).{% endblocktrans %}
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
+                    <button type="submit" class="btn btn-primary">{% trans "Zum Admin ernennen" %}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
 
 <!-- Cancel Modal -->
 <div class="modal" tabindex="-1" id="cancel-modal">

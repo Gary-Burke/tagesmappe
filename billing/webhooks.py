@@ -25,6 +25,7 @@ from .utils import (
 )
 
 from profiles.models import Account
+from profiles.services import reset_admins
 
 logger = logging.getLogger(__name__)
 
@@ -281,6 +282,15 @@ def handle_subscription_updated(subscription, previous_attributes):
 
             # Change account plan
             if plan:
+                # Fewer admin places (a downgrade): every admin goes back
+                # to staff, the owner can promote again within the new
+                # limit. Done here rather than in change_plan so a change
+                # made in the Stripe Dashboard is covered too.
+                if plan.max_admins < account.max_admins:
+                    reset = reset_admins(account)
+                    logger.info(
+                        f"Reset {reset} admin(s) to staff on account "
+                        f"{account.id} after plan change")
                 account.subscription_plan = plan
                 should_send_plan_updated_email = True
             else:
@@ -369,6 +379,10 @@ def handle_subscription_deleted(subscription):
             logger.error(
                 f"No account found for stripe_subscription_id: {stripe_subscription_id}")  # noqa
             return
+
+        # Without a plan there are no admin places; a new subscription
+        # starts with staff only.
+        reset_admins(account)
 
         account.account_status = Account.Status.LOCKED
         account.stripe_subscription_id = None

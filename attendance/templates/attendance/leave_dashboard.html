@@ -47,7 +47,7 @@
             </a>
         </div>
 
-        {% if request.user.userprofile.role == "owner" %}
+        {% if request.user.userprofile.is_team_admin %}
         <div class="p-2" style="min-width: 9.4rem;">
             <a href="{% url 'team_leave_requests' %}" {% if leave_to_approve %}class="position-relative"
                 style="bottom: 1rem;" {% endif %}>
@@ -73,6 +73,16 @@
                 <p>{% trans "Teamkalendar" %}</p>
             </a>
         </div>
+
+        {% if request.user.userprofile.is_admin %}
+        {# The owner finds this under Unternehmen #}
+        <div class="p-2" style="min-width: 9.4rem;">
+            <a href="{% url 'leave_agreements' %}">
+                <i class="fa-solid fa-file-contract"></i>
+                <p>{% trans "Urlaubsvereinbarungen" %}</p>
+            </a>
+        </div>
+        {% endif %}
 
         {% endif %}
     </div>

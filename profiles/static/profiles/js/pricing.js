@@ -26,6 +26,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     document.querySelector("#change-form button").textContent = "Plan wechseln";
                 }
 
+                // Downgrade to fewer admin places: all admins become staff
+                document.getElementById("modal-admin-warning").classList.toggle(
+                    "d-none", e.currentTarget.dataset.resetsAdmins !== "true");
+
                 document.getElementById("change-plan-key").value = planKey;
                 changeForm.action = actionUrl;
                 changeModal.show();

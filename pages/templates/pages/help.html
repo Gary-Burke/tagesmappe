@@ -41,6 +41,9 @@ block are never rendered, so these URLs would be empty.
 {% url 'business_details' as business_details_url %}
 {% url 'leave_agreements' as leave_agreements_url %}
 {% url 'team_leave_requests' as team_leave_requests_url %}
+{% url 'team_hours_overview' as team_hours_overview_url %}
+{% url 'employee_overview' as employee_overview_url %}
+{% url 'team_calendar' as team_calendar_url %}
 {% url 'account_settings' as account_settings_url %}
 {% url 'pricing' as pricing_url %}
 {% url 'guide_detail' 'resturlaub' as guide_carryover_url %}
@@ -246,7 +249,53 @@ block are never rendered, so these URLs would be empty.
             </div>
         </div>
 
-        {% if user.userprofile.role == "owner" %}
+        {% if user.userprofile.is_admin %}
+        {# ===================== Für Admins (admins only) ===================== #}
+        <h2 class="h4 mt-5 mb-3">{% trans "Für Admins" %}</h2>
+        <div class="accordion" id="faq-admin">
+
+            <div class="accordion-item" id="admin-rechte">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#admin-rechte-body" aria-expanded="false"
+                        aria-controls="admin-rechte-body">{% trans "Was kann ich als Admin tun?" %}</button>
+                </h3>
+                <div id="admin-rechte-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>{% blocktrans trimmed %}Als Admin sehen Sie die Arbeitszeiten und Abwesenheiten aller
+                            Mitarbeiter, einschließlich Krankmeldungen, unter <a
+                            href="{{ team_hours_overview_url }}">Team-Arbeitszeiten</a>, <a
+                            href="{{ employee_overview_url }}">Team-Überblick</a> und <a
+                            href="{{ team_calendar_url }}">Teamkalender</a>. Außerdem pflegen Sie die <a
+                            href="{{ leave_agreements_url }}">Urlaubsvereinbarungen</a> der
+                            Mitarbeiter.{% endblocktrans %}</p>
+                        <p class="mb-0">{% blocktrans trimmed %}Unternehmensdaten, Abo, Mitarbeiterplätze und
+                            Datenexport bleiben dem Inhaber vorbehalten. Ihren eigenen Urlaubsanspruch und den anderer
+                            Admins legt ebenfalls der Inhaber fest.{% endblocktrans %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="admin-urlaub-genehmigen">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#admin-urlaub-genehmigen-body" aria-expanded="false"
+                        aria-controls="admin-urlaub-genehmigen-body">{% trans "Welche Urlaubsanträge kann ich genehmigen?" %}</button>
+                </h3>
+                <div id="admin-urlaub-genehmigen-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        {% blocktrans trimmed %}Unter <a href="{{ team_leave_requests_url }}">Urlaubsanträge</a>
+                        entscheiden Sie über die Anträge der Mitarbeiter und des anderen Admins. Über Ihre eigenen
+                        Anträge und die des Inhabers entscheidet der Inhaber. Bei jedem neuen Antrag, über den Sie
+                        entscheiden können, erhalten Sie eine E-Mail.{% endblocktrans %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        {% endif %}
+
+        {% if user.userprofile.is_owner %}
         {# ===================== Für Inhaber (owners only) ===================== #}
         <h2 class="h4 mt-5 mb-3">{% trans "Für Inhaber" %}</h2>
         <div class="accordion" id="faq-owner">
@@ -330,6 +379,29 @@ block are never rendered, so these URLs would be empty.
                             href="{{ team_leave_requests_url }}">Urlaubsanträge</a>. Solange Anträge auf Ihre
                         Entscheidung warten, zeigt das Menü neben „Abwesenheit“ einen Hinweispunkt. Sie erhalten
                         außerdem eine E-Mail bei jedem neuen Antrag.{% endblocktrans %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="admin-ernennen">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#admin-ernennen-body" aria-expanded="false"
+                        aria-controls="admin-ernennen-body">{% trans "Wie ernenne ich einen Admin?" %}</button>
+                </h3>
+                <div id="admin-ernennen-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>{% blocktrans trimmed %}In den Plänen mit Admin-Plätzen (siehe <a
+                            href="{{ pricing_url }}">Preise</a>) können Sie aktive Mitarbeiter auf der Seite <a
+                            href="{{ seat_management_url }}">Mitarbeiterverwaltung</a> zum Admin ernennen. Ein Admin
+                            belegt weiterhin einen Mitarbeiterplatz.{% endblocktrans %}</p>
+                        <p>{% blocktrans trimmed %}Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter
+                            einschließlich Krankmeldungen, entscheiden über Urlaubsanträge (nicht über ihre eigenen und
+                            Ihre) und pflegen die Urlaubsvereinbarungen der Mitarbeiter. Unternehmensdaten, Abo,
+                            Mitarbeiterplätze und Datenexport bleiben Ihnen vorbehalten.{% endblocktrans %}</p>
+                        <p class="mb-0">{% blocktrans trimmed %}Wechseln Sie in einen Plan mit weniger
+                            Admin-Plätzen, werden alle Admins wieder zu Mitarbeitern. Sie können sie danach im Rahmen
+                            des neuen Plans erneut ernennen.{% endblocktrans %}</p>
                     </div>
                 </div>
             </div>

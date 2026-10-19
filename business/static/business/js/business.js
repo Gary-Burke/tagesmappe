@@ -16,6 +16,23 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
             });
         }
+
+        // Only on plans with admins
+        const promoteModalElement = document.getElementById("promote-modal");
+        if (promoteModalElement) {
+            const promoteModal = new bootstrap.Modal(promoteModalElement);
+            const promoteForm = document.getElementById("promote-form");
+            const promoteName = document.getElementById("promote-name");
+
+            document.querySelectorAll(".promote-user").forEach(button => {
+                button.addEventListener("click", function (e) {
+                    promoteForm.action = e.currentTarget.dataset.promoteUrl;
+                    promoteName.textContent = e.currentTarget.dataset.promoteName;
+                    promoteForm.reset();
+                    promoteModal.show();
+                });
+            });
+        }
     }
 
 });

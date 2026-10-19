@@ -144,7 +144,7 @@
                 werden!{% endblocktrans %}</p>
 
             <div class="d-flex flex-row flex-wrap justify-content-end">
-                {% if request.user.userprofile.role == "owner" %}
+                {% if request.user.userprofile.is_team_admin %}
                 <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
                 {% else %}
                 <a href="{% url 'dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>

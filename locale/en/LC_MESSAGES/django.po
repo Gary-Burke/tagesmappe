@@ -1061,8 +1061,8 @@ msgid "Nachname"
 msgstr "Last name"
 
 #: .\business\export.py:73
-msgid "Rolle: owner (Inhaber) oder staff (Mitarbeiter)"
-msgstr "Role: owner or staff (employee)"
+msgid "Rolle: owner (Inhaber), admin (Admin) oder staff (Mitarbeiter)"
+msgstr "Role: owner, admin or staff (employee)"
 
 #: .\business\export.py:75
 msgid "Spracheinstellung (de oder en)"
@@ -4836,3 +4836,223 @@ msgstr "Current"
 #: .\templates\usersessions\usersession_list.html:72
 msgid "Sign Out Other Sessions"
 msgstr "Sign Out Other Sessions"
+
+#: .\attendance\views.py:1034
+msgid "Dieser Antrag wurde bereits bearbeitet."
+msgstr "This request has already been decided."
+
+#: .\business\templates\business\seat_management.html:44
+#, python-format
+msgid "%(admin_count)s / %(max_admins)s Admins"
+msgstr "%(admin_count)s / %(max_admins)s admins"
+
+#: .\business\templates\business\seat_management.html:47
+msgid ""
+"Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter "
+"(einschließlich Krankmeldungen), entscheiden über Urlaubsanträge und pflegen"
+" die Urlaubsansprüche der Mitarbeiter. Unternehmensdaten, Abo, "
+"Mitarbeiterplätze und Datenexport bleiben Ihnen vorbehalten. Sie können "
+"aktive Mitarbeiter unten zum Admin ernennen."
+msgstr ""
+"Admins see the working hours and absences of all employees (including sick "
+"leave), decide on leave requests and maintain the employees' leave "
+"entitlements. Company details, subscription, seats and data export remain "
+"reserved for you. You can make active employees admins below."
+
+#: .\business\templates\business\seat_management.html:136
+msgid "Rolle"
+msgstr "Role"
+
+#: .\business\templates\business\seat_management.html:154
+msgid "Admin"
+msgstr "Admin"
+
+#: .\business\templates\business\seat_management.html:165
+#, python-format
+msgid "Admin-Rechte von %(email)s wirklich entziehen?"
+msgstr "Really remove admin rights from %(email)s?"
+
+#: .\business\templates\business\seat_management.html:168
+msgid "Admin-Rechte entziehen"
+msgstr "Remove admin rights"
+
+#: .\business\templates\business\seat_management.html:175
+#: .\business\templates\business\seat_management.html:270
+msgid "Zum Admin ernennen"
+msgstr "Make admin"
+
+#: .\business\templates\business\seat_management.html:250
+msgid "Zum Admin ernennen?"
+msgstr "Make admin?"
+
+#: .\business\templates\business\seat_management.html:255
+msgid ""
+"Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter "
+"einschließlich Krankmeldungen und entscheiden über Urlaubsanträge."
+msgstr ""
+"Admins see the working hours and absences of all employees including sick "
+"leave and decide on leave requests."
+
+#: .\business\templates\business\seat_management.html:262
+#, python-format
+msgid ""
+"Ich bestätige, dass diese Person befugt ist, Gesundheitsdaten "
+"(Krankmeldungen) der Mitarbeiter einzusehen (Ziffer 8.2 des <a "
+"href=\"%(avv_url)s\" target=\"_blank\">Auftragsverarbeitungsvertrags</a>)."
+msgstr ""
+"I confirm that this person is authorised to see the employees' health data "
+"(sick leave) (clause 8.2 of the <a href=\"%(avv_url)s\" "
+"target=\"_blank\">data processing agreement</a>)."
+
+#: .\pages\templates\pages\help.html:254
+msgid "Für Admins"
+msgstr "For admins"
+
+#: .\pages\templates\pages\help.html:261
+msgid "Was kann ich als Admin tun?"
+msgstr "What can I do as an admin?"
+
+#: .\pages\templates\pages\help.html:265
+#, python-format
+msgid ""
+"Als Admin sehen Sie die Arbeitszeiten und Abwesenheiten aller Mitarbeiter, "
+"einschließlich Krankmeldungen, unter <a "
+"href=\"%(team_hours_overview_url)s\">Team-Arbeitszeiten</a>, <a "
+"href=\"%(employee_overview_url)s\">Team-Überblick</a> und <a "
+"href=\"%(team_calendar_url)s\">Teamkalender</a>. Außerdem pflegen Sie die <a"
+" href=\"%(leave_agreements_url)s\">Urlaubsvereinbarungen</a> der "
+"Mitarbeiter."
+msgstr ""
+"As an admin you see the working hours and absences of all employees, "
+"including sick leave, under <a href=\"%(team_hours_overview_url)s\">Team "
+"working hours</a>, <a href=\"%(employee_overview_url)s\">Team Overview</a> "
+"and <a href=\"%(team_calendar_url)s\">Team Calendar</a>. You also maintain "
+"the employees' <a href=\"%(leave_agreements_url)s\">Leave agreements</a>."
+
+#: .\pages\templates\pages\help.html:272
+msgid ""
+"Unternehmensdaten, Abo, Mitarbeiterplätze und Datenexport bleiben dem "
+"Inhaber vorbehalten. Ihren eigenen Urlaubsanspruch und den anderer Admins "
+"legt ebenfalls der Inhaber fest."
+msgstr ""
+"Company details, subscription, seats and data export remain reserved for the"
+" owner. The owner also sets your own leave entitlement and that of other "
+"admins."
+
+#: .\pages\templates\pages\help.html:283
+msgid "Welche Urlaubsanträge kann ich genehmigen?"
+msgstr "Which leave requests can I approve?"
+
+#: .\pages\templates\pages\help.html:287
+#, python-format
+msgid ""
+"Unter <a href=\"%(team_leave_requests_url)s\">Urlaubsanträge</a> entscheiden"
+" Sie über die Anträge der Mitarbeiter und des anderen Admins. Über Ihre "
+"eigenen Anträge und die des Inhabers entscheidet der Inhaber. Bei jedem "
+"neuen Antrag, über den Sie entscheiden können, erhalten Sie eine E-Mail."
+msgstr ""
+"Under <a href=\"%(team_leave_requests_url)s\">Leave requests</a> you decide "
+"on the requests of the employees and of the other admin. The owner decides "
+"on your own requests and on the owner's. You receive an email for each new "
+"request you can decide on."
+
+#: .\pages\templates\pages\help.html:390
+msgid "Wie ernenne ich einen Admin?"
+msgstr "How do I make someone an admin?"
+
+#: .\pages\templates\pages\help.html:394
+#, python-format
+msgid ""
+"In den Plänen mit Admin-Plätzen (siehe <a "
+"href=\"%(pricing_url)s\">Preise</a>) können Sie aktive Mitarbeiter auf der "
+"Seite <a href=\"%(seat_management_url)s\">Mitarbeiterverwaltung</a> zum "
+"Admin ernennen. Ein Admin belegt weiterhin einen Mitarbeiterplatz."
+msgstr ""
+"On the plans with admin seats (see <a href=\"%(pricing_url)s\">Pricing</a>) "
+"you can make active employees admins on the <a "
+"href=\"%(seat_management_url)s\">Seat management</a> page. An admin still "
+"takes an employee seat."
+
+#: .\pages\templates\pages\help.html:398
+msgid ""
+"Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter "
+"einschließlich Krankmeldungen, entscheiden über Urlaubsanträge (nicht über "
+"ihre eigenen und Ihre) und pflegen die Urlaubsvereinbarungen der "
+"Mitarbeiter. Unternehmensdaten, Abo, Mitarbeiterplätze und Datenexport "
+"bleiben Ihnen vorbehalten."
+msgstr ""
+"Admins see the working hours and absences of all employees including sick "
+"leave, decide on leave requests (not on their own or yours) and maintain the"
+" employees' leave agreements. Company details, subscription, seats and data "
+"export remain reserved for you."
+
+#: .\pages\templates\pages\help.html:402
+msgid ""
+"Wechseln Sie in einen Plan mit weniger Admin-Plätzen, werden alle Admins "
+"wieder zu Mitarbeitern. Sie können sie danach im Rahmen des neuen Plans "
+"erneut ernennen."
+msgstr ""
+"If you switch to a plan with fewer admin seats, all admins become employees "
+"again. You can then appoint them again within the new plan's limit."
+
+#: .\profiles\services.py:38
+msgid "Ihr Tarif enthält keine Admins."
+msgstr "Your plan does not include admins."
+
+#: .\profiles\services.py:40
+#, python-brace-format
+msgid "{name} ist bereits Admin."
+msgstr "{name} is already an admin."
+
+#: .\profiles\services.py:44
+msgid "Nur aktive Mitarbeiter können zum Admin ernannt werden."
+msgstr "Only active employees can be made admins."
+
+#: .\profiles\services.py:47
+#, python-brace-format
+msgid "{email} hat die Registrierung noch nicht abgeschlossen."
+msgstr "{email} has not finished registering yet."
+
+#: .\profiles\services.py:51
+#, python-brace-format
+msgid "Ihr Tarif erlaubt höchstens {max_admins} Admin."
+msgid_plural "Ihr Tarif erlaubt höchstens {max_admins} Admins."
+msgstr[0] "Your plan allows at most {max_admins} admin."
+msgstr[1] "Your plan allows at most {max_admins} admins."
+
+#: .\profiles\services.py:73
+#, python-brace-format
+msgid "{name} ist kein Admin."
+msgstr "{name} is not an admin."
+
+#: .\profiles\templates\profiles\pricing.html:80
+#, python-format
+msgid "%(admins)s Admin-Platz"
+msgid_plural "%(admins)s Admin-Plätze"
+msgstr[0] "%(admins)s admin seat"
+msgstr[1] "%(admins)s admin seats"
+
+#: .\profiles\templates\profiles\pricing.html:114
+msgid ""
+"Der neue Plan hat weniger Admin-Plätze. Alle Admins werden zu Mitarbeitern "
+"zurückgestuft. Sie können sie danach im Rahmen des neuen Plans erneut "
+"ernennen."
+msgstr ""
+"The new plan has fewer admin seats. All admins will become employees again. "
+"You can then appoint them again within the new plan's limit."
+
+#: .\profiles\views.py:687
+msgid ""
+"Bitte bestätigen Sie, dass die Person Krankmeldungen der Mitarbeiter "
+"einsehen darf."
+msgstr "Please confirm that the person may see the employees' sick leave."
+
+#: .\profiles\views.py:705
+#, python-brace-format
+msgid "{email} ist jetzt Admin."
+msgstr "{email} is now an admin."
+
+#: .\profiles\views.py:729
+#, python-brace-format
+msgid "{email} hat keine Admin-Rechte mehr."
+msgstr "{email} no longer has admin rights."

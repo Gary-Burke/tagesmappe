@@ -47,7 +47,7 @@ class OnboardingMiddleware:
                         and not profile.account_id
                         and not request.user.is_superuser):
                     return redirect('onboarding')
-                if (profile.role == UserProfile.Role.STAFF
+                if (profile.role in UserProfile.EMPLOYEE_ROLES
                         and profile.account_id
                         and not profile.first_name):
                     return redirect('employee_onboard')
