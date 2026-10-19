@@ -43,6 +43,11 @@ main {
     min-height: 100vh;
 }
 
+.links {
+    text-decoration: none;
+    font-weight: 700;
+}
+
 .main-free {
     padding-top: 8rem;
 }
@@ -291,7 +296,7 @@ footer a {
 }
 
 footer a:hover {    
-    font-weight: bold;
+    color: var(--alt-color);
 }
 
 footer ul li {

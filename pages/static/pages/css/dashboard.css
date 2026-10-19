@@ -66,7 +66,12 @@
 .home-features a,
 .home-legal a,
 .home-faq a,
-.help-page a {
+.help-page a,
+.content-page.links a,
+.closing-link,
+.about a,
+.guide-teaser a,
+.guide-sources a {
     text-decoration: none;
     font-weight: 700;
 }
@@ -97,12 +102,6 @@
     font-weight: 700;
     color: var(--alt-color);
     font-family: var(--heading-font);
-}
-
-.content-page.links a,
-.closing-link {
-    text-decoration: none;
-    font-weight: 700;
 }
 
 .feature-list {
@@ -161,23 +160,12 @@ nav.guide-breadcrumb a {
     padding: 1.5rem 0;
 }
 
-.guide-teaser a {
-    text-decoration: none;
-    font-weight: 700;
-}
 
 .ext-links i {
     font-size: 1rem;
     position: relative;
     bottom: 0.15rem;
     margin-left: 0.5rem;
-}
-
-/* About  */
-
-.about a {
-    text-decoration: none;
-    font-weight: 700;
 }
 
 /* ----- Media Queries ----- */

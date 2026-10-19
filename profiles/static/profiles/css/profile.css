@@ -61,15 +61,6 @@
     bottom: 0.1rem;
 }
 
-.links {
-    color: var(--dark-color);
-    text-decoration: none;
-}
-
-.links:hover {
-    font-weight: bold;
-}
-
 .data-export {
     margin-top: 6rem;
 }
@@ -85,11 +76,6 @@
 .data-export .button {
     padding: 0.15rem 0.8rem;
     font-size: 0.9rem;
-}
-
-.export-link {
-    text-decoration: none;
-    font-weight: 700;
 }
 
 .export-link i {
