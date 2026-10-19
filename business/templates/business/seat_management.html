@@ -26,155 +26,161 @@
 
 <!-- Seat Management -->
 <section class="container" id="seat_management">
-    <div class="col-md-11 col-lg-10 col-xl-9 col-xxl-8 mx-md-auto seat-management">
+    <div class="col-xl-10 mx-md-auto seat-management">
 
-    <h1 class="mb-4 h2">{% trans "Mitarbeiterverwaltung" %}</h1>
+        <h1 class="mb-4 h2">{% trans "Mitarbeiterverwaltung" %}</h1>
 
-    <!-- Header -->
-    <h2 class="h6 text-light rounded p-2 seats h3">
-        {% if max_seats %}
-        {% blocktrans trimmed with staff_count=seats_used %}{{ staff_count }} / {{ max_seats }} Plätze belegt{% endblocktrans %}
-        {% else %}
-        {% blocktrans trimmed %}{{ staff_count }} Mitarbeiter{% endblocktrans %}
-        {% endif %}
-    </h2>
+        <!-- Header -->
+        <h2 class="h6 text-light rounded p-2 seats h3">
+            {% if max_seats %}
+            {% blocktrans trimmed with staff_count=seats_used %}{{ staff_count }} / {{ max_seats }} Plätze
+            belegt{% endblocktrans %}
+            {% else %}
+            {% blocktrans trimmed %}{{ staff_count }} Mitarbeiter{% endblocktrans %}
+            {% endif %}
+        </h2>
 
-    {% if max_admins %}
-    <h2 class="h6 text-light rounded p-2 seats">
-        {% blocktrans trimmed %}{{ admin_count }} / {{ max_admins }} Admins{% endblocktrans %}
-    </h2>
-    <p class="text-secondary mb-4">
-        {% blocktrans trimmed %}Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter
-        (einschließlich Krankmeldungen), entscheiden über Urlaubsanträge und pflegen die
-        Urlaubsansprüche der Mitarbeiter. Unternehmensdaten, Abo, Mitarbeiterplätze und
-        Datenexport bleiben Ihnen vorbehalten. Sie können aktive Mitarbeiter unten zum Admin
-        ernennen.{% endblocktrans %}
-    </p>
-    {% endif %}
+        <p class="text-secondary mb-4">
+            {% blocktrans trimmed %}Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen
+            Registrierungslink. Wurde eine E-Mail-Adresse zuvor bereits für Ihr
+            Unternehmen genutzt, wird der Zugang automatisch wiederhergestellt —
+            inklusive aller bisherigen Arbeitszeit- und Urlaubsdaten.{% endblocktrans %}
+        </p>
 
-    <p class="text-secondary mb-4">
-        {% blocktrans trimmed %}Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen
-        Registrierungslink. Wurde eine E-Mail-Adresse zuvor bereits für Ihr
-        Unternehmen genutzt, wird der Zugang automatisch wiederhergestellt —
-        inklusive aller bisherigen Arbeitszeit- und Urlaubsdaten.{% endblocktrans %}
-    </p>
-
-    <!-- Invite Form -->
-    <div class="card border-secondary-subtle mb-4">
-        <div class="card-body">
-            <h3 class="h6 card-title mb-3">{% trans "Mitarbeiter einladen" %}</h3>
-            {% if request.account_read_only %}
-            <p class="text-secondary mb-0">
-                {% trans "Ihr Konto ist schreibgeschützt. Einladungen sind erst nach der Wahl eines Plans wieder möglich." %}
-            </p>
-            {% elif seats_available %}
-            <form method="POST">
-                {% csrf_token %}                
+        <!-- Invite Form -->
+        <div class="card border-secondary-subtle mb-4">
+            <div class="card-body">
+                <h3 class="h6 card-title mb-3">{% trans "Mitarbeiter einladen" %}</h3>
+                {% if request.account_read_only %}
+                <p class="text-secondary mb-0">
+                    {% trans "Ihr Konto ist schreibgeschützt. Einladungen sind erst nach der Wahl eines Plans wieder möglich." %}
+                </p>
+                {% elif seats_available %}
+                <form method="POST">
+                    {% csrf_token %}
                     <input type="email" name="email" class="form-control" placeholder="mitarbeiter@beispiel.de" required
                         autofocus>
                     <button type="submit" class="button button-primary mt-3">
                         {% trans "Einladung senden" %}
-                    </button>                
-            </form>
-            {% else %}
-            <p class="text-secondary mb-0">
-                {% blocktrans trimmed %}Sie haben die maximale Anzahl an Mitarbeiterplätzen
-                ({{ max_seats }}) erreicht.{% endblocktrans %}
-                <a href="{% url 'account_settings' %}">{% trans "Upgrade durchführen" %}</a>,
-                {% blocktrans trimmed %}um weitere Plätze freizuschalten.{% endblocktrans %}
-            </p>
-            {% endif %}
+                    </button>
+                </form>
+                {% else %}
+                <p class="text-secondary mb-0">
+                    {% blocktrans trimmed %}Sie haben die maximale Anzahl an Mitarbeiterplätzen
+                    ({{ max_seats }}) erreicht.{% endblocktrans %}
+                    <a href="{% url 'account_settings' %}">{% trans "Upgrade durchführen" %}</a>,
+                    {% blocktrans trimmed %}um weitere Plätze freizuschalten.{% endblocktrans %}
+                </p>
+                {% endif %}
+            </div>
         </div>
-    </div>
 
-    <!-- Pending Invitations -->
-    {% if pending_invites %}
-    <h2 class="h6 mb-2 mt-5 rounded p-2 bg-warning text-black">{% trans "Ausstehende Einladungen" %}</h2>
-    <div class="table-responsive">
-        <table class="table table-bordered border-secondary-subtle mb-4">
-            <thead>
-                <tr>
-                    <th>{% trans "E-Mail" %}</th>
-                    <th>{% trans "Gesendet am" %}</th>
-                    <th>{% trans "Läuft ab am" %}</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for invite in pending_invites %}
-                <tr>
-                    <td>{{ invite.email }}</td>
-                    <td>{{ invite.created_at|date:"d.m.Y" }}</td>
-                    <td>{{ invite.expires_at|date:"d.m.Y" }}</td>
-                    <td class="text-center">
-                        {% if not request.account_read_only %}
-                        <form method="POST" action="{% url 'revoke_invite' invite.token %}"
-                            onsubmit="return confirm('{% blocktrans with email=invite.email|escapejs %}Einladung für {{ email }} wirklich widerrufen?{% endblocktrans %}')">
-                            {% csrf_token %}
-                            <button type="submit" class="button btn btn-outline-danger">
-                                {% trans "Widerrufen" %}
-                            </button>
-                        </form>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% endif %}
+        <!-- Pending Invitations -->
+        {% if pending_invites %}
+        <h2 class="h6 mb-2 mt-5 rounded p-2 bg-warning text-black">{% trans "Ausstehende Einladungen" %}</h2>
+        <div class="table-responsive">
+            <table class="table table-bordered border-secondary-subtle mb-4">
+                <thead>
+                    <tr>
+                        <th>{% trans "E-Mail" %}</th>
+                        <th>{% trans "Gesendet am" %}</th>
+                        <th>{% trans "Läuft ab am" %}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invite in pending_invites %}
+                    <tr>
+                        <td>{{ invite.email }}</td>
+                        <td>{{ invite.created_at|date:"d.m.Y" }}</td>
+                        <td>{{ invite.expires_at|date:"d.m.Y" }}</td>
+                        <td class="text-center">
+                            {% if not request.account_read_only %}
+                            <form method="POST" action="{% url 'revoke_invite' invite.token %}"
+                                onsubmit="return confirm('{% blocktrans with email=invite.email|escapejs %}Einladung für {{ email }} wirklich widerrufen?{% endblocktrans %}')">
+                                {% csrf_token %}
+                                <button type="submit" class="button btn btn-outline-danger">
+                                    {% trans "Widerrufen" %}
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
 
-    <!-- Active Staff -->
-    <h2 class="h6 mb-2 mt-5 bg-success text-light rounded p-2">{% trans "Aktive Mitarbeiter" %}</h2>
-    {% if staff %}
-    <div class="table-responsive">
-        <table class="table table-bordered border-secondary-subtle mb-4">
-            <thead>
-                <tr>
-                    <th>{% trans "Name" %}</th>
-                    <th>{% trans "E-Mail" %}</th>
-                    <th>{% trans "Rolle" %}</th>
-                    <th>{% trans "Dabei seit" %}</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for member in staff %}
-                <tr>
-                    <td>
-                        {% if member.first_name or member.last_name %}
-                        {{ member.first_name }} {{ member.last_name }}
-                        {% else %}
-                        <span class="text-secondary">—</span>
-                        {% endif %}
-                    </td>
-                    <td>{{ member.user.email }}</td>
-                    <td>
-                        {% if member.is_admin %}
-                        <span class="badge text-bg-primary">{% trans "Admin" %}</span>
-                        {% else %}
-                        {% trans "Mitarbeiter" %}
-                        {% endif %}
-                    </td>
-                    <td>{{ member.created_at|date:"d.m.Y" }}</td>
-                    <td class="text-center">
-                        {% if not request.account_read_only %}
-                        <div class="d-flex flex-wrap justify-content-center gap-2">
+        {% if max_admins %}
+        <h2 class="h6 text-light rounded p-2 seats mt-5">
+            {% blocktrans trimmed %}{{ admin_count }} / {{ max_admins }} Admins{% endblocktrans %}
+        </h2>
+        <p class="text-secondary mb-4">
+            {% blocktrans trimmed %}Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter
+            (einschließlich Krankmeldungen), entscheiden über Urlaubsanträge und pflegen die
+            Urlaubsansprüche der Mitarbeiter. Unternehmensdaten, Abo, Mitarbeiterplätze und
+            Datenexport bleiben Ihnen vorbehalten. Sie können aktive Mitarbeiter unten zum Admin
+            ernennen.{% endblocktrans %}
+        </p>
+        {% endif %}
+
+        <!-- Active Staff -->
+        <h2 class="h6 mb-2 mt-5 bg-success text-light rounded p-2">{% trans "Aktive Mitarbeiter" %}</h2>
+        {% if staff %}
+        <div class="table-responsive">
+            <table class="table table-bordered border-secondary-subtle mb-4">
+                <thead>
+                    <tr>
+                        <th>{% trans "Name" %}</th>
+                        <th>{% trans "E-Mail" %}</th>
+                        <th>{% trans "Dabei seit" %}</th>
+                        <th>{% trans "Rolle" %}</th>
+                        <th>{% trans "Admin-Rechte" %}</th>
+                        <th>{% trans "Benutzerlizenz" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in staff %}
+                    <tr>
+                        <td>
+                            {% if member.first_name or member.last_name %}
+                            {{ member.first_name }} {{ member.last_name }}
+                            {% else %}
+                            <span class="text-secondary">—</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ member.user.email }}</td>
+                        <td>{{ member.created_at|date:"d.m.Y" }}</td>
+                        <td class="text-center">
+                            {% if member.is_admin %}
+                            <span class="badge bg-primary">{% trans "Admin" %}</span>
+                            {% else %}
+                            <span class="badge bg-secondary-subtle text-dark">{% trans "Mitarbeiter" %}</span>                            
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            {% if not request.account_read_only %}
                             {% if member.is_admin %}
                             <form method="POST" action="{% url 'demote_admin' member.pk %}"
                                 onsubmit="return confirm('{% blocktrans with email=member.user.email|escapejs %}Admin-Rechte von {{ email }} wirklich entziehen?{% endblocktrans %}')">
                                 {% csrf_token %}
                                 <button type="submit" class="button btn btn-outline-secondary">
-                                    {% trans "Admin-Rechte entziehen" %}
+                                    {% trans "Entfernen" %}
                                 </button>
                             </form>
                             {% elif admin_slots_available and member.first_name %}
                             <button type="button" class="button btn btn-outline-primary promote-user"
                                 data-promote-url="{% url 'promote_admin' member.pk %}"
                                 data-promote-name="{% if member.first_name or member.last_name %}{{ member.first_name }} {{ member.last_name }}{% else %}{{ member.user.email }}{% endif %}">
-                                {% trans "Zum Admin ernennen" %}
+                                {% trans "Hinzufügen" %}
                             </button>
                             {% endif %}
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if not request.account_read_only %}
                             <form method="POST">
                                 {% csrf_token %}
                                 <button type="submit" class="button btn btn-outline-danger remove-user"
@@ -182,120 +188,122 @@
                                     {% trans "Entfernen" %}
                                 </button>
                             </form>
-                        </div>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% else %}
-    <p class="text-secondary mb-4">
-        {% blocktrans trimmed %}Noch keine Mitarbeiter eingeladen.
-        Verwenden Sie das Formular oben, um Ihr erstes Teammitglied einzuladen.{% endblocktrans %}
-    </p>
-    {% endif %}
-
-    <!-- Former Staff -->
-    {% if former_staff %}
-    <h2 class="h6 mb-2 mt-5 bg-secondary text-light rounded p-2">{% trans "Ehemalige Mitarbeiter" %}</h2>
-    <p class="text-secondary small mb-2">
-        {% blocktrans trimmed %}Diese Personen haben keinen Zugang mehr. Ihre Arbeitszeit- und
-        Urlaubsdaten bleiben für Berichte erhalten. Um den Zugang wieder
-        zu aktivieren, geben Sie die E-Mail-Adresse oben erneut ein —
-        alle bisherigen Daten werden automatisch wieder verknüpft.{% endblocktrans %}
-    </p>
-    <div class="table-responsive">
-        <table class="table table-bordered border-secondary-subtle mb-4">
-            <thead>
-                <tr>
-                    <th>{% trans "Name" %}</th>
-                    <th>{% trans "E-Mail" %}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for member in former_staff %}
-                <tr class="text-secondary">
-                    <td>
-                        {% if member.first_name or member.last_name %}
-                        {{ member.first_name }} {{ member.last_name }}
-                        {% else %}
-                        —
-                        {% endif %}
-                    </td>
-                    <td>{{ member.user.email }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% endif %}
-
-    <div class="d-flex flex-row flex-wrap justify-content-end">
-        <a href="{% url 'business_dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
-        <a href="{% url 'dashboard' %}" class="button button-primary ms-3 mt-3">{% trans "Dashboard" %}</a>
-    </div>
-
-</div>
-
-{% if max_admins %}
-<!-- Promote Modal -->
-<div class="modal" tabindex="-1" id="promote-modal">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form method="POST" id="promote-form">
-                {% csrf_token %}
-                <div class="modal-header">
-                    <h3 class="modal-title h5">{% trans "Zum Admin ernennen?" %}</h3>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <p class="fw-bold" id="promote-name"></p>
-                    <p>{% blocktrans trimmed %}Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter
-                        einschließlich Krankmeldungen und entscheiden über Urlaubsanträge.{% endblocktrans %}</p>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="confirm_health_data" value="1"
-                            id="confirm-health-data" required>
-                        {% url 'avv' as avv_url %}
-                        <label class="form-check-label" for="confirm-health-data">
-                            {% blocktrans trimmed %}Ich bestätige, dass diese Person befugt ist, Gesundheitsdaten
-                            (Krankmeldungen) der Mitarbeiter einzusehen (Ziffer 8.2 des
-                            <a href="{{ avv_url }}" target="_blank">Auftragsverarbeitungsvertrags</a>).{% endblocktrans %}
-                        </label>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
-                    <button type="submit" class="btn btn-primary">{% trans "Zum Admin ernennen" %}</button>
-                </div>
-            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
-    </div>
-</div>
-{% endif %}
+        {% else %}
+        <p class="text-secondary mb-4">
+            {% blocktrans trimmed %}Noch keine Mitarbeiter eingeladen.
+            Verwenden Sie das Formular oben, um Ihr erstes Teammitglied einzuladen.{% endblocktrans %}
+        </p>
+        {% endif %}
 
-<!-- Cancel Modal -->
-<div class="modal" tabindex="-1" id="cancel-modal">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title h5">{% trans "Mitarbeiter entfernen?" %}</h3>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p class="mb-2">{% trans "Möchten Sie wirklich diesen Mitarbeiter dauerhaft entfernen?" %}</p>
-                <p>{% trans "Der Zugang wird sofort gesperrt." %}</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
-                <form method="POST" id="cancel-form">
+        <!-- Former Staff -->
+        {% if former_staff %}
+        <h2 class="h6 mb-2 mt-5 bg-secondary text-light rounded p-2">{% trans "Ehemalige Mitarbeiter" %}</h2>
+        <p class="text-secondary small mb-2">
+            {% blocktrans trimmed %}Diese Personen haben keinen Zugang mehr. Ihre Arbeitszeit- und
+            Urlaubsdaten bleiben für Berichte erhalten. Um den Zugang wieder
+            zu aktivieren, geben Sie die E-Mail-Adresse oben erneut ein —
+            alle bisherigen Daten werden automatisch wieder verknüpft.{% endblocktrans %}
+        </p>
+        <div class="table-responsive">
+            <table class="table table-bordered border-secondary-subtle mb-4">
+                <thead>
+                    <tr>
+                        <th>{% trans "Name" %}</th>
+                        <th>{% trans "E-Mail" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in former_staff %}
+                    <tr class="text-secondary">
+                        <td>
+                            {% if member.first_name or member.last_name %}
+                            {{ member.first_name }} {{ member.last_name }}
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        <td>{{ member.user.email }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <div class="d-flex flex-row flex-wrap justify-content-end">
+            <a href="{% url 'business_dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
+            <a href="{% url 'dashboard' %}" class="button button-primary ms-3 mt-3">{% trans "Dashboard" %}</a>
+        </div>
+
+    </div>
+
+    {% if max_admins %}
+    <!-- Promote Modal -->
+    <div class="modal" tabindex="-1" id="promote-modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="POST" id="promote-form">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-danger">{% trans "Entfernen" %}</button>
+                    <div class="modal-header">
+                        <h3 class="modal-title h5">{% trans "Zum Admin ernennen?" %}</h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="fw-bold" id="promote-name"></p>
+                        <p>{% blocktrans trimmed %}Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter
+                            einschließlich Krankmeldungen und entscheiden über Urlaubsanträge.{% endblocktrans %}</p>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="confirm_health_data" value="1"
+                                id="confirm-health-data" required>
+                            {% url 'avv' as avv_url %}
+                            <label class="form-check-label" for="confirm-health-data">
+                                {% blocktrans trimmed %}Ich bestätige, dass diese Person befugt ist, Gesundheitsdaten
+                                (Krankmeldungen) der Mitarbeiter einzusehen (Ziffer 8.2 des
+                                <a href="{{ avv_url }}"
+                                    target="_blank">Auftragsverarbeitungsvertrags</a>).{% endblocktrans %}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary"
+                            data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
+                        <button type="submit" class="btn btn-primary">{% trans "Zum Admin ernennen" %}</button>
+                    </div>
                 </form>
             </div>
         </div>
     </div>
+    {% endif %}
+
+    <!-- Cancel Modal -->
+    <div class="modal" tabindex="-1" id="cancel-modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title h5">{% trans "Mitarbeiter entfernen?" %}</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">{% trans "Möchten Sie wirklich diesen Mitarbeiter dauerhaft entfernen?" %}</p>
+                    <p>{% trans "Der Zugang wird sofort gesperrt." %}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">{% trans "Abbrechen" %}</button>
+                    <form method="POST" id="cancel-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">{% trans "Entfernen" %}</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 

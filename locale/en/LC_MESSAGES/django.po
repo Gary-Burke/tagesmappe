@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-16 15:15+0200\n"
+"POT-Creation-Date: 2026-10-19 12:56+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -46,64 +46,90 @@ msgstr "Type"
 msgid "Status"
 msgstr "Status"
 
-#: .\attendance\forms.py:101 .\attendance\models.py:13
+#: .\attendance\forms.py:101 .\attendance\models.py:31
 msgid "Genehmigt"
 msgstr "Approved"
 
-#: .\attendance\forms.py:102 .\attendance\models.py:14
+#: .\attendance\forms.py:102 .\attendance\models.py:32
 msgid "Abgelehnt"
 msgstr "Rejected"
 
-#: .\attendance\models.py:12
+#: .\attendance\models.py:30
 msgid "Ausstehend"
 msgstr "Pending"
 
-#: .\attendance\models.py:15
+#: .\attendance\models.py:33
 msgid "Abgeschlossen"
 msgstr "Completed"
 
-#: .\attendance\models.py:16
+#: .\attendance\models.py:34
 msgid "Zurückgezogen"
 msgstr "Withdrawn"
 
-#: .\attendance\models.py:19
+#: .\attendance\models.py:37
 msgid "Jahresurlaub"
 msgstr "Annual leave"
 
-#: .\attendance\models.py:20
+#: .\attendance\models.py:38
 #: .\attendance\templates\attendance\leave_summary.html:119
 #: .\attendance\templates\attendance\team_leave_overview.html:57
 msgid "Sonderurlaub"
 msgstr "Special leave"
 
-#: .\attendance\models.py:21
+#: .\attendance\models.py:39
 #: .\attendance\templates\attendance\team_calendar.html:102
 msgid "Krankmeldung"
 msgstr "Sick leave"
 
-#: .\attendance\models.py:24
+#: .\attendance\models.py:42
 msgid "Ganztägig"
 msgstr "Full day"
 
-#: .\attendance\models.py:25
+#: .\attendance\models.py:43
 msgid "Halbtägig"
 msgstr "Half day"
 
-#: .\attendance\models.py:45
+#: .\attendance\models.py:63
 msgid "Leave"
 msgstr "Leave"
 
-#: .\attendance\models.py:80
+#: .\attendance\models.py:98
 msgid "Employee leave year"
 msgstr "Employee leave year"
 
-#: .\attendance\models.py:81
+#: .\attendance\models.py:99
 msgid "Employee leave years"
 msgstr "Employee leave years"
 
-#: .\attendance\models.py:145
+#: .\attendance\models.py:163
 msgid "Working hours"
 msgstr "Working hours"
+
+#: .\attendance\templates\attendance\emails\leave_request_body.html:95
+#: .\attendance\templates\attendance\emails\leave_request_body.txt:1
+#: .\attendance\templates\attendance\emails\leave_request_decision_body.html:95
+#: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:1
+#: .\billing\templates\billing\emails\access_ended_body.html:90
+#: .\billing\templates\billing\emails\access_ended_body.txt:1
+#: .\billing\templates\billing\emails\non_eu_billing_rejected_body.html:86
+#: .\billing\templates\billing\emails\non_eu_billing_rejected_body.txt:1
+#: .\billing\templates\billing\emails\order_confirm_body.html:95
+#: .\billing\templates\billing\emails\order_confirm_body.txt:1
+#: .\billing\templates\billing\emails\payment_failed_body.html:90
+#: .\billing\templates\billing\emails\payment_failed_body.txt:1
+#: .\billing\templates\billing\emails\subscription_cancelled_body.html:90
+#: .\billing\templates\billing\emails\subscription_cancelled_body.txt:1
+#: .\billing\templates\billing\emails\subscription_reactivated_body.html:95
+#: .\billing\templates\billing\emails\subscription_reactivated_body.txt:1
+#: .\billing\templates\billing\emails\subscription_updated_body.html:95
+#: .\billing\templates\billing\emails\subscription_updated_body.txt:1
+#: .\profiles\templates\profiles\emails\invite_accepted_body.html:95
+#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:1
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:95
+#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:1
+#, python-format
+msgid "Hallo %(first_name)s,"
+msgstr "Hello %(first_name)s,"
 
 #: .\attendance\templates\attendance\emails\leave_request_body.html:99
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:3
@@ -216,32 +242,6 @@ msgstr "Kind regards"
 msgid "Ihr Tagesmappe-Team"
 msgstr "Your Tagesmappe Team"
 
-#: .\attendance\templates\attendance\emails\leave_request_body.html:95
-#: .\attendance\templates\attendance\emails\leave_request_body.txt:1
-#: .\attendance\templates\attendance\emails\leave_request_decision_body.html:95
-#: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:1
-#: .\billing\templates\billing\emails\access_ended_body.html:90
-#: .\billing\templates\billing\emails\access_ended_body.txt:1
-#: .\billing\templates\billing\emails\non_eu_billing_rejected_body.html:86
-#: .\billing\templates\billing\emails\non_eu_billing_rejected_body.txt:1
-#: .\billing\templates\billing\emails\order_confirm_body.html:95
-#: .\billing\templates\billing\emails\order_confirm_body.txt:1
-#: .\billing\templates\billing\emails\payment_failed_body.html:90
-#: .\billing\templates\billing\emails\payment_failed_body.txt:1
-#: .\billing\templates\billing\emails\subscription_cancelled_body.html:90
-#: .\billing\templates\billing\emails\subscription_cancelled_body.txt:1
-#: .\billing\templates\billing\emails\subscription_reactivated_body.html:95
-#: .\billing\templates\billing\emails\subscription_reactivated_body.txt:1
-#: .\billing\templates\billing\emails\subscription_updated_body.html:95
-#: .\billing\templates\billing\emails\subscription_updated_body.txt:1
-#: .\profiles\templates\profiles\emails\invite_accepted_body.html:95
-#: .\profiles\templates\profiles\emails\invite_accepted_body.txt:1
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:95
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:1
-#, python-format
-msgid "Hallo %(first_name)s,"
-msgstr "Hello %(first_name)s,"
-
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:99
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:3
 msgid ""
@@ -286,8 +286,9 @@ msgstr "Absence request from %(profile_name)s %(profile_surname)s"
 #: .\attendance\templates\attendance\working_hours_detail.html:129
 #: .\business\templates\business\business_details.html:39
 #: .\business\templates\business\employee_leave_agreement.html:35
-#: .\business\templates\business\leave_agreements.html:58
-#: .\business\templates\business\seat_management.html:199
+#: .\business\templates\business\leave_agreements.html:59
+#: .\business\templates\business\leave_agreements.html:61
+#: .\business\templates\business\seat_management.html:241
 msgid "Zurück"
 msgstr "Back"
 
@@ -328,7 +329,13 @@ msgstr "Team Overview"
 msgid "Teamkalendar"
 msgstr "Team Calendar"
 
-#: .\attendance\templates\attendance\leave_dashboard.html:81
+#: .\attendance\templates\attendance\leave_dashboard.html:82
+#: .\business\templates\business\business_dashboard.html:46
+#: .\business\templates\business\leave_agreements.html:30
+msgid "Urlaubsvereinbarungen"
+msgstr "Leave agreements"
+
+#: .\attendance\templates\attendance\leave_dashboard.html:91
 #: .\attendance\templates\attendance\leave_summary.html:157
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:48
 #: .\attendance\templates\attendance\team_calendar.html:108
@@ -338,8 +345,8 @@ msgstr "Team Calendar"
 #: .\attendance\templates\attendance\working_hours_detail.html:131
 #: .\billing\templates\billing\complete.html:13
 #: .\business\templates\business\business_dashboard.html:52
-#: .\business\templates\business\leave_agreements.html:59
-#: .\business\templates\business\seat_management.html:200
+#: .\business\templates\business\leave_agreements.html:63
+#: .\business\templates\business\seat_management.html:242
 #: .\templates\base.html:93 .\templates\base.html:261
 msgid "Dashboard"
 msgstr "Dashboard"
@@ -361,7 +368,7 @@ msgstr ""
 
 #: .\attendance\templates\attendance\leave_request.html:55
 #: .\profiles\templates\profiles\employee_onboard.html:21
-#: .\profiles\templates\profiles\onboarding.html:95
+#: .\profiles\templates\profiles\onboarding.html:89
 msgid "Absenden"
 msgstr "Submit"
 
@@ -446,9 +453,10 @@ msgstr "Do you really want to cancel your request?"
 
 #: .\attendance\templates\attendance\leave_summary.html:175
 #: .\billing\templates\billing\checkout.html:14
-#: .\business\templates\business\seat_management.html:218
-#: .\profiles\templates\profiles\account_settings.html:141
-#: .\profiles\templates\profiles\pricing.html:116
+#: .\business\templates\business\seat_management.html:276
+#: .\business\templates\business\seat_management.html:299
+#: .\profiles\templates\profiles\account_settings.html:146
+#: .\profiles\templates\profiles\pricing.html:121
 #: .\profiles\templates\profiles\userprofile.html:35
 #: .\templates\account\password_reset_from_key.html:37
 msgid "Abbrechen"
@@ -478,6 +486,7 @@ msgstr "Today"
 #: .\attendance\templates\attendance\team_calendar.html:64
 #: .\attendance\templates\attendance\team_hours_overview.html:59
 #: .\attendance\templates\attendance\team_hours_overview.html:92
+#: .\business\templates\business\seat_management.html:159
 msgid "Mitarbeiter"
 msgstr "Employees"
 
@@ -486,7 +495,7 @@ msgid "Keine aktiven Mitarbeiter gefunden."
 msgstr "No active employees found."
 
 #: .\attendance\templates\attendance\team_calendar.html:99
-#: .\attendance\views.py:931
+#: .\attendance\views.py:930
 msgid "U"
 msgstr "L"
 
@@ -495,7 +504,7 @@ msgid "Urlaub ganztägig"
 msgstr "Full-day leave"
 
 #: .\attendance\templates\attendance\team_calendar.html:100
-#: .\attendance\views.py:934
+#: .\attendance\views.py:933
 msgid "H"
 msgstr "½"
 
@@ -504,22 +513,22 @@ msgid "Urlaub halbtägig"
 msgstr "Half-day leave"
 
 #: .\attendance\templates\attendance\team_calendar.html:101
-#: .\attendance\views.py:923
+#: .\attendance\views.py:922
 msgid "F"
 msgstr "H"
 
 #: .\attendance\templates\attendance\team_calendar.html:101
-#: .\attendance\views.py:924
+#: .\attendance\views.py:923
 msgid "Feiertag"
 msgstr "Public holiday"
 
 #: .\attendance\templates\attendance\team_calendar.html:102
-#: .\attendance\views.py:928
+#: .\attendance\views.py:927
 msgid "K"
 msgstr "S"
 
 #: .\attendance\templates\attendance\team_calendar.html:103
-#: .\attendance\views.py:941
+#: .\attendance\views.py:940
 msgid "W"
 msgstr "W"
 
@@ -537,8 +546,8 @@ msgstr "Total working hours (excluding leave and sick days)"
 
 #: .\attendance\templates\attendance\team_leave_overview.html:56
 #: .\business\templates\business\leave_agreements.html:37
-#: .\business\templates\business\seat_management.html:121
-#: .\business\templates\business\seat_management.html:176
+#: .\business\templates\business\seat_management.html:135
+#: .\business\templates\business\seat_management.html:218
 msgid "Name"
 msgstr "Name"
 
@@ -617,11 +626,11 @@ msgstr ""
 msgid "Ihre Arbeitszeit wurde gespeichert."
 msgstr "Your working hours have been saved."
 
-#: .\attendance\views.py:556 .\attendance\views.py:1110
+#: .\attendance\views.py:555 .\attendance\views.py:1124
 msgid "Das Enddatum muss nach dem Startdatum liegen"
 msgstr "The end date must be after the start date"
 
-#: .\attendance\views.py:567 .\attendance\views.py:1122
+#: .\attendance\views.py:566 .\attendance\views.py:1136
 msgid ""
 "Ihr Antrag überschneidet sich mit einem bestehenden Urlaubsantrag. Bitte "
 "wählen Sie einen anderen Zeitraum."
@@ -629,27 +638,31 @@ msgstr ""
 "Your request overlaps with an existing leave request. Please choose a "
 "different period."
 
-#: .\attendance\views.py:580
+#: .\attendance\views.py:579
 msgid "Ihr Urlaubsantrag wurde abgesendet."
 msgstr "Your leave request has been submitted."
 
-#: .\attendance\views.py:1027
+#: .\attendance\views.py:1034
+msgid "Dieser Antrag wurde bereits bearbeitet."
+msgstr "This request has already been decided."
+
+#: .\attendance\views.py:1041
 msgid "Der Antrag wurde aktualisiert."
 msgstr "The request has been updated."
 
-#: .\attendance\views.py:1064
+#: .\attendance\views.py:1078
 msgid "Dieser Antrag kann nicht mehr abgesagt werden."
 msgstr "This request can no longer be cancelled."
 
-#: .\attendance\views.py:1070
+#: .\attendance\views.py:1084
 msgid "Ihr Antrag wurde abgesagt."
 msgstr "Your request has been cancelled."
 
-#: .\attendance\views.py:1096
+#: .\attendance\views.py:1110
 msgid "Dieser Antrag kann nicht mehr geändert werden."
 msgstr "This request can no longer be changed."
 
-#: .\attendance\views.py:1136
+#: .\attendance\views.py:1150
 msgid "Ihr Antrag wurde aktualisiert."
 msgstr "Your request has been updated."
 
@@ -879,8 +892,8 @@ msgstr "You will continue to have access to Tagesmappe until %(due_date)s."
 
 #: .\billing\templates\billing\emails\subscription_cancelled_body.html:106
 #: .\profiles\templates\profiles\account_settings.html:83
-#: .\profiles\templates\profiles\account_settings.html:113
-#: .\profiles\templates\profiles\pricing.html:61
+#: .\profiles\templates\profiles\account_settings.html:117
+#: .\profiles\templates\profiles\pricing.html:53
 msgid "Abo reaktivieren"
 msgstr "Reactivate subscription"
 
@@ -916,7 +929,7 @@ msgstr "Your Tagesmappe account plan has been updated."
 msgid "Ihr Tarif wurde aktualisiert"
 msgstr "Your plan has been updated"
 
-#: .\billing\views.py:229
+#: .\billing\views.py:226
 msgid ""
 "Dieser Dienst ist aktuell nur für Unternehmen mit Sitz in der EU verfügbar. "
 "Ihre Zahlung wurde storniert und erstattet."
@@ -924,26 +937,26 @@ msgstr ""
 "This service is currently only available to companies based in the EU. Your "
 "payment has been cancelled and refunded."
 
-#: .\billing\views.py:284
+#: .\billing\views.py:280
 msgid "Für Ihr Konto wurde noch kein Stripe-Kunde angelegt."
 msgstr "No Stripe customer has been created for your account yet."
 
-#: .\billing\views.py:299
+#: .\billing\views.py:295
 msgid ""
 "Das Kundenportal konnte nicht geöffnet werden. Bitte versuchen Sie es erneut "
 "oder kontaktieren Sie den Support."
 msgstr ""
 "The customer portal could not be opened. Please try again or contact support."
 
-#: .\billing\views.py:331 .\billing\views.py:443
+#: .\billing\views.py:326 .\billing\views.py:437
 msgid "Kein aktives Abonnement gefunden."
 msgstr "No active subscription found."
 
-#: .\billing\views.py:334 .\billing\views.py:446
+#: .\billing\views.py:329 .\billing\views.py:440
 msgid "Kein Stripe-Abonnement verknüpft."
 msgstr "No Stripe subscription linked."
 
-#: .\billing\views.py:355
+#: .\billing\views.py:350
 #, python-format
 msgid ""
 "Ihr Abonnement wurde gekündigt. Sie haben bis zum %(date)s weiterhin Zugang "
@@ -952,7 +965,7 @@ msgstr ""
 "Your subscription has been cancelled. You will continue to have access to "
 "Tagesmappe until %(date)s."
 
-#: .\billing\views.py:367
+#: .\billing\views.py:362
 msgid ""
 "Ihr Abonnement wurde gekündigt. Sie haben bis zum Ende des aktuellen "
 "Abrechnungszeitraums weiterhin Zugang zu Tagesmappe."
@@ -960,26 +973,26 @@ msgstr ""
 "Your subscription has been cancelled. You will continue to have access to "
 "Tagesmappe until the end of the current billing period."
 
-#: .\billing\views.py:379
+#: .\billing\views.py:374
 msgid ""
 "Bei der Kündigung ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut "
 "oder kontaktieren Sie den Support."
 msgstr ""
 "An error occurred during cancellation. Please try again or contact support."
 
-#: .\billing\views.py:421
+#: .\billing\views.py:415
 msgid "Kein Plan ausgewählt."
 msgstr "No plan selected."
 
-#: .\billing\views.py:426
+#: .\billing\views.py:420
 msgid "Ungültiger Plan."
 msgstr "Invalid plan."
 
-#: .\billing\views.py:458
+#: .\billing\views.py:452
 msgid "Sie nutzen diesen Plan bereits."
 msgstr "You are already on this plan."
 
-#: .\billing\views.py:478
+#: .\billing\views.py:472
 #, python-format
 msgid ""
 "Der Plan \"%(plan_name)s\" unterstützt maximal %(max_seats)s Nutzer, Sie "
@@ -992,7 +1005,7 @@ msgstr ""
 "open invitations. Please deactivate users or revoke invitations before "
 "downgrading."
 
-#: .\billing\views.py:487
+#: .\billing\views.py:481
 #, python-format
 msgid ""
 "Der Plan \"%(plan_name)s\" unterstützt maximal %(max_seats)s Nutzer, Sie "
@@ -1003,7 +1016,7 @@ msgstr ""
 "you currently have %(active_seats)s active users. Please deactivate users "
 "before downgrading."
 
-#: .\billing\views.py:522
+#: .\billing\views.py:516
 msgid ""
 "Bei der Planänderung ist ein Fehler aufgetreten. Bitte versuchen Sie es "
 "erneut oder kontaktieren Sie den Support."
@@ -1011,13 +1024,13 @@ msgstr ""
 "An error occurred while changing the plan. Please try again or contact "
 "support."
 
-#: .\billing\views.py:534
+#: .\billing\views.py:528
 msgid ""
 "Bei der Planänderung ist ein Fehler aufgetreten. Bitte kontaktieren Sie den "
 "Support."
 msgstr "An error occurred while changing the plan. Please contact support."
 
-#: .\billing\views.py:543
+#: .\billing\views.py:537
 #, python-format
 msgid ""
 "Ihr Abonnement wurde reaktiviert und auf \"%(plan_name)s\" eingestellt. "
@@ -1027,7 +1040,7 @@ msgstr ""
 "Your subscription has been reactivated and set to \"%(plan_name)s\". Any "
 "credits or additional charges will be reflected on your next invoice."
 
-#: .\billing\views.py:552
+#: .\billing\views.py:546
 #, python-format
 msgid ""
 "Ihr Plan wurde auf \"%(plan_name)s\" geändert. Etwaige Gutschriften oder "
@@ -1336,11 +1349,6 @@ msgstr "Business details"
 msgid "Mitarbeiterverwaltung"
 msgstr "Seat management"
 
-#: .\business\templates\business\business_dashboard.html:46
-#: .\business\templates\business\leave_agreements.html:30
-msgid "Urlaubsvereinbarungen"
-msgstr "Leave agreements"
-
 #: .\business\templates\business\employee_leave_agreement.html:41
 msgid ""
 "<strong>**Urlaubsansatz:</strong> Die Anzahl der Tage, über die der "
@@ -1358,12 +1366,12 @@ msgstr "Initial leave allowance"
 msgid "%(staff_count)s / %(max_seats)s Plätze belegt"
 msgstr "%(staff_count)s / %(max_seats)s seats used"
 
-#: .\business\templates\business\seat_management.html:38
+#: .\business\templates\business\seat_management.html:39
 #, python-format
 msgid "%(staff_count)s Mitarbeiter"
 msgstr "%(staff_count)s employees"
 
-#: .\business\templates\business\seat_management.html:43
+#: .\business\templates\business\seat_management.html:44
 msgid ""
 "Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen "
 "Registrierungslink. Wurde eine E-Mail-Adresse zuvor bereits für Ihr "
@@ -1374,11 +1382,11 @@ msgstr ""
 "If an email address has previously been used for your company, access is "
 "restored automatically — including all previous working time and leave data."
 
-#: .\business\templates\business\seat_management.html:52
+#: .\business\templates\business\seat_management.html:53
 msgid "Mitarbeiter einladen"
 msgstr "Invite employees"
 
-#: .\business\templates\business\seat_management.html:55
+#: .\business\templates\business\seat_management.html:56
 msgid ""
 "Ihr Konto ist schreibgeschützt. Einladungen sind erst nach der Wahl eines "
 "Plans wieder möglich."
@@ -1386,65 +1394,109 @@ msgstr ""
 "Your account is read-only. Invitations are only possible again after you "
 "choose a plan."
 
-#: .\business\templates\business\seat_management.html:63
+#: .\business\templates\business\seat_management.html:64
 msgid "Einladung senden"
 msgstr "Send invitation"
 
-#: .\business\templates\business\seat_management.html:68
+#: .\business\templates\business\seat_management.html:69
 #, python-format
 msgid ""
 "Sie haben die maximale Anzahl an Mitarbeiterplätzen (%(max_seats)s) erreicht."
 msgstr "You have reached the maximum number of employee seats (%(max_seats)s)."
 
-#: .\business\templates\business\seat_management.html:70
+#: .\business\templates\business\seat_management.html:71
 msgid "Upgrade durchführen"
 msgstr "Upgrade"
 
-#: .\business\templates\business\seat_management.html:71
+#: .\business\templates\business\seat_management.html:72
 msgid "um weitere Plätze freizuschalten."
 msgstr "to unlock additional seats."
 
-#: .\business\templates\business\seat_management.html:79
+#: .\business\templates\business\seat_management.html:80
 msgid "Ausstehende Einladungen"
 msgstr "Pending invitations"
 
-#: .\business\templates\business\seat_management.html:84
-#: .\business\templates\business\seat_management.html:122
-#: .\business\templates\business\seat_management.html:177
+#: .\business\templates\business\seat_management.html:85
+#: .\business\templates\business\seat_management.html:136
+#: .\business\templates\business\seat_management.html:219
 msgid "E-Mail"
 msgstr "Email"
 
-#: .\business\templates\business\seat_management.html:85
+#: .\business\templates\business\seat_management.html:86
 msgid "Gesendet am"
 msgstr "Sent on"
 
-#: .\business\templates\business\seat_management.html:86
+#: .\business\templates\business\seat_management.html:87
 msgid "Läuft ab am"
 msgstr "Expires on"
 
-#: .\business\templates\business\seat_management.html:99
+#: .\business\templates\business\seat_management.html:100
 #, python-format
 msgid "Einladung für %(email)s wirklich widerrufen?"
 msgstr "Really revoke the invitation for %(email)s?"
 
-#: .\business\templates\business\seat_management.html:102
+#: .\business\templates\business\seat_management.html:103
 msgid "Widerrufen"
 msgstr "Revoke"
 
-#: .\business\templates\business\seat_management.html:115
+#: .\business\templates\business\seat_management.html:117
+#, python-format
+msgid "%(admin_count)s / %(max_admins)s Admins"
+msgstr "%(admin_count)s / %(max_admins)s admins"
+
+#: .\business\templates\business\seat_management.html:120
+msgid ""
+"Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter "
+"(einschließlich Krankmeldungen), entscheiden über Urlaubsanträge und pflegen "
+"die Urlaubsansprüche der Mitarbeiter. Unternehmensdaten, Abo, "
+"Mitarbeiterplätze und Datenexport bleiben Ihnen vorbehalten. Sie können "
+"aktive Mitarbeiter unten zum Admin ernennen."
+msgstr ""
+"Admins see the working hours and absences of all employees (including sick "
+"leave), decide on leave requests and maintain the employees' leave "
+"entitlements. Company details, subscription, seats and data export remain "
+"reserved for you. You can make active employees admins below."
+
+#: .\business\templates\business\seat_management.html:129
 msgid "Aktive Mitarbeiter"
 msgstr "Active employees"
 
-#: .\business\templates\business\seat_management.html:123
+#: .\business\templates\business\seat_management.html:137
 msgid "Dabei seit"
 msgstr "Member since"
 
-#: .\business\templates\business\seat_management.html:146
-#: .\business\templates\business\seat_management.html:221
+#: .\business\templates\business\seat_management.html:138
+msgid "Rolle"
+msgstr "Role"
+
+#: .\business\templates\business\seat_management.html:139
+msgid "Admin-Rechte"
+msgstr "Admin Rights"
+
+#: .\business\templates\business\seat_management.html:140
+msgid "Benutzerlizenz"
+msgstr "User License"
+
+#: .\business\templates\business\seat_management.html:157
+msgid "Admin"
+msgstr "Admin"
+
+#: .\business\templates\business\seat_management.html:167
+#, python-format
+msgid "Admin-Rechte von %(email)s wirklich entziehen?"
+msgstr "Really remove admin rights from %(email)s?"
+
+#: .\business\templates\business\seat_management.html:170
+#: .\business\templates\business\seat_management.html:188
+#: .\business\templates\business\seat_management.html:302
 msgid "Entfernen"
 msgstr "Remove"
 
-#: .\business\templates\business\seat_management.html:158
+#: .\business\templates\business\seat_management.html:177
+msgid "Hinzufügen"
+msgstr "Add"
+
+#: .\business\templates\business\seat_management.html:200
 msgid ""
 "Noch keine Mitarbeiter eingeladen. Verwenden Sie das Formular oben, um Ihr "
 "erstes Teammitglied einzuladen."
@@ -1452,11 +1504,11 @@ msgstr ""
 "No employees invited yet. Use the form above to invite your first team "
 "member."
 
-#: .\business\templates\business\seat_management.html:165
+#: .\business\templates\business\seat_management.html:207
 msgid "Ehemalige Mitarbeiter"
 msgstr "Former employees"
 
-#: .\business\templates\business\seat_management.html:167
+#: .\business\templates\business\seat_management.html:209
 msgid ""
 "Diese Personen haben keinen Zugang mehr. Ihre Arbeitszeit- und Urlaubsdaten "
 "bleiben für Berichte erhalten. Um den Zugang wieder zu aktivieren, geben Sie "
@@ -1467,27 +1519,54 @@ msgstr ""
 "retained for reports. To restore access, enter the email address above again "
 "— all previous data will be linked again automatically."
 
-#: .\business\templates\business\seat_management.html:210
+#: .\business\templates\business\seat_management.html:255
+msgid "Zum Admin ernennen?"
+msgstr "Make admin?"
+
+#: .\business\templates\business\seat_management.html:260
+msgid ""
+"Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter "
+"einschließlich Krankmeldungen und entscheiden über Urlaubsanträge."
+msgstr ""
+"Admins see the working hours and absences of all employees including sick "
+"leave and decide on leave requests."
+
+#: .\business\templates\business\seat_management.html:267
+#, python-format
+msgid ""
+"Ich bestätige, dass diese Person befugt ist, Gesundheitsdaten "
+"(Krankmeldungen) der Mitarbeiter einzusehen (Ziffer 8.2 des <a "
+"href=\"%(avv_url)s\" target=\"_blank\">Auftragsverarbeitungsvertrags</a>)."
+msgstr ""
+"I confirm that this person is authorised to see the employees' health data "
+"(sick leave) (clause 8.2 of the <a href=\"%(avv_url)s\" "
+"target=\"_blank\">data processing agreement</a>)."
+
+#: .\business\templates\business\seat_management.html:277
+msgid "Zum Admin ernennen"
+msgstr "Make admin"
+
+#: .\business\templates\business\seat_management.html:290
 msgid "Mitarbeiter entfernen?"
 msgstr "Remove employee?"
 
-#: .\business\templates\business\seat_management.html:214
+#: .\business\templates\business\seat_management.html:294
 msgid "Möchten Sie wirklich diesen Mitarbeiter dauerhaft entfernen?"
 msgstr "Do you really want to permanently remove this employee?"
 
-#: .\business\templates\business\seat_management.html:215
+#: .\business\templates\business\seat_management.html:295
 msgid "Der Zugang wird sofort gesperrt."
 msgstr "Access will be blocked immediately."
 
-#: .\business\views.py:54
+#: .\business\views.py:51
 msgid "Ihre Daten wurden erfolgreich aktualisiert!"
 msgstr "Your data has been updated successfully!"
 
-#: .\business\views.py:57
+#: .\business\views.py:54
 msgid "Es ist ein Fehler aufgetreten"
 msgstr "An error occurred"
 
-#: .\business\views.py:140
+#: .\business\views.py:144
 msgid "Die Daten wurden aktualisiert."
 msgstr "The data has been updated."
 
@@ -1511,7 +1590,7 @@ msgstr ""
 "Please confirm that you will use the software for commercial or self-"
 "employed professional purposes."
 
-#: .\legal\utils.py:37
+#: .\legal\utils.py:39
 msgid ""
 "Ich erkläre, dass ich diese Software ausschließlich für gewerbliche oder "
 "selbstständige berufliche Zwecke (B2B) erwerbe.*"
@@ -1528,22 +1607,22 @@ msgstr "Time tracking and leave management for small businesses"
 msgid "Startseite"
 msgstr "Home"
 
-#: .\pages\templates\pages\agb.html:4 .\pages\templates\pages\agb.html:6
-#: .\templates\base.html:336
+#: .\pages\templates\pages\agb.html:5 .\pages\templates\pages\agb.html:7
+#: .\templates\base.html:337
 msgid "AGB"
 msgstr "Terms and Conditions"
 
-#: .\pages\templates\pages\agb.html:5
+#: .\pages\templates\pages\agb.html:6
 msgid "Allgemeine Geschäftsbedingungen (AGB) für die Nutzung von Tagesmappe."
 msgstr "General Terms and Conditions for the use of Tagesmappe."
 
-#: .\pages\templates\pages\agb.html:13
+#: .\pages\templates\pages\agb.html:19
 #: .\pages\templates\pages\service_description.html:5
-#: .\pages\templates\pages\service_description.html:7 .\templates\base.html:341
+#: .\pages\templates\pages\service_description.html:7 .\templates\base.html:342
 msgid "Leistungsbeschreibung"
 msgstr "Service Description"
 
-#: .\pages\templates\pages\agb.html:14
+#: .\pages\templates\pages\agb.html:20
 msgid ""
 "Die Leistungen von Tagesmappe sind in unserer Leistungsbeschreibung "
 "beschrieben, auf die diese AGB verweisen."
@@ -1551,7 +1630,7 @@ msgstr ""
 "The services of Tagesmappe are described in our Service Description, which "
 "these Terms and Conditions refer to."
 
-#: .\pages\templates\pages\agb.html:15
+#: .\pages\templates\pages\agb.html:21
 msgid "Leistungsbeschreibung öffnen"
 msgstr "Open Service Description"
 
@@ -1574,8 +1653,8 @@ msgstr ""
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:10
 #: .\pages\templates\pages\index.html:118
-#: .\profiles\templates\profiles\pricing.html:84 .\templates\base.html:129
-#: .\templates\base.html:347
+#: .\profiles\templates\profiles\pricing.html:83 .\templates\base.html:129
+#: .\templates\base.html:348
 msgid "Arbeitszeiterfassung"
 msgstr "Time tracking"
 
@@ -1818,6 +1897,7 @@ msgstr ""
 
 #: .\pages\templates\pages\avv.html:5 .\pages\templates\pages\avv.html:7
 #: .\profiles\templates\profiles\account_settings.html:58
+#: .\profiles\templates\profiles\account_settings.html:102
 msgid "Auftragsverarbeitungsvertrag (AVV)"
 msgstr "Data Processing Agreement (DPA)"
 
@@ -1940,21 +2020,21 @@ msgstr ""
 "Questions about Tagesmappe? Find help here with time tracking and leave "
 "management."
 
-#: .\pages\templates\pages\help.html:10 .\pages\templates\pages\help.html:51
+#: .\pages\templates\pages\help.html:10 .\pages\templates\pages\help.html:54
 #: .\templates\account\account_inactive.html:18 .\templates\base.html:133
 #: .\templates\base.html:302
 msgid "Hilfe"
 msgstr "Help"
 
-#: .\pages\templates\pages\help.html:54
+#: .\pages\templates\pages\help.html:57
 msgid "Allgemein"
 msgstr "General"
 
-#: .\pages\templates\pages\help.html:62
+#: .\pages\templates\pages\help.html:65
 msgid "Was ist Tagesmappe?"
 msgstr "What is Tagesmappe?"
 
-#: .\pages\templates\pages\help.html:66
+#: .\pages\templates\pages\help.html:69
 #, python-format
 msgid ""
 "Seit dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022 (<a "
@@ -1969,7 +2049,7 @@ msgstr ""
 "established that <u>employers are obliged</u> to record their employees' "
 "working hours."
 
-#: .\pages\templates\pages\help.html:72
+#: .\pages\templates\pages\help.html:75
 msgid ""
 "<strong>Tagesmappe</strong> wurde genau aus diesem Grund entwickelt: eine "
 "digitale Lösung, mit der Arbeitgeber die Arbeitszeiten ihrer Mitarbeiter "
@@ -1979,7 +2059,7 @@ msgstr ""
 "solution that allows employers to record their employees' working hours "
 "simply, affordably and securely."
 
-#: .\pages\templates\pages\help.html:76
+#: .\pages\templates\pages\help.html:79
 msgid ""
 "Tagesmappe ist weder ein Tool zur Leistungserfassung von Mitarbeitern noch "
 "eine HR- und Lohnabrechnungssoftware. Unser Schwerpunkt liegt darauf, die "
@@ -1990,27 +2070,27 @@ msgstr ""
 "payroll software. Our focus is on recording the working hours of all "
 "employees and enabling teams to manage leave effortlessly."
 
-#: .\pages\templates\pages\help.html:86
+#: .\pages\templates\pages\help.html:89
 msgid "Kann ich mir eine kurze Demo zu diesem Programm ansehen?"
 msgstr "Can I watch a short demo of this program?"
 
-#: .\pages\templates\pages\help.html:90
+#: .\pages\templates\pages\help.html:93
 msgid "Sie können gerne eine kurze Demo auf YouTube anschauen:"
 msgstr "You are welcome to watch a short demo on YouTube:"
 
-#: .\pages\templates\pages\help.html:93 .\pages\templates\pages\index.html:82
+#: .\pages\templates\pages\help.html:96 .\pages\templates\pages\index.html:82
 msgid "Deutsch"
 msgstr "German"
 
-#: .\pages\templates\pages\help.html:96 .\pages\templates\pages\index.html:85
+#: .\pages\templates\pages\help.html:99 .\pages\templates\pages\index.html:85
 msgid "Englisch"
 msgstr "English"
 
-#: .\pages\templates\pages\help.html:107
+#: .\pages\templates\pages\help.html:110
 msgid "Wie ändere ich die Sprache?"
 msgstr "How do I change the language?"
 
-#: .\pages\templates\pages\help.html:111
+#: .\pages\templates\pages\help.html:114
 msgid ""
 "Oben rechts können Sie zwischen Deutsch und English wechseln. Wenn Sie "
 "angemeldet sind, wird Ihre Auswahl gespeichert und auch für E-Mails von "
@@ -2019,11 +2099,11 @@ msgstr ""
 "You can switch between German and English at the top right. If you are "
 "signed in, your choice is saved and is also used for emails from Tagesmappe."
 
-#: .\pages\templates\pages\help.html:120
+#: .\pages\templates\pages\help.html:123
 msgid "Ich habe mein Passwort vergessen."
 msgstr "I forgot my password."
 
-#: .\pages\templates\pages\help.html:124
+#: .\pages\templates\pages\help.html:127
 msgid ""
 "Klicken Sie auf der Anmeldeseite auf „Passwort vergessen“. Sie erhalten dann "
 "eine E-Mail, mit der Sie ein neues Passwort festlegen können."
@@ -2031,15 +2111,15 @@ msgstr ""
 "On the sign-in page, click “Forgot password”. You will then receive an email "
 "that allows you to set a new password."
 
-#: .\pages\templates\pages\help.html:135
+#: .\pages\templates\pages\help.html:138
 msgid "Arbeitszeit und Urlaub"
 msgstr "Working time and leave"
 
-#: .\pages\templates\pages\help.html:142
+#: .\pages\templates\pages\help.html:145
 msgid "In meiner Arbeitszeiterfassung werden die Wochenenden nicht angezeigt."
 msgstr "Weekends are not shown in my time tracking."
 
-#: .\pages\templates\pages\help.html:146
+#: .\pages\templates\pages\help.html:149
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"#\" data-user-id=\"%(user_id)s\">Mein Profil</a> "
@@ -2050,11 +2130,11 @@ msgstr ""
 "can specify whether you work on weekends. If you do not, the time tracker "
 "automatically hides weekends."
 
-#: .\pages\templates\pages\help.html:157
+#: .\pages\templates\pages\help.html:160
 msgid "Feiertage fehlen oder werden falsch angezeigt."
 msgstr "Public holidays are missing or displayed incorrectly."
 
-#: .\pages\templates\pages\help.html:161
+#: .\pages\templates\pages\help.html:164
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"#\" data-user-id=\"%(user_id)s\">Mein Profil</a> "
@@ -2065,12 +2145,12 @@ msgstr ""
 "can specify which federal state you work in. Public holidays are assigned "
 "automatically per federal state."
 
-#: .\pages\templates\pages\help.html:172
+#: .\pages\templates\pages\help.html:175
 msgid ""
 "Ich habe mich bei meiner Arbeitszeit vertippt. Kann ich einen Eintrag ändern?"
 msgstr "I made a typo in my working hours. Can I change an entry?"
 
-#: .\pages\templates\pages\help.html:176
+#: .\pages\templates\pages\help.html:179
 msgid ""
 "Solange Sie nur die Ankunftszeit gespeichert haben, können Sie den Eintrag "
 "noch ändern. Sobald die Abgangszeit gespeichert ist, gilt der Tag als "
@@ -2082,16 +2162,16 @@ msgstr ""
 "completed and can no longer be changed. Please therefore check your entries "
 "before saving the departure time."
 
-#: .\pages\templates\pages\help.html:179
+#: .\pages\templates\pages\help.html:182
 msgid ""
 "Wenn sich trotzdem ein Fehler eingeschlichen hat, wenden Sie sich bitte an"
 msgstr "If an error has crept in anyway, please contact"
 
-#: .\pages\templates\pages\help.html:189
+#: .\pages\templates\pages\help.html:192
 msgid "Wie beantrage ich Urlaub oder melde mich krank?"
 msgstr "How do I request leave or report sick?"
 
-#: .\pages\templates\pages\help.html:193
+#: .\pages\templates\pages\help.html:196
 msgid ""
 "Öffnen Sie den Bereich „Abwesenheit“ und stellen Sie einen Antrag. Wählen "
 "Sie dabei die Kategorie (Jahresurlaub, Sonderurlaub oder Krankmeldung), den "
@@ -2104,11 +2184,11 @@ msgstr ""
 "full or half day. The owner approves or rejects the request, and you will be "
 "notified of the decision by email."
 
-#: .\pages\templates\pages\help.html:202
+#: .\pages\templates\pages\help.html:205
 msgid "Kann ich einen Antrag ändern oder zurückziehen?"
 msgstr "Can I change or withdraw a request?"
 
-#: .\pages\templates\pages\help.html:206
+#: .\pages\templates\pages\help.html:209
 msgid ""
 "Ja, solange der Antrag ausstehend oder genehmigt ist. Sie finden Ihre "
 "Anträge im Bereich „Abwesenheit“."
@@ -2116,7 +2196,7 @@ msgstr ""
 "Yes, as long as the request is pending or approved. You can find your "
 "requests in the “Absence” section."
 
-#: .\pages\templates\pages\help.html:209
+#: .\pages\templates\pages\help.html:212
 msgid ""
 "Wenn Sie einen bereits genehmigten Antrag ändern, muss der Inhaber ihn "
 "erneut genehmigen. Abgeschlossene Anträge (deren Enddatum in der "
@@ -2125,11 +2205,11 @@ msgstr ""
 "If you change an already approved request, the owner must approve it again. "
 "Completed requests (whose end date is in the past) can no longer be changed."
 
-#: .\pages\templates\pages\help.html:219
+#: .\pages\templates\pages\help.html:222
 msgid "Wie werden meine Urlaubstage gezählt?"
 msgstr "How are my leave days counted?"
 
-#: .\pages\templates\pages\help.html:223
+#: .\pages\templates\pages\help.html:226
 msgid ""
 "Feiertage in Ihrem Bundesland werden nicht als Urlaubstage abgezogen. Das "
 "Gleiche gilt für Wochenenden, sofern Sie in Ihrem Profil angegeben haben, "
@@ -2139,15 +2219,15 @@ msgstr ""
 "same applies to weekends, provided you have indicated in your profile that "
 "you do not work on weekends."
 
-#: .\pages\templates\pages\help.html:225
+#: .\pages\templates\pages\help.html:228
 msgid "Ein halber Tag zählt als 0,5 Urlaubstage."
 msgstr "A half day counts as 0.5 leave days."
 
-#: .\pages\templates\pages\help.html:234
+#: .\pages\templates\pages\help.html:237
 msgid "Was passiert mit meinem Resturlaub am Jahresende?"
 msgstr "What happens to my remaining leave at the end of the year?"
 
-#: .\pages\templates\pages\help.html:238
+#: .\pages\templates\pages\help.html:241
 msgid ""
 "Nicht genommener Jahresurlaub wird ins nächste Jahr übertragen. Übertragenen "
 "Urlaub, der bis zum 31. März nicht genommen wurde, zeigt Tagesmappe als "
@@ -2160,7 +2240,7 @@ msgstr ""
 "longer counts it towards your remaining days. Your overview in the “Absence” "
 "section shows your entitlement, carried-over days and remaining days."
 
-#: .\pages\templates\pages\help.html:239
+#: .\pages\templates\pages\help.html:242
 #, python-format
 msgid ""
 "Wichtig: Nach der Rechtsprechung verfällt der gesetzliche Urlaub nur, wenn "
@@ -2175,15 +2255,66 @@ msgstr ""
 "notice. More in our guide (in German): <a "
 "href=\"%(guide_carryover_url)s\">Wann verfällt Resturlaub?</a>"
 
-#: .\pages\templates\pages\help.html:251
+#: .\pages\templates\pages\help.html:254
+msgid "Für Admins"
+msgstr "For admins"
+
+#: .\pages\templates\pages\help.html:261
+msgid "Was kann ich als Admin tun?"
+msgstr "What can I do as an admin?"
+
+#: .\pages\templates\pages\help.html:265
+#, python-format
+msgid ""
+"Als Admin sehen Sie die Arbeitszeiten und Abwesenheiten aller Mitarbeiter, "
+"einschließlich Krankmeldungen, unter <a "
+"href=\"%(team_hours_overview_url)s\">Team-Arbeitszeiten</a>, <a "
+"href=\"%(employee_overview_url)s\">Team-Überblick</a> und <a "
+"href=\"%(team_calendar_url)s\">Teamkalender</a>. Außerdem pflegen Sie die <a "
+"href=\"%(leave_agreements_url)s\">Urlaubsvereinbarungen</a> der Mitarbeiter."
+msgstr ""
+"As an admin you see the working hours and absences of all employees, "
+"including sick leave, under <a href=\"%(team_hours_overview_url)s\">Team "
+"working hours</a>, <a href=\"%(employee_overview_url)s\">Team Overview</a> "
+"and <a href=\"%(team_calendar_url)s\">Team Calendar</a>. You also maintain "
+"the employees' <a href=\"%(leave_agreements_url)s\">Leave agreements</a>."
+
+#: .\pages\templates\pages\help.html:272
+msgid ""
+"Unternehmensdaten, Abo, Mitarbeiterplätze und Datenexport bleiben dem "
+"Inhaber vorbehalten. Ihren eigenen Urlaubsanspruch und den anderer Admins "
+"legt ebenfalls der Inhaber fest."
+msgstr ""
+"Company details, subscription, seats and data export remain reserved for the "
+"owner. The owner also sets your own leave entitlement and that of other "
+"admins."
+
+#: .\pages\templates\pages\help.html:283
+msgid "Welche Urlaubsanträge kann ich genehmigen?"
+msgstr "Which leave requests can I approve?"
+
+#: .\pages\templates\pages\help.html:287
+#, python-format
+msgid ""
+"Unter <a href=\"%(team_leave_requests_url)s\">Urlaubsanträge</a> entscheiden "
+"Sie über die Anträge der Mitarbeiter und des anderen Admins. Über Ihre "
+"eigenen Anträge und die des Inhabers entscheidet der Inhaber. Bei jedem "
+"neuen Antrag, über den Sie entscheiden können, erhalten Sie eine E-Mail."
+msgstr ""
+"Under <a href=\"%(team_leave_requests_url)s\">Leave requests</a> you decide "
+"on the requests of the employees and of the other admin. The owner decides "
+"on your own requests and on the owner's. You receive an email for each new "
+"request you can decide on."
+
+#: .\pages\templates\pages\help.html:300
 msgid "Für Inhaber"
 msgstr "For owners"
 
-#: .\pages\templates\pages\help.html:258
+#: .\pages\templates\pages\help.html:307
 msgid "Wie füge ich meine Mitarbeiter hinzu?"
 msgstr "How do I add my employees?"
 
-#: .\pages\templates\pages\help.html:262
+#: .\pages\templates\pages\help.html:311
 #, python-format
 msgid ""
 "Gehen Sie zu <a href=\"%(seat_management_url)s\">Mitarbeiterverwaltung</a> "
@@ -2194,11 +2325,11 @@ msgstr ""
 "employee an invitation to their email address. The invitation is valid for 7 "
 "days."
 
-#: .\pages\templates\pages\help.html:273
+#: .\pages\templates\pages\help.html:322
 msgid "Kann ich einen Mitarbeiter aus Tagesmappe entfernen?"
 msgstr "Can I remove an employee from Tagesmappe?"
 
-#: .\pages\templates\pages\help.html:277
+#: .\pages\templates\pages\help.html:326
 #, python-format
 msgid ""
 "Ja. Über die Seite <a "
@@ -2209,7 +2340,7 @@ msgstr ""
 "Yes. On the <a href=\"%(seat_management_url)s\">Seat management</a> page you "
 "can remove an active employee or revoke a pending invitation at any time."
 
-#: .\pages\templates\pages\help.html:281
+#: .\pages\templates\pages\help.html:330
 msgid ""
 "Ein entfernter Mitarbeiter kann sich nicht mehr anmelden und sein Platz wird "
 "frei. Seine Arbeitszeit- und Urlaubsdaten bleiben für Berichte erhalten. "
@@ -2219,7 +2350,7 @@ msgstr ""
 "again. Their working time and leave data is retained for reports. Any "
 "pending leave requests are rejected."
 
-#: .\pages\templates\pages\help.html:284
+#: .\pages\templates\pages\help.html:333
 msgid ""
 "Um einen entfernten Mitarbeiter wieder zu aktivieren, laden Sie dieselbe E-"
 "Mail-Adresse erneut ein. Alle bisherigen Daten sind dann wieder verfügbar, "
@@ -2229,11 +2360,11 @@ msgstr ""
 "previous data will then be available again, and the person will receive an "
 "email to set a new password."
 
-#: .\pages\templates\pages\help.html:294
+#: .\pages\templates\pages\help.html:343
 msgid "Wo kann ich die Angaben zu meinem Unternehmen vervollständigen?"
 msgstr "Where can I complete my company details?"
 
-#: .\pages\templates\pages\help.html:298
+#: .\pages\templates\pages\help.html:347
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"%(business_details_url)s\">Unternehmensdetails</a> "
@@ -2242,11 +2373,11 @@ msgstr ""
 "On the <a href=\"%(business_details_url)s\">Business details</a> page you "
 "can complete your company information."
 
-#: .\pages\templates\pages\help.html:309
+#: .\pages\templates\pages\help.html:358
 msgid "Wie lege ich den Urlaubsanspruch meiner Mitarbeiter fest?"
 msgstr "How do I set my employees' leave entitlement?"
 
-#: .\pages\templates\pages\help.html:313
+#: .\pages\templates\pages\help.html:362
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"%(leave_agreements_url)s\">Urlaubsvereinbarungen</a> "
@@ -2257,11 +2388,11 @@ msgstr ""
 "can set the initial leave allowance (leave in the year of joining, pro rata) "
 "and the annual leave entitlement for each employee."
 
-#: .\pages\templates\pages\help.html:325
+#: .\pages\templates\pages\help.html:374
 msgid "Wo genehmige ich Urlaubsanträge?"
 msgstr "Where do I approve leave requests?"
 
-#: .\pages\templates\pages\help.html:329
+#: .\pages\templates\pages\help.html:378
 #, python-format
 msgid ""
 "Offene Anträge finden Sie unter <a "
@@ -2274,11 +2405,50 @@ msgstr ""
 "awaiting your decision, the menu shows a notification dot next to “Absence”. "
 "You also receive an email for each new request."
 
-#: .\pages\templates\pages\help.html:341
+#: .\pages\templates\pages\help.html:390
+msgid "Wie ernenne ich einen Admin?"
+msgstr "How do I make someone an admin?"
+
+#: .\pages\templates\pages\help.html:394
+#, python-format
+msgid ""
+"In den Plänen mit Admin-Plätzen (siehe <a href=\"%(pricing_url)s\">Preise</"
+"a>) können Sie aktive Mitarbeiter auf der Seite <a "
+"href=\"%(seat_management_url)s\">Mitarbeiterverwaltung</a> zum Admin "
+"ernennen. Ein Admin belegt weiterhin einen Mitarbeiterplatz."
+msgstr ""
+"On the plans with admin seats (see <a href=\"%(pricing_url)s\">Pricing</a>) "
+"you can make active employees admins on the <a "
+"href=\"%(seat_management_url)s\">Seat management</a> page. An admin still "
+"takes an employee seat."
+
+#: .\pages\templates\pages\help.html:398
+msgid ""
+"Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter "
+"einschließlich Krankmeldungen, entscheiden über Urlaubsanträge (nicht über "
+"ihre eigenen und Ihre) und pflegen die Urlaubsvereinbarungen der "
+"Mitarbeiter. Unternehmensdaten, Abo, Mitarbeiterplätze und Datenexport "
+"bleiben Ihnen vorbehalten."
+msgstr ""
+"Admins see the working hours and absences of all employees including sick "
+"leave, decide on leave requests (not on their own or yours) and maintain the "
+"employees' leave agreements. Company details, subscription, seats and data "
+"export remain reserved for you."
+
+#: .\pages\templates\pages\help.html:402
+msgid ""
+"Wechseln Sie in einen Plan mit weniger Admin-Plätzen, werden alle Admins "
+"wieder zu Mitarbeitern. Sie können sie danach im Rahmen des neuen Plans "
+"erneut ernennen."
+msgstr ""
+"If you switch to a plan with fewer admin seats, all admins become employees "
+"again. You can then appoint them again within the new plan's limit."
+
+#: .\pages\templates\pages\help.html:413
 msgid "Wie funktioniert die Testphase?"
 msgstr "How does the trial period work?"
 
-#: .\pages\templates\pages\help.html:345
+#: .\pages\templates\pages\help.html:417
 #, python-format
 msgid ""
 "Sie können Tagesmappe %(days)s Tage lang testen, mit bis zu %(seats)s "
@@ -2287,7 +2457,7 @@ msgstr ""
 "You can try Tagesmappe for %(days)s days, with up to %(seats)s employee "
 "seats."
 
-#: .\pages\templates\pages\help.html:348
+#: .\pages\templates\pages\help.html:420
 #, python-format
 msgid ""
 "Nach Ablauf der Testphase wird Ihr Konto schreibgeschützt: Sie können Ihre "
@@ -2300,11 +2470,11 @@ msgstr ""
 "entries until you choose a plan on the <a href=\"%(pricing_url)s\">Pricing</"
 "a> page."
 
-#: .\pages\templates\pages\help.html:360
+#: .\pages\templates\pages\help.html:432
 msgid "Wie ändere ich meinen Plan oder meine Zahlungsdaten?"
 msgstr "How do I change my plan or payment details?"
 
-#: .\pages\templates\pages\help.html:364
+#: .\pages\templates\pages\help.html:436
 #, python-format
 msgid ""
 "Unter <a href=\"%(account_settings_url)s\">Mein Konto</a> können Sie Ihren "
@@ -2316,7 +2486,7 @@ msgstr ""
 "your plan and manage your payment details in the customer portal. Any "
 "credits or additional charges will be reflected on your next invoice."
 
-#: .\pages\templates\pages\help.html:369
+#: .\pages\templates\pages\help.html:441
 msgid ""
 "Beim Wechsel auf einen kleineren Plan darf die Zahl Ihrer aktiven "
 "Mitarbeiter die Grenze des neuen Plans nicht überschreiten. Entfernen Sie in "
@@ -2325,11 +2495,11 @@ msgstr ""
 "When switching to a smaller plan, the number of your active employees must "
 "not exceed the limit of the new plan. In that case, remove employees first."
 
-#: .\pages\templates\pages\help.html:379
+#: .\pages\templates\pages\help.html:451
 msgid "Wie kündige ich mein Abonnement?"
 msgstr "How do I cancel my subscription?"
 
-#: .\pages\templates\pages\help.html:383
+#: .\pages\templates\pages\help.html:455
 #, python-format
 msgid ""
 "Sie können unter <a href=\"%(account_settings_url)s\">Mein Konto</a> "
@@ -2341,11 +2511,11 @@ msgstr ""
 "You keep access until the end of the period already paid for. Until then, "
 "you can undo the cancellation by choosing a plan."
 
-#: .\pages\templates\pages\help.html:394
+#: .\pages\templates\pages\help.html:466
 msgid "Was passiert mit meinen Daten, wenn mein Konto gesperrt ist?"
 msgstr "What happens to my data if my account is locked?"
 
-#: .\pages\templates\pages\help.html:398
+#: .\pages\templates\pages\help.html:470
 #, python-format
 msgid ""
 "Ein gesperrtes Konto ist schreibgeschützt: Alle Personen im Konto können "
@@ -2358,7 +2528,7 @@ msgstr ""
 "data as a ZIP file (CSV and JSON) under <a "
 "href=\"%(account_settings_url)s\">My Account</a>."
 
-#: .\pages\templates\pages\help.html:402
+#: .\pages\templates\pages\help.html:474
 #, python-format
 msgid ""
 "Innerhalb von %(days)s Tagen können Sie das Konto jederzeit durch die Wahl "
@@ -2371,20 +2541,20 @@ msgstr ""
 "working time and leave data as well as the personal data, will be "
 "permanently deleted."
 
-#: .\pages\templates\pages\help.html:417
+#: .\pages\templates\pages\help.html:489
 msgid "Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an "
 msgstr "If your question has not been answered here, please contact "
 
-#: .\pages\templates\pages\help.html:419
+#: .\pages\templates\pages\help.html:491
 msgid "Bei allgemeinen Anfragen wenden Sie sich bitte an "
 msgstr "For general enquiries, please contact "
 
-#: .\pages\templates\pages\impressum.html:4
-#: .\pages\templates\pages\impressum.html:6 .\templates\base.html:358
+#: .\pages\templates\pages\impressum.html:5
+#: .\pages\templates\pages\impressum.html:7 .\templates\base.html:359
 msgid "Impressum"
 msgstr "Legal Notice"
 
-#: .\pages\templates\pages\impressum.html:5
+#: .\pages\templates\pages\impressum.html:6
 msgid "Impressum und Kontaktdaten von Tagesmappe."
 msgstr "Legal notice and contact details of Tagesmappe."
 
@@ -2775,12 +2945,12 @@ msgstr ""
 "Tagesmappe is available in German and English. Each user chooses their own "
 "language, and emails from Tagesmappe are sent in the chosen language."
 
-#: .\pages\templates\pages\privacy_policy.html:4
-#: .\pages\templates\pages\privacy_policy.html:6 .\templates\base.html:338
+#: .\pages\templates\pages\privacy_policy.html:5
+#: .\pages\templates\pages\privacy_policy.html:7 .\templates\base.html:339
 msgid "Datenschutzerklärung"
 msgstr "Privacy Policy"
 
-#: .\pages\templates\pages\privacy_policy.html:5
+#: .\pages\templates\pages\privacy_policy.html:6
 msgid ""
 "Datenschutzerklärung von Tagesmappe: Wie wir personenbezogene Daten "
 "verarbeiten und schützen."
@@ -2797,7 +2967,7 @@ msgstr ""
 #: .\pages\templates\pages\ueber_uns.html:6
 #: .\pages\templates\pages\ueber_uns.html:8
 #: .\pages\templates\pages\ueber_uns.html:10 .\templates\base.html:134
-#: .\templates\base.html:355
+#: .\templates\base.html:356
 msgid "Über uns"
 msgstr "About us"
 
@@ -2895,8 +3065,8 @@ msgstr ""
 "For businesses: Tagesmappe is aimed exclusively at businesses, not at "
 "consumers."
 
-#: .\pages\templates\pages\ueber_uns.html:51 .\templates\base.html:354
-#: .\templates\base.html:356
+#: .\pages\templates\pages\ueber_uns.html:51 .\templates\base.html:355
+#: .\templates\base.html:357
 msgid "Kontakt"
 msgstr "Contact"
 
@@ -2939,8 +3109,8 @@ msgstr ""
 "Try it for free."
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:10
-#: .\profiles\templates\profiles\pricing.html:85 .\templates\base.html:131
-#: .\templates\base.html:348
+#: .\profiles\templates\profiles\pricing.html:84 .\templates\base.html:131
+#: .\templates\base.html:349
 msgid "Urlaubsverwaltung"
 msgstr "Leave management"
 
@@ -3161,6 +3331,36 @@ msgstr ""
 "Your account is read-only. Please choose a plan to be able to make changes "
 "again."
 
+#: .\profiles\services.py:38
+msgid "Ihr Tarif enthält keine Admins."
+msgstr "Your plan does not include admins."
+
+#: .\profiles\services.py:40
+#, python-brace-format
+msgid "{name} ist bereits Admin."
+msgstr "{name} is already an admin."
+
+#: .\profiles\services.py:44
+msgid "Nur aktive Mitarbeiter können zum Admin ernannt werden."
+msgstr "Only active employees can be made admins."
+
+#: .\profiles\services.py:47
+#, python-brace-format
+msgid "{email} hat die Registrierung noch nicht abgeschlossen."
+msgstr "{email} has not finished registering yet."
+
+#: .\profiles\services.py:51
+#, python-brace-format
+msgid "Ihr Tarif erlaubt höchstens {max_admins} Admin."
+msgid_plural "Ihr Tarif erlaubt höchstens {max_admins} Admins."
+msgstr[0] "Your plan allows at most {max_admins} admin."
+msgstr[1] "Your plan allows at most {max_admins} admins."
+
+#: .\profiles\services.py:73
+#, python-brace-format
+msgid "{name} ist kein Admin."
+msgstr "{name} is not an admin."
+
 #: .\profiles\templates\profiles\account_settings.html:25
 #: .\templates\base.html:119
 msgid "Mein Konto"
@@ -3189,7 +3389,7 @@ msgid "Abo-Plan ändern"
 msgstr "Change plan"
 
 #: .\profiles\templates\profiles\account_settings.html:73
-#: .\profiles\templates\profiles\account_settings.html:133
+#: .\profiles\templates\profiles\account_settings.html:138
 msgid "Abo kündigen"
 msgstr "Cancel subscription"
 
@@ -3210,16 +3410,16 @@ msgstr "Valid until:"
 msgid "Kostenlose Testversion"
 msgstr "Free trial"
 
-#: .\profiles\templates\profiles\account_settings.html:103
-#: .\profiles\templates\profiles\pricing.html:69 .\templates\base.html:187
+#: .\profiles\templates\profiles\account_settings.html:107
+#: .\profiles\templates\profiles\pricing.html:63 .\templates\base.html:187
 msgid "Jetzt abonnieren"
 msgstr "Subscribe now"
 
-#: .\profiles\templates\profiles\account_settings.html:108
+#: .\profiles\templates\profiles\account_settings.html:112
 msgid "Ihr Konto ist schreibgeschützt."
 msgstr "Your account is read-only."
 
-#: .\profiles\templates\profiles\account_settings.html:110
+#: .\profiles\templates\profiles\account_settings.html:114
 #, python-format
 msgid ""
 "Sie können Ihre Daten ansehen und exportieren. Wählen Sie innerhalb von "
@@ -3230,28 +3430,28 @@ msgstr ""
 "account being locked to keep your entire history. After that, all data will "
 "be permanently deleted."
 
-#: .\profiles\templates\profiles\account_settings.html:120
+#: .\profiles\templates\profiles\account_settings.html:124
 msgid "Daten exportieren"
 msgstr "Export data"
 
-#: .\profiles\templates\profiles\account_settings.html:121
+#: .\profiles\templates\profiles\account_settings.html:125
 msgid ""
 "Laden Sie alle Daten Ihres Kontos als ZIP-Datei (CSV und JSON) herunter."
 msgstr "Download all data of your account as a ZIP file (CSV and JSON)."
 
-#: .\profiles\templates\profiles\account_settings.html:122
+#: .\profiles\templates\profiles\account_settings.html:127
 msgid "Beschreibung der Felder"
 msgstr "Description of the fields"
 
-#: .\profiles\templates\profiles\account_settings.html:125
+#: .\profiles\templates\profiles\account_settings.html:130
 msgid "Daten herunterladen"
 msgstr "Download data"
 
-#: .\profiles\templates\profiles\account_settings.html:137
+#: .\profiles\templates\profiles\account_settings.html:142
 msgid "Möchten Sie Ihr Abonnement wirklich kündigen?"
 msgstr "Do you really want to cancel your subscription?"
 
-#: .\profiles\templates\profiles\account_settings.html:144
+#: .\profiles\templates\profiles\account_settings.html:149
 msgid "Kündigen"
 msgstr "Cancel subscription"
 
@@ -3429,7 +3629,7 @@ msgstr ""
 "I have read and accept the <a href=\"%(agb_url)s\" target=\"_blank\">Terms "
 "and Conditions</a>.*"
 
-#: .\profiles\templates\profiles\onboarding.html:52
+#: .\profiles\templates\profiles\onboarding.html:48
 #, python-format
 msgid ""
 "Ich habe den <a href=\"%(avv_url)s\" "
@@ -3467,62 +3667,69 @@ msgstr ""
 msgid "Preise"
 msgstr "Pricing"
 
-#: .\profiles\templates\profiles\pricing.html:43
+#: .\profiles\templates\profiles\pricing.html:35
 msgid "Finden Sie Ihren passenden Plan"
 msgstr "Find the Right Plan for You"
 
 #: .\profiles\templates\profiles\pricing.html:44
-msgid "Tagesmappe ist derzeit nur in der EU verfügbar."
-msgstr "Tagesmappe is currently only available in the EU."
-
-#: .\profiles\templates\profiles\pricing.html:52
 msgid "/ Monat"
 msgstr "/ month"
 
-#: .\profiles\templates\profiles\pricing.html:53
+#: .\profiles\templates\profiles\pricing.html:45
 msgid "(zzgl. gesetzlicher USt.)"
 msgstr "(excl. VAT)"
 
-#: .\profiles\templates\profiles\pricing.html:54
+#: .\profiles\templates\profiles\pricing.html:46
 #, python-format
 msgid "Bis zu <span class=\"fw-bold fs-5\">%(seats)s</span> Mitarbeiter"
 msgstr "Up to <span class=\"fw-bold fs-5\">%(seats)s</span> employees"
 
-#: .\profiles\templates\profiles\pricing.html:63
+#: .\profiles\templates\profiles\pricing.html:55
 msgid "Aktueller Plan"
 msgstr "Current plan"
 
-#: .\profiles\templates\profiles\pricing.html:67
-#: .\profiles\templates\profiles\pricing.html:120
+#: .\profiles\templates\profiles\pricing.html:60
+#: .\profiles\templates\profiles\pricing.html:125
 msgid "Plan wechseln"
 msgstr "Switch plan"
 
-#: .\profiles\templates\profiles\pricing.html:71
+#: .\profiles\templates\profiles\pricing.html:66
 msgid "30 Tage kostenlos testen"
 msgstr "30-day free trial"
 
-#: .\profiles\templates\profiles\pricing.html:76
+#: .\profiles\templates\profiles\pricing.html:71
 msgid "Abo monatlich kündbar"
 msgstr "Cancellable monthly"
 
-#: .\profiles\templates\profiles\pricing.html:78
+#: .\profiles\templates\profiles\pricing.html:73
 msgid "Keine Zahlungsangaben erforderlich"
 msgstr "No payment information needed"
 
-#: .\profiles\templates\profiles\pricing.html:82
+#: .\profiles\templates\profiles\pricing.html:77
 #, python-format
 msgid "Sie plus %(seats)s Mitarbeiter"
 msgstr "You plus %(seats)s employees"
 
-#: .\profiles\templates\profiles\pricing.html:91
+#: .\profiles\templates\profiles\pricing.html:80
+#, python-format
+msgid "%(admins)s Admin-Platz"
+msgid_plural "%(admins)s Admin-Plätze"
+msgstr[0] "%(admins)s admin seat"
+msgstr[1] "%(admins)s admin seats"
+
+#: .\profiles\templates\profiles\pricing.html:90
 msgid "Preise und Pläne sind im Moment nicht verfügbar"
 msgstr "Prices and plans are currently unavailable"
 
-#: .\profiles\templates\profiles\pricing.html:93
+#: .\profiles\templates\profiles\pricing.html:92
 msgid ""
 "Bitte versuchen Sie es später erneut oder kontaktieren Sie unseren <a "
 "href=\"/help/\">Support</a>."
 msgstr "Please try again later or contact our <a href=\"/help/\">support</a>."
+
+#: .\profiles\templates\profiles\pricing.html:98
+msgid "Tagesmappe ist derzeit nur in der EU verfügbar."
+msgstr "Tagesmappe is currently only available in the EU."
 
 #: .\profiles\templates\profiles\pricing.html:105
 msgid "Plan wechseln?"
@@ -3539,35 +3746,44 @@ msgid ""
 msgstr ""
 "Any credits or additional charges will be reflected on your next invoice."
 
-#: .\profiles\views.py:250 .\profiles\views.py:625
+#: .\profiles\templates\profiles\pricing.html:114
+msgid ""
+"Der neue Plan hat weniger Admin-Plätze. Alle Admins werden zu Mitarbeitern "
+"zurückgestuft. Sie können sie danach im Rahmen des neuen Plans erneut "
+"ernennen."
+msgstr ""
+"The new plan has fewer admin seats. All admins will become employees again. "
+"You can then appoint them again within the new plan's limit."
+
+#: .\profiles\views.py:208 .\profiles\views.py:585
 msgid "Ihr Konto wurde erfolgreich erstellt."
 msgstr "Your account has been created successfully."
 
-#: .\profiles\views.py:304
+#: .\profiles\views.py:260
 msgid "Ihre Daten wurden aktualisiert."
 msgstr "Your data has been updated."
 
-#: .\profiles\views.py:312
+#: .\profiles\views.py:268
 msgid ""
 "Sie sind bereits angemeldet. Bitte melden Sie sich ab, um eine Einladung "
 "anzunehmen."
 msgstr "You are already signed in. Please sign out to accept an invitation."
 
-#: .\profiles\views.py:321
+#: .\profiles\views.py:277
 msgid "Diese Einladung wurde bereits angenommen."
 msgstr "This invitation has already been accepted."
 
-#: .\profiles\views.py:323
+#: .\profiles\views.py:279
 msgid ""
 "Diese Einladung wurde widerrufen. Bitte wenden Sie sich an Ihren Arbeitgeber."
 msgstr "This invitation has been revoked. Please contact your employer."
 
-#: .\profiles\views.py:326
+#: .\profiles\views.py:282
 msgid ""
 "Diese Einladung ist abgelaufen. Bitte wenden Sie sich an Ihren Arbeitgeber."
 msgstr "This invitation has expired. Please contact your employer."
 
-#: .\profiles\views.py:335
+#: .\profiles\views.py:291
 msgid ""
 "Für dieses Unternehmen ist derzeit kein Mitarbeiterplatz frei. Bitte wenden "
 "Sie sich an Ihren Arbeitgeber."
@@ -3575,28 +3791,28 @@ msgstr ""
 "There is currently no free employee seat at this company. Please contact "
 "your employer."
 
-#: .\profiles\views.py:390
+#: .\profiles\views.py:348
 msgid "Bitte geben Sie eine E-Mail-Adresse ein."
 msgstr "Please enter an email address."
 
-#: .\profiles\views.py:397
+#: .\profiles\views.py:355
 msgid "Bitte geben Sie eine gültige E-Mail-Adresse ein."
 msgstr "Please enter a valid email address."
 
-#: .\profiles\views.py:408
+#: .\profiles\views.py:366
 #, python-brace-format
 msgid "An {email} wurde bereits eine Einladung gesendet."
 msgstr "An invitation has already been sent to {email}."
 
-#: .\profiles\views.py:416
+#: .\profiles\views.py:374
 msgid "Sie haben die maximale Anzahl an Mitarbeiterplätzen erreicht."
 msgstr "You have reached the maximum number of employee seats."
 
-#: .\profiles\views.py:435
+#: .\profiles\views.py:393
 msgid "Diese E-Mail-Adresse ist bereits mit Ihrem Konto verknüpft."
 msgstr "This email address is already linked to your account."
 
-#: .\profiles\views.py:444
+#: .\profiles\views.py:402
 msgid ""
 "Diese E-Mail-Adresse ist bereits einem anderen Konto zugeordnet. Bitte "
 "kontaktieren Sie unseren Support."
@@ -3604,17 +3820,17 @@ msgstr ""
 "This email address is already assigned to another account. Please contact "
 "our support."
 
-#: .\profiles\views.py:503
+#: .\profiles\views.py:461
 msgid ""
 "Die Einladung konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
 msgstr "The invitation could not be sent. Please try again."
 
-#: .\profiles\views.py:510
+#: .\profiles\views.py:468
 #, python-brace-format
 msgid "Einladung an {email} wurde gesendet."
 msgstr "Invitation to {email} has been sent."
 
-#: .\profiles\views.py:557 .\profiles\views.py:573
+#: .\profiles\views.py:518 .\profiles\views.py:534
 #, python-brace-format
 msgid ""
 "{email} wurde reaktiviert, aber die E-Mail zum Zurücksetzen des Passworts "
@@ -3624,28 +3840,28 @@ msgstr ""
 "{email} has been reactivated, but the password reset email could not be "
 "sent. Please ask the person to sign in via 'Forgot password'."
 
-#: .\profiles\views.py:565
+#: .\profiles\views.py:526
 #, python-brace-format
 msgid ""
 "{email} wurde reaktiviert und erhält eine E-Mail zum Zurücksetzen des "
 "Passworts."
 msgstr "{email} has been reactivated and will receive a password reset email."
 
-#: .\profiles\views.py:599
+#: .\profiles\views.py:559
 #, python-brace-format
 msgid "Einladung für {email} wurde widerrufen."
 msgstr "Invitation for {email} has been revoked."
 
-#: .\profiles\views.py:604
+#: .\profiles\views.py:564
 msgid "Diese Einladung kann nicht widerrufen werden."
 msgstr "This invitation cannot be revoked."
 
-#: .\profiles\views.py:667
+#: .\profiles\views.py:626
 #, python-brace-format
 msgid "{email} wurde bereits entfernt."
 msgstr "{email} has already been removed."
 
-#: .\profiles\views.py:690
+#: .\profiles\views.py:652
 #, python-brace-format
 msgid ""
 "{email} wurde entfernt. Arbeitszeit- und Urlaubsdaten bleiben für Berichte "
@@ -3653,6 +3869,22 @@ msgid ""
 msgstr ""
 "{email} has been removed. Working time and leave data is retained for "
 "reports."
+
+#: .\profiles\views.py:687
+msgid ""
+"Bitte bestätigen Sie, dass die Person Krankmeldungen der Mitarbeiter "
+"einsehen darf."
+msgstr "Please confirm that the person may see the employees' sick leave."
+
+#: .\profiles\views.py:705
+#, python-brace-format
+msgid "{email} ist jetzt Admin."
+msgstr "{email} is now an admin."
+
+#: .\profiles\views.py:729
+#, python-brace-format
+msgid "{email} hat keine Admin-Rechte mehr."
+msgstr "{email} no longer has admin rights."
 
 #: .\templates\account\account_inactive.html:7
 #: .\templates\account\account_inactive.html:13
@@ -4218,29 +4450,29 @@ msgstr "Choose a plan now"
 msgid "Nach oben"
 msgstr "Back to top"
 
-#: .\templates\base.html:334
+#: .\templates\base.html:335
 msgid "Rechtliches"
 msgstr "Legal"
 
-#: .\templates\base.html:346
+#: .\templates\base.html:347
 msgid "Entdecken"
 msgstr "Discover"
 
-#: .\templates\base.html:349
+#: .\templates\base.html:350
 msgid "Ratgeber"
 msgstr "Guides (in German)"
 
-#: .\templates\base.html:364
+#: .\templates\base.html:366
 msgid ""
 "<strong>Datenschutz als Erstes:</strong> Wir verwenden ausschließlich "
 "notwendige Cookies, die für den sicheren Betrieb dieser Website erforderlich "
 "sind. Kein Tracking. Keine Werbung."
 msgstr ""
-"<strong>Privacy First:</strong> We only use essential cookies "
-"that are absolutely necessary for the secure operation of this website. "
-"No tracking. No advertising."
+"<strong>Privacy First:</strong> We only use essential cookies that are "
+"absolutely necessary for the secure operation of this website. No tracking. "
+"No advertising."
 
-#: .\templates\base.html:373
+#: .\templates\base.html:376
 msgid "Einfach. Günstig. Sicher"
 msgstr "Simple. Affordable. Secure"
 
@@ -4836,223 +5068,3 @@ msgstr "Current"
 #: .\templates\usersessions\usersession_list.html:72
 msgid "Sign Out Other Sessions"
 msgstr "Sign Out Other Sessions"
-
-#: .\attendance\views.py:1034
-msgid "Dieser Antrag wurde bereits bearbeitet."
-msgstr "This request has already been decided."
-
-#: .\business\templates\business\seat_management.html:44
-#, python-format
-msgid "%(admin_count)s / %(max_admins)s Admins"
-msgstr "%(admin_count)s / %(max_admins)s admins"
-
-#: .\business\templates\business\seat_management.html:47
-msgid ""
-"Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter "
-"(einschließlich Krankmeldungen), entscheiden über Urlaubsanträge und pflegen"
-" die Urlaubsansprüche der Mitarbeiter. Unternehmensdaten, Abo, "
-"Mitarbeiterplätze und Datenexport bleiben Ihnen vorbehalten. Sie können "
-"aktive Mitarbeiter unten zum Admin ernennen."
-msgstr ""
-"Admins see the working hours and absences of all employees (including sick "
-"leave), decide on leave requests and maintain the employees' leave "
-"entitlements. Company details, subscription, seats and data export remain "
-"reserved for you. You can make active employees admins below."
-
-#: .\business\templates\business\seat_management.html:136
-msgid "Rolle"
-msgstr "Role"
-
-#: .\business\templates\business\seat_management.html:154
-msgid "Admin"
-msgstr "Admin"
-
-#: .\business\templates\business\seat_management.html:165
-#, python-format
-msgid "Admin-Rechte von %(email)s wirklich entziehen?"
-msgstr "Really remove admin rights from %(email)s?"
-
-#: .\business\templates\business\seat_management.html:168
-msgid "Admin-Rechte entziehen"
-msgstr "Remove admin rights"
-
-#: .\business\templates\business\seat_management.html:175
-#: .\business\templates\business\seat_management.html:270
-msgid "Zum Admin ernennen"
-msgstr "Make admin"
-
-#: .\business\templates\business\seat_management.html:250
-msgid "Zum Admin ernennen?"
-msgstr "Make admin?"
-
-#: .\business\templates\business\seat_management.html:255
-msgid ""
-"Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter "
-"einschließlich Krankmeldungen und entscheiden über Urlaubsanträge."
-msgstr ""
-"Admins see the working hours and absences of all employees including sick "
-"leave and decide on leave requests."
-
-#: .\business\templates\business\seat_management.html:262
-#, python-format
-msgid ""
-"Ich bestätige, dass diese Person befugt ist, Gesundheitsdaten "
-"(Krankmeldungen) der Mitarbeiter einzusehen (Ziffer 8.2 des <a "
-"href=\"%(avv_url)s\" target=\"_blank\">Auftragsverarbeitungsvertrags</a>)."
-msgstr ""
-"I confirm that this person is authorised to see the employees' health data "
-"(sick leave) (clause 8.2 of the <a href=\"%(avv_url)s\" "
-"target=\"_blank\">data processing agreement</a>)."
-
-#: .\pages\templates\pages\help.html:254
-msgid "Für Admins"
-msgstr "For admins"
-
-#: .\pages\templates\pages\help.html:261
-msgid "Was kann ich als Admin tun?"
-msgstr "What can I do as an admin?"
-
-#: .\pages\templates\pages\help.html:265
-#, python-format
-msgid ""
-"Als Admin sehen Sie die Arbeitszeiten und Abwesenheiten aller Mitarbeiter, "
-"einschließlich Krankmeldungen, unter <a "
-"href=\"%(team_hours_overview_url)s\">Team-Arbeitszeiten</a>, <a "
-"href=\"%(employee_overview_url)s\">Team-Überblick</a> und <a "
-"href=\"%(team_calendar_url)s\">Teamkalender</a>. Außerdem pflegen Sie die <a"
-" href=\"%(leave_agreements_url)s\">Urlaubsvereinbarungen</a> der "
-"Mitarbeiter."
-msgstr ""
-"As an admin you see the working hours and absences of all employees, "
-"including sick leave, under <a href=\"%(team_hours_overview_url)s\">Team "
-"working hours</a>, <a href=\"%(employee_overview_url)s\">Team Overview</a> "
-"and <a href=\"%(team_calendar_url)s\">Team Calendar</a>. You also maintain "
-"the employees' <a href=\"%(leave_agreements_url)s\">Leave agreements</a>."
-
-#: .\pages\templates\pages\help.html:272
-msgid ""
-"Unternehmensdaten, Abo, Mitarbeiterplätze und Datenexport bleiben dem "
-"Inhaber vorbehalten. Ihren eigenen Urlaubsanspruch und den anderer Admins "
-"legt ebenfalls der Inhaber fest."
-msgstr ""
-"Company details, subscription, seats and data export remain reserved for the"
-" owner. The owner also sets your own leave entitlement and that of other "
-"admins."
-
-#: .\pages\templates\pages\help.html:283
-msgid "Welche Urlaubsanträge kann ich genehmigen?"
-msgstr "Which leave requests can I approve?"
-
-#: .\pages\templates\pages\help.html:287
-#, python-format
-msgid ""
-"Unter <a href=\"%(team_leave_requests_url)s\">Urlaubsanträge</a> entscheiden"
-" Sie über die Anträge der Mitarbeiter und des anderen Admins. Über Ihre "
-"eigenen Anträge und die des Inhabers entscheidet der Inhaber. Bei jedem "
-"neuen Antrag, über den Sie entscheiden können, erhalten Sie eine E-Mail."
-msgstr ""
-"Under <a href=\"%(team_leave_requests_url)s\">Leave requests</a> you decide "
-"on the requests of the employees and of the other admin. The owner decides "
-"on your own requests and on the owner's. You receive an email for each new "
-"request you can decide on."
-
-#: .\pages\templates\pages\help.html:390
-msgid "Wie ernenne ich einen Admin?"
-msgstr "How do I make someone an admin?"
-
-#: .\pages\templates\pages\help.html:394
-#, python-format
-msgid ""
-"In den Plänen mit Admin-Plätzen (siehe <a "
-"href=\"%(pricing_url)s\">Preise</a>) können Sie aktive Mitarbeiter auf der "
-"Seite <a href=\"%(seat_management_url)s\">Mitarbeiterverwaltung</a> zum "
-"Admin ernennen. Ein Admin belegt weiterhin einen Mitarbeiterplatz."
-msgstr ""
-"On the plans with admin seats (see <a href=\"%(pricing_url)s\">Pricing</a>) "
-"you can make active employees admins on the <a "
-"href=\"%(seat_management_url)s\">Seat management</a> page. An admin still "
-"takes an employee seat."
-
-#: .\pages\templates\pages\help.html:398
-msgid ""
-"Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter "
-"einschließlich Krankmeldungen, entscheiden über Urlaubsanträge (nicht über "
-"ihre eigenen und Ihre) und pflegen die Urlaubsvereinbarungen der "
-"Mitarbeiter. Unternehmensdaten, Abo, Mitarbeiterplätze und Datenexport "
-"bleiben Ihnen vorbehalten."
-msgstr ""
-"Admins see the working hours and absences of all employees including sick "
-"leave, decide on leave requests (not on their own or yours) and maintain the"
-" employees' leave agreements. Company details, subscription, seats and data "
-"export remain reserved for you."
-
-#: .\pages\templates\pages\help.html:402
-msgid ""
-"Wechseln Sie in einen Plan mit weniger Admin-Plätzen, werden alle Admins "
-"wieder zu Mitarbeitern. Sie können sie danach im Rahmen des neuen Plans "
-"erneut ernennen."
-msgstr ""
-"If you switch to a plan with fewer admin seats, all admins become employees "
-"again. You can then appoint them again within the new plan's limit."
-
-#: .\profiles\services.py:38
-msgid "Ihr Tarif enthält keine Admins."
-msgstr "Your plan does not include admins."
-
-#: .\profiles\services.py:40
-#, python-brace-format
-msgid "{name} ist bereits Admin."
-msgstr "{name} is already an admin."
-
-#: .\profiles\services.py:44
-msgid "Nur aktive Mitarbeiter können zum Admin ernannt werden."
-msgstr "Only active employees can be made admins."
-
-#: .\profiles\services.py:47
-#, python-brace-format
-msgid "{email} hat die Registrierung noch nicht abgeschlossen."
-msgstr "{email} has not finished registering yet."
-
-#: .\profiles\services.py:51
-#, python-brace-format
-msgid "Ihr Tarif erlaubt höchstens {max_admins} Admin."
-msgid_plural "Ihr Tarif erlaubt höchstens {max_admins} Admins."
-msgstr[0] "Your plan allows at most {max_admins} admin."
-msgstr[1] "Your plan allows at most {max_admins} admins."
-
-#: .\profiles\services.py:73
-#, python-brace-format
-msgid "{name} ist kein Admin."
-msgstr "{name} is not an admin."
-
-#: .\profiles\templates\profiles\pricing.html:80
-#, python-format
-msgid "%(admins)s Admin-Platz"
-msgid_plural "%(admins)s Admin-Plätze"
-msgstr[0] "%(admins)s admin seat"
-msgstr[1] "%(admins)s admin seats"
-
-#: .\profiles\templates\profiles\pricing.html:114
-msgid ""
-"Der neue Plan hat weniger Admin-Plätze. Alle Admins werden zu Mitarbeitern "
-"zurückgestuft. Sie können sie danach im Rahmen des neuen Plans erneut "
-"ernennen."
-msgstr ""
-"The new plan has fewer admin seats. All admins will become employees again. "
-"You can then appoint them again within the new plan's limit."
-
-#: .\profiles\views.py:687
-msgid ""
-"Bitte bestätigen Sie, dass die Person Krankmeldungen der Mitarbeiter "
-"einsehen darf."
-msgstr "Please confirm that the person may see the employees' sick leave."
-
-#: .\profiles\views.py:705
-#, python-brace-format
-msgid "{email} ist jetzt Admin."
-msgstr "{email} is now an admin."
-
-#: .\profiles\views.py:729
-#, python-brace-format
-msgid "{email} hat keine Admin-Rechte mehr."
-msgstr "{email} no longer has admin rights."
