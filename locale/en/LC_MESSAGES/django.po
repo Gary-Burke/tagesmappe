@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-19 12:56+0200\n"
+"POT-Creation-Date: 2026-10-19 18:06+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -552,7 +552,7 @@ msgid "Name"
 msgstr "Name"
 
 #: .\attendance\templates\attendance\team_leave_requests.html:25
-#: .\pages\templates\pages\index.html:145
+#: .\pages\templates\pages\index.html:144
 msgid "Abwesenheitsanträge"
 msgstr "Absence requests"
 
@@ -1652,14 +1652,14 @@ msgstr ""
 "EU. Try it for free."
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:10
-#: .\pages\templates\pages\index.html:118
+#: .\pages\templates\pages\index.html:117
 #: .\profiles\templates\profiles\pricing.html:83 .\templates\base.html:129
 #: .\templates\base.html:348
 msgid "Arbeitszeiterfassung"
 msgstr "Time tracking"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:29
-#: .\pages\templates\pages\index.html:210
+#: .\pages\templates\pages\index.html:211
 msgid ""
 "Mitarbeiter erfassen Arbeitsbeginn, Arbeitsende und Mittagspause direkt im "
 "Browser. Tagesmappe berechnet die tägliche Arbeitszeit und die Wochenstunden "
@@ -1679,7 +1679,7 @@ msgstr ""
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:35
 #: .\pages\templates\pages\arbeitszeiterfassung.html:201
-#: .\pages\templates\pages\index.html:72 .\pages\templates\pages\index.html:458
+#: .\pages\templates\pages\index.html:71 .\pages\templates\pages\index.html:459
 #: .\pages\templates\pages\ueber_uns.html:67
 #: .\pages\templates\pages\urlaubsverwaltung.html:34
 #: .\pages\templates\pages\urlaubsverwaltung.html:227
@@ -1687,7 +1687,7 @@ msgid "Kostenlos testen"
 msgstr "Try for free"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:42
-#: .\pages\templates\pages\index.html:116
+#: .\pages\templates\pages\index.html:115
 msgid ""
 "Wochenansicht der Arbeitszeiterfassung mit Arbeitsbeginn, Arbeitsende, "
 "Mittagspause und berechneter Arbeitszeit"
@@ -1744,18 +1744,18 @@ msgid "Tägliche Arbeitszeit und Wochenstunden werden automatisch berechnet"
 msgstr "Daily working hours and weekly hours are calculated automatically"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:80
-#: .\pages\templates\pages\index.html:213
+#: .\pages\templates\pages\index.html:214
 msgid "Gesetzliche Feiertage werden pro Bundesland automatisch berücksichtigt"
 msgstr "Public holidays are applied automatically for each federal state"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:81
-#: .\pages\templates\pages\index.html:214
+#: .\pages\templates\pages\index.html:215
 msgid ""
 "Wochenenden werden ausgeblendet, wenn nicht am Wochenende gearbeitet wird"
 msgstr "Weekends are hidden for employees who do not work on weekends"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:82
-#: .\pages\templates\pages\index.html:215
+#: .\pages\templates\pages\index.html:216
 msgid "Abgeschlossene Arbeitstage sind vor nachträglichen Änderungen geschützt"
 msgstr "Completed working days are protected against later changes"
 
@@ -1783,7 +1783,7 @@ msgstr ""
 "EU."
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:94
-#: .\pages\templates\pages\index.html:152
+#: .\pages\templates\pages\index.html:151
 msgid "Übersicht der Wochenarbeitsstunden aller Mitarbeiter nach Kalenderwoche"
 msgstr "Overview of weekly working hours for all employees by calendar week"
 
@@ -1861,7 +1861,7 @@ msgid "Kann ich Tagesmappe kostenlos testen?"
 msgstr "Can I try Tagesmappe for free?"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:183
-#: .\pages\templates\pages\index.html:362
+#: .\pages\templates\pages\index.html:363
 #, python-format
 msgid ""
 "Sie können Tagesmappe kostenlos testen, ohne Zahlungsangaben zu hinterlegen. "
@@ -1873,12 +1873,12 @@ msgstr ""
 "href=\"%(pricing_url)s\">Pricing</a> page."
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:198
-#: .\pages\templates\pages\index.html:455
+#: .\pages\templates\pages\index.html:456
 msgid "Bereit für eine einfache Arbeitszeiterfassung?"
 msgstr "Ready for simple time tracking?"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:199
-#: .\pages\templates\pages\index.html:456
+#: .\pages\templates\pages\index.html:457
 #: .\pages\templates\pages\ueber_uns.html:65
 #: .\pages\templates\pages\urlaubsverwaltung.html:225
 msgid "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben."
@@ -2078,11 +2078,11 @@ msgstr "Can I watch a short demo of this program?"
 msgid "Sie können gerne eine kurze Demo auf YouTube anschauen:"
 msgstr "You are welcome to watch a short demo on YouTube:"
 
-#: .\pages\templates\pages\help.html:96 .\pages\templates\pages\index.html:82
+#: .\pages\templates\pages\help.html:96 .\pages\templates\pages\index.html:81
 msgid "Deutsch"
 msgstr "German"
 
-#: .\pages\templates\pages\help.html:99 .\pages\templates\pages\index.html:85
+#: .\pages\templates\pages\help.html:99 .\pages\templates\pages\index.html:84
 msgid "Englisch"
 msgstr "English"
 
@@ -2580,38 +2580,40 @@ msgstr "Simplify work."
 
 #: .\pages\templates\pages\index.html:47
 msgid ""
-"DSGVO-konform, auf Deutsch und Englisch. Alle Ihre Daten verbleiben in "
-"Europa und werden sicher auf Servern innerhalb der EU gespeichert."
+"Zeiterfassung und Urlaubsplanung für kleine Unternehmen. DSGVO-konform. Alle "
+"Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der "
+"EU gespeichert."
 msgstr ""
-"GDPR-compliant, in German and English. All your data stays in Europe and is "
-"stored securely on servers within the EU."
+"Time tracking and vacation planning for small businesses. GDPR-compliant. All "
+"your data remains in Europe and is securely stored on servers within the EU."
 
 #: .\pages\templates\pages\index.html:50
 msgid ""
-"<strong>Tagesmappe</strong> wurde in <strong>Deutschland</strong> "
-"entwickelt. Unser Hauptziel ist es, kleinen Unternehmen die Möglichkeit zu "
-"geben, die gesetzlichen Anforderungen zur digitalen "
-"<strong>Arbeitszeiterfassung</strong> zu erfüllen."
+"Tagesmappe wurde in Deutschland entwickelt. Wir wollen kleinen Unternehmen "
+"helfen, ihre Arbeitszeiterfassung digital einfach, sicher und günstig zu "
+"gestalten. Ohne Excel-Listen, Papierchaos oder komplizierte HR-Software."
 msgstr ""
-"<strong>Tagesmappe</strong> was developed in <strong>Germany</strong>. Our "
-"main goal is to enable small businesses to meet the legal requirements for "
-"digital <strong>time tracking</strong>."
+"Tagesmappe was developed in Germany. We want to help small businesses "
+"manage their time tracking digitally in a simple, secure, and affordable way. "
+"Without Excel spreadsheets, paper clutter, or complicated HR software."
 
-#: .\pages\templates\pages\index.html:56
+#: .\pages\templates\pages\index.html:55
 msgid ""
 "Keine versteckten Kosten. Kein Termin erforderlich. Einfach anklicken und "
-"abonnieren."
-msgstr "No hidden costs. No appointment required. Just click and subscribe."
+"abonnieren. Auf Deutsch und Englisch verfügbar."
+msgstr ""
+"No hidden costs. No appointment required. Just click and subscribe. "
+"Available in German and English."
 
-#: .\pages\templates\pages\index.html:60
-msgid "Einfach. Günstig. Sicher."
-msgstr "Simple. Affordable. Secure"
+#: .\pages\templates\pages\index.html:59
+msgid "Einfach. Sicher. Günstig."
+msgstr "Simple. Secure. Affordable."
 
-#: .\pages\templates\pages\index.html:78
+#: .\pages\templates\pages\index.html:77
 msgid "Demo ansehen"
 msgstr "Watch demo"
 
-#: .\pages\templates\pages\index.html:125
+#: .\pages\templates\pages\index.html:124
 #: .\pages\templates\pages\urlaubsverwaltung.html:119
 msgid ""
 "Abwesenheitsverlauf eines Mitarbeiters mit Urlaub, Krankmeldungen und "
@@ -2619,11 +2621,11 @@ msgid ""
 msgstr ""
 "An employee's absence history with leave, sick leave and remaining leave days"
 
-#: .\pages\templates\pages\index.html:127
+#: .\pages\templates\pages\index.html:126
 msgid "Abwesenheitsverlauf"
 msgstr "Absence history"
 
-#: .\pages\templates\pages\index.html:134
+#: .\pages\templates\pages\index.html:133
 #: .\pages\templates\pages\urlaubsverwaltung.html:93
 msgid ""
 "Urlaubsübersicht des Teams mit Urlaubsanspruch, Resturlaub und verbleibenden "
@@ -2632,55 +2634,58 @@ msgstr ""
 "Team leave overview with leave entitlement, carryover leave and remaining "
 "leave days per employee"
 
-#: .\pages\templates\pages\index.html:136
+#: .\pages\templates\pages\index.html:135
 msgid "Abwesenheit Team-Überblick"
 msgstr "Absence Team Overview"
 
-#: .\pages\templates\pages\index.html:143
+#: .\pages\templates\pages\index.html:142
 #: .\pages\templates\pages\urlaubsverwaltung.html:72
 msgid ""
 "Offene Urlaubsanträge von Mitarbeitern, die auf eine Entscheidung warten"
 msgstr "Open leave requests from employees waiting for a decision"
 
-#: .\pages\templates\pages\index.html:154
+#: .\pages\templates\pages\index.html:153
 msgid "Arbeitszeiterfassung Überblick"
 msgstr "Time Tracking Overview"
 
-#: .\pages\templates\pages\index.html:161
+#: .\pages\templates\pages\index.html:160
 #: .\pages\templates\pages\urlaubsverwaltung.html:41
 msgid "Teamkalender mit den Abwesenheiten aller Mitarbeiter"
 msgstr "Team calendar with the absences of all employees"
 
-#: .\pages\templates\pages\index.html:163
+#: .\pages\templates\pages\index.html:162
 msgid "Teamkalender"
 msgstr "Team Calendar"
 
-#: .\pages\templates\pages\index.html:199
+#: .\pages\templates\pages\index.html:198
 msgid "Arbeitszeiterfassung und Urlaubsverwaltung in einer Anwendung"
 msgstr "Time tracking and leave management in one application"
 
-#: .\pages\templates\pages\index.html:201
+#: .\pages\templates\pages\index.html:200
 msgid ""
 "Tagesmappe bündelt die tägliche Zeiterfassung Ihrer Mitarbeiter und die "
-"gesamte Urlaubsplanung an einem Ort. Ohne Excel-Listen, ohne Stundenzettel "
-"auf Papier."
+"gesamte Urlaubsplanung an einem Ort. <br> Ohne Excel-Listen, ohne "
+"Stundenzettel auf Papier. Es ist keine komplizierte HR-Software oder Payroll-"
+"System."
 msgstr ""
-"Tagesmappe brings your employees' daily time tracking and all of your leave "
-"planning together in one place. No Excel lists, no paper timesheets."
+"Tagesmappe combines your employees' daily time tracking "
+"and all vacation planning in one place. <br>"
+"No Excel spreadsheets, no paper timesheets. It's not "
+"complicated HR software or a payroll system."
 
-#: .\pages\templates\pages\index.html:208
+#: .\pages\templates\pages\index.html:209
 msgid "Digitale Arbeitszeiterfassung"
 msgstr "Digital time tracking"
 
-#: .\pages\templates\pages\index.html:216
+#: .\pages\templates\pages\index.html:217
 msgid "Mehr zur Arbeitszeiterfassung"
 msgstr "More about time tracking"
 
-#: .\pages\templates\pages\index.html:222
+#: .\pages\templates\pages\index.html:223
 msgid "Einfache Urlaubsverwaltung"
 msgstr "Simple leave management"
 
-#: .\pages\templates\pages\index.html:224
+#: .\pages\templates\pages\index.html:225
 #: .\pages\templates\pages\urlaubsverwaltung.html:28
 msgid ""
 "Mitarbeiter beantragen Jahresurlaub oder Sonderurlaub und melden sich krank, "
@@ -2691,30 +2696,30 @@ msgstr ""
 "or half day. The owner approves or rejects the request, and both sides are "
 "notified by email."
 
-#: .\pages\templates\pages\index.html:227
+#: .\pages\templates\pages\index.html:228
 #: .\pages\templates\pages\urlaubsverwaltung.html:108
 msgid "Feiertage und arbeitsfreie Wochenenden zählen nicht als Urlaubstage"
 msgstr "Public holidays and non-working weekends do not count as leave days"
 
-#: .\pages\templates\pages\index.html:228
+#: .\pages\templates\pages\index.html:229
 #: .\pages\templates\pages\urlaubsverwaltung.html:109
 msgid "Anteiliger Urlaubsanspruch im Eintrittsjahr"
 msgstr "Pro-rata leave entitlement in the year of joining"
 
-#: .\pages\templates\pages\index.html:229
+#: .\pages\templates\pages\index.html:230
 #: .\pages\templates\pages\urlaubsverwaltung.html:110
 msgid "Resturlaub wird automatisch ins Folgejahr übertragen"
 msgstr "Remaining leave is automatically carried over to the following year"
 
-#: .\pages\templates\pages\index.html:230
+#: .\pages\templates\pages\index.html:231
 msgid "Mehr zur Urlaubsverwaltung"
 msgstr "More about leave management"
 
-#: .\pages\templates\pages\index.html:237
+#: .\pages\templates\pages\index.html:238
 msgid "Überblick für Inhaber"
 msgstr "Overview for owners"
 
-#: .\pages\templates\pages\index.html:239
+#: .\pages\templates\pages\index.html:240
 msgid ""
 "Als Inhaber sehen Sie die Arbeitszeiten und Abwesenheiten Ihres gesamten "
 "Teams auf einen Blick und treffen Entscheidungen ohne Rückfragen."
@@ -2722,24 +2727,24 @@ msgstr ""
 "As the owner, you see the working hours and absences of your entire team at "
 "a glance and can make decisions without follow-up questions."
 
-#: .\pages\templates\pages\index.html:242
+#: .\pages\templates\pages\index.html:243
 #: .\pages\templates\pages\urlaubsverwaltung.html:111
 msgid "Teamkalender mit allen Abwesenheiten"
 msgstr "Team calendar with all absences"
 
-#: .\pages\templates\pages\index.html:243
+#: .\pages\templates\pages\index.html:244
 msgid "Arbeitszeitübersicht für jeden Mitarbeiter"
 msgstr "Working hours overview for every employee"
 
-#: .\pages\templates\pages\index.html:244
+#: .\pages\templates\pages\index.html:245
 msgid "Mitarbeiter per E-Mail einladen und verwalten"
 msgstr "Invite and manage employees by email"
 
-#: .\pages\templates\pages\index.html:256
+#: .\pages\templates\pages\index.html:257
 msgid "Ist Arbeitszeiterfassung in Deutschland Pflicht?"
 msgstr "Is time tracking mandatory in Germany?"
 
-#: .\pages\templates\pages\index.html:258
+#: .\pages\templates\pages\index.html:259
 #, python-format
 msgid ""
 "Ja. Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden (Rs. "
@@ -2756,7 +2761,7 @@ msgstr ""
 "ABR 22/21</a>), the German Federal Labour Court clarified that this "
 "obligation already applies in Germany today."
 
-#: .\pages\templates\pages\index.html:266
+#: .\pages\templates\pages\index.html:267
 msgid ""
 "Die Pflicht betrifft <strong>alle Arbeitgeber, unabhängig von der "
 "Betriebsgröße</strong>. Zu dokumentieren sind Beginn und Ende und damit die "
@@ -2770,7 +2775,7 @@ msgstr ""
 "regulate the form of recording in more detail, is in preparation but not yet "
 "in force."
 
-#: .\pages\templates\pages\index.html:272
+#: .\pages\templates\pages\index.html:273
 msgid ""
 "Tagesmappe ist genau dafür gebaut: Jeder Mitarbeiter erfasst seine Zeiten "
 "selbst, abgeschlossene Tage sind vor nachträglichen Änderungen geschützt, "
@@ -2780,11 +2785,11 @@ msgstr ""
 "hours, completed days are protected against later changes, and as the owner "
 "you can see all entries at any time."
 
-#: .\pages\templates\pages\index.html:276
+#: .\pages\templates\pages\index.html:277
 msgid "Mehr dazu im Ratgeber: Ist Arbeitszeiterfassung Pflicht?"
 msgstr "More in our guide (in German): Is time tracking mandatory?"
 
-#: .\pages\templates\pages\index.html:279
+#: .\pages\templates\pages\index.html:280
 msgid ""
 "Hinweis: Diese Informationen geben den Stand der Rechtsprechung wieder "
 "(Oktober 2026) und ersetzen keine Rechtsberatung."
@@ -2792,26 +2797,26 @@ msgstr ""
 "Note: This information reflects the current state of case law (October 2026) "
 "and does not constitute legal advice."
 
-#: .\pages\templates\pages\index.html:287
+#: .\pages\templates\pages\index.html:288
 msgid "In drei Schritten startklar"
 msgstr "Ready to go in three steps"
 
-#: .\pages\templates\pages\index.html:294
+#: .\pages\templates\pages\index.html:295
 #: .\profiles\templates\profiles\emails\invite_email_body.html:112
 msgid "Konto erstellen"
 msgstr "Create account"
 
-#: .\pages\templates\pages\index.html:295
+#: .\pages\templates\pages\index.html:296
 msgid ""
 "Registrieren Sie sich und testen Sie Tagesmappe kostenlos. Zahlungsangaben "
 "sind dafür nicht erforderlich."
 msgstr "Sign up and try Tagesmappe for free. No payment details are required."
 
-#: .\pages\templates\pages\index.html:301
+#: .\pages\templates\pages\index.html:302
 msgid "Team einladen"
 msgstr "Invite your team"
 
-#: .\pages\templates\pages\index.html:302
+#: .\pages\templates\pages\index.html:303
 msgid ""
 "Laden Sie Ihre Mitarbeiter per E-Mail ein und legen Sie für jeden "
 "Mitarbeiter den Urlaubsanspruch fest."
@@ -2819,11 +2824,11 @@ msgstr ""
 "Invite your employees by email and set the leave entitlement for each "
 "employee."
 
-#: .\pages\templates\pages\index.html:308
+#: .\pages\templates\pages\index.html:309
 msgid "Loslegen"
 msgstr "Get started"
 
-#: .\pages\templates\pages\index.html:309
+#: .\pages\templates\pages\index.html:310
 msgid ""
 "Ihre Mitarbeiter erfassen ihre Arbeitszeit und beantragen Urlaub. Sie "
 "behalten den Überblick über Ihr ganzes Team."
@@ -2831,15 +2836,15 @@ msgstr ""
 "Your employees record their working hours and request leave. You keep track "
 "of your whole team."
 
-#: .\pages\templates\pages\index.html:318
+#: .\pages\templates\pages\index.html:319
 msgid "Häufige Fragen"
 msgstr "Frequently asked questions"
 
-#: .\pages\templates\pages\index.html:327
+#: .\pages\templates\pages\index.html:328
 msgid "Für welche Unternehmen eignet sich Tagesmappe?"
 msgstr "Which businesses is Tagesmappe suitable for?"
 
-#: .\pages\templates\pages\index.html:332
+#: .\pages\templates\pages\index.html:333
 msgid ""
 "Tagesmappe richtet sich an kleine Unternehmen, die die Arbeitszeit ihrer "
 "Mitarbeiter einfach dokumentieren und Urlaub ohne Papierkram verwalten "
@@ -2853,11 +2858,11 @@ msgstr ""
 "businesses throughout the EU. Tagesmappe is intended exclusively for "
 "businesses, not for consumers."
 
-#: .\pages\templates\pages\index.html:342
+#: .\pages\templates\pages\index.html:343
 msgid "Muss ich die Arbeitszeit auch in einem kleinen Betrieb erfassen?"
 msgstr "Do I have to record working hours in a small business too?"
 
-#: .\pages\templates\pages\index.html:347
+#: .\pages\templates\pages\index.html:348
 msgid ""
 "Ja. Nach der Rechtsprechung des Bundesarbeitsgerichts gilt die Pflicht zur "
 "Arbeitszeiterfassung unabhängig von der Anzahl der Mitarbeiter. In welcher "
@@ -2869,15 +2874,15 @@ msgstr ""
 "employees. The form that recording must take in future is to be set out in "
 "the planned reform of the German Working Hours Act."
 
-#: .\pages\templates\pages\index.html:357
+#: .\pages\templates\pages\index.html:358
 msgid "Wie kann ich Tagesmappe testen?"
 msgstr "How can I try Tagesmappe?"
 
-#: .\pages\templates\pages\index.html:374
+#: .\pages\templates\pages\index.html:375
 msgid "Wie lange bin ich an ein Abonnement gebunden?"
 msgstr "How long is the subscription commitment?"
 
-#: .\pages\templates\pages\index.html:379
+#: .\pages\templates\pages\index.html:380
 msgid ""
 "Das Abonnement ist monatlich kündbar. Sie kündigen direkt in Ihrem Konto und "
 "behalten den Zugang bis zum Ende des bereits bezahlten Zeitraums."
@@ -2886,11 +2891,11 @@ msgstr ""
 "account and keep access until the end of the period you have already paid "
 "for."
 
-#: .\pages\templates\pages\index.html:389
+#: .\pages\templates\pages\index.html:390
 msgid "Wie berechnet Tagesmappe die Urlaubstage?"
 msgstr "How does Tagesmappe calculate leave days?"
 
-#: .\pages\templates\pages\index.html:394
+#: .\pages\templates\pages\index.html:395
 #: .\pages\templates\pages\urlaubsverwaltung.html:82
 msgid ""
 "Gesetzliche Feiertage im jeweiligen Bundesland werden nicht als Urlaubstage "
@@ -2903,11 +2908,11 @@ msgstr ""
 "days. In the year of joining, the leave entitlement can be set on a pro-rata "
 "basis, and untaken leave is carried over to the following year."
 
-#: .\pages\templates\pages\index.html:404
+#: .\pages\templates\pages\index.html:405
 msgid "Wo werden meine Daten gespeichert?"
 msgstr "Where is my data stored?"
 
-#: .\pages\templates\pages\index.html:409
+#: .\pages\templates\pages\index.html:410
 #, python-format
 msgid ""
 "Alle Daten werden auf Servern innerhalb der EU gespeichert. Den <a "
@@ -2919,11 +2924,11 @@ msgstr ""
 "href=\"%(avv_url)s\">Data Processing Agreement (DPA)</a> under Art. 28 GDPR "
 "and our <a href=\"%(privacy_url)s\">Privacy Policy</a> at any time."
 
-#: .\pages\templates\pages\index.html:422
+#: .\pages\templates\pages\index.html:423
 msgid "Ersetzt Tagesmappe meine Lohnabrechnung?"
 msgstr "Does Tagesmappe replace my payroll?"
 
-#: .\pages\templates\pages\index.html:427
+#: .\pages\templates\pages\index.html:428
 msgid ""
 "Nein. Tagesmappe ist keine Lohnabrechnungs- oder HR-Software und dient nicht "
 "der Leistungskontrolle von Mitarbeitern. Der Schwerpunkt liegt auf der "
@@ -2932,11 +2937,11 @@ msgstr ""
 "No. Tagesmappe is not payroll or HR software and is not used to monitor "
 "employee performance. Its focus is on time tracking and leave management."
 
-#: .\pages\templates\pages\index.html:437
+#: .\pages\templates\pages\index.html:438
 msgid "In welchen Sprachen ist Tagesmappe verfügbar?"
 msgstr "Which languages is Tagesmappe available in?"
 
-#: .\pages\templates\pages\index.html:442
+#: .\pages\templates\pages\index.html:443
 msgid ""
 "Tagesmappe ist auf Deutsch und Englisch verfügbar. Jeder Nutzer wählt seine "
 "Sprache selbst, und E-Mails von Tagesmappe werden in der gewählten Sprache "
