@@ -176,11 +176,15 @@ tagesmappe (project)
 - **Staff path:** an owner sends an `Invitation` (email + expiring UUID
   token, valid 7 days) from **Seat Management** → the invitee visits
   `accept_invite/<token>/`, the token is stashed in the session, and they're
-  redirected into AllAuth signup → signing up with the invited address
-  needs no verification code (`profiles.adapters.AccountAdapter`: the
-  invite link already proves access to that mailbox) → on successful
-  signup, a signal (`handle_invite_signup`) links their new `UserProfile`
-  to the inviting
+  redirected into AllAuth signup → the signup page checks the invitation
+  again (`profiles.views.signup`, same rules as the link:
+  `services.invitation_error`); if it was revoked, expired, accepted
+  elsewhere or lost its seat in the meantime, the invitee is sent to the
+  start page with the reason and no account is created → signing up with
+  the invited address needs no verification code
+  (`profiles.adapters.AccountAdapter`: the invite link already proves
+  access to that mailbox) → on successful signup, a signal
+  (`handle_invite_signup`) links their new `UserProfile` to the inviting
   `Account` as `STAFF` (only if the signup email matches the invite email
   and the invite is still valid) → staff must then complete
   `employee_onboard` before reaching the dashboard.

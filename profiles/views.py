@@ -3,6 +3,7 @@ import logging
 
 from allauth.account.forms import ResetPasswordForm
 from allauth.account.views import email_verification_sent
+from allauth.account.views import signup as allauth_signup
 from attendance.models import Leave
 
 from django.core.exceptions import ValidationError
@@ -289,6 +290,27 @@ def confirm_email_code(request):
     return response
 
 
+def signup(request):
+    """
+    allauth's signup page (account_signup), routed in tagesmappe/urls.py
+    before allauth's own URL. accept_invite checked the invitation when
+    the link was opened; if it was revoked, expired or lost its seat
+    since, signing up would create the owner of a new business instead.
+    Say why on the start page, before any account is created.
+    """
+    token = request.session.get('invite_token')
+    if token and request.user.is_anonymous:
+        invitation = Invitation.objects.select_related('account').filter(
+            token=token).first()
+        error = services.invitation_error(invitation)
+        if error:
+            request.session.pop('invite_token', None)
+            request.session.pop('invite_email', None)
+            messages.error(request, error)
+            return redirect('index')
+    return allauth_signup(request)
+
+
 def accept_invite(request, token):
     if request.user.is_authenticated:
         messages.warning(
@@ -300,24 +322,8 @@ def accept_invite(request, token):
 
     invitation = get_object_or_404(Invitation, token=token)
 
-    if not invitation.is_valid():
-        if invitation.status == Invitation.Status.ACCEPTED:
-            error = _("Diese Einladung wurde bereits angenommen.")
-        elif invitation.status == Invitation.Status.REVOKED:
-            error = _("Diese Einladung wurde widerrufen. Bitte wenden Sie "
-                      "sich an Ihren Arbeitgeber.")
-        else:
-            error = _("Diese Einladung ist abgelaufen. Bitte wenden Sie "
-                      "sich an Ihren Arbeitgeber.")
-
-        return render(
-            request, 'profiles/invite_invalid.html', {'error': error})
-
-    # The invitation stays pending, so the link works again once the
-    # owner frees a seat or upgrades the plan.
-    if not invitation.account.has_free_seat():
-        error = _("Für dieses Unternehmen ist derzeit kein Mitarbeiterplatz "
-                  "frei. Bitte wenden Sie sich an Ihren Arbeitgeber.")
+    error = services.invitation_error(invitation)
+    if error:
         return render(
             request, 'profiles/invite_invalid.html', {'error': error})
 

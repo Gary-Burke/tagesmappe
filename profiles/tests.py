@@ -2679,6 +2679,98 @@ class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
 
         self.assertNotContains(response, "Bestätigungscode")
 
+    # --- invitation no longer usable at signup --------------------------
+    def assert_invite_error_on_start_page(self, response, error):
+        self.assertRedirects(
+            response, reverse("index"), fetch_redirect_response=False)
+        self.assertEqual(self.message_texts(response), [error])
+        self.assertNotIn("invite_token", self.client.session)
+        self.assertNotIn("invite_email", self.client.session)
+        self.assertFalse(
+            User.objects.filter(email="new.staff@example.com").exists())
+        self.assertEqual(mail.outbox, [])
+
+    def test_revoked_invitation_at_signup_shows_error_on_start_page(self):
+        self.accept_invite()
+        self.invitation.status = Invitation.Status.REVOKED
+        self.invitation.save()
+
+        response = self.sign_up("new.staff@example.com")
+
+        self.assert_invite_error_on_start_page(
+            response, "Diese Einladung wurde widerrufen. Bitte wenden Sie "
+            "sich an Ihren Arbeitgeber.")
+
+    def test_expired_invitation_at_signup_shows_error_on_start_page(self):
+        self.accept_invite()
+        Invitation.objects.filter(pk=self.invitation.pk).update(
+            expires_at=timezone.now() - timedelta(minutes=1))
+
+        response = self.sign_up("new.staff@example.com")
+
+        self.assert_invite_error_on_start_page(
+            response, "Diese Einladung ist abgelaufen. Bitte wenden Sie "
+            "sich an Ihren Arbeitgeber.")
+
+    def test_invitation_without_free_seat_at_signup_shows_error(self):
+        self.accept_invite()
+        for n in range(self.account.max_seats):
+            self.make_user_profile(
+                f"seat-taker-{n}", account=self.account,
+                role=UserProfile.Role.STAFF)
+
+        response = self.sign_up("new.staff@example.com")
+
+        self.assert_invite_error_on_start_page(
+            response, "Für dieses Unternehmen ist derzeit kein "
+            "Mitarbeiterplatz frei. Bitte wenden Sie sich an Ihren "
+            "Arbeitgeber.")
+
+    def test_invitation_accepted_elsewhere_shows_error_on_start_page(self):
+        # e.g. opened on two devices and signed up on the other one
+        self.accept_invite()
+        self.invitation.status = Invitation.Status.ACCEPTED
+        self.invitation.save()
+
+        response = self.sign_up("new.staff@example.com")
+
+        self.assert_invite_error_on_start_page(
+            response, "Diese Einladung wurde bereits angenommen.")
+
+    def test_deleted_invitation_at_signup_counts_as_expired(self):
+        # Invitations are deleted with their account
+        self.accept_invite()
+        self.invitation.delete()
+
+        response = self.sign_up("new.staff@example.com")
+
+        self.assert_invite_error_on_start_page(
+            response, "Diese Einladung ist abgelaufen. Bitte wenden Sie "
+            "sich an Ihren Arbeitgeber.")
+
+    def test_signup_page_with_revoked_invitation_shows_error(self):
+        self.accept_invite()
+        self.invitation.status = Invitation.Status.REVOKED
+        self.invitation.save()
+
+        response = self.client.get(reverse("account_signup"), follow=True)
+
+        self.assertRedirects(response, reverse("index"))
+        self.assertContains(response, "Diese Einladung wurde widerrufen.")
+
+    def test_signup_after_invitation_error_is_a_normal_signup(self):
+        self.accept_invite()
+        self.invitation.status = Invitation.Status.REVOKED
+        self.invitation.save()
+        self.client.get(reverse("account_signup"))
+
+        response = self.sign_up("new.staff@example.com")
+
+        self.assertRedirects(
+            response, reverse("account_email_verification_sent"),
+            fetch_redirect_response=False)
+        self.sent_code("new.staff@example.com")
+
     def test_invitee_signing_up_with_another_address_gets_a_code(self):
         self.accept_invite()
 

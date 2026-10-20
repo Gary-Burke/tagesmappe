@@ -5,7 +5,7 @@ from django.utils.translation import gettext as _, ngettext
 from legal.models import ConsentRecord
 from legal.utils import DOCUMENT_URLS, avv_hash
 
-from .models import Account, UserProfile
+from .models import Account, Invitation, UserProfile
 
 
 class AdminRoleError(Exception):
@@ -85,3 +85,28 @@ def reset_admins(account):
     return account.user_profiles.filter(
         role=UserProfile.Role.ADMIN,
     ).update(role=UserProfile.Role.STAFF)
+
+
+def invitation_error(invitation):
+    """
+    Why the invitee cannot join with this invitation now, as the message
+    shown to them, or None if they can. Checked when the invite link is
+    opened and again at signup, since the invitation can be revoked,
+    expire or lose its seat in between. None as invitation means it was
+    deleted (with its account).
+    """
+    if invitation is not None:
+        if invitation.status == Invitation.Status.ACCEPTED:
+            return _("Diese Einladung wurde bereits angenommen.")
+        if invitation.status == Invitation.Status.REVOKED:
+            return _("Diese Einladung wurde widerrufen. Bitte wenden Sie "
+                     "sich an Ihren Arbeitgeber.")
+    if invitation is None or not invitation.is_valid():
+        return _("Diese Einladung ist abgelaufen. Bitte wenden Sie "
+                 "sich an Ihren Arbeitgeber.")
+    # The invitation stays pending, so the link works again once the
+    # owner frees a seat or upgrades the plan.
+    if not invitation.account.has_free_seat():
+        return _("Für dieses Unternehmen ist derzeit kein Mitarbeiterplatz "
+                 "frei. Bitte wenden Sie sich an Ihren Arbeitgeber.")
+    return None

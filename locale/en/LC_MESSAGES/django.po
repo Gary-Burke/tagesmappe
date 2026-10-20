@@ -3786,21 +3786,21 @@ msgid ""
 "anzunehmen."
 msgstr "You are already signed in. Please sign out to accept an invitation."
 
-#: .\profiles\views.py:277
+#: .\profiles\services.py:100
 msgid "Diese Einladung wurde bereits angenommen."
 msgstr "This invitation has already been accepted."
 
-#: .\profiles\views.py:279
+#: .\profiles\services.py:102
 msgid ""
 "Diese Einladung wurde widerrufen. Bitte wenden Sie sich an Ihren Arbeitgeber."
 msgstr "This invitation has been revoked. Please contact your employer."
 
-#: .\profiles\views.py:282
+#: .\profiles\services.py:105
 msgid ""
 "Diese Einladung ist abgelaufen. Bitte wenden Sie sich an Ihren Arbeitgeber."
 msgstr "This invitation has expired. Please contact your employer."
 
-#: .\profiles\views.py:291
+#: .\profiles\services.py:110
 msgid ""
 "Für dieses Unternehmen ist derzeit kein Mitarbeiterplatz frei. Bitte wenden "
 "Sie sich an Ihren Arbeitgeber."
