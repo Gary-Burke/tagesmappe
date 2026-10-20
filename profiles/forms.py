@@ -2,6 +2,9 @@
 
 import holidays
 import pycountry
+from allauth.account.forms import (
+    ConfirmEmailVerificationCodeForm as BaseConfirmEmailVerificationCodeForm,
+)
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from .models import UserProfile
@@ -51,3 +54,15 @@ class UserProfileForm(forms.ModelForm):
         # one of these choices, so a value added by editing the form in
         # the browser is rejected; the empty placeholder fails required.
         self.fields['subdivision'].choices = get_subdivision_choices()
+
+
+class ConfirmEmailVerificationCodeForm(BaseConfirmEmailVerificationCodeForm):
+    """
+    The emailed signup code is six digits (settings), so phones show
+    the number pad. Set in ACCOUNT_FORMS.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['code'].label = _("Bestätigungscode")
+        self.fields['code'].widget.attrs['inputmode'] = 'numeric'

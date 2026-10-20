@@ -3328,6 +3328,10 @@ msgstr "Your first name"
 msgid "Ihr Nachname"
 msgstr "Your last name"
 
+#: .\profiles\forms.py:67
+msgid "Bestätigungscode"
+msgstr "Verification code"
+
 #: .\profiles\middleware.py:144
 msgid ""
 "Ihr Konto ist schreibgeschützt. Bitte wählen Sie einen Plan, um wieder "
@@ -3900,6 +3904,27 @@ msgstr "Account inactive"
 msgid "Dieses Konto ist inaktiv."
 msgstr "This account is inactive."
 
+#: .\templates\account\confirm_email_verification_code.html:15
+#, python-format
+msgid ""
+"Wir haben einen Bestätigungscode an <strong>%(email)s</strong> gesendet. "
+"Bitte geben Sie ihn hier ein. Der Code ist nur kurze Zeit gültig."
+msgstr ""
+"We have sent a verification code to <strong>%(email)s</strong>. Please "
+"enter it here. The code is only valid for a short time."
+
+#: .\templates\account\confirm_email_verification_code.html:28
+msgid "Neuen Code anfordern"
+msgstr "Request a new code"
+
+#: .\templates\account\confirm_email_verification_code.html:51
+msgid "Andere E-Mail-Adresse verwenden"
+msgstr "Use a different email address"
+
+#: .\templates\account\confirm_email_verification_code.html:58
+msgid "Neuen Code an diese Adresse senden"
+msgstr "Send a new code to this address"
+
 #: .\templates\account\email\account_already_exists_message.txt:4
 #, python-format
 msgid ""
@@ -4002,11 +4027,11 @@ msgstr ""
 
 #: .\templates\account\email\email_confirmation_message.txt:7
 msgid ""
-"Your email verification code is listed below. Please enter it in your open "
-"browser window."
+"Ihr Bestätigungscode steht unten. Bitte geben Sie ihn in Ihrem geöffneten "
+"Browserfenster ein."
 msgstr ""
-"Your email verification code is listed below. Please enter it in your open "
-"browser window."
+"Your verification code is below. Please enter it in your open browser "
+"window."
 
 #: .\templates\account\email\email_confirmation_message.txt:9
 #, python-format
@@ -4333,6 +4358,11 @@ msgid ""
 "Sie haben bereits ein Konto? Dann können Sie sich bitte "
 "%(link)sanmelden%(end_link)s."
 msgstr "Already have an account? Then please %(link)ssign in%(end_link)s."
+
+#: .\templates\account\signup.html:28
+msgid ""
+"Nach der Registrierung senden wir Ihnen einen Bestätigungscode per E-Mail."
+msgstr "After you sign up, we will email you a verification code."
 
 #: .\templates\account\snippets\already_logged_in.html:7
 msgid "Note"

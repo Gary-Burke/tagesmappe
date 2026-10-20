@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block head_title %}{% trans "E-Mail-Adresse bestätigen" %}{% endblock head_title %}
+
+{% block content %}
+<div class="container allauth">
+    <div class="row">
+        <div class="col col-md-8 col-lg-6 offset-md-2">
+
+            <h1 class="h2 mb-4">{% trans "E-Mail-Adresse bestätigen" %}</h1>
+
+            <p>{% blocktrans trimmed %}Wir haben einen Bestätigungscode an <strong>{{ email }}</strong> gesendet.
+                Bitte geben Sie ihn hier ein. Der Code ist nur kurze Zeit gültig.{% endblocktrans %}</p>
+
+            <form class="col-sm-9 col-md-10 col-xl-8" method="post"
+                action="{% url 'account_email_verification_sent' %}">
+                {% csrf_token %}
+                {{ verify_form|crispy }}
+                {{ redirect_field }}
+                <button class="col-12 my-3 button-primary button" type="submit">{% trans "Bestätigen" %}</button>
+            </form>
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                {% if can_resend %}
+                <button class="button button-cancel" type="submit" form="resend">{% trans "Neuen Code anfordern" %}</button>
+                {% endif %}
+                {% if cancel_url %}
+                <a class="button button-cancel" href="{{ cancel_url }}">{% trans "Abbrechen" %}</a>
+                {% else %}
+                <button class="button button-cancel" type="submit" form="logout-from-stage">{% trans "Abbrechen" %}</button>
+                {% endif %}
+            </div>
+
+            <form id="resend" method="post" action="{% url 'account_email_verification_sent' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="resend">
+                {{ redirect_field }}
+            </form>
+            {% if not cancel_url %}
+            <form id="logout-from-stage" method="post" action="{% url 'account_logout' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'account_login' %}">
+            </form>
+            {% endif %}
+
+            {% if can_change %}
+            <details class="mb-4" {% if change_form.errors %}open{% endif %}>
+                <summary>{% trans "Andere E-Mail-Adresse verwenden" %}</summary>
+                <form class="col-sm-9 col-md-10 col-xl-8 mt-3" method="post"
+                    action="{% url 'account_email_verification_sent' %}">
+                    {% csrf_token %}
+                    {{ change_form|crispy }}
+                    {{ redirect_field }}
+                    <button class="col-12 my-3 button-primary button" type="submit" name="action"
+                        value="change">{% trans "Neuen Code an diese Adresse senden" %}</button>
+                </form>
+            </details>
+            {% endif %}
+
+            <p>{% blocktrans trimmed %}
+                Falls Sie die Bestätigungs-E-Mail nicht in Ihrem Posteingang finden, überprüfen Sie bitte Ihren
+                Spam-Ordner. Bitte kontaktieren Sie uns,
+                falls Sie die Bestätigungs-E-Mail nicht innerhalb weniger Minuten erhalten.{% endblocktrans %}</p>
+
+        </div>
+    </div>
+</div>
+{% endblock content %}

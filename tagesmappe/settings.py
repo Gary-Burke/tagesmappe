@@ -150,6 +150,23 @@ ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
 ACCOUNT_LOGIN_METHODS = {'email', }
+# Verify the email with a code typed into the open signup tab instead of
+# a link. A correct code logs the user in, so there is no second login,
+# and it also works when the email is read on another device.
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_ENABLED = True
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_FORMAT = {
+    'numeric': True,
+    'length': 6,
+    'dashed': False,
+}
+ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_RESEND = True
+# Lets a user fix a mistyped address on the code page
+ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_CHANGE = True
+ACCOUNT_ADAPTER = 'profiles.adapters.AccountAdapter'
+ACCOUNT_FORMS = {
+    'confirm_email_verification_code':
+        'profiles.forms.ConfirmEmailVerificationCodeForm',
+}
 
 # Needed for AllAuth to work
 AUTHENTICATION_BACKENDS = [

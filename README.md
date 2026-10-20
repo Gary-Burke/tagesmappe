@@ -42,7 +42,9 @@ belongs to exactly one Account via a **UserProfile**.
 - Multi-tenant account model (one business = one Account, many UserProfiles)
 - Owner / Admin / Staff roles with distinct permissions (Admin on plans with
   `max_admins`, e.g. Plus and Premium)
-- Email-based authentication via `django-allauth` (mandatory email verification)
+- Email-based authentication via `django-allauth` (mandatory email
+  verification by a 6-digit code entered in the signup tab, which also logs
+  the user in)
 - Brute-force login protection via `django-axes`
 - Staff invitation system with expiring, single-use tokens
 - Onboarding flow that captures business details, subdivision/country, and
@@ -161,14 +163,18 @@ tagesmappe (project)
 
 ### Onboarding & Invitations
 
-- **Owner path:** sign up → `onboarding` view collects business details,
+- **Owner path:** sign up → enter the 6-digit code from the verification
+  email (logs the owner in) → `onboarding` view collects business details,
   personal details, and legal consent (AGB, privacy policy, AV contract) →
   an `Account` is created in `TRIAL` status → owner lands on the dashboard.
 - **Staff path:** an owner sends an `Invitation` (email + expiring UUID
   token, valid 7 days) from **Seat Management** → the invitee visits
   `accept_invite/<token>/`, the token is stashed in the session, and they're
-  redirected into AllAuth signup → on successful signup, a signal
-  (`handle_invite_signup`) links their new `UserProfile` to the inviting
+  redirected into AllAuth signup → signing up with the invited address
+  needs no verification code (`profiles.adapters.AccountAdapter`: the
+  invite link already proves access to that mailbox) → on successful
+  signup, a signal (`handle_invite_signup`) links their new `UserProfile`
+  to the inviting
   `Account` as `STAFF` (only if the signup email matches the invite email
   and the invite is still valid) → staff must then complete
   `employee_onboard` before reaching the dashboard.
@@ -720,9 +726,8 @@ flowchart TD
     %% ---------- Sign up and trial ----------
     visit([User visits site]) --> try([Clicks 'Kostenlos testen'])
     try --> signup([allauth sign up])
-    signup --> verify([Email verification])
-    verify --> signin([allauth sign in])
-    signin --> onboard["Onboarding<br/>Consent, business details, profile<br/>trial_end_date = today + TRIAL_DAYS, 23:59:59"]
+    signup --> verify([Enters 6-digit code from email<br/>logged in automatically])
+    verify --> onboard["Onboarding<br/>Consent, business details, profile<br/>trial_end_date = today + TRIAL_DAYS, 23:59:59"]
     onboard --> TRIAL
 
     TRIAL -. "Day 7, 09:00<br/>send_trial_onboarding_emails" .-> day7["Personal onboarding email<br/>Days used, days left, link to plans"]

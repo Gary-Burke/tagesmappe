@@ -1,4 +1,5 @@
 # profiles/tests.py
+import re
 import uuid
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
@@ -2292,6 +2293,184 @@ class UserProfileUpdateViewTests(ProfilesTestMixin, TestCase):
         owner_profile.refresh_from_db()
         self.assertEqual(response.status_code, 404)
         self.assertNotEqual(owner_profile.first_name, "Hacked")
+
+
+# ======================================================================
+# Signup + email verification by code
+# ======================================================================
+@FAST_TEST_SETTINGS
+class SignupEmailVerificationTests(ProfilesTestMixin, TestCase):
+    signup_password = "Sonnenblume-Kaffee-2026"
+
+    def post(self, url, data):
+        # Outside DEVELOPMENT allauth rejects requests without X-Real-IP.
+        return self.client.post(
+            url, data, HTTP_X_REAL_IP="203.0.113.7", REMOTE_ADDR="203.0.113.7")
+
+    def sign_up(self, email="new.owner@example.com"):
+        return self.post(reverse("account_signup"), {
+            "email": email,
+            "password1": self.signup_password,
+            "password2": self.signup_password,
+        })
+
+    def sent_code(self, to="new.owner@example.com"):
+        message = [m for m in mail.outbox if m.to == [to]][-1]
+        match = re.search(r"^(\d{6})$", message.body, re.MULTILINE)
+        self.assertIsNotNone(match, message.body)
+        return match.group(1)
+
+    def enter_code(self, code):
+        return self.post(
+            reverse("account_email_verification_sent"), {"code": code})
+
+    def accept_invite(self, email="new.staff@example.com"):
+        self.account = self.make_account(plan=self.make_plan())
+        self.invitation = self.make_invitation(
+            account=self.account, email=email)
+        self.client.get(reverse("accept_invite", args=[self.invitation.token]))
+
+    def test_signup_emails_a_six_digit_code_without_logging_in(self):
+        response = self.sign_up()
+
+        self.assertRedirects(
+            response, reverse("account_email_verification_sent"),
+            fetch_redirect_response=False)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.sent_code()
+
+    def test_code_page_uses_site_template_with_resend_and_change(self):
+        self.sign_up()
+
+        response = self.client.get(reverse("account_email_verification_sent"))
+
+        self.assertTemplateUsed(
+            response, "account/confirm_email_verification_code.html")
+        self.assertContains(response, "new.owner@example.com")
+        self.assertContains(response, 'inputmode="numeric"')
+        self.assertContains(response, 'name="action" value="resend"')
+        self.assertContains(response, 'value="change"')
+
+    def test_correct_code_logs_in_and_leads_to_onboarding(self):
+        self.sign_up()
+
+        response = self.enter_code(self.sent_code())
+
+        user = User.objects.get(email="new.owner@example.com")
+        self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+        self.assertTrue(EmailAddress.objects.get(user=user).verified)
+        self.assertRedirects(
+            response, reverse("index"), fetch_redirect_response=False)
+        self.assertRedirects(
+            self.client.get(reverse("index")), reverse("onboarding"))
+
+    def test_wrong_code_does_not_log_in(self):
+        self.sign_up()
+        code = self.sent_code()
+
+        response = self.enter_code("000000" if code != "000000" else "111111")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertFalse(EmailAddress.objects.get(
+            email="new.owner@example.com").verified)
+
+    @override_settings(ACCOUNT_RATE_LIMITS=False)
+    def test_new_code_replaces_the_old_one(self):
+        self.sign_up()
+        old_code = self.sent_code()
+
+        self.post(reverse("account_email_verification_sent"),
+                  {"action": "resend"})
+        new_code = self.sent_code()
+
+        self.assertEqual(len(mail.outbox), 2)
+        if new_code != old_code:
+            self.enter_code(old_code)
+            self.assertNotIn("_auth_user_id", self.client.session)
+        self.enter_code(new_code)
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_mistyped_address_can_be_changed_on_the_code_page(self):
+        self.sign_up("new.ownr@example.com")
+
+        self.post(reverse("account_email_verification_sent"), {
+            "action": "change",
+            "email": "new.owner@example.com",
+        })
+        self.enter_code(self.sent_code("new.owner@example.com"))
+
+        user = User.objects.get(pk=self.client.session["_auth_user_id"])
+        self.assertEqual(user.email, "new.owner@example.com")
+        self.assertTrue(EmailAddress.objects.get(
+            user=user, email="new.owner@example.com").verified)
+
+    def test_signup_page_announces_the_code(self):
+        response = self.client.get(reverse("account_signup"))
+
+        self.assertContains(response, "Bestätigungscode")
+
+    def test_unverified_user_gets_a_code_on_login(self):
+        # Signed up before the switch to codes, never clicked the link.
+        user, _ = self.make_user_profile("old-signup")
+        EmailAddress.objects.create(
+            user=user, email=user.email, verified=False, primary=True)
+
+        response = self.post(reverse("account_login"), {
+            "login": user.email,
+            "password": self.password,
+        })
+        self.assertRedirects(
+            response, reverse("account_email_verification_sent"),
+            fetch_redirect_response=False)
+        self.enter_code(self.sent_code(user.email))
+
+        self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+
+    def test_old_confirmation_link_leads_to_login(self):
+        response = self.client.get("/accounts/confirm-email/MQ:1vAb:xY-1/")
+
+        self.assertRedirects(
+            response, reverse("account_login"), fetch_redirect_response=False)
+
+    def test_invited_employee_signs_up_without_code(self):
+        self.accept_invite()
+
+        response = self.sign_up("new.staff@example.com")
+
+        user = User.objects.get(email="new.staff@example.com")
+        self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+        self.assertTrue(EmailAddress.objects.get(user=user).verified)
+        self.assertEqual(user.userprofile.account, self.account)
+        self.assertEqual(user.userprofile.role, UserProfile.Role.STAFF)
+        # Only the owner's "invite accepted" email, no code
+        self.assertNotIn(
+            ["new.staff@example.com"], [m.to for m in mail.outbox])
+        self.assertRedirects(
+            response, reverse("index"), fetch_redirect_response=False)
+        self.assertRedirects(
+            self.client.get(reverse("index")), reverse("employee_onboard"))
+
+    def test_invited_employee_signup_page_does_not_announce_a_code(self):
+        self.accept_invite()
+
+        response = self.client.get(reverse("account_signup"))
+
+        self.assertNotContains(response, "Bestätigungscode")
+
+    def test_invitee_signing_up_with_another_address_gets_a_code(self):
+        self.accept_invite()
+
+        response = self.sign_up("private@example.com")
+
+        self.assertRedirects(
+            response, reverse("account_email_verification_sent"),
+            fetch_redirect_response=False)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        user = User.objects.get(email="private@example.com")
+        self.assertFalse(EmailAddress.objects.get(user=user).verified)
+        self.assertIsNone(user.userprofile.account)
+        self.sent_code("private@example.com")
 
 
 # ======================================================================
