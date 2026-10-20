@@ -169,7 +169,8 @@ tagesmappe (project)
 - **Owner path:** sign up → enter the 6-digit code from the verification
   email (logs the owner in; valid for `ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT`,
   15 minutes from the first code, which a new code does not extend; email
-  and code page show the minutes left) → `onboarding` view collects business details,
+  and code page show the minutes left; after that, logging in sends a new
+  code, see `profiles.views.confirm_email_code`) → `onboarding` view collects business details,
   personal details, and legal consent (AGB, privacy policy, AV contract) →
   an `Account` is created in `TRIAL` status → owner lands on the dashboard.
 - **Staff path:** an owner sends an `Invitation` (email + expiring UUID

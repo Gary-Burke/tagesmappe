@@ -3772,6 +3772,14 @@ msgstr "Your account has been created successfully."
 msgid "Ihre Daten wurden aktualisiert."
 msgstr "Your data has been updated."
 
+#: .\profiles\views.py:286
+msgid ""
+"Der Bestätigungscode ist abgelaufen. Bitte melden Sie sich an, dann senden "
+"wir Ihnen einen neuen Code."
+msgstr ""
+"The verification code has expired. Please sign in and we will send you a "
+"new code."
+
 #: .\profiles\views.py:268
 msgid ""
 "Sie sind bereits angemeldet. Bitte melden Sie sich ab, um eine Einladung "
@@ -3931,14 +3939,6 @@ msgstr[1] "The code is valid for %(minutes)s more minutes."
 #: .\templates\account\confirm_email_verification_code.html:28
 msgid "Neuen Code anfordern"
 msgstr "Request a new code"
-
-#: .\templates\account\confirm_email_verification_code.html:51
-msgid "Andere E-Mail-Adresse verwenden"
-msgstr "Use a different email address"
-
-#: .\templates\account\confirm_email_verification_code.html:58
-msgid "Neuen Code an diese Adresse senden"
-msgstr "Send a new code to this address"
 
 #: .\templates\account\email\account_already_exists_message.txt:4
 #, python-format

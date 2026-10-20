@@ -2,6 +2,7 @@
 import logging
 
 from allauth.account.forms import ResetPasswordForm
+from allauth.account.views import email_verification_sent
 from attendance.models import Leave
 
 from django.core.exceptions import ValidationError
@@ -17,6 +18,7 @@ from billing.utils import sync_customer_locale
 
 from .forms import UserProfileForm
 from .models import UserProfile, Account, Invitation
+from .utils import pending_code_verification, verification_code_seconds_left
 from . import services
 
 
@@ -259,6 +261,32 @@ class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
     def form_valid(self, form):
         messages.success(self.request, _("Ihre Daten wurden aktualisiert."))
         return super().form_valid(form)
+
+
+def confirm_email_code(request):
+    """
+    allauth's code page (account_email_verification_sent), routed in
+    tagesmappe/urls.py before allauth's own URL. Covers two cases
+    allauth handles without a word:
+    - The code has expired: allauth sends the user to the login page,
+      where logging in emails a new code. The message says so.
+    - Logged in with nothing left to verify (e.g. browser back after
+      entering the code): allauth shows its email management page, the
+      start page fits better.
+    """
+    state = pending_code_verification(request)
+    expired = bool(state) and verification_code_seconds_left(state) < 0
+    if request.user.is_authenticated and (not state or expired):
+        return redirect('index')
+
+    response = email_verification_sent(request)
+    if expired:
+        messages.warning(
+            request,
+            _("Der Bestätigungscode ist abgelaufen. Bitte melden Sie sich "
+              "an, dann senden wir Ihnen einen neuen Code.")
+        )
+    return response
 
 
 def accept_invite(request, token):

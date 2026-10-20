@@ -167,8 +167,11 @@ ACCOUNT_EMAIL_VERIFICATION_BY_CODE_FORMAT = {
 ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT = 15 * 60
 ACCOUNT_LOGIN_TIMEOUT = ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT
 ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_RESEND = True
-# Lets a user fix a mistyped address on the code page
-ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_CHANGE = True
+# No "use a different address" on the code page: allauth can offer it only
+# for new accounts, not on the page it shows for an already registered
+# address, so the option would reveal whether an address has an account.
+# A user with a mistyped address cancels and signs up again.
+ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_CHANGE = False
 ACCOUNT_ADAPTER = 'profiles.adapters.AccountAdapter'
 ACCOUNT_FORMS = {
     'confirm_email_verification_code':

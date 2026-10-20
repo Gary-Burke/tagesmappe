@@ -90,6 +90,12 @@ msgstr "Ihre primäre E-Mail-Adresse muss bestätigt werden."
 msgid "Be patient, you are sending too many requests."
 msgstr "Bitte haben Sie etwas Geduld, Sie senden zu viele Anfragen."
 
+#: allauth/account/adapter.py:83
+msgid "Too many failed login attempts. Try again later."
+msgstr ""
+"Zu viele fehlgeschlagene Anmeldeversuche. Bitte versuchen Sie es später "
+"erneut."
+
 #: allauth/account/forms.py:59 allauth/account/forms.py:523
 msgid "You must type the same password each time."
 msgstr "Sie müssen zweimal dasselbe Passwort eingeben."

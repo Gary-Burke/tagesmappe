@@ -17,6 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from pages.sitemaps import GuideSitemap, StaticViewSitemap
+from profiles.views import confirm_email_code
 from django.urls import path, re_path, include
 from django.conf import settings
 from django.views.generic import RedirectView, TemplateView
@@ -29,6 +30,8 @@ sitemaps = {
 
 urlpatterns = [
     path("", include("pages.urls"), name="pages_urls"),
+    # Before allauth's URL for the same address, see confirm_email_code
+    path("accounts/confirm-email/", confirm_email_code),
     path("accounts/", include("allauth.urls")),
     # Links from verification emails sent before the switch to codes:
     # allauth drops this URL in code mode. Logging in sends a code.

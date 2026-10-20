@@ -4,6 +4,9 @@ import math
 import time
 
 from allauth.account import app_settings as allauth_settings
+from allauth.account.internal.flows.email_verification_by_code import (
+    EMAIL_VERIFICATION_CODE_SESSION_KEY,
+)
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
@@ -133,9 +136,18 @@ def get_axes_username(request, credentials=None):
     return value.strip().lower() if value else None
 
 
-def verification_code_minutes_left(state):
+def pending_code_verification(request):
     """
-    Minutes, rounded up, until the emailed verification code expires.
+    allauth's state of the email verification by code waiting in this
+    session, or None.
+    """
+    return request.session.get(EMAIL_VERIFICATION_CODE_SESSION_KEY)
+
+
+def verification_code_seconds_left(state):
+    """
+    Seconds until the emailed verification code expires, negative once
+    it has expired.
 
     state is allauth's verification process state; "at" is when the
     first code of this signup or login was sent. A new code does not
@@ -143,4 +155,9 @@ def verification_code_minutes_left(state):
     """
     expires_at = (
         state["at"] + allauth_settings.EMAIL_VERIFICATION_BY_CODE_TIMEOUT)
-    return max(1, math.ceil((expires_at - time.time()) / 60))
+    return expires_at - time.time()
+
+
+def verification_code_minutes_left(state):
+    """Minutes, rounded up, until the emailed verification code expires."""
+    return max(1, math.ceil(verification_code_seconds_left(state) / 60))
