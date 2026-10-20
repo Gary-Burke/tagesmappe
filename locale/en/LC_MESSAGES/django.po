@@ -3332,6 +3332,10 @@ msgstr "Your last name"
 msgid "Bestätigungscode"
 msgstr "Verification code"
 
+#: .\profiles\forms.py:87
+msgid "Ihr Arbeitgeber hat Sie mit dieser Adresse eingeladen."
+msgstr "Your employer invited you with this address."
+
 #: .\profiles\middleware.py:144
 msgid ""
 "Ihr Konto ist schreibgeschützt. Bitte wählen Sie einen Plan, um wieder "

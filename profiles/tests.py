@@ -2661,16 +2661,42 @@ class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
         self.assertRedirects(
             self.client.get(reverse("index")), reverse("employee_onboard"))
 
-    def test_invited_address_in_other_letter_case_needs_no_code(self):
-        # Invitations are stored in lower case (seat_management)
-        self.accept_invite("new.staff@example.com")
+    # --- invitee's email field is fixed to the invited address ---------
+    def email_input(self, response):
+        html = response.content.decode()
+        return re.search(r'<input[^>]*name="email"[^>]*>', html).group(0)
 
-        self.sign_up("New.Staff@Example.com")
+    def test_invitee_signup_page_shows_the_invited_address_read_only(self):
+        self.accept_invite()
 
-        self.assertIn("_auth_user_id", self.client.session)
+        response = self.client.get(reverse("account_signup"))
+
+        email_input = self.email_input(response)
+        self.assertIn('value="new.staff@example.com"', email_input)
+        self.assertIn(" disabled", email_input)
+        self.assertContains(
+            response, "Ihr Arbeitgeber hat Sie mit dieser Adresse eingeladen.")
+
+    def test_owner_signup_page_has_an_editable_email_field(self):
+        response = self.client.get(reverse("account_signup"))
+
+        self.assertNotIn(" disabled", self.email_input(response))
+        self.assertNotContains(response, "Ihr Arbeitgeber hat Sie")
+
+    def test_invitee_signs_up_with_password_only(self):
+        # Browsers do not send disabled fields
+        self.accept_invite()
+
+        self.post(reverse("account_signup"), {
+            "password1": self.signup_password,
+            "password2": self.signup_password,
+        })
+
         user = User.objects.get(pk=self.client.session["_auth_user_id"])
+        self.assertEqual(user.email, "new.staff@example.com")
         self.assertTrue(EmailAddress.objects.get(user=user).verified)
         self.assertEqual(user.userprofile.account, self.account)
+        self.assertEqual(user.userprofile.role, UserProfile.Role.STAFF)
 
     def test_invited_employee_signup_page_does_not_announce_a_code(self):
         self.accept_invite()
@@ -2771,19 +2797,18 @@ class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
             fetch_redirect_response=False)
         self.sent_code("new.staff@example.com")
 
-    def test_invitee_signing_up_with_another_address_gets_a_code(self):
+    def test_invitee_cannot_sign_up_with_another_address(self):
+        # A posted address is ignored, even if the request is altered
         self.accept_invite()
 
-        response = self.sign_up("private@example.com")
+        self.sign_up("private@example.com")
 
-        self.assertRedirects(
-            response, reverse("account_email_verification_sent"),
-            fetch_redirect_response=False)
-        self.assertNotIn("_auth_user_id", self.client.session)
-        user = User.objects.get(email="private@example.com")
-        self.assertFalse(EmailAddress.objects.get(user=user).verified)
-        self.assertIsNone(user.userprofile.account)
-        self.sent_code("private@example.com")
+        self.assertFalse(
+            User.objects.filter(email="private@example.com").exists())
+        user = User.objects.get(pk=self.client.session["_auth_user_id"])
+        self.assertEqual(user.email, "new.staff@example.com")
+        self.assertEqual(user.userprofile.account, self.account)
+        self.assertNotIn(["private@example.com"], [m.to for m in mail.outbox])
 
 
 @FAST_TEST_SETTINGS

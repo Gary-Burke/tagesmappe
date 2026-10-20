@@ -180,8 +180,10 @@ tagesmappe (project)
   again (`profiles.views.signup`, same rules as the link:
   `services.invitation_error`); if it was revoked, expired, accepted
   elsewhere or lost its seat in the meantime, the invitee is sent to the
-  start page with the reason and no account is created → signing up with
-  the invited address needs no verification code
+  start page with the reason and no account is created → the email field
+  is fixed to the invited address (read-only, and a posted address is
+  ignored: `profiles.forms.SignupForm`), so the invitee only sets a
+  password and needs no verification code
   (`profiles.adapters.AccountAdapter`: the invite link already proves
   access to that mailbox) → on successful signup, a signal
   (`handle_invite_signup`) links their new `UserProfile` to the inviting

@@ -3,7 +3,7 @@ import logging
 
 from allauth.account.forms import ResetPasswordForm
 from allauth.account.views import email_verification_sent
-from allauth.account.views import signup as allauth_signup
+from allauth.account.views import SignupView as AllauthSignupView
 from attendance.models import Leave
 
 from django.core.exceptions import ValidationError
@@ -290,25 +290,35 @@ def confirm_email_code(request):
     return response
 
 
-def signup(request):
+class SignupView(AllauthSignupView):
     """
     allauth's signup page (account_signup), routed in tagesmappe/urls.py
-    before allauth's own URL. accept_invite checked the invitation when
-    the link was opened; if it was revoked, expired or lost its seat
-    since, signing up would create the owner of a new business instead.
-    Say why on the start page, before any account is created.
+    before allauth's own URL, for invited employees:
+
+    - accept_invite checked the invitation when the link was opened; if
+      it was revoked, expired or lost its seat since, signing up would
+      create the owner of a new business instead. Say why on the start
+      page, before any account is created.
+    - The email field is fixed to the invited address (forms.SignupForm).
     """
-    token = request.session.get('invite_token')
-    if token and request.user.is_anonymous:
-        invitation = Invitation.objects.select_related('account').filter(
-            token=token).first()
-        error = services.invitation_error(invitation)
-        if error:
-            request.session.pop('invite_token', None)
-            request.session.pop('invite_email', None)
-            messages.error(request, error)
-            return redirect('index')
-    return allauth_signup(request)
+
+    def dispatch(self, request, *args, **kwargs):
+        token = request.session.get('invite_token')
+        if token and request.user.is_anonymous:
+            invitation = Invitation.objects.select_related(
+                'account').filter(token=token).first()
+            error = services.invitation_error(invitation)
+            if error:
+                request.session.pop('invite_token', None)
+                request.session.pop('invite_email', None)
+                messages.error(request, error)
+                return redirect('index')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['invite_email'] = self.request.session.get('invite_email')
+        return kwargs
 
 
 def accept_invite(request, token):

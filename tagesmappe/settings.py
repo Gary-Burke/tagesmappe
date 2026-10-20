@@ -176,6 +176,7 @@ ACCOUNT_ADAPTER = 'profiles.adapters.AccountAdapter'
 ACCOUNT_FORMS = {
     'confirm_email_verification_code':
         'profiles.forms.ConfirmEmailVerificationCodeForm',
+    'signup': 'profiles.forms.SignupForm',
 }
 
 # Needed for AllAuth to work
