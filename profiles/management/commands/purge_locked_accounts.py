@@ -2,15 +2,14 @@
 import logging
 import datetime
 
-from allauth.account.models import EmailAddress
 from axes.models import AccessAttempt, AccessFailureLog, AccessLog
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import transaction
-from django.db.models import Q
 from django.utils import timezone
 
 from legal.models import ConsentArchive, ConsentRecord
+from profiles import services
 from profiles.models import Account
 
 logger = logging.getLogger(__name__)
@@ -93,17 +92,6 @@ class Command(BaseCommand):
             deleted += count
         return deleted
 
-    @staticmethod
-    def _delete_login_records_for(emails):
-        """Deletes all axes records of the given usernames (emails)."""
-        query = Q()
-        for email in {e for e in emails if e}:
-            query |= Q(username__iexact=email)
-        if not query:
-            return
-        for model in (AccessLog, AccessAttempt, AccessFailureLog):
-            model.objects.filter(query).delete()
-
     def _cleanup_consent_archive(self):
         # The deletion date is computed here, not stored, so a changed
         # CONSENT_ARCHIVE_RETENTION_DAYS also applies to existing rows.
@@ -148,9 +136,7 @@ class Command(BaseCommand):
         # The axes records are keyed by email, not linked to the user.
         # Collect the addresses before the user (and allauth's
         # EmailAddress rows) are gone.
-        emails = {user.email, user.username}
-        emails.update(EmailAddress.objects.filter(
-            user=user).values_list("email", flat=True))
+        emails = services.login_record_usernames(user)
 
         # 1. Keep proof of consent, tied to the real email. ConsentArchive
         #    has no foreign keys, so it survives the deletions below.
@@ -178,4 +164,4 @@ class Command(BaseCommand):
         user.delete()
 
         # 4. Login records (username, IP address, user agent) of this user.
-        self._delete_login_records_for(emails)
+        services.delete_login_records(emails)

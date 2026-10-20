@@ -38,6 +38,9 @@ from .forms import UserProfileForm, get_subdivision_choices
 from .management.commands.lock_expired_trials import (
     Command as LockExpiredTrialsCommand,
 )
+from .management.commands.purge_incomplete_signups import (
+    Command as PurgeIncompleteSignupsCommand,
+)
 from .management.commands.purge_locked_accounts import (
     Command as PurgeLockedAccountsCommand,
     consent_archive_cutoff,
@@ -4452,6 +4455,230 @@ class PurgeLoginRecordsTests(PurgeTestMixin, TestCase):
 
         self.assertEqual(self.login_record_count(), remaining)
         self.assertEqual(self.login_record_count("keep@example.com"), 3)
+
+
+# ======================================================================
+# purge_incomplete_signups management command
+# ======================================================================
+INCOMPLETE_SIGNUP_LOGGER = (
+    "profiles.management.commands.purge_incomplete_signups")
+
+
+@FAST_TEST_SETTINGS
+class PurgeIncompleteSignupsCommandTests(SignupFlowMixin, TestCase):
+    """
+    Signups without an account: the email was never confirmed, or
+    onboarding was never finished.
+    """
+
+    def run_command(self):
+        out = StringIO()
+        call_command("purge_incomplete_signups", stdout=out)
+        return out.getvalue()
+
+    def days_ago(self, days):
+        return timezone.now() - timedelta(days=days)
+
+    def make_signup(self, email, *, joined_days_ago,
+                    last_login_days_ago=None, verified=False):
+        """What allauth's signup leaves behind, back-dated."""
+        user = User.objects.create_user(
+            username=email.split("@")[0], email=email,
+            password=self.password)
+        EmailAddress.objects.create(
+            user=user, email=email, verified=verified, primary=True)
+        User.objects.filter(pk=user.pk).update(
+            date_joined=self.days_ago(joined_days_ago),
+            last_login=(None if last_login_days_ago is None
+                        else self.days_ago(last_login_days_ago)))
+        return user
+
+    def old(self):
+        return settings.INCOMPLETE_SIGNUP_RETENTION_DAYS + 1
+
+    def assertDeleted(self, user):
+        self.assertFalse(User.objects.filter(pk=user.pk).exists())
+        self.assertFalse(UserProfile.objects.filter(user_id=user.pk).exists())
+        self.assertFalse(EmailAddress.objects.filter(user_id=user.pk).exists())
+
+    def assertKept(self, user):
+        self.assertTrue(User.objects.filter(pk=user.pk).exists())
+        self.assertTrue(UserProfile.objects.filter(user_id=user.pk).exists())
+
+    def test_retention_is_seven_days(self):
+        self.assertEqual(settings.INCOMPLETE_SIGNUP_RETENTION_DAYS, 7)
+
+    def test_unconfirmed_signup_is_deleted(self):
+        user = self.make_signup("unconfirmed@example.com",
+                                joined_days_ago=self.old())
+
+        with self.assertNoLogs(INCOMPLETE_SIGNUP_LOGGER, level="ERROR"):
+            output = self.run_command()
+
+        self.assertDeleted(user)
+        self.assertIn("Deleted 1 incomplete signup(s).", output)
+
+    def test_confirmed_signup_without_onboarding_is_deleted(self):
+        # Entering the code logs the user in, so last_login is set
+        user = self.make_signup(
+            "no-onboarding@example.com", joined_days_ago=self.old(),
+            last_login_days_ago=self.old(), verified=True)
+
+        self.run_command()
+
+        self.assertDeleted(user)
+
+    def test_abandoned_real_signup_is_deleted(self):
+        # The rows allauth's signup really creates, not the factory's
+        self.sign_up("abandoned@example.com")
+        user = User.objects.get(email="abandoned@example.com")
+        User.objects.filter(pk=user.pk).update(
+            date_joined=self.days_ago(self.old()))
+
+        self.run_command()
+
+        self.assertDeleted(user)
+
+    def test_recent_signup_is_kept(self):
+        user = self.make_signup(
+            "recent@example.com",
+            joined_days_ago=settings.INCOMPLETE_SIGNUP_RETENTION_DAYS - 1)
+
+        self.run_command()
+
+        self.assertKept(user)
+
+    def test_recent_login_keeps_an_old_signup(self):
+        user = self.make_signup(
+            "back-again@example.com", joined_days_ago=30,
+            last_login_days_ago=1, verified=True)
+
+        self.run_command()
+
+        self.assertKept(user)
+
+    @override_settings(INCOMPLETE_SIGNUP_RETENTION_DAYS=2)
+    def test_retention_is_configurable(self):
+        old = self.make_signup("old@example.com", joined_days_ago=3)
+        new = self.make_signup("new@example.com", joined_days_ago=1)
+
+        self.run_command()
+
+        self.assertDeleted(old)
+        self.assertKept(new)
+
+    def test_users_with_an_account_are_kept(self):
+        account = self.make_account()
+        # The account is what counts, not the consent flag: an invited
+        # employee never consents.
+        owner, _ = self.make_user_profile(
+            "owner", account=account, has_consented=False)
+        employee, _ = self.make_user_profile(
+            "employee", account=account, role=UserProfile.Role.STAFF,
+            has_consented=False)
+        User.objects.filter(pk__in=[owner.pk, employee.pk]).update(
+            date_joined=self.days_ago(60), last_login=None)
+
+        self.run_command()
+
+        self.assertKept(owner)
+        self.assertKept(employee)
+
+    def test_profiles_that_lost_their_account_are_kept(self):
+        # Account.delete() (e.g. in the admin) sets the profiles' account
+        # to NULL. They are not unfinished signups.
+        owner, _ = self.make_user_profile("former-owner", account=None)
+        staff, _ = self.make_user_profile(
+            "former-staff", account=None, role=UserProfile.Role.STAFF,
+            has_consented=False)
+        User.objects.filter(pk__in=[owner.pk, staff.pk]).update(
+            date_joined=self.days_ago(60), last_login=None)
+
+        self.run_command()
+
+        self.assertKept(owner)
+        self.assertKept(staff)
+
+    def test_staff_and_superusers_are_kept(self):
+        superuser = User.objects.create_superuser(
+            "root", "root@example.com", self.password)
+        staff = self.make_signup("staff@example.com",
+                                 joined_days_ago=self.old())
+        User.objects.filter(pk=staff.pk).update(is_staff=True)
+        User.objects.filter(pk=superuser.pk).update(
+            date_joined=self.days_ago(60))
+
+        self.run_command()
+
+        self.assertKept(superuser)
+        self.assertKept(staff)
+
+    def test_login_records_of_deleted_signups_are_deleted(self):
+        self.make_signup("gone@example.com", joined_days_ago=self.old())
+        for username in ("GONE@example.com", "gone", "other@example.com"):
+            AccessAttempt.objects.create(
+                username=username, ip_address="203.0.113.7",
+                user_agent="Test Browser", http_accept="text/html",
+                path_info="/accounts/login/", get_data="", post_data="",
+                failures_since_start=1)
+
+        self.run_command()
+
+        self.assertEqual(
+            list(AccessAttempt.objects.values_list("username", flat=True)),
+            ["other@example.com"])
+
+    def test_signup_completed_after_the_query_is_kept(self):
+        user = self.make_signup(
+            "late@example.com", joined_days_ago=self.old(),
+            last_login_days_ago=self.old(), verified=True)
+        cutoff = self.days_ago(settings.INCOMPLETE_SIGNUP_RETENTION_DAYS)
+        # Onboarding finished between the query and the deletion
+        profile = user.userprofile
+        profile.account = self.make_account()
+        profile.has_consented = True
+        profile.save()
+
+        deleted = PurgeIncompleteSignupsCommand()._delete_signup(
+            profile.pk, cutoff)
+
+        self.assertFalse(deleted)
+        self.assertKept(user)
+
+    def test_a_failing_signup_does_not_stop_the_others(self):
+        # ConsentRecord.user_profile is PROTECT. No incomplete signup has
+        # consent records, but if one ever does, it is logged and skipped.
+        blocked = self.make_signup("blocked@example.com",
+                                   joined_days_ago=self.old())
+        ConsentRecord.objects.create(
+            user_profile=blocked.userprofile, document_type="agb",
+            document_url="www.tagesmappe.de/agb/")
+        other = self.make_signup("other@example.com",
+                                 joined_days_ago=self.old())
+
+        with self.assertLogs(INCOMPLETE_SIGNUP_LOGGER, level="ERROR"):
+            output = self.run_command()
+
+        self.assertKept(blocked)
+        self.assertTrue(EmailAddress.objects.filter(
+            user_id=blocked.pk).exists())
+        self.assertDeleted(other)
+        self.assertIn("Deleted 1 incomplete signup(s).", output)
+
+    def test_second_run_changes_nothing(self):
+        self.make_signup("gone@example.com", joined_days_ago=self.old())
+        kept = self.make_signup("kept@example.com", joined_days_ago=1)
+        self.run_command()
+
+        with self.assertNoLogs(INCOMPLETE_SIGNUP_LOGGER, level="ERROR"):
+            output = self.run_command()
+
+        self.assertIn("Deleted 0 incomplete signup(s).", output)
+        self.assertKept(kept)
+
+    def test_runs_daily_from_cron_json(self):
+        cron = Path(settings.BASE_DIR, "cron.json").read_text()
+        self.assertIn("python manage.py purge_incomplete_signups", cron)
 
 
 # ======================================================================

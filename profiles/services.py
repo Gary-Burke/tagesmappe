@@ -1,5 +1,8 @@
 # profiles/services.py
+from allauth.account.models import EmailAddress
+from axes.models import AccessAttempt, AccessFailureLog, AccessLog
 from django.db import transaction
+from django.db.models import Q
 from django.utils.translation import gettext as _, ngettext
 
 from legal.models import ConsentRecord
@@ -110,3 +113,30 @@ def invitation_error(invitation):
         return _("Für dieses Unternehmen ist derzeit kein Mitarbeiterplatz "
                  "frei. Bitte wenden Sie sich an Ihren Arbeitgeber.")
     return None
+
+
+def login_record_usernames(user):
+    """
+    The usernames django-axes may have stored for this user: every
+    address the user has. Collect them before the user (and allauth's
+    EmailAddress rows) are deleted.
+    """
+    usernames = {user.email, user.username}
+    usernames.update(EmailAddress.objects.filter(
+        user=user).values_list("email", flat=True))
+    return usernames
+
+
+def delete_login_records(usernames):
+    """
+    Deletes all django-axes records (username = email, IP address, user
+    agent) of the given usernames. The rows have no foreign key to the
+    user, so deleting a user leaves them behind.
+    """
+    query = Q()
+    for username in {u for u in usernames if u}:
+        query |= Q(username__iexact=username)
+    if not query:
+        return
+    for model in (AccessLog, AccessAttempt, AccessFailureLog):
+        model.objects.filter(query).delete()
