@@ -119,7 +119,7 @@ class LocalDocTests(TestCase):
     # The "Stand:" line of an IT-Recht text, the version line of our own
     VERSIONS = {
         "agb": "Stand: 18.10.2026, 07:52:22",
-        "gdpr": "Version 1.2 - Stand 18.10.2026",
+        "gdpr": "Version 1.3 - Stand 20.10.2026",
         "avv": "Version 1.1 - Stand 18.10.2026",
     }
 
@@ -145,7 +145,7 @@ class LocalDocTests(TestCase):
         self.assertLess(
             text.index("Stand: 18.10.2026, 07:52:10"),
             text.index("Ergänzende Datenschutzhinweise\nTagesmappe · "
-                       "Version 1.2"))
+                       "Version 1.3"))
 
         # The separating comment is in the template, not in the hash
         source = get_template(utils.LOCAL_DOCS["gdpr"]).template.source
@@ -191,7 +191,7 @@ class LocalDocTests(TestCase):
         "agb":
             "56184cb97ee6f7fd894cd0b9c202e77f95615ae3de71dad9b9f12729c19355a3",
         "gdpr":
-            "d2c3fbd2a99e2e9505f53158339f8051ec8c884ac2f6a2907ff41ba4d4547235",
+            "2ed063510864e0c7a89d3ea789898e192102502d83241ae7a5acde046ce3517d",
         "avv":
             "69d6c561980be17bf28b9eab76151f32e33361c1c7c62c4a1bb3cac28d69c98e",
     }
@@ -234,6 +234,9 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
             f"für {settings.LOCKED_PERIOD_DAYS} Tage schreibgeschützt", text)
         self.assertIn(
             f"nach {settings.LOGIN_LOG_RETENTION_DAYS} Tagen gelöscht", text)
+        self.assertIn(
+            "gegebenenfalls die letzte Anmeldung mehr als "
+            f"{settings.INCOMPLETE_SIGNUP_RETENTION_DAYS} Tage zurück", text)
         self.assertEqual(settings.CONSENT_ARCHIVE_RETENTION_DAYS, 3 * 365)
         self.assertIn("drei Jahre nach dem Ende des Kalenderjahres", text)
 
@@ -256,8 +259,9 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
         self.assertIsNone(settings.LANGUAGE_COOKIE_AGE)
 
         text = self.text(utils.LOCAL_DOCS["gdpr"])
-        self.assertIn("sessionid Hält Sie nach der Anmeldung angemeldet. "
-                      "Längstens 14 Tage", text)
+        self.assertIn(
+            "sessionid Hält Sie nach der Anmeldung angemeldet. ", text)
+        self.assertIn("oder eine geöffnete Einladung. Längstens 14 Tage", text)
         self.assertIn("csrftoken Schutz vor gefälschten Formularaufrufen. "
                       "Bis zu 1 Jahr", text)
         self.assertIn("django_language", text)

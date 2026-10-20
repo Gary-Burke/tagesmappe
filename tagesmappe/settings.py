@@ -403,6 +403,12 @@ LOCKED_PERIOD_DAYS = 30
 # Also written into the legal texts (see above): update them on any change.
 LOGIN_LOG_RETENTION_DAYS = 30
 
+# Signups that never got an account (email not confirmed or onboarding
+# not finished) are deleted by purge_incomplete_signups once the signup
+# and the last login are longer ago than this. Also written into
+# gdpr_text.html (see above): update it on any change.
+INCOMPLETE_SIGNUP_RETENTION_DAYS = 7
+
 # Consent proof (ConsentArchive) is kept for 3 years. The clock starts on
 # 1 January of the year after Account.locked_at, see
 # purge_locked_accounts.consent_archive_cutoff().

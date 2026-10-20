@@ -119,6 +119,7 @@ tagesmappe (project)
 | `LOCKED_PERIOD_DAYS` | `avv_text.html`, `service_description_text.html`, `gdpr_text.html` |
 | `LOGIN_LOG_RETENTION_DAYS` | `avv_text.html`, `gdpr_text.html` |
 | `CONSENT_ARCHIVE_RETENTION_DAYS` | `avv_text.html`, `gdpr_text.html` |
+| `INCOMPLETE_SIGNUP_RETENTION_DAYS` | `gdpr_text.html` |
 
 ### App responsibilities
 
@@ -288,6 +289,7 @@ picks up `cron.json` on deploy). The order of the lock and purge jobs matters:
 |---|---|---|
 | 01:00 | `lock_expired_trials` | Locks `TRIAL` accounts whose `trial_end_date` has passed. |
 | 02:00 | `purge_locked_accounts` | Deletes expired locked accounts and expired consent archive rows. |
+| 02:30 | `purge_incomplete_signups` | Deletes signups that never got an account (see [Unfinished signups](#unfinished-signups)). |
 | 09:00 | `send_trial_onboarding_emails` | Sends the owner of each running trial a personal onboarding email on day `TRIAL_ONBOARDING_EMAIL_DAY` (7) of the trial: welcome, days since start, days left, link to the plans. Missed runs are caught up for `TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS` (2) more days. `Account.trial_onboarding_email_sent_at` makes sure it goes out only once. |
 
 #### Read-only phase (`LOCKED`)
@@ -341,12 +343,32 @@ The `data_purged_at` field is no longer used.
 end date. A trial that expired long ago therefore still gets the full
 `LOCKED_PERIOD_DAYS` in read-only mode instead of being deleted the same night.
 
+#### Unfinished signups
+
+allauth creates the `User`, its `UserProfile` (owner, no account) and an
+unverified `EmailAddress` as soon as the signup form is sent. Without an
+`Account`, the lock and purge jobs above never reach these rows.
+`purge_incomplete_signups` deletes a signup when:
+
+- the profile has no account and the owner never consented (email not
+  confirmed, or onboarding not finished), and
+- the signup and the last login (if any) are longer ago than
+  `settings.INCOMPLETE_SIGNUP_RETENTION_DAYS` (7).
+
+Deleting the `User` cascades to the profile, its history rows and allauth's
+`EmailAddress`. The django-axes records of the user's addresses go too.
+Staff and superusers are never deleted. Invited employees are linked to the
+employer's account at signup, so they are purged with that account instead.
+Each signup is deleted in its own transaction under `select_for_update()` and
+re-checked, so a user who finishes onboarding in the meantime is kept. The
+number is written into `gdpr_text.html` (section 6.1).
+
 #### Login records (django-axes)
 
 `purge_locked_accounts` also deletes every django-axes record older than
 `settings.LOGIN_LOG_RETENTION_DAYS` (30), whatever the account status.
-Records of purged users go immediately (step 4 above). The number is
-written into `avv_text.html` and `gdpr_text.html`; the
+Records of purged users and of deleted unfinished signups go immediately.
+The number is written into `avv_text.html` and `gdpr_text.html`; the
 tests in `legal/tests.py` fail if a setting and its legal text disagree.
 
 #### Consent proof
@@ -522,11 +544,13 @@ provided as a Scalingo add-on:
   error, which `StaticReferenceTests` in `pages/tests.py` catches.
 - `gunicorn` is included in `requirements.txt` as the production WSGI
   server.
-- Three management commands run daily via **Scalingo Scheduler**. They are
+- These management commands run daily via **Scalingo Scheduler**. They are
   defined in `cron.json` (read on deploy), in this order:
   - `lock_expired_trials` (01:00) — locks `TRIAL` accounts whose trial has ended
   - `purge_locked_accounts` (02:00) — deletes accounts that have been `LOCKED`
     for more than `LOCKED_PERIOD_DAYS`, and expired consent archive rows
+  - `purge_incomplete_signups` (02:30) — deletes signups without an account
+    after `INCOMPLETE_SIGNUP_RETENTION_DAYS` without a login
   - `send_trial_onboarding_emails` (09:00) — sends the day-7 onboarding email
     to trial owners
   - Check the Scalingo dashboard after a deploy that all jobs are listed (see
@@ -732,7 +756,7 @@ erDiagram
 
 Rounded boxes are user actions, hexagons are decisions, and the coloured
 boxes are the `Account.account_status` values. The scheduled jobs
-(`lock_expired_trials`, `purge_locked_accounts`,
+(`lock_expired_trials`, `purge_locked_accounts`, `purge_incomplete_signups`,
 `send_trial_onboarding_emails`) are described under
 [Scheduled commands](#scheduled-commands).
 
@@ -744,6 +768,7 @@ flowchart TD
     signup --> verify([Enters 6-digit code from email<br/>logged in automatically])
     verify --> onboard["Onboarding<br/>Consent, business details, profile<br/>trial_end_date = today + TRIAL_DAYS, 23:59:59"]
     onboard --> TRIAL
+    signup -. "No code entered or onboarding not finished<br/>No login for INCOMPLETE_SIGNUP_RETENTION_DAYS<br/>02:30 purge_incomplete_signups" .-> unfinished["User, profile and email address deleted"]
 
     TRIAL -. "Day 7, 09:00<br/>send_trial_onboarding_emails" .-> day7["Personal onboarding email<br/>Days used, days left, link to plans"]
     TRIAL -- "trial_end_date passed" --> trialRO["Read-only at once<br/>(AccountAccessMiddleware)"]

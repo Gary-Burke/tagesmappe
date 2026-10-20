@@ -10,6 +10,9 @@
       "command": "0 2 * * * python manage.py purge_locked_accounts"
     },
     {
+      "command": "30 2 * * * python manage.py purge_incomplete_signups"
+    },
+    {
       "command": "0 3 * * * python manage.py clearsessions"
     }
   ]
