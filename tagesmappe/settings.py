@@ -162,6 +162,10 @@ ACCOUNT_EMAIL_VERIFICATION_BY_CODE_FORMAT = {
     'length': 6,
     'dashed': False,
 }
+# The clock starts with the first code; a new code does not restart it.
+# The signup waiting for the code (allauth's login stage) ends with it.
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT = 15 * 60
+ACCOUNT_LOGIN_TIMEOUT = ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT
 ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_RESEND = True
 # Lets a user fix a mistyped address on the code page
 ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_CHANGE = True

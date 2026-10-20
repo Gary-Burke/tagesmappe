@@ -3912,14 +3912,21 @@ msgstr "Account inactive"
 msgid "Dieses Konto ist inaktiv."
 msgstr "This account is inactive."
 
-#: .\templates\account\confirm_email_verification_code.html:15
+#: .\templates\account\confirm_email_verification_code.html:16
 #, python-format
 msgid ""
 "Wir haben einen Bestätigungscode an <strong>%(email)s</strong> gesendet. "
-"Bitte geben Sie ihn hier ein. Der Code ist nur kurze Zeit gültig."
+"Bitte geben Sie ihn hier ein."
 msgstr ""
 "We have sent a verification code to <strong>%(email)s</strong>. Please "
-"enter it here. The code is only valid for a short time."
+"enter it here."
+
+#: .\templates\account\confirm_email_verification_code.html:20
+#, python-format
+msgid "Der Code ist noch %(minutes)s Minute gültig."
+msgid_plural "Der Code ist noch %(minutes)s Minuten gültig."
+msgstr[0] "The code is valid for %(minutes)s more minute."
+msgstr[1] "The code is valid for %(minutes)s more minutes."
 
 #: .\templates\account\confirm_email_verification_code.html:28
 msgid "Neuen Code anfordern"
@@ -4040,6 +4047,13 @@ msgid ""
 msgstr ""
 "Your verification code is below. Please enter it in your open browser "
 "window."
+
+#: .\templates\account\email\email_confirmation_message.txt:11
+#, python-format
+msgid "Der Code ist %(minutes)s Minute gültig."
+msgid_plural "Der Code ist %(minutes)s Minuten gültig."
+msgstr[0] "The code is valid for %(minutes)s minute."
+msgstr[1] "The code is valid for %(minutes)s minutes."
 
 #: .\templates\account\email\email_confirmation_message.txt:9
 #, python-format
@@ -4234,10 +4248,10 @@ msgstr ""
 "Unable to confirm %(email)s because it is already confirmed by a different "
 "account."
 
-#: .\templates\account\messages\email_confirmation_sent.txt:2
+#: .\templates\account\messages\email_confirmation_sent.txt:4
 #, python-format
-msgid "Confirmation email sent to %(email)s."
-msgstr "Confirmation email sent to %(email)s."
+msgid "Ein neuer Bestätigungscode wurde an %(email)s gesendet."
+msgstr "A new verification code has been sent to %(email)s."
 
 #: .\templates\account\messages\email_confirmed.txt:2
 #, python-format

@@ -6,4 +6,6 @@
 
 {% if code %}{% blocktranslate %}Ihr Bestätigungscode steht unten. Bitte geben Sie ihn in Ihrem geöffneten Browserfenster ein.{% endblocktranslate %}
 
-{{ code }}{% else %}{% blocktranslate %}To confirm this is correct, go to {{ activate_url }}{% endblocktranslate %}{% endif %}{% endautoescape %}{% endblock content %}
+{{ code }}{% if code_minutes_left %}
+
+{% blocktranslate count minutes=code_minutes_left %}Der Code ist {{ minutes }} Minute gültig.{% plural %}Der Code ist {{ minutes }} Minuten gültig.{% endblocktranslate %}{% endif %}{% else %}{% blocktranslate %}To confirm this is correct, go to {{ activate_url }}{% endblocktranslate %}{% endif %}{% endautoescape %}{% endblock content %}

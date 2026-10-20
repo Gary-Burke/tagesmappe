@@ -1,6 +1,9 @@
 # profiles/utils.py
 import logging
+import math
+import time
 
+from allauth.account import app_settings as allauth_settings
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
@@ -128,3 +131,16 @@ def get_axes_username(request, credentials=None):
         # user_logged_in/out only pass the user's username
         value = credentials.get("username")
     return value.strip().lower() if value else None
+
+
+def verification_code_minutes_left(state):
+    """
+    Minutes, rounded up, until the emailed verification code expires.
+
+    state is allauth's verification process state; "at" is when the
+    first code of this signup or login was sent. A new code does not
+    restart the clock, so a resent code has only the rest of the time.
+    """
+    expires_at = (
+        state["at"] + allauth_settings.EMAIL_VERIFICATION_BY_CODE_TIMEOUT)
+    return max(1, math.ceil((expires_at - time.time()) / 60))

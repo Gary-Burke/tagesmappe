@@ -2,6 +2,7 @@
 
 {% load i18n %}
 {% load crispy_forms_tags %}
+{% load verification_code %}
 
 {% block head_title %}{% trans "E-Mail-Adresse bestätigen" %}{% endblock head_title %}
 
@@ -13,7 +14,12 @@
             <h1 class="h2 mb-4">{% trans "E-Mail-Adresse bestätigen" %}</h1>
 
             <p>{% blocktrans trimmed %}Wir haben einen Bestätigungscode an <strong>{{ email }}</strong> gesendet.
-                Bitte geben Sie ihn hier ein. Der Code ist nur kurze Zeit gültig.{% endblocktrans %}</p>
+                Bitte geben Sie ihn hier ein.{% endblocktrans %}
+                {% code_minutes_left as minutes %}
+                {% if minutes %}
+                {% blocktrans trimmed count minutes=minutes %}Der Code ist noch {{ minutes }} Minute gültig.{% plural %}Der
+                Code ist noch {{ minutes }} Minuten gültig.{% endblocktrans %}
+                {% endif %}</p>
 
             <form class="col-sm-9 col-md-10 col-xl-8" method="post"
                 action="{% url 'account_email_verification_sent' %}">

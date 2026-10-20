@@ -10,6 +10,9 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import allauth
+from allauth.account.internal.flows.email_verification_by_code import (
+    EMAIL_VERIFICATION_CODE_SESSION_KEY,
+)
 from allauth.account.models import EmailAddress
 from axes.models import AccessAttempt, AccessFailureLog, AccessLog
 from django.conf import settings
@@ -2335,6 +2338,18 @@ class SignupFlowMixin(ProfilesTestMixin):
     def message_texts(self, response):
         return [str(m) for m in get_messages(response.wsgi_request)]
 
+    def move_code_clock(self, minutes):
+        # As if the first code had been sent this many minutes earlier.
+        session = self.client.session
+        state = session[EMAIL_VERIFICATION_CODE_SESSION_KEY]
+        state["at"] -= minutes * 60
+        session[EMAIL_VERIFICATION_CODE_SESSION_KEY] = state
+        session.save()
+
+    def resend(self):
+        return self.post(reverse("account_email_verification_sent"),
+                         {"action": "resend"})
+
 
 @FAST_TEST_SETTINGS
 class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
@@ -2389,8 +2404,7 @@ class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
         self.sign_up()
         old_code = self.sent_code()
 
-        self.post(reverse("account_email_verification_sent"),
-                  {"action": "resend"})
+        self.resend()
         new_code = self.sent_code()
 
         self.assertEqual(len(mail.outbox), 2)
@@ -2403,16 +2417,75 @@ class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
     def test_mistyped_address_can_be_changed_on_the_code_page(self):
         self.sign_up("new.ownr@example.com")
 
-        self.post(reverse("account_email_verification_sent"), {
+        response = self.post(reverse("account_email_verification_sent"), {
             "action": "change",
             "email": "new.owner@example.com",
         })
+        # The code page names the new address, no extra message
+        self.assertEqual(self.message_texts(response), [])
         self.enter_code(self.sent_code("new.owner@example.com"))
 
         user = User.objects.get(pk=self.client.session["_auth_user_id"])
         self.assertEqual(user.email, "new.owner@example.com")
         self.assertTrue(EmailAddress.objects.get(
             user=user, email="new.owner@example.com").verified)
+
+    def test_signup_shows_no_code_sent_message(self):
+        # The code page itself says where the code was sent.
+        response = self.sign_up()
+
+        self.assertEqual(self.message_texts(response), [])
+
+    @override_settings(ACCOUNT_RATE_LIMITS=False)
+    def test_new_code_shows_code_sent_message(self):
+        self.sign_up()
+
+        response = self.resend()
+
+        self.assertEqual(
+            self.message_texts(response),
+            ["Ein neuer Bestätigungscode wurde an new.owner@example.com "
+             "gesendet."])
+
+    def test_email_says_how_long_the_code_is_valid(self):
+        self.sign_up()
+
+        self.assertIn("Der Code ist 15 Minuten gültig.", mail.outbox[0].body)
+
+    def test_code_page_says_how_long_the_code_is_still_valid(self):
+        self.sign_up()
+        self.move_code_clock(6)
+
+        response = self.client.get(reverse("account_email_verification_sent"))
+
+        self.assertContains(response, "Der Code ist noch 9 Minuten gültig.")
+
+    def test_code_page_last_minute_is_singular(self):
+        self.sign_up()
+        self.move_code_clock(14.5)
+
+        response = self.client.get(reverse("account_email_verification_sent"))
+
+        self.assertContains(response, "Der Code ist noch 1 Minute gültig.")
+
+    @override_settings(ACCOUNT_RATE_LIMITS=False)
+    def test_new_code_has_only_the_rest_of_the_time(self):
+        # allauth does not restart the clock for a new code.
+        self.sign_up()
+        self.move_code_clock(6)
+
+        self.resend()
+
+        self.assertIn("Der Code ist 9 Minuten gültig.", mail.outbox[-1].body)
+
+    @override_settings(ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT=10 * 60)
+    def test_validity_follows_the_timeout_setting(self):
+        self.sign_up()
+
+        response = self.client.get(reverse("account_email_verification_sent"))
+
+        self.assertIn("Der Code ist 10 Minuten gültig.", mail.outbox[0].body)
+        self.assertContains(response, "Der Code ist noch 10 Minuten gültig.")
 
     def test_signup_page_announces_the_code(self):
         response = self.client.get(reverse("account_signup"))
@@ -2529,8 +2602,7 @@ class AllauthGermanTests(SignupFlowMixin, TestCase):
         # allauth allows one code email per address every 10 seconds.
         self.sign_up()
 
-        response = self.post(reverse("account_email_verification_sent"),
-                             {"action": "resend"})
+        response = self.resend()
 
         self.assertEqual(response.status_code, 429)
         self.assertTemplateUsed(response, "429.html")

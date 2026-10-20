@@ -1,2 +1,3 @@
 {% load i18n %}
-{% blocktrans %}Confirmation email sent to {{email}}.{% endblocktrans %}
+{% comment %}Only shown after "Neuen Code anfordern" (AccountAdapter.add_message).{% endcomment %}
+{% blocktrans %}Ein neuer Bestätigungscode wurde an {{ email }} gesendet.{% endblocktrans %}
