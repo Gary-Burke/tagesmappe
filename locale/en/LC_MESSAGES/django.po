@@ -3895,6 +3895,14 @@ msgstr "{email} is now an admin."
 msgid "{email} hat keine Admin-Rechte mehr."
 msgstr "{email} no longer has admin rights."
 
+#: .\templates\429.html:11 .\templates\429.html:14
+msgid "Zu viele Anfragen."
+msgstr "Too many requests."
+
+#: .\templates\429.html:16
+msgid "Bitte warten Sie einen Moment und versuchen Sie es dann erneut."
+msgstr "Please wait a moment and then try again."
+
 #: .\templates\account\account_inactive.html:7
 #: .\templates\account\account_inactive.html:13
 msgid "Konto inaktiv"

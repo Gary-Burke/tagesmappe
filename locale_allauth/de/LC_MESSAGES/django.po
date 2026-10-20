@@ -1,0 +1,134 @@
+# Overrides allauth's German translations, which address the user
+# informally ("du"), with the formal "Sie" used across Tagesmappe.
+# Keys are allauth's English source strings and must match exactly.
+#
+# Maintained by hand: makemessages only writes to locale/ (the first
+# LOCALE_PATHS entry), never here. Recompile with:
+#   python manage.py compilemessages -l de
+# profiles.tests.AllauthGermanTests checks these strings.
+msgid ""
+msgstr ""
+"Project-Id-Version: tagesmappe\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: allauth/templates/account/email/email_confirmation_subject.txt:3
+msgid "Please Confirm Your Email Address"
+msgstr "Bitte bestätigen Sie Ihre E-Mail-Adresse"
+
+#: allauth/templates/account/email/base_message.txt:5
+#, python-format
+msgid ""
+"Thank you for using %(site_name)s!\n"
+"%(site_domain)s"
+msgstr ""
+"Vielen Dank, dass Sie %(site_name)s nutzen!\n"
+"%(site_domain)s"
+
+#: allauth/templates/account/email/account_already_exists_message.txt:4
+#, python-format
+msgid ""
+"You are receiving this email because you or someone else tried to signup for an\n"
+"account using email address:\n"
+"\n"
+"%(email)s\n"
+"\n"
+"However, an account using that email address already exists.  In case you have\n"
+"forgotten about this, please use the password forgotten procedure to recover\n"
+"your account:\n"
+"\n"
+"%(password_reset_url)s"
+msgstr ""
+"Sie erhalten diese E-Mail, weil Sie oder jemand anderes versucht hat, sich mit dieser E-Mail-Adresse zu registrieren:\n"
+"\n"
+"%(email)s\n"
+"\n"
+"Für diese E-Mail-Adresse gibt es jedoch bereits ein Konto. Falls Sie das vergessen haben, können Sie über den folgenden Link Ihr Passwort zurücksetzen:\n"
+"\n"
+"%(password_reset_url)s"
+
+#: allauth/templates/account/email/password_reset_key_message.txt:4
+msgid ""
+"You're receiving this email because you or someone else has requested a password reset for your user account.\n"
+"It can be safely ignored if you did not request a password reset. Click the link below to reset your password."
+msgstr ""
+"Sie erhalten diese E-Mail, weil Sie oder jemand anderes das Zurücksetzen des Passworts für Ihr Konto angefordert hat.\n"
+"Falls Sie das nicht waren, können Sie diese E-Mail ignorieren. Über den folgenden Link können Sie Ihr Passwort zurücksetzen."
+
+#: allauth/templates/account/email/password_reset_key_message.txt:9
+#, python-format
+msgid "In case you forgot, your username is %(username)s."
+msgstr "Falls Sie Ihren Benutzernamen vergessen haben: Er lautet %(username)s."
+
+#: allauth/templates/account/email/password_changed_message.txt:4
+msgid "Your password has been changed."
+msgstr "Ihr Passwort wurde geändert."
+
+#: allauth/templates/account/messages/logged_out.txt:2
+msgid "You have signed out."
+msgstr "Sie haben sich abgemeldet."
+
+#: allauth/templates/account/messages/email_confirmed.txt:2
+#, python-format
+msgid "You have confirmed %(email)s."
+msgstr "Sie haben %(email)s bestätigt."
+
+#: allauth/templates/account/messages/cannot_delete_primary_email.txt:2
+#, python-format
+msgid "You cannot remove your primary email address (%(email)s)."
+msgstr "Sie können Ihre primäre E-Mail-Adresse (%(email)s) nicht entfernen."
+
+#: allauth/account/adapter.py:87
+#: allauth/templates/account/messages/unverified_primary_email.txt:2
+msgid "Your primary email address must be verified."
+msgstr "Ihre primäre E-Mail-Adresse muss bestätigt werden."
+
+#: allauth/account/adapter.py:99
+msgid "Be patient, you are sending too many requests."
+msgstr "Bitte haben Sie etwas Geduld, Sie senden zu viele Anfragen."
+
+#: allauth/account/forms.py:59 allauth/account/forms.py:523
+msgid "You must type the same password each time."
+msgstr "Sie müssen zweimal dasselbe Passwort eingeben."
+
+#: allauth/account/forms.py:387
+msgid "You must type the same email each time."
+msgstr "Sie müssen zweimal dieselbe E-Mail-Adresse eingeben."
+
+#: allauth/account/adapter.py:74
+msgid "Please type your current password."
+msgstr "Bitte geben Sie Ihr aktuelles Passwort ein."
+
+#: allauth/account/adapter.py:62
+msgid "You cannot remove your primary email address."
+msgstr "Sie können Ihre primäre E-Mail-Adresse nicht entfernen."
+
+#: allauth/account/adapter.py:80
+#, python-format
+msgid "You cannot add more than %d email addresses."
+msgstr "Sie können nicht mehr als %d E-Mail-Adressen hinzufügen."
+
+#: allauth/templates/account/snippets/already_logged_in.html:7
+#, python-format
+msgid "You are already logged in as %(user_display)s."
+msgstr "Sie sind bereits als %(user_display)s angemeldet."
+
+#: allauth/templates/account/snippets/warn_no_email.html:3
+msgid ""
+"You currently do not have any email address set up. You should really add an "
+"email address so you can receive notifications, reset your password, etc."
+msgstr ""
+"Sie haben derzeit keine E-Mail-Adresse hinterlegt. Bitte fügen Sie eine "
+"hinzu, damit Sie Benachrichtigungen erhalten und Ihr Passwort zurücksetzen "
+"können."
+
+#: allauth/templates/account/email.html:80
+msgid "Do you really want to remove the selected email address?"
+msgstr "Möchten Sie die ausgewählte E-Mail-Adresse wirklich entfernen?"
+
+#: allauth/templates/account/email_change.html:35
+msgid "Your email address is still pending verification."
+msgstr "Ihre E-Mail-Adresse muss noch bestätigt werden."

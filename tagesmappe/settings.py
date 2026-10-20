@@ -28,6 +28,9 @@ TEMPLATES_DIR = os.path.join(BASE_DIR, 'templates')
 # Needed for translations
 LOCALE_PATHS = [
     os.path.join(BASE_DIR, 'locale'),
+    # Formal "Sie" for allauth's German texts, which use "du". Not first
+    # in the list, so makemessages never touches it.
+    os.path.join(BASE_DIR, 'locale_allauth'),
 ]
 
 # Needed for project-level fixtures (e.g. fixtures/plans.json)

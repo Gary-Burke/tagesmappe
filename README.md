@@ -66,7 +66,10 @@ belongs to exactly one Account via a **UserProfile**.
 - Scheduled deletion of locked accounts after `LOCKED_PERIOD_DAYS`, keeping only
   the reduced consent proof (GDPR)
 - Bilingual UI (German default, English available), with per-user language
-  preference persisted across devices
+  preference persisted across devices. Source texts are German, English lives
+  in `locale/en`. allauth's own German texts say "du"; the ones this site
+  shows are overridden with "Sie" in `locale_allauth/de` (edited by hand,
+  `makemessages` never writes there; `AllauthGermanTests` checks them)
 - Maintenance mode switch (env-var controlled)
 - Sentry error tracking (production only)
 

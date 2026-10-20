@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% comment %}
+Rendered by allauth's rate limits (login, signup, new verification code,
+password reset). Every rate-limited allauth page can be opened again with
+GET, so the button goes back to the same address.
+{% endcomment %}
+
+{% block title %}429 - Tagesmappe{% endblock %}
+{% block meta_description %}429 - {% trans "Zu viele Anfragen." %}{% endblock %}
+
+{% block content %}
+<h1 class="text-center col mb-3 h2">{% trans "Zu viele Anfragen." %}</h1>
+
+<p class="text-center col fs-5 mb-3">{% trans "Bitte warten Sie einen Moment und versuchen Sie es dann erneut." %}</p>
+
+<div class="text-center mb-5">
+    <a class="button button-primary" href="{{ request.path }}">{% trans "Zurück" %}</a>
+</div>
+{% endblock %}

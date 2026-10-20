@@ -1,12 +1,15 @@
 # profiles/tests.py
+import gettext
 import re
 import uuid
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from io import StringIO
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+import allauth
 from allauth.account.models import EmailAddress
 from axes.models import AccessAttempt, AccessFailureLog, AccessLog
 from django.conf import settings
@@ -2298,8 +2301,7 @@ class UserProfileUpdateViewTests(ProfilesTestMixin, TestCase):
 # ======================================================================
 # Signup + email verification by code
 # ======================================================================
-@FAST_TEST_SETTINGS
-class SignupEmailVerificationTests(ProfilesTestMixin, TestCase):
+class SignupFlowMixin(ProfilesTestMixin):
     signup_password = "Sonnenblume-Kaffee-2026"
 
     def post(self, url, data):
@@ -2329,6 +2331,13 @@ class SignupEmailVerificationTests(ProfilesTestMixin, TestCase):
         self.invitation = self.make_invitation(
             account=self.account, email=email)
         self.client.get(reverse("accept_invite", args=[self.invitation.token]))
+
+    def message_texts(self, response):
+        return [str(m) for m in get_messages(response.wsgi_request)]
+
+
+@FAST_TEST_SETTINGS
+class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
 
     def test_signup_emails_a_six_digit_code_without_logging_in(self):
         response = self.sign_up()
@@ -2471,6 +2480,105 @@ class SignupEmailVerificationTests(ProfilesTestMixin, TestCase):
         self.assertFalse(EmailAddress.objects.get(user=user).verified)
         self.assertIsNone(user.userprofile.account)
         self.sent_code("private@example.com")
+
+
+@FAST_TEST_SETTINGS
+class AllauthGermanTests(SignupFlowMixin, TestCase):
+    """
+    allauth's German texts say "du"; locale_allauth/de overrides the
+    ones this site shows with the formal "Sie".
+    """
+
+    def test_every_override_replaces_a_current_allauth_text(self):
+        # An allauth update that rewords a source text would otherwise
+        # silently bring back its "du" translation.
+        overrides = gettext.translation(
+            "django", Path(settings.BASE_DIR) / "locale_allauth",
+            languages=["de"])._catalog
+        allauth_de = gettext.translation(
+            "django", Path(allauth.__file__).parent / "locale",
+            languages=["de"])._catalog
+        msgids = [msgid for msgid in overrides if msgid]
+        self.assertTrue(msgids)
+        for msgid in msgids:
+            with self.subTest(msgid=msgid):
+                self.assertIn(msgid, allauth_de)
+                with translation.override("de"):
+                    self.assertEqual(
+                        translation.gettext(msgid), overrides[msgid])
+
+    def test_verification_email_uses_sie(self):
+        self.sign_up()
+
+        message = mail.outbox[0]
+        self.assertIn(
+            "Bitte bestätigen Sie Ihre E-Mail-Adresse", message.subject)
+        self.assertIn("Vielen Dank, dass Sie", message.body)
+
+    def test_password_mismatch_error_uses_sie(self):
+        response = self.post(reverse("account_signup"), {
+            "email": "new.owner@example.com",
+            "password1": self.signup_password,
+            "password2": self.signup_password + "x",
+        })
+
+        self.assertContains(
+            response, "Sie müssen zweimal dasselbe Passwort eingeben.")
+
+    def test_new_code_requested_too_soon_shows_site_429_page(self):
+        # allauth allows one code email per address every 10 seconds.
+        self.sign_up()
+
+        response = self.post(reverse("account_email_verification_sent"),
+                             {"action": "resend"})
+
+        self.assertEqual(response.status_code, 429)
+        self.assertTemplateUsed(response, "429.html")
+        self.assertContains(response, "Zu viele Anfragen.", status_code=429)
+        self.assertContains(
+            response,
+            f'href="{reverse("account_email_verification_sent")}"',
+            status_code=429)
+
+    def test_confirmed_message_uses_sie(self):
+        self.sign_up()
+
+        response = self.enter_code(self.sent_code())
+
+        self.assertIn("Sie haben new.owner@example.com bestätigt.",
+                      self.message_texts(response))
+
+    def test_logout_message_uses_sie(self):
+        user, _ = self.make_user_profile("leaving-owner")
+        self.login(user)
+
+        response = self.post(reverse("account_logout"), {})
+
+        self.assertIn(
+            "Sie haben sich abgemeldet.", self.message_texts(response))
+
+    def test_password_reset_email_uses_sie(self):
+        user, _ = self.make_user_profile("forgetful-owner")
+        EmailAddress.objects.create(
+            user=user, email=user.email, verified=True, primary=True)
+
+        self.post(reverse("account_reset_password"), {"email": user.email})
+
+        self.assertIn(
+            "Sie erhalten diese E-Mail, weil Sie oder jemand anderes das "
+            "Zurücksetzen des Passworts für Ihr Konto angefordert hat.",
+            mail.outbox[0].body)
+
+    def test_account_exists_email_uses_sie(self):
+        user, _ = self.make_user_profile("existing-owner")
+        EmailAddress.objects.create(
+            user=user, email=user.email, verified=True, primary=True)
+
+        self.sign_up(user.email)
+
+        self.assertIn(
+            "Für diese E-Mail-Adresse gibt es jedoch bereits ein Konto.",
+            mail.outbox[0].body)
 
 
 # ======================================================================
