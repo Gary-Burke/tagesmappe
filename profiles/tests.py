@@ -2680,7 +2680,9 @@ class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
     def test_owner_signup_page_has_an_editable_email_field(self):
         response = self.client.get(reverse("account_signup"))
 
-        self.assertNotIn(" disabled", self.email_input(response))
+        email_input = self.email_input(response)
+        self.assertNotIn(" disabled", email_input)
+        self.assertNotIn("value=", email_input)
         self.assertNotContains(response, "Ihr Arbeitgeber hat Sie")
 
     def test_invitee_signs_up_with_password_only(self):
@@ -2809,6 +2811,57 @@ class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
         self.assertEqual(user.email, "new.staff@example.com")
         self.assertEqual(user.userprofile.account, self.account)
         self.assertNotIn(["private@example.com"], [m.to for m in mail.outbox])
+
+    # --- invite link opened while someone is logged in ----------------
+    def open_invite_logged_in_as_owner(self):
+        self.account = self.make_account(plan=self.make_plan())
+        self.invitation = self.make_invitation(
+            account=self.account, email="new.staff@example.com")
+        self.invite_path = reverse(
+            "accept_invite", args=[self.invitation.token])
+        self.owner = self.invitation.invited_by.user
+        self.login(self.owner)
+        return self.client.get(self.invite_path)
+
+    def test_invite_link_while_logged_in_offers_logout_and_return(self):
+        # e.g. the owner is logged in on a shared computer
+        response = self.open_invite_logged_in_as_owner()
+
+        self.assertTemplateUsed(response, "profiles/invite_logged_in.html")
+        self.assertContains(response, self.owner.email)
+        self.assertContains(response, f'action="{reverse("account_logout")}"')
+        self.assertContains(
+            response, f'name="next" value="{self.invite_path}"')
+        self.assertContains(response, "Abmelden und Einladung annehmen")
+        self.assertNotIn("invite_token", self.client.session)
+
+    def test_logout_from_invite_page_leads_to_read_only_signup(self):
+        self.open_invite_logged_in_as_owner()
+
+        response = self.client.post(
+            reverse("account_logout"), {"next": self.invite_path},
+            follow=True)
+
+        self.assertEqual(response.request["PATH_INFO"],
+                         reverse("account_signup"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+        email_input = self.email_input(response)
+        self.assertIn('value="new.staff@example.com"', email_input)
+        self.assertIn(" disabled", email_input)
+
+    def test_invalid_invite_link_while_logged_in_shows_why(self):
+        self.account = self.make_account(plan=self.make_plan())
+        invitation = self.make_invitation(
+            account=self.account, email="new.staff@example.com",
+            status=Invitation.Status.REVOKED)
+        self.login(invitation.invited_by.user)
+
+        response = self.client.get(
+            reverse("accept_invite", args=[invitation.token]))
+
+        self.assertTemplateUsed(response, "profiles/invite_invalid.html")
+        self.assertContains(response, "Diese Einladung wurde widerrufen.")
+        self.assertNotContains(response, "Abmelden und Einladung annehmen")
 
 
 @FAST_TEST_SETTINGS
@@ -2958,10 +3011,8 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         ]))
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(
-            response.url,
-            reverse("account_signup") + "?email=accepted%40example.com",
-        )
+        # No ?email=: the signup form takes the address from the session
+        self.assertEqual(response.url, reverse("account_signup"))
         self.assertEqual(
             self.client.session["invite_token"],
             str(invitation.token),
@@ -2972,8 +3023,7 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         )
 
     def test_accept_invite_prefills_an_email_containing_a_plus(self):
-        # Unencoded, "+" in the query string arrives as a space and
-        # allauth drops the invalid address instead of prefilling it.
+        # A "+" once got lost when the address was passed in the URL.
         invitation = self.make_invitation(
             account=self.account,
             invited_by=self.owner_profile,
@@ -3092,7 +3142,10 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
             invitation.token,
         ]))
 
-        self.assertRedirects(response, reverse("dashboard"))
+        # They are asked to log out first; nothing is stored until then
+        self.assertTemplateUsed(response, "profiles/invite_logged_in.html")
+        self.assertNotIn("invite_token", self.client.session)
+        self.assertNotIn("invite_email", self.client.session)
 
     # --- seat_management: access + listing -----------------------------
     def test_seat_management_requires_login(self):

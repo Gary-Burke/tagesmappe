@@ -24,7 +24,7 @@ from . import services
 
 
 from django.db import transaction
-from django.utils.http import url_has_allowed_host_and_scheme, urlencode
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.conf import settings
@@ -322,14 +322,6 @@ class SignupView(AllauthSignupView):
 
 
 def accept_invite(request, token):
-    if request.user.is_authenticated:
-        messages.warning(
-            request,
-            _("Sie sind bereits angemeldet. Bitte melden Sie sich ab, "
-              "um eine Einladung anzunehmen.")
-        )
-        return redirect('dashboard')
-
     invitation = get_object_or_404(Invitation, token=token)
 
     error = services.invitation_error(invitation)
@@ -337,13 +329,19 @@ def accept_invite(request, token):
         return render(
             request, 'profiles/invite_invalid.html', {'error': error})
 
+    # Someone is logged in, e.g. the owner on a shared computer. Logging
+    # out clears the session, so the page's logout button leads back to
+    # this link, which then stores the invitation for the invitee.
+    if request.user.is_authenticated:
+        return render(request, 'profiles/invite_logged_in.html')
+
     request.session['invite_token'] = str(invitation.token)
     request.session['invite_email'] = invitation.email
 
-    # Encoded, so that e.g. "+" in "anna+work@firma.de" is not read as
-    # a space and the signup form can prefill the address.
-    query = urlencode({"email": invitation.email})
-    return redirect(f"{reverse('account_signup')}?{query}")
+    # SignupView takes the address from the session, not from the URL:
+    # a signup page without the invitation then shows an empty field
+    # instead of one that looks like the invitee's.
+    return redirect('account_signup')
 
 
 @owner_required

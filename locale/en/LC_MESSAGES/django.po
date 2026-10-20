@@ -3629,6 +3629,23 @@ msgstr ""
 "If you need help, please contact your employer or our <a href=\"/help/"
 "\">support</a>."
 
+#: .\profiles\templates\profiles\invite_logged_in.html:7
+msgid "Einladung annehmen"
+msgstr "Accept invitation"
+
+#: .\profiles\templates\profiles\invite_logged_in.html:9
+#, python-format
+msgid ""
+"Sie sind derzeit als <strong>%(email)s</strong> angemeldet. Um die Einladung "
+"anzunehmen, melden Sie sich bitte zuerst ab."
+msgstr ""
+"You are currently signed in as <strong>%(email)s</strong>. To accept the "
+"invitation, please sign out first."
+
+#: .\profiles\templates\profiles\invite_logged_in.html:18
+msgid "Abmelden und Einladung annehmen"
+msgstr "Sign out and accept invitation"
+
 #: .\profiles\templates\profiles\onboarding.html:15
 msgid "Bitte geben Sie die folgenden Angaben ein"
 msgstr "Please enter the following details"
@@ -3783,12 +3800,6 @@ msgid ""
 msgstr ""
 "The verification code has expired. Please sign in and we will send you a "
 "new code."
-
-#: .\profiles\views.py:268
-msgid ""
-"Sie sind bereits angemeldet. Bitte melden Sie sich ab, um eine Einladung "
-"anzunehmen."
-msgstr "You are already signed in. Please sign out to accept an invitation."
 
 #: .\profiles\services.py:100
 msgid "Diese Einladung wurde bereits angenommen."

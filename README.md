@@ -176,8 +176,11 @@ tagesmappe (project)
 - **Staff path:** an owner sends an `Invitation` (email + expiring UUID
   token, valid 7 days) from **Seat Management** → the invitee visits
   `accept_invite/<token>/`, the token is stashed in the session, and they're
-  redirected into AllAuth signup → the signup page checks the invitation
-  again (`profiles.views.signup`, same rules as the link:
+  redirected into AllAuth signup (if someone else is logged in, e.g. the
+  owner on a shared computer, the link first offers "Abmelden und
+  Einladung annehmen", which logs out and returns to the link) → the
+  signup page checks the invitation
+  again (`profiles.views.SignupView`, same rules as the link:
   `services.invitation_error`); if it was revoked, expired, accepted
   elsewhere or lost its seat in the meantime, the invitee is sent to the
   start page with the reason and no account is created → the email field

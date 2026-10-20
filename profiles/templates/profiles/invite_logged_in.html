@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+<section class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-6 col-lg-5 mt-5 text-center">
+            <h1 class="h4 mb-3">{% trans "Einladung annehmen" %}</h1>
+            <p class="text-secondary mb-4">
+                {% blocktrans trimmed with email=request.user.email %}Sie sind derzeit als <strong>{{ email }}</strong>
+                angemeldet. Um die Einladung anzunehmen, melden Sie sich bitte zuerst ab.{% endblocktrans %}
+            </p>
+            {% comment %}After logging out, allauth goes to "next": back to the invite link, which
+            then stores the invitation in the new, empty session.{% endcomment %}
+            <form method="post" action="{% url 'account_logout' %}" class="mb-3">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button class="button button-primary" type="submit">{% trans "Abmelden und Einladung annehmen" %}</button>
+            </form>
+            <a class="button button-cancel mb-5" href="{% url 'dashboard' %}">{% trans "Zurück" %}</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
