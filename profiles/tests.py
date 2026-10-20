@@ -1,11 +1,18 @@
 # profiles/tests.py
+import gettext
+import re
 import uuid
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from io import StringIO
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+import allauth
+from allauth.account.internal.flows.email_verification_by_code import (
+    EMAIL_VERIFICATION_CODE_SESSION_KEY,
+)
 from allauth.account.models import EmailAddress
 from axes.models import AccessAttempt, AccessFailureLog, AccessLog
 from django.conf import settings
@@ -2295,6 +2302,682 @@ class UserProfileUpdateViewTests(ProfilesTestMixin, TestCase):
 
 
 # ======================================================================
+# Signup + email verification by code
+# ======================================================================
+class SignupFlowMixin(ProfilesTestMixin):
+    signup_password = "Sonnenblume-Kaffee-2026"
+
+    def post(self, url, data):
+        # Outside DEVELOPMENT allauth rejects requests without X-Real-IP.
+        return self.client.post(
+            url, data, HTTP_X_REAL_IP="203.0.113.7", REMOTE_ADDR="203.0.113.7")
+
+    def sign_up(self, email="new.owner@example.com"):
+        return self.post(reverse("account_signup"), {
+            "email": email,
+            "password1": self.signup_password,
+            "password2": self.signup_password,
+        })
+
+    def sent_code(self, to="new.owner@example.com"):
+        message = [m for m in mail.outbox if m.to == [to]][-1]
+        match = re.search(r"^(\d{6})$", message.body, re.MULTILINE)
+        self.assertIsNotNone(match, message.body)
+        return match.group(1)
+
+    def enter_code(self, code):
+        return self.post(
+            reverse("account_email_verification_sent"), {"code": code})
+
+    def accept_invite(self, email="new.staff@example.com"):
+        self.account = self.make_account(plan=self.make_plan())
+        self.invitation = self.make_invitation(
+            account=self.account, email=email)
+        self.client.get(reverse("accept_invite", args=[self.invitation.token]))
+
+    def message_texts(self, response):
+        return [str(m) for m in get_messages(response.wsgi_request)]
+
+    def move_code_clock(self, minutes):
+        # As if the first code had been sent this many minutes earlier.
+        session = self.client.session
+        state = session[EMAIL_VERIFICATION_CODE_SESSION_KEY]
+        state["at"] -= minutes * 60
+        session[EMAIL_VERIFICATION_CODE_SESSION_KEY] = state
+        session.save()
+
+    def resend(self):
+        return self.post(reverse("account_email_verification_sent"),
+                         {"action": "resend"})
+
+
+@FAST_TEST_SETTINGS
+class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
+
+    def test_signup_emails_a_six_digit_code_without_logging_in(self):
+        response = self.sign_up()
+
+        self.assertRedirects(
+            response, reverse("account_email_verification_sent"),
+            fetch_redirect_response=False)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.sent_code()
+
+    def test_code_page_uses_site_template_with_resend(self):
+        self.sign_up()
+
+        response = self.client.get(reverse("account_email_verification_sent"))
+
+        self.assertTemplateUsed(
+            response, "account/confirm_email_verification_code.html")
+        self.assertContains(response, "new.owner@example.com")
+        self.assertContains(response, 'inputmode="numeric"')
+        self.assertContains(response, 'name="action" value="resend"')
+        self.assertNotContains(response, 'value="change"')
+
+    def code_page_controls(self, client):
+        html = client.get(
+            reverse("account_email_verification_sent")).content.decode()
+        return {
+            "code field": 'name="code"' in html,
+            "new code": 'name="action" value="resend"' in html,
+            "cancel": 'id="logout-from-stage"' in html,
+            "minutes": "Der Code ist noch 15 Minuten gültig." in html,
+            "change address": 'value="change"' in html,
+        }
+
+    def test_code_page_does_not_reveal_a_registered_address(self):
+        # allauth shows a stand-in code page when the address already has
+        # an account. Any difference would tell a stranger that it does.
+        user, _ = self.make_user_profile("registered-owner")
+        EmailAddress.objects.create(
+            user=user, email=user.email, verified=True, primary=True)
+        stranger = self.client_class(
+            HTTP_X_REAL_IP="198.51.100.9", REMOTE_ADDR="198.51.100.9")
+        stranger.post(reverse("account_signup"), {
+            "email": user.email,
+            "password1": self.signup_password,
+            "password2": self.signup_password,
+        })
+        self.sign_up()
+
+        self.assertEqual(
+            self.code_page_controls(stranger),
+            self.code_page_controls(self.client))
+        self.assertEqual(self.code_page_controls(self.client), {
+            "code field": True,
+            "new code": True,
+            "cancel": True,
+            "minutes": True,
+            "change address": False,
+        })
+
+    def test_correct_code_logs_in_and_leads_to_onboarding(self):
+        self.sign_up()
+
+        response = self.enter_code(self.sent_code())
+
+        user = User.objects.get(email="new.owner@example.com")
+        self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+        self.assertTrue(EmailAddress.objects.get(user=user).verified)
+        self.assertRedirects(
+            response, reverse("index"), fetch_redirect_response=False)
+        self.assertRedirects(
+            self.client.get(reverse("index")), reverse("onboarding"))
+
+    def test_wrong_code_does_not_log_in(self):
+        self.sign_up()
+        code = self.sent_code()
+
+        response = self.enter_code("000000" if code != "000000" else "111111")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertFalse(EmailAddress.objects.get(
+            email="new.owner@example.com").verified)
+
+    @override_settings(ACCOUNT_RATE_LIMITS=False)
+    def test_new_code_replaces_the_old_one(self):
+        self.sign_up()
+        old_code = self.sent_code()
+
+        self.resend()
+        new_code = self.sent_code()
+
+        self.assertEqual(len(mail.outbox), 2)
+        if new_code != old_code:
+            self.enter_code(old_code)
+            self.assertNotIn("_auth_user_id", self.client.session)
+        self.enter_code(new_code)
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_address_cannot_be_changed_on_the_code_page(self):
+        # ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_CHANGE is off, see settings
+        self.sign_up("new.ownr@example.com")
+
+        self.post(reverse("account_email_verification_sent"), {
+            "action": "change",
+            "email": "new.owner@example.com",
+        })
+
+        self.assertEqual(
+            [m.to for m in mail.outbox], [["new.ownr@example.com"]])
+        self.assertTrue(User.objects.filter(
+            email="new.ownr@example.com").exists())
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_cancel_returns_to_login_and_login_sends_a_new_code(self):
+        self.sign_up()
+        page = self.client.get(reverse("account_email_verification_sent"))
+        self.assertContains(
+            page, f'action="{reverse("account_logout")}"')
+
+        response = self.post(reverse("account_logout"), {
+            "next": reverse("account_login")})
+
+        self.assertRedirects(
+            response, reverse("account_login"),
+            fetch_redirect_response=False)
+        # The pending signup has ended, so the code page is gone too
+        self.assertRedirects(
+            self.client.get(reverse("account_email_verification_sent")),
+            reverse("account_login"), fetch_redirect_response=False)
+        cache.clear()  # one code email per address every 10 seconds
+        response = self.post(reverse("account_login"), {
+            "login": "new.owner@example.com",
+            "password": self.signup_password,
+        })
+        self.assertRedirects(
+            response, reverse("account_email_verification_sent"),
+            fetch_redirect_response=False)
+        self.enter_code(self.sent_code())
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_expired_code_leads_to_login_with_explanation(self):
+        self.sign_up()
+        code = self.sent_code()
+        self.move_code_clock(16)
+
+        response = self.enter_code(code)
+
+        self.assertRedirects(
+            response, reverse("account_login"),
+            fetch_redirect_response=False)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertEqual(self.message_texts(response), [
+            "Der Bestätigungscode ist abgelaufen. Bitte melden Sie sich an, "
+            "dann senden wir Ihnen einen neuen Code."])
+
+    def test_login_after_expired_code_sends_a_new_code(self):
+        self.sign_up()
+        self.move_code_clock(16)
+        self.client.get(reverse("account_email_verification_sent"))
+        cache.clear()  # one code email per address every 10 seconds
+
+        self.post(reverse("account_login"), {
+            "login": "new.owner@example.com",
+            "password": self.signup_password,
+        })
+        self.enter_code(self.sent_code())
+
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_code_page_without_pending_code_leads_to_login_silently(self):
+        response = self.client.get(reverse("account_email_verification_sent"))
+
+        self.assertRedirects(
+            response, reverse("account_login"),
+            fetch_redirect_response=False)
+        self.assertEqual(self.message_texts(response), [])
+
+    def test_code_page_after_verification_goes_to_start_page(self):
+        # e.g. the browser's back button after entering the code
+        self.sign_up()
+        self.enter_code(self.sent_code())
+
+        response = self.client.get(reverse("account_email_verification_sent"))
+
+        self.assertRedirects(
+            response, reverse("index"), fetch_redirect_response=False)
+
+    def test_english_texts(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        self.sign_up()
+
+        message = mail.outbox[0]
+        self.assertIn("Please Confirm Your Email Address", message.subject)
+        self.assertIn("Your verification code is below.", message.body)
+        self.assertIn("The code is valid for 15 minutes.", message.body)
+        page = self.client.get(reverse("account_email_verification_sent"))
+        self.assertContains(page, "The code is valid for 15 more minutes.")
+        self.assertContains(page, "Request a new code")
+        with override_settings(ACCOUNT_RATE_LIMITS=False):
+            response = self.resend()
+        self.assertEqual(self.message_texts(response), [
+            "A new verification code has been sent to "
+            "new.owner@example.com."])
+
+    def test_signup_shows_no_code_sent_message(self):
+        # The code page itself says where the code was sent.
+        response = self.sign_up()
+
+        self.assertEqual(self.message_texts(response), [])
+
+    @override_settings(ACCOUNT_RATE_LIMITS=False)
+    def test_new_code_shows_code_sent_message(self):
+        self.sign_up()
+
+        response = self.resend()
+
+        self.assertEqual(
+            self.message_texts(response),
+            ["Ein neuer Bestätigungscode wurde an new.owner@example.com "
+             "gesendet."])
+
+    def test_email_says_how_long_the_code_is_valid(self):
+        self.sign_up()
+
+        self.assertIn("Der Code ist 15 Minuten gültig.", mail.outbox[0].body)
+
+    def test_code_page_says_how_long_the_code_is_still_valid(self):
+        self.sign_up()
+        self.move_code_clock(6)
+
+        response = self.client.get(reverse("account_email_verification_sent"))
+
+        self.assertContains(response, "Der Code ist noch 9 Minuten gültig.")
+
+    def test_code_page_last_minute_is_singular(self):
+        self.sign_up()
+        self.move_code_clock(14.5)
+
+        response = self.client.get(reverse("account_email_verification_sent"))
+
+        self.assertContains(response, "Der Code ist noch 1 Minute gültig.")
+
+    @override_settings(ACCOUNT_RATE_LIMITS=False)
+    def test_new_code_has_only_the_rest_of_the_time(self):
+        # allauth does not restart the clock for a new code.
+        self.sign_up()
+        self.move_code_clock(6)
+
+        self.resend()
+
+        self.assertIn("Der Code ist 9 Minuten gültig.", mail.outbox[-1].body)
+
+    @override_settings(ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT=10 * 60)
+    def test_validity_follows_the_timeout_setting(self):
+        self.sign_up()
+
+        response = self.client.get(reverse("account_email_verification_sent"))
+
+        self.assertIn("Der Code ist 10 Minuten gültig.", mail.outbox[0].body)
+        self.assertContains(response, "Der Code ist noch 10 Minuten gültig.")
+
+    def test_signup_page_announces_the_code(self):
+        response = self.client.get(reverse("account_signup"))
+
+        self.assertContains(response, "Bestätigungscode")
+
+    def test_unverified_user_gets_a_code_on_login(self):
+        # Signed up before the switch to codes, never clicked the link.
+        user, _ = self.make_user_profile("old-signup")
+        EmailAddress.objects.create(
+            user=user, email=user.email, verified=False, primary=True)
+
+        response = self.post(reverse("account_login"), {
+            "login": user.email,
+            "password": self.password,
+        })
+        self.assertRedirects(
+            response, reverse("account_email_verification_sent"),
+            fetch_redirect_response=False)
+        self.enter_code(self.sent_code(user.email))
+
+        self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+
+    def test_old_confirmation_link_leads_to_login(self):
+        response = self.client.get("/accounts/confirm-email/MQ:1vAb:xY-1/")
+
+        self.assertRedirects(
+            response, reverse("account_login"), fetch_redirect_response=False)
+
+    def test_invited_employee_signs_up_without_code(self):
+        self.accept_invite()
+
+        response = self.sign_up("new.staff@example.com")
+
+        user = User.objects.get(email="new.staff@example.com")
+        self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+        self.assertTrue(EmailAddress.objects.get(user=user).verified)
+        self.assertEqual(user.userprofile.account, self.account)
+        self.assertEqual(user.userprofile.role, UserProfile.Role.STAFF)
+        # Only the owner's "invite accepted" email, no code
+        self.assertNotIn(
+            ["new.staff@example.com"], [m.to for m in mail.outbox])
+        self.assertRedirects(
+            response, reverse("index"), fetch_redirect_response=False)
+        self.assertRedirects(
+            self.client.get(reverse("index")), reverse("employee_onboard"))
+
+    # --- invitee's email field is fixed to the invited address ---------
+    def email_input(self, response):
+        html = response.content.decode()
+        return re.search(r'<input[^>]*name="email"[^>]*>', html).group(0)
+
+    def test_invitee_signup_page_shows_the_invited_address_read_only(self):
+        self.accept_invite()
+
+        response = self.client.get(reverse("account_signup"))
+
+        email_input = self.email_input(response)
+        self.assertIn('value="new.staff@example.com"', email_input)
+        self.assertIn(" disabled", email_input)
+        self.assertContains(
+            response, "Ihr Arbeitgeber hat Sie mit dieser Adresse eingeladen.")
+
+    def test_owner_signup_page_has_an_editable_email_field(self):
+        response = self.client.get(reverse("account_signup"))
+
+        email_input = self.email_input(response)
+        self.assertNotIn(" disabled", email_input)
+        self.assertNotIn("value=", email_input)
+        self.assertNotContains(response, "Ihr Arbeitgeber hat Sie")
+
+    def test_invitee_signs_up_with_password_only(self):
+        # Browsers do not send disabled fields
+        self.accept_invite()
+
+        self.post(reverse("account_signup"), {
+            "password1": self.signup_password,
+            "password2": self.signup_password,
+        })
+
+        user = User.objects.get(pk=self.client.session["_auth_user_id"])
+        self.assertEqual(user.email, "new.staff@example.com")
+        self.assertTrue(EmailAddress.objects.get(user=user).verified)
+        self.assertEqual(user.userprofile.account, self.account)
+        self.assertEqual(user.userprofile.role, UserProfile.Role.STAFF)
+
+    def test_invited_employee_signup_page_does_not_announce_a_code(self):
+        self.accept_invite()
+
+        response = self.client.get(reverse("account_signup"))
+
+        self.assertNotContains(response, "Bestätigungscode")
+
+    # --- invitation no longer usable at signup --------------------------
+    def assert_invite_error_on_start_page(self, response, error):
+        self.assertRedirects(
+            response, reverse("index"), fetch_redirect_response=False)
+        self.assertEqual(self.message_texts(response), [error])
+        self.assertNotIn("invite_token", self.client.session)
+        self.assertNotIn("invite_email", self.client.session)
+        self.assertFalse(
+            User.objects.filter(email="new.staff@example.com").exists())
+        self.assertEqual(mail.outbox, [])
+
+    def test_revoked_invitation_at_signup_shows_error_on_start_page(self):
+        self.accept_invite()
+        self.invitation.status = Invitation.Status.REVOKED
+        self.invitation.save()
+
+        response = self.sign_up("new.staff@example.com")
+
+        self.assert_invite_error_on_start_page(
+            response, "Diese Einladung wurde widerrufen. Bitte wenden Sie "
+            "sich an Ihren Arbeitgeber.")
+
+    def test_expired_invitation_at_signup_shows_error_on_start_page(self):
+        self.accept_invite()
+        Invitation.objects.filter(pk=self.invitation.pk).update(
+            expires_at=timezone.now() - timedelta(minutes=1))
+
+        response = self.sign_up("new.staff@example.com")
+
+        self.assert_invite_error_on_start_page(
+            response, "Diese Einladung ist abgelaufen. Bitte wenden Sie "
+            "sich an Ihren Arbeitgeber.")
+
+    def test_invitation_without_free_seat_at_signup_shows_error(self):
+        self.accept_invite()
+        for n in range(self.account.max_seats):
+            self.make_user_profile(
+                f"seat-taker-{n}", account=self.account,
+                role=UserProfile.Role.STAFF)
+
+        response = self.sign_up("new.staff@example.com")
+
+        self.assert_invite_error_on_start_page(
+            response, "Für dieses Unternehmen ist derzeit kein "
+            "Mitarbeiterplatz frei. Bitte wenden Sie sich an Ihren "
+            "Arbeitgeber.")
+
+    def test_invitation_accepted_elsewhere_shows_error_on_start_page(self):
+        # e.g. opened on two devices and signed up on the other one
+        self.accept_invite()
+        self.invitation.status = Invitation.Status.ACCEPTED
+        self.invitation.save()
+
+        response = self.sign_up("new.staff@example.com")
+
+        self.assert_invite_error_on_start_page(
+            response, "Diese Einladung wurde bereits angenommen.")
+
+    def test_deleted_invitation_at_signup_counts_as_expired(self):
+        # Invitations are deleted with their account
+        self.accept_invite()
+        self.invitation.delete()
+
+        response = self.sign_up("new.staff@example.com")
+
+        self.assert_invite_error_on_start_page(
+            response, "Diese Einladung ist abgelaufen. Bitte wenden Sie "
+            "sich an Ihren Arbeitgeber.")
+
+    def test_signup_page_with_revoked_invitation_shows_error(self):
+        self.accept_invite()
+        self.invitation.status = Invitation.Status.REVOKED
+        self.invitation.save()
+
+        response = self.client.get(reverse("account_signup"), follow=True)
+
+        self.assertRedirects(response, reverse("index"))
+        self.assertContains(response, "Diese Einladung wurde widerrufen.")
+
+    def test_signup_after_invitation_error_is_a_normal_signup(self):
+        self.accept_invite()
+        self.invitation.status = Invitation.Status.REVOKED
+        self.invitation.save()
+        self.client.get(reverse("account_signup"))
+
+        response = self.sign_up("new.staff@example.com")
+
+        self.assertRedirects(
+            response, reverse("account_email_verification_sent"),
+            fetch_redirect_response=False)
+        self.sent_code("new.staff@example.com")
+
+    def test_invitee_cannot_sign_up_with_another_address(self):
+        # A posted address is ignored, even if the request is altered
+        self.accept_invite()
+
+        self.sign_up("private@example.com")
+
+        self.assertFalse(
+            User.objects.filter(email="private@example.com").exists())
+        user = User.objects.get(pk=self.client.session["_auth_user_id"])
+        self.assertEqual(user.email, "new.staff@example.com")
+        self.assertEqual(user.userprofile.account, self.account)
+        self.assertNotIn(["private@example.com"], [m.to for m in mail.outbox])
+
+    # --- invite link opened while someone is logged in ----------------
+    def open_invite_logged_in_as_owner(self):
+        self.account = self.make_account(plan=self.make_plan())
+        self.invitation = self.make_invitation(
+            account=self.account, email="new.staff@example.com")
+        self.invite_path = reverse(
+            "accept_invite", args=[self.invitation.token])
+        self.owner = self.invitation.invited_by.user
+        self.login(self.owner)
+        return self.client.get(self.invite_path)
+
+    def test_invite_link_while_logged_in_offers_logout_and_return(self):
+        # e.g. the owner is logged in on a shared computer
+        response = self.open_invite_logged_in_as_owner()
+
+        self.assertTemplateUsed(response, "profiles/invite_logged_in.html")
+        self.assertContains(response, self.owner.email)
+        self.assertContains(response, f'action="{reverse("account_logout")}"')
+        self.assertContains(
+            response, f'name="next" value="{self.invite_path}"')
+        self.assertContains(response, "Abmelden und Einladung annehmen")
+        self.assertNotIn("invite_token", self.client.session)
+
+    def test_logout_from_invite_page_leads_to_read_only_signup(self):
+        self.open_invite_logged_in_as_owner()
+
+        response = self.client.post(
+            reverse("account_logout"), {"next": self.invite_path},
+            follow=True)
+
+        self.assertEqual(response.request["PATH_INFO"],
+                         reverse("account_signup"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+        email_input = self.email_input(response)
+        self.assertIn('value="new.staff@example.com"', email_input)
+        self.assertIn(" disabled", email_input)
+
+    def test_invalid_invite_link_while_logged_in_shows_why(self):
+        self.account = self.make_account(plan=self.make_plan())
+        invitation = self.make_invitation(
+            account=self.account, email="new.staff@example.com",
+            status=Invitation.Status.REVOKED)
+        self.login(invitation.invited_by.user)
+
+        response = self.client.get(
+            reverse("accept_invite", args=[invitation.token]))
+
+        self.assertTemplateUsed(response, "profiles/invite_invalid.html")
+        self.assertContains(response, "Diese Einladung wurde widerrufen.")
+        self.assertNotContains(response, "Abmelden und Einladung annehmen")
+
+
+@FAST_TEST_SETTINGS
+class AllauthGermanTests(SignupFlowMixin, TestCase):
+    """
+    allauth's German texts say "du"; locale_allauth/de overrides the
+    ones this site shows with the formal "Sie".
+    """
+
+    def test_every_override_replaces_a_current_allauth_text(self):
+        # An allauth update that rewords a source text would otherwise
+        # silently bring back its "du" translation.
+        overrides = gettext.translation(
+            "django", Path(settings.BASE_DIR) / "locale_allauth",
+            languages=["de"])._catalog
+        allauth_de = gettext.translation(
+            "django", Path(allauth.__file__).parent / "locale",
+            languages=["de"])._catalog
+        msgids = [msgid for msgid in overrides if msgid]
+        self.assertTrue(msgids)
+        for msgid in msgids:
+            with self.subTest(msgid=msgid):
+                self.assertIn(msgid, allauth_de)
+                with translation.override("de"):
+                    self.assertEqual(
+                        translation.gettext(msgid), overrides[msgid])
+
+    def test_verification_email_uses_sie(self):
+        self.sign_up()
+
+        message = mail.outbox[0]
+        self.assertIn(
+            "Bitte bestätigen Sie Ihre E-Mail-Adresse", message.subject)
+        self.assertIn("Vielen Dank, dass Sie", message.body)
+
+    def test_password_mismatch_error_uses_sie(self):
+        response = self.post(reverse("account_signup"), {
+            "email": "new.owner@example.com",
+            "password1": self.signup_password,
+            "password2": self.signup_password + "x",
+        })
+
+        self.assertContains(
+            response, "Sie müssen zweimal dasselbe Passwort eingeben.")
+
+    def test_too_many_wrong_codes_message_uses_sie(self):
+        self.sign_up()
+        wrong = "000000" if self.sent_code() != "000000" else "111111"
+
+        for _ in range(2):
+            self.enter_code(wrong)
+        response = self.enter_code(wrong)
+
+        self.assertRedirects(
+            response, reverse("account_login"),
+            fetch_redirect_response=False)
+        self.assertEqual(self.message_texts(response), [
+            "Zu viele fehlgeschlagene Anmeldeversuche. Bitte versuchen Sie "
+            "es später erneut."])
+
+    def test_new_code_requested_too_soon_shows_site_429_page(self):
+        # allauth allows one code email per address every 10 seconds.
+        self.sign_up()
+
+        response = self.resend()
+
+        self.assertEqual(response.status_code, 429)
+        self.assertTemplateUsed(response, "429.html")
+        self.assertContains(response, "Zu viele Anfragen.", status_code=429)
+        self.assertContains(
+            response,
+            f'href="{reverse("account_email_verification_sent")}"',
+            status_code=429)
+
+    def test_confirmed_message_uses_sie(self):
+        self.sign_up()
+
+        response = self.enter_code(self.sent_code())
+
+        self.assertIn("Sie haben new.owner@example.com bestätigt.",
+                      self.message_texts(response))
+
+    def test_logout_message_uses_sie(self):
+        user, _ = self.make_user_profile("leaving-owner")
+        self.login(user)
+
+        response = self.post(reverse("account_logout"), {})
+
+        self.assertIn(
+            "Sie haben sich abgemeldet.", self.message_texts(response))
+
+    def test_password_reset_email_uses_sie(self):
+        user, _ = self.make_user_profile("forgetful-owner")
+        EmailAddress.objects.create(
+            user=user, email=user.email, verified=True, primary=True)
+
+        self.post(reverse("account_reset_password"), {"email": user.email})
+
+        self.assertIn(
+            "Sie erhalten diese E-Mail, weil Sie oder jemand anderes das "
+            "Zurücksetzen des Passworts für Ihr Konto angefordert hat.",
+            mail.outbox[0].body)
+
+    def test_account_exists_email_uses_sie(self):
+        user, _ = self.make_user_profile("existing-owner")
+        EmailAddress.objects.create(
+            user=user, email=user.email, verified=True, primary=True)
+
+        self.sign_up(user.email)
+
+        self.assertIn(
+            "Für diese E-Mail-Adresse gibt es jedoch bereits ein Konto.",
+            mail.outbox[0].body)
+
+
+# ======================================================================
 # Invitations + seat management
 # ======================================================================
 @FAST_TEST_SETTINGS
@@ -2328,10 +3011,8 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         ]))
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(
-            response.url,
-            reverse("account_signup") + "?email=accepted%40example.com",
-        )
+        # No ?email=: the signup form takes the address from the session
+        self.assertEqual(response.url, reverse("account_signup"))
         self.assertEqual(
             self.client.session["invite_token"],
             str(invitation.token),
@@ -2342,8 +3023,7 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         )
 
     def test_accept_invite_prefills_an_email_containing_a_plus(self):
-        # Unencoded, "+" in the query string arrives as a space and
-        # allauth drops the invalid address instead of prefilling it.
+        # A "+" once got lost when the address was passed in the URL.
         invitation = self.make_invitation(
             account=self.account,
             invited_by=self.owner_profile,
@@ -2462,7 +3142,10 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
             invitation.token,
         ]))
 
-        self.assertRedirects(response, reverse("dashboard"))
+        # They are asked to log out first; nothing is stored until then
+        self.assertTemplateUsed(response, "profiles/invite_logged_in.html")
+        self.assertNotIn("invite_token", self.client.session)
+        self.assertNotIn("invite_email", self.client.session)
 
     # --- seat_management: access + listing -----------------------------
     def test_seat_management_requires_login(self):

@@ -23,6 +23,13 @@
       {{ link }}anmelden{{ end_link }}.{% endblocktranslate %}
       {% endelement %}
 
+      {% if not request.session.invite_email %}
+      {% element p %}
+      {% blocktranslate trimmed %}Nach der Registrierung senden wir Ihnen einen Bestätigungscode per
+      E-Mail.{% endblocktranslate %}
+      {% endelement %}
+      {% endif %}
+
       <form class="signup col-sm-9 col-md-10 col-xl-9" id="signup_form" method="post"
         action="{% url 'account_signup' %}">
         {% csrf_token %}

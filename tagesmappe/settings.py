@@ -28,6 +28,9 @@ TEMPLATES_DIR = os.path.join(BASE_DIR, 'templates')
 # Needed for translations
 LOCALE_PATHS = [
     os.path.join(BASE_DIR, 'locale'),
+    # Formal "Sie" for allauth's German texts, which use "du". Not first
+    # in the list, so makemessages never touches it.
+    os.path.join(BASE_DIR, 'locale_allauth'),
 ]
 
 # Needed for project-level fixtures (e.g. fixtures/plans.json)
@@ -150,6 +153,31 @@ ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
 ACCOUNT_LOGIN_METHODS = {'email', }
+# Verify the email with a code typed into the open signup tab instead of
+# a link. A correct code logs the user in, so there is no second login,
+# and it also works when the email is read on another device.
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_ENABLED = True
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_FORMAT = {
+    'numeric': True,
+    'length': 6,
+    'dashed': False,
+}
+# The clock starts with the first code; a new code does not restart it.
+# The signup waiting for the code (allauth's login stage) ends with it.
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT = 15 * 60
+ACCOUNT_LOGIN_TIMEOUT = ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT
+ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_RESEND = True
+# No "use a different address" on the code page: allauth can offer it only
+# for new accounts, not on the page it shows for an already registered
+# address, so the option would reveal whether an address has an account.
+# A user with a mistyped address cancels and signs up again.
+ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_CHANGE = False
+ACCOUNT_ADAPTER = 'profiles.adapters.AccountAdapter'
+ACCOUNT_FORMS = {
+    'confirm_email_verification_code':
+        'profiles.forms.ConfirmEmailVerificationCodeForm',
+    'signup': 'profiles.forms.SignupForm',
+}
 
 # Needed for AllAuth to work
 AUTHENTICATION_BACKENDS = [

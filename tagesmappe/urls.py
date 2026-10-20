@@ -17,9 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from pages.sitemaps import GuideSitemap, StaticViewSitemap
-from django.urls import path, include
+from profiles.views import SignupView, confirm_email_code
+from django.urls import path, re_path, include
 from django.conf import settings
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 import debug_toolbar
 
 sitemaps = {
@@ -29,7 +30,14 @@ sitemaps = {
 
 urlpatterns = [
     path("", include("pages.urls"), name="pages_urls"),
+    # Before allauth's URLs for the same addresses, see the views
+    path("accounts/signup/", SignupView.as_view()),
+    path("accounts/confirm-email/", confirm_email_code),
     path("accounts/", include("allauth.urls")),
+    # Links from verification emails sent before the switch to codes:
+    # allauth drops this URL in code mode. Logging in sends a code.
+    re_path(r"^accounts/confirm-email/[-:\w]+/$",
+            RedirectView.as_view(pattern_name="account_login")),
     path("admin/", admin.site.urls),
     path("attendance/", include("attendance.urls"), name="attendance_urls"),
     path("billing/", include("billing.urls"), name="billing_urls"),

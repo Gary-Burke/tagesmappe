@@ -2,6 +2,8 @@
 import logging
 
 from allauth.account.forms import ResetPasswordForm
+from allauth.account.views import email_verification_sent
+from allauth.account.views import SignupView as AllauthSignupView
 from attendance.models import Leave
 
 from django.core.exceptions import ValidationError
@@ -17,11 +19,12 @@ from billing.utils import sync_customer_locale
 
 from .forms import UserProfileForm
 from .models import UserProfile, Account, Invitation
+from .utils import pending_code_verification, verification_code_seconds_left
 from . import services
 
 
 from django.db import transaction
-from django.utils.http import url_has_allowed_host_and_scheme, urlencode
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.conf import settings
@@ -261,45 +264,84 @@ class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
         return super().form_valid(form)
 
 
-def accept_invite(request, token):
-    if request.user.is_authenticated:
+def confirm_email_code(request):
+    """
+    allauth's code page (account_email_verification_sent), routed in
+    tagesmappe/urls.py before allauth's own URL. Covers two cases
+    allauth handles without a word:
+    - The code has expired: allauth sends the user to the login page,
+      where logging in emails a new code. The message says so.
+    - Logged in with nothing left to verify (e.g. browser back after
+      entering the code): allauth shows its email management page, the
+      start page fits better.
+    """
+    state = pending_code_verification(request)
+    expired = bool(state) and verification_code_seconds_left(state) < 0
+    if request.user.is_authenticated and (not state or expired):
+        return redirect('index')
+
+    response = email_verification_sent(request)
+    if expired:
         messages.warning(
             request,
-            _("Sie sind bereits angemeldet. Bitte melden Sie sich ab, "
-              "um eine Einladung anzunehmen.")
+            _("Der Bestätigungscode ist abgelaufen. Bitte melden Sie sich "
+              "an, dann senden wir Ihnen einen neuen Code.")
         )
-        return redirect('dashboard')
+    return response
 
+
+class SignupView(AllauthSignupView):
+    """
+    allauth's signup page (account_signup), routed in tagesmappe/urls.py
+    before allauth's own URL, for invited employees:
+
+    - accept_invite checked the invitation when the link was opened; if
+      it was revoked, expired or lost its seat since, signing up would
+      create the owner of a new business instead. Say why on the start
+      page, before any account is created.
+    - The email field is fixed to the invited address (forms.SignupForm).
+    """
+
+    def dispatch(self, request, *args, **kwargs):
+        token = request.session.get('invite_token')
+        if token and request.user.is_anonymous:
+            invitation = Invitation.objects.select_related(
+                'account').filter(token=token).first()
+            error = services.invitation_error(invitation)
+            if error:
+                request.session.pop('invite_token', None)
+                request.session.pop('invite_email', None)
+                messages.error(request, error)
+                return redirect('index')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['invite_email'] = self.request.session.get('invite_email')
+        return kwargs
+
+
+def accept_invite(request, token):
     invitation = get_object_or_404(Invitation, token=token)
 
-    if not invitation.is_valid():
-        if invitation.status == Invitation.Status.ACCEPTED:
-            error = _("Diese Einladung wurde bereits angenommen.")
-        elif invitation.status == Invitation.Status.REVOKED:
-            error = _("Diese Einladung wurde widerrufen. Bitte wenden Sie "
-                      "sich an Ihren Arbeitgeber.")
-        else:
-            error = _("Diese Einladung ist abgelaufen. Bitte wenden Sie "
-                      "sich an Ihren Arbeitgeber.")
-
+    error = services.invitation_error(invitation)
+    if error:
         return render(
             request, 'profiles/invite_invalid.html', {'error': error})
 
-    # The invitation stays pending, so the link works again once the
-    # owner frees a seat or upgrades the plan.
-    if not invitation.account.has_free_seat():
-        error = _("Für dieses Unternehmen ist derzeit kein Mitarbeiterplatz "
-                  "frei. Bitte wenden Sie sich an Ihren Arbeitgeber.")
-        return render(
-            request, 'profiles/invite_invalid.html', {'error': error})
+    # Someone is logged in, e.g. the owner on a shared computer. Logging
+    # out clears the session, so the page's logout button leads back to
+    # this link, which then stores the invitation for the invitee.
+    if request.user.is_authenticated:
+        return render(request, 'profiles/invite_logged_in.html')
 
     request.session['invite_token'] = str(invitation.token)
     request.session['invite_email'] = invitation.email
 
-    # Encoded, so that e.g. "+" in "anna+work@firma.de" is not read as
-    # a space and the signup form can prefill the address.
-    query = urlencode({"email": invitation.email})
-    return redirect(f"{reverse('account_signup')}?{query}")
+    # SignupView takes the address from the session, not from the URL:
+    # a signup page without the invitation then shows an empty field
+    # instead of one that looks like the invitee's.
+    return redirect('account_signup')
 
 
 @owner_required

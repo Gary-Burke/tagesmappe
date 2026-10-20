@@ -42,7 +42,9 @@ belongs to exactly one Account via a **UserProfile**.
 - Multi-tenant account model (one business = one Account, many UserProfiles)
 - Owner / Admin / Staff roles with distinct permissions (Admin on plans with
   `max_admins`, e.g. Plus and Premium)
-- Email-based authentication via `django-allauth` (mandatory email verification)
+- Email-based authentication via `django-allauth` (mandatory email
+  verification by a 6-digit code entered in the signup tab, which also logs
+  the user in)
 - Brute-force login protection via `django-axes`
 - Staff invitation system with expiring, single-use tokens
 - Onboarding flow that captures business details, subdivision/country, and
@@ -64,7 +66,10 @@ belongs to exactly one Account via a **UserProfile**.
 - Scheduled deletion of locked accounts after `LOCKED_PERIOD_DAYS`, keeping only
   the reduced consent proof (GDPR)
 - Bilingual UI (German default, English available), with per-user language
-  preference persisted across devices
+  preference persisted across devices. Source texts are German, English lives
+  in `locale/en`. allauth's own German texts say "du"; the ones this site
+  shows are overridden with "Sie" in `locale_allauth/de` (edited by hand,
+  `makemessages` never writes there; `AllauthGermanTests` checks them)
 - Maintenance mode switch (env-var controlled)
 - Sentry error tracking (production only)
 
@@ -161,13 +166,29 @@ tagesmappe (project)
 
 ### Onboarding & Invitations
 
-- **Owner path:** sign up → `onboarding` view collects business details,
+- **Owner path:** sign up → enter the 6-digit code from the verification
+  email (logs the owner in; valid for `ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT`,
+  15 minutes from the first code, which a new code does not extend; email
+  and code page show the minutes left; after that, logging in sends a new
+  code, see `profiles.views.confirm_email_code`) → `onboarding` view collects business details,
   personal details, and legal consent (AGB, privacy policy, AV contract) →
   an `Account` is created in `TRIAL` status → owner lands on the dashboard.
 - **Staff path:** an owner sends an `Invitation` (email + expiring UUID
   token, valid 7 days) from **Seat Management** → the invitee visits
   `accept_invite/<token>/`, the token is stashed in the session, and they're
-  redirected into AllAuth signup → on successful signup, a signal
+  redirected into AllAuth signup (if someone else is logged in, e.g. the
+  owner on a shared computer, the link first offers "Abmelden und
+  Einladung annehmen", which logs out and returns to the link) → the
+  signup page checks the invitation
+  again (`profiles.views.SignupView`, same rules as the link:
+  `services.invitation_error`); if it was revoked, expired, accepted
+  elsewhere or lost its seat in the meantime, the invitee is sent to the
+  start page with the reason and no account is created → the email field
+  is fixed to the invited address (read-only, and a posted address is
+  ignored: `profiles.forms.SignupForm`), so the invitee only sets a
+  password and needs no verification code
+  (`profiles.adapters.AccountAdapter`: the invite link already proves
+  access to that mailbox) → on successful signup, a signal
   (`handle_invite_signup`) links their new `UserProfile` to the inviting
   `Account` as `STAFF` (only if the signup email matches the invite email
   and the invite is still valid) → staff must then complete
@@ -720,9 +741,8 @@ flowchart TD
     %% ---------- Sign up and trial ----------
     visit([User visits site]) --> try([Clicks 'Kostenlos testen'])
     try --> signup([allauth sign up])
-    signup --> verify([Email verification])
-    verify --> signin([allauth sign in])
-    signin --> onboard["Onboarding<br/>Consent, business details, profile<br/>trial_end_date = today + TRIAL_DAYS, 23:59:59"]
+    signup --> verify([Enters 6-digit code from email<br/>logged in automatically])
+    verify --> onboard["Onboarding<br/>Consent, business details, profile<br/>trial_end_date = today + TRIAL_DAYS, 23:59:59"]
     onboard --> TRIAL
 
     TRIAL -. "Day 7, 09:00<br/>send_trial_onboarding_emails" .-> day7["Personal onboarding email<br/>Days used, days left, link to plans"]
