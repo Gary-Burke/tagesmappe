@@ -32,7 +32,8 @@ from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
 from billing.models import SubscriptionPlan
 from business.models import BusinessDetails
 from legal.models import ConsentArchive, ConsentRecord
-from legal.utils import LOCAL_DOCS, b2b_hash, local_doc_hash
+from legal.utils import (
+    LOCAL_DOCS, b2b_hash, local_doc_hash, resolve_consent_hashes)
 
 from .forms import UserProfileForm, get_subdivision_choices
 from .management.commands.lock_expired_trials import (
@@ -1928,6 +1929,35 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         response = self.client.get(reverse("onboarding"))
 
         self.assertRedirects(response, reverse("dashboard"))
+
+    def test_onboarding_double_submit_creates_only_one_account(self):
+        # A double click sends the form twice. Simulate the first request
+        # finishing after the second one passed the check at the top of
+        # the view, but before it creates an account.
+        user, profile = self.make_user_profile(
+            "double-submit",
+            account=None,
+            has_consented=False,
+        )
+        self.login(user)
+        first_account = self.make_account()
+
+        def first_request_finishes(documents):
+            UserProfile.objects.filter(pk=profile.pk).update(
+                account=first_account, has_consented=True)
+            return resolve_consent_hashes(documents)
+
+        with patch("profiles.views.resolve_consent_hashes",
+                   side_effect=first_request_finishes):
+            response = self.client.post(
+                reverse("onboarding"), self.onboarding_payload())
+
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False)
+        profile.refresh_from_db()
+        self.assertEqual(profile.account, first_account)
+        self.assertEqual(Account.objects.count(), 1)
+        self.assertEqual(ConsentRecord.objects.count(), 0)
 
     def test_employee_onboard_get_shows_profile_form_only(self):
         account = self.make_account()

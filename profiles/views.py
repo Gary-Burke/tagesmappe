@@ -165,6 +165,13 @@ def onboarding(request):
         if consent_form.is_valid() and business_details_form.is_valid() and profile_form.is_valid():  # noqa
             document_hashes = resolve_consent_hashes(documents)
             with transaction.atomic():
+                # Lock and re-check: a double click sends the form twice,
+                # and both requests would otherwise create an account.
+                profile = UserProfile.objects.select_for_update().get(
+                    pk=profile.pk)
+                if profile.account_id:
+                    return redirect('dashboard')
+
                 ip_address = _get_client_ip(request)
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
 
