@@ -443,10 +443,20 @@ input.datepicker {
         min-height: 70px;
     }
 
+    /* Editable days on touch screens: only the time columns have a "Jetzt"
+       button, so the columns differ in height. Top-aligned, the inputs
+       still line up. */
+    .wh-table tr:has(.time-now-button) .wh-field {
+        align-self: flex-start;
+    }
+
+    /* Room for two lines (line height 1.5) on every label, so the inputs
+       below start at the same height */
     .wh-table .wh-label {
         position: static;
         width: auto;
         height: auto;
+        min-height: 3em;
         margin: 0;
         overflow: visible;
         clip: auto;
@@ -454,9 +464,22 @@ input.datepicker {
         font-size: 0.75rem;
     }
 
-    /* Native time input (touch screens): wider, there is room in the card */
-    .wh-table .wh-field input.timepicker[type="time"]:enabled {
-        min-width: 7.5rem;
+    /* No input wider than its column (the 6rem lunch input was on phones
+       below 375px) */
+    .wh-table .wh-field input {
+        max-width: 100%;
+    }
+
+    /* Native time input and "Jetzt" button (touch screens): fill the narrow
+       column, the button below the input */
+    .wh-table .wh-field input.timepicker[type="time"] {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .wh-table .wh-field .time-now-button {
+        width: 100%;
+        margin: 0.25rem 0 0;
     }
 
     /* Inputs that can't be changed (future and saved days) read like text */
