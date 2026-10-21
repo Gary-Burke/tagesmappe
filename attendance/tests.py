@@ -1147,6 +1147,16 @@ class LeaveEmailTests(AttendanceTestMixin, TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, [self.owner_user.email])
 
+    def test_sent_email_is_logged_by_profile_not_address(self):
+        # INFO lines go to the production logs: no email addresses
+        with self.assertLogs("attendance.utils", level="INFO") as logs:
+            send_leave_request_email(self.account, self.leave)
+
+        output = "\n".join(logs.output)
+        self.assertIn(
+            f"email sent to profile {self.owner_profile.pk}", output)
+        self.assertNotIn(self.owner_user.email, output)
+
     def add_admin(self, username, **kwargs):
         user, profile = self.make_user_profile(
             username, account=self.account, role=UserProfile.Role.ADMIN)

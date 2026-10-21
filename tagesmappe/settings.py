@@ -442,3 +442,40 @@ if DEVELOPMENT:
             },
         }
     }
+else:
+    # Production: Scalingo keeps what the app writes to stdout/stderr.
+    # Without this, INFO lines (e.g. accounts locked or purged) were
+    # dropped, Django's own errors (500s) were only printed with DEBUG on,
+    # and the app's warnings appeared without time or source.
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "formatters": {
+            "simple": {
+                "format": "[%(asctime)s] [%(levelname)s] %(name)s: "
+                          "%(message)s",
+            },
+        },
+        "handlers": {
+            "console": {
+                "class": "logging.StreamHandler",
+                "formatter": "simple",
+            },
+        },
+        # Third-party libraries: warnings and errors only. At INFO, axes
+        # logs every successful login (with the user agent, see
+        # AXES_DISABLE_ACCESS_LOG) and stripe every API call.
+        "root": {
+            "handlers": ["console"],
+            "level": "WARNING",
+        },
+        # This project's apps also at INFO. Their INFO lines name accounts
+        # and profiles by ID, not by email address.
+        "loggers": {
+            app: {"level": "INFO"}
+            for app in (
+                "attendance", "billing", "business", "legal", "pages",
+                "profiles",
+            )
+        },
+    }
