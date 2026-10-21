@@ -88,6 +88,10 @@ class LeaveSummaryForm(forms.Form):
 
 
 class EmployeeLeaveRequestUpdateForm(forms.ModelForm):
+    # The request as the approver saw it (Leave.snapshot()). The view
+    # compares it with the saved request before deciding.
+    snapshot = forms.CharField(widget=forms.HiddenInput, required=False)
+
     class Meta:
         model = Leave
         fields = ("status",)
@@ -101,3 +105,4 @@ class EmployeeLeaveRequestUpdateForm(forms.ModelForm):
             (Leave.Status.APPROVED, _("Genehmigt")),
             (Leave.Status.DENIED, _("Abgelehnt")),
         ]
+        self.fields["snapshot"].initial = self.instance.snapshot()

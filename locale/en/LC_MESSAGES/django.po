@@ -646,6 +646,10 @@ msgstr "Your leave request has been submitted."
 msgid "Dieser Antrag wurde bereits bearbeitet."
 msgstr "This request has already been decided."
 
+#: .\attendance\views.py:966
+msgid "Der Antrag wurde inzwischen geändert. Bitte prüfen Sie ihn erneut."
+msgstr "This request has been changed in the meantime. Please review it again."
+
 #: .\attendance\views.py:1041
 msgid "Der Antrag wurde aktualisiert."
 msgstr "The request has been updated."

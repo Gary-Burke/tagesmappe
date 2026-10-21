@@ -1,2 +1,2 @@
-{% load i18n %}
-{% trans "Abwesenheitsantrag" %}: {{ leave.date_start|date:"d.m.y" }} - {{ leave.date_end|date:"d.m.y" }} | {% blocktrans trimmed with status=leave.get_status_display%}{{ status }}{% endblocktrans %} | Tagesmappe
+{% load i18n %}{# Plain text: no HTML escaping, or "O'Brien" is sent as "O&#x27;Brien" #}{% autoescape off %}
+{% trans "Abwesenheitsantrag" %}: {{ leave.date_start|date:"d.m.y" }} - {{ leave.date_end|date:"d.m.y" }} | {% blocktrans trimmed with status=leave.get_status_display%}{{ status }}{% endblocktrans %} | Tagesmappe{% endautoescape %}

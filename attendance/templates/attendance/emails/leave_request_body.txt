@@ -1,4 +1,4 @@
-{% load i18n %}{% blocktrans trimmed with first_name=recipient.first_name %}Hallo {{ first_name }},{% endblocktrans %}
+{% load i18n %}{# Plain text: no HTML escaping, or "O'Brien" is sent as "O&#x27;Brien" #}{% autoescape off %}{% blocktrans trimmed with first_name=recipient.first_name %}Hallo {{ first_name }},{% endblocktrans %}
 
 {% trans "Dies ist eine Bestätigungs-E-Mail von Tagesmappe, dass einer Ihrer Mitarbeiter einen Abwesenheitsantrag gestellt hat und Ihre Genehmigung benötigt." %}
 
@@ -10,4 +10,4 @@
 {% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} support@tagesmappe.de
 
 {% trans "Mit freundlichen Grüßen" %}
-{% trans "Ihr Tagesmappe-Team" %}
+{% trans "Ihr Tagesmappe-Team" %}{% endautoescape %}

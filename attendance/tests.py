@@ -1,4 +1,5 @@
 # attendance/tests.py
+import re
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from unittest.mock import patch
@@ -9,6 +10,7 @@ from django.contrib.messages import get_messages
 from django.core import mail
 from django.core.mail import EmailMultiAlternatives
 from django.db import IntegrityError, transaction
+from django.db.models.query import QuerySet
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -46,6 +48,7 @@ from .utils import (
     get_week_ranges,
     leave_days_in_period,
     minutes_to_display,
+    parse_monday,
     send_leave_request_decision_email,
     send_leave_request_email,
 )
@@ -176,6 +179,11 @@ class AttendanceTestMixin:
     def login(self, user):
         self.client.force_login(user)
 
+    def decision_data(self, leave, status):
+        # The decision form sends back the request as the approver saw
+        # it (Leave.snapshot()), see EmployeeLeaveRequestUpdate
+        return {"status": status, "snapshot": leave.snapshot()}
+
     def message_levels(self, response):
         return [m.level for m in get_messages(response.wsgi_request)]
 
@@ -287,6 +295,23 @@ class LeaveModelTests(AttendanceTestMixin, TestCase):
         self.assertIn("annual", text)
         self.assertIn("2026-01-05 to 2026-01-06", text)
         self.assertIn("pending", text)
+
+    def test_can_be_changed_until_approved_leave_has_ended(self):
+        today = date.today()
+        yesterday = today - timedelta(days=1)
+
+        for status, end, expected in (
+            (Leave.Status.PENDING, yesterday, True),
+            (Leave.Status.APPROVED, today, True),
+            # Already taken, even while it isn't marked COMPLETED yet
+            (Leave.Status.APPROVED, yesterday, False),
+            (Leave.Status.COMPLETED, today, False),
+            (Leave.Status.DENIED, today, False),
+            (Leave.Status.WITHDRAWN, today, False),
+        ):
+            with self.subTest(status=status, end=end):
+                leave = Leave(status=status, date_start=end, date_end=end)
+                self.assertEqual(leave.can_be_changed(), expected)
 
 
 @FAST_TEST_SETTINGS
@@ -450,6 +475,38 @@ class AttendanceUtilityTests(AttendanceTestMixin, TestCase):
                 self.profile, leave, date(2026, 2, 1), date(2026, 2, 28)),
             0,
         )
+
+    def test_leave_days_in_period_counts_a_weekend_holiday_once(self):
+        # 25.12.2026 is a Friday, 26.12.2026 a Saturday
+        self.profile.get_subdivision_on = lambda day: "BE"
+        self.profile.get_work_weekends_on = lambda day: False
+        self.profile.get_holidays = lambda year, subdivision=None: {
+            date(2026, 12, 25): "1. Weihnachtstag",
+            date(2026, 12, 26): "2. Weihnachtstag",
+        }
+        week = self.make_leave(
+            self.profile, start=date(2026, 12, 21), end=date(2026, 12, 27))
+        saturday = self.make_leave(self.profile, start=date(2026, 12, 26))
+        year_start, year_end = date(2026, 1, 1), date(2026, 12, 31)
+
+        # Mon-Thu count; Fri is a holiday, Sat a holiday on a weekend
+        # (subtracted once, not twice), Sun a weekend day
+        self.assertEqual(leave_days_in_period(
+            self.profile, week, year_start, year_end), 4)
+        # Used to be -1, which added a day to the remaining leave
+        self.assertEqual(leave_days_in_period(
+            self.profile, saturday, year_start, year_end), 0)
+
+    def test_parse_monday_snaps_to_monday_or_falls_back(self):
+        default = date(2026, 3, 2)
+
+        self.assertEqual(
+            parse_monday("2026-01-08", default), date(2026, 1, 5))
+        # Dates near date.min/date.max overflowed in the views
+        for value in (None, "", "garbage", "2026-02-30",
+                      "0001-01-01", "1999-12-31", "9999-12-31"):
+            with self.subTest(value=value):
+                self.assertEqual(parse_monday(value, default), default)
 
     def test_small_utility_helpers(self):
         self.assertTrue(date_validation(date(2026, 1, 1), date(2026, 1, 1)))
@@ -1225,6 +1282,23 @@ class LeaveEmailTests(AttendanceTestMixin, TestCase):
                 self.assertIn(greeting, email.body)
                 self.assertIn(greeting, email.alternatives[0][0])
 
+    def test_plain_text_emails_are_not_html_escaped(self):
+        self.staff_profile.first_name = "D'Arcy"
+        self.staff_profile.last_name = "O'Brien & Co"
+        self.staff_profile.save(update_fields=["first_name", "last_name"])
+
+        send_leave_request_email(self.account, self.leave)
+        send_leave_request_decision_email(self.account, self.leave)
+
+        request_email, decision_email = mail.outbox
+        self.assertIn("D'Arcy O'Brien & Co", request_email.subject)
+        self.assertIn("D'Arcy O'Brien & Co", request_email.body)
+        self.assertIn("Hallo D'Arcy,", decision_email.body)
+        # The HTML part still escapes it, as HTML must
+        self.assertIn(
+            "D&#x27;Arcy O&#x27;Brien &amp; Co",
+            request_email.alternatives[0][0])
+
 
 # --------------------------------------------------------------------------
 # Access control (all attendance URLs)
@@ -1441,7 +1515,10 @@ class LeaveRequestViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(leave.status, Leave.Status.WITHDRAWN)
 
     def test_user_can_withdraw_approved_leave(self):
-        leave = self.make_leave(self.profile, status=Leave.Status.APPROVED)
+        # Upcoming leave: once its last day has passed it can't be withdrawn
+        leave = self.make_leave(
+            self.profile, start=date.today() + timedelta(days=30),
+            status=Leave.Status.APPROVED)
         self.login(self.user)
 
         self.client.post(reverse("leave_withdraw", args=[leave.pk]))
@@ -1461,6 +1538,43 @@ class LeaveRequestViewTests(AttendanceTestMixin, TestCase):
         self.assertRedirects(response, reverse("leave_summary"))
         leave.refresh_from_db()
         self.assertEqual(leave.status, Leave.Status.COMPLETED)
+
+    def test_approved_leave_that_has_ended_cannot_be_edited_or_withdrawn(
+        self,
+    ):
+        # Still APPROVED: it only becomes COMPLETED when the employee
+        # opens the leave summary. Withdrawing it gave the days back.
+        yesterday = date.today() - timedelta(days=1)
+        leave = self.make_leave(
+            self.profile, start=yesterday, status=Leave.Status.APPROVED)
+        self.login(self.user)
+
+        edit = self.client.post(
+            reverse("leave_edit", args=[leave.pk]),
+            self.valid_data(category=Leave.Category.SPECIAL),
+        )
+        withdraw = self.client.post(
+            reverse("leave_withdraw", args=[leave.pk]))
+
+        # Not fetched: opening the summary would mark it COMPLETED
+        self.assertRedirects(
+            edit, reverse("leave_summary"), fetch_redirect_response=False)
+        self.assertRedirects(
+            withdraw, reverse("leave_summary"),
+            fetch_redirect_response=False)
+        leave.refresh_from_db()
+        self.assertEqual(leave.status, Leave.Status.APPROVED)
+        self.assertEqual(leave.category, Leave.Category.ANNUAL)
+
+    def test_approved_leave_can_be_withdrawn_on_its_last_day(self):
+        leave = self.make_leave(
+            self.profile, start=date.today(), status=Leave.Status.APPROVED)
+        self.login(self.user)
+
+        self.client.post(reverse("leave_withdraw", args=[leave.pk]))
+
+        leave.refresh_from_db()
+        self.assertEqual(leave.status, Leave.Status.WITHDRAWN)
 
     def test_withdraw_only_accepts_post(self):
         leave = self.make_leave(self.profile)
@@ -1509,18 +1623,22 @@ class LeaveRequestViewTests(AttendanceTestMixin, TestCase):
         self.assertNotContains(response, "03.11.2026")
 
     def test_editing_approved_leave_resets_status_to_pending(self):
+        start = date.today() + timedelta(days=30)
         leave = self.make_leave(
             self.profile,
-            start=date(2026, 1, 5),
-            end=date(2026, 1, 5),
+            start=start,
+            end=start,
             status=Leave.Status.APPROVED,
         )
+        Leave.objects.filter(pk=leave.pk).update(
+            approved_by=self.profile, approved_at=timezone.now())
         self.login(self.user)
 
+        new_day = (start + timedelta(days=1)).isoformat()
         response = self.client.post(reverse("leave_edit", args=[leave.pk]), {
             "category": Leave.Category.SPECIAL,
-            "date_start": "2026-01-06",
-            "date_end": "2026-01-06",
+            "date_start": new_day,
+            "date_end": new_day,
             "leave_type": Leave.LeaveType.HALF_DAY,
         })
 
@@ -1529,6 +1647,9 @@ class LeaveRequestViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(leave.category, Leave.Category.SPECIAL)
         self.assertEqual(leave.status, Leave.Status.PENDING)
         self.assertEqual(leave.leave_type, Leave.LeaveType.HALF_DAY)
+        # The earlier decision no longer applies to the changed request
+        self.assertIsNone(leave.approved_by)
+        self.assertIsNone(leave.approved_at)
 
     def test_leave_can_be_edited_within_its_own_dates(self):
         leave = self.make_leave(
@@ -1939,7 +2060,7 @@ class OwnerLeaveViewTests(AttendanceTestMixin, TestCase):
 
         response = self.client.post(
             reverse("employee_leave_request", args=[leave.pk]),
-            {"status": Leave.Status.APPROVED},
+            self.decision_data(leave, Leave.Status.APPROVED),
         )
 
         self.assertRedirects(response, reverse("team_leave_requests"))
@@ -1954,7 +2075,7 @@ class OwnerLeaveViewTests(AttendanceTestMixin, TestCase):
 
         self.client.post(
             reverse("employee_leave_request", args=[leave.pk]),
-            {"status": Leave.Status.DENIED},
+            self.decision_data(leave, Leave.Status.DENIED),
         )
 
         leave.refresh_from_db()
@@ -1967,7 +2088,7 @@ class OwnerLeaveViewTests(AttendanceTestMixin, TestCase):
 
         self.client.post(
             reverse("employee_leave_request", args=[leave.pk]),
-            {"status": Leave.Status.APPROVED},
+            self.decision_data(leave, Leave.Status.APPROVED),
         )
 
         self.assertEqual(len(mail.outbox), 1)
@@ -1988,7 +2109,7 @@ class OwnerLeaveViewTests(AttendanceTestMixin, TestCase):
             with self.assertLogs("attendance.views", level="ERROR"):
                 response = self.client.post(
                     reverse("employee_leave_request", args=[leave.pk]),
-                    {"status": Leave.Status.APPROVED},
+                    self.decision_data(leave, Leave.Status.APPROVED),
                 )
 
         self.assertRedirects(response, reverse("team_leave_requests"))
@@ -2001,7 +2122,7 @@ class OwnerLeaveViewTests(AttendanceTestMixin, TestCase):
 
         response = self.client.post(
             reverse("employee_leave_request", args=[leave.pk]),
-            {"status": Leave.Status.COMPLETED},
+            self.decision_data(leave, Leave.Status.COMPLETED),
         )
 
         self.assertEqual(response.status_code, 200)
@@ -2015,7 +2136,7 @@ class OwnerLeaveViewTests(AttendanceTestMixin, TestCase):
 
         response = self.client.post(
             reverse("employee_leave_request", args=[leave.pk]),
-            {"status": Leave.Status.DENIED},
+            self.decision_data(leave, Leave.Status.DENIED),
         )
 
         self.assertEqual(response.status_code, 404)
@@ -2032,12 +2153,47 @@ class OwnerLeaveViewTests(AttendanceTestMixin, TestCase):
 
         response = self.client.post(
             reverse("employee_leave_request", args=[leave.pk]),
-            {"status": Leave.Status.APPROVED},
+            self.decision_data(leave, Leave.Status.APPROVED),
         )
 
         self.assertEqual(response.status_code, 404)
         leave.refresh_from_db()
         self.assertEqual(leave.status, Leave.Status.PENDING)
+
+    def test_decision_page_sends_back_the_request_as_shown(self):
+        leave = self.make_leave(self.staff_profile)
+        self.login(self.owner_user)
+
+        response = self.client.get(
+            reverse("employee_leave_request", args=[leave.pk]))
+
+        self.assertContains(response, 'type="hidden" name="snapshot"')
+        self.assertContains(response, f'value="{leave.snapshot()}"')
+
+    def test_request_changed_after_the_page_was_loaded_is_not_decided(self):
+        leave = self.make_leave(self.staff_profile, start=date(2026, 1, 5))
+        as_shown = self.decision_data(leave, Leave.Status.APPROVED)
+        # The employee changes the request while the owner's page is open
+        Leave.objects.filter(pk=leave.pk).update(date_end=date(2026, 1, 9))
+        self.login(self.owner_user)
+
+        # Old snapshot, and no snapshot at all (a page from before)
+        for data in (as_shown, {"status": Leave.Status.APPROVED}):
+            with self.subTest(snapshot=data.get("snapshot")):
+                response = self.client.post(
+                    reverse("employee_leave_request", args=[leave.pk]), data)
+
+                # Back to the request, which now shows the new dates
+                self.assertRedirects(
+                    response,
+                    reverse("employee_leave_request", args=[leave.pk]),
+                    fetch_redirect_response=False)
+                self.assertIn(messages.WARNING, self.message_levels(response))
+                leave.refresh_from_db()
+                self.assertEqual(leave.status, Leave.Status.PENDING)
+                self.assertIsNone(leave.approved_by)
+
+        self.assertEqual(len(mail.outbox), 0)
 
     @patch(HOLIDAYS_PATH, return_value={})
     def test_employee_overview_includes_active_profiles_from_owner_account(
@@ -2134,6 +2290,27 @@ class OwnerLeaveViewTests(AttendanceTestMixin, TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["year"], date.today().year)
+
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_employee_overview_ignores_years_out_of_range(
+        self,
+        holidays_mock,
+    ):
+        this_year = date.today().year
+        self.login(self.owner_user)
+
+        # 0, -3 and 10000 crashed date(); far-future years created a
+        # leave-year row per employee for every year in between
+        for year in ("0", "-3", "10000", str(this_year + 2)):
+            with self.subTest(year=year):
+                response = self.client.get(
+                    reverse("employee_overview"), {"year": year})
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.context["year"], this_year)
+
+        self.assertFalse(EmployeeLeaveYear.objects.filter(
+            year__gt=this_year + 1).exists())
 
 
 # --------------------------------------------------------------------------
@@ -2319,6 +2496,113 @@ class WorkingHoursViewTests(AttendanceTestMixin, TestCase):
         self.post_week({"departed_2026-01-05": "17:00"})
 
         self.assertEqual(WorkingHours.objects.count(), 0)
+
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_lunch_as_long_as_the_shift_or_longer_is_rejected(
+        self,
+        holidays_mock,
+    ):
+        for departed in ("09:30", "10:00"):
+            with self.subTest(departed=departed):
+                self.client.logout()
+                self.login(self.user)
+
+                response = self.post_week({
+                    "arrived_2026-01-05": "09:00",
+                    "departed_2026-01-05": departed,
+                    "lunch_2026-01-05": "60",
+                })
+
+                # Would be saved and locked with 0 or negative hours
+                self.assertEqual(WorkingHours.objects.count(), 0)
+                self.assertEqual(
+                    self.message_levels(response), [messages.ERROR])
+
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_night_shift_with_lunch_is_saved(self, holidays_mock):
+        self.post_week({
+            "arrived_2026-01-05": "22:00",
+            "departed_2026-01-05": "06:00",
+            "lunch_2026-01-05": "30",
+        })
+
+        record = WorkingHours.objects.get(workday=self.monday)
+        self.assertEqual(record.total_minutes(), 450)
+
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_hours_for_future_days_are_not_saved(self, holidays_mock):
+        today = date.today()
+        next_monday = (today + timedelta(days=7 - today.weekday())).isoformat()
+
+        response = self.client.post(f"{self.url}?week={next_monday}", {
+            f"arrived_{next_monday}": "09:00",
+            f"departed_{next_monday}": "17:00",
+        })
+
+        self.assertEqual(WorkingHours.objects.count(), 0)
+        self.assertEqual(self.message_levels(response), [messages.ERROR])
+
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_hours_for_today_are_saved(self, holidays_mock):
+        # Weekends shown too, so today is in the week on any weekday
+        self.profile.work_weekends = True
+        self.profile.save()
+        today = date.today().isoformat()
+
+        self.client.post(f"{self.url}?week={today}", {
+            f"arrived_{today}": "09:00",
+            f"departed_{today}": "17:00",
+        })
+
+        self.assertTrue(
+            WorkingHours.objects.filter(workday=date.today()).exists())
+
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_inputs_for_future_days_are_disabled(self, holidays_mock):
+        self.profile.work_weekends = True
+        self.profile.save()
+        today = date.today()
+
+        for week in (today, today + timedelta(days=7)):
+            response = self.client.get(self.url, {"week": week.isoformat()})
+            html = response.content.decode()
+
+            for day in response.context["week"]:
+                with self.subTest(day=day["date"]):
+                    name = f'arrived_{day["date"].isoformat()}'
+                    disabled = re.search(rf'name="{name}"[^>]*disabled', html)
+                    self.assertEqual(bool(disabled), day["date"] > today)
+
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_record_created_by_a_parallel_request_is_updated(
+        self,
+        holidays_mock,
+    ):
+        # A double-clicked "Speichern": the other request creates the
+        # record just after this one looked for it. The patched get()
+        # misses the existing record once to simulate that, so the
+        # view's create() runs into the unique (profile, day) rule.
+        self.make_working_hours(self.profile, self.monday, departed=None)
+        real_get = QuerySet.get
+        missed = []
+
+        def get_missing_once(queryset, *args, **kwargs):
+            if queryset.model is WorkingHours and not missed:
+                missed.append(True)
+                raise WorkingHours.DoesNotExist
+            return real_get(queryset, *args, **kwargs)
+
+        with patch.object(QuerySet, "get", get_missing_once):
+            response = self.post_week({
+                "arrived_2026-01-05": "08:00",
+                "departed_2026-01-05": "16:00",
+            })
+
+        self.assertTrue(missed)
+        self.assertEqual(self.message_levels(response), [messages.SUCCESS])
+        record = WorkingHours.objects.get(workday=self.monday)
+        self.assertEqual(record.time_arrived, time(8, 0))
+        self.assertTrue(record.submitted)
 
     @patch(HOLIDAYS_PATH, return_value={})
     def test_other_users_records_are_never_touched(self, holidays_mock):
@@ -2520,8 +2804,8 @@ class WorkingHoursDetailViewTests(AttendanceTestMixin, TestCase):
         response = self.client.get(
             reverse("working_hours_detail", args=[self.other_profile.pk]))
 
-        self.assertRedirects(
-            response, reverse("dashboard"), fetch_redirect_response=False)
+        # 404 like an unknown ID, so profile IDs can't be probed
+        self.assertEqual(response.status_code, 404)
 
     def test_unknown_profile_returns_404(self):
         response = self.client.get(
@@ -2999,7 +3283,7 @@ class AdminLeaveDecisionTests(AttendanceTestMixin, TestCase):
 
         response = self.client.post(
             reverse("employee_leave_request", args=[self.staff_leave.pk]),
-            {"status": Leave.Status.APPROVED},
+            self.decision_data(self.staff_leave, Leave.Status.APPROVED),
         )
 
         self.assertRedirects(response, reverse("team_leave_requests"))
@@ -3014,7 +3298,7 @@ class AdminLeaveDecisionTests(AttendanceTestMixin, TestCase):
             with self.subTest(leave=leave.user_profile.user.username):
                 response = self.client.post(
                     reverse("employee_leave_request", args=[leave.pk]),
-                    {"status": Leave.Status.APPROVED},
+                    self.decision_data(leave, Leave.Status.APPROVED),
                 )
 
                 self.assertEqual(response.status_code, 404)
@@ -3041,7 +3325,7 @@ class AdminLeaveDecisionTests(AttendanceTestMixin, TestCase):
             response = self.client.post(
                 reverse("employee_leave_request",
                         args=[self.staff_leave.pk]),
-                {"status": Leave.Status.APPROVED},
+                self.decision_data(self.staff_leave, Leave.Status.APPROVED),
             )
 
         self.assertRedirects(response, reverse("team_leave_requests"))
@@ -3084,4 +3368,45 @@ class AdminLeaveDecisionTests(AttendanceTestMixin, TestCase):
         response = self.client.get(
             reverse("working_hours_detail", args=[other_profile.pk]))
 
-        self.assertRedirects(response, reverse("dashboard"))
+        self.assertEqual(response.status_code, 404)
+
+
+# --------------------------------------------------------------------------
+# Week navigation range
+# --------------------------------------------------------------------------
+
+@FAST_TEST_SETTINGS
+class WeekNavigationRangeTests(AttendanceTestMixin, TestCase):
+    """
+    Dates near date.min/date.max in ?week= / ?anchor= crashed these
+    pages (OverflowError when adding or subtracting weeks). They now
+    fall back to the current week, like any other invalid date.
+    """
+
+    def setUp(self):
+        self.owner_user, self.owner_profile = self.make_user_profile(
+            "nav-owner", role=UserProfile.Role.OWNER)
+        self.login(self.owner_user)
+        today = date.today()
+        self.this_monday = today - timedelta(days=today.weekday())
+
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_out_of_range_dates_fall_back_to_the_current_week(
+        self,
+        holidays_mock,
+    ):
+        pages = (
+            (reverse("working_hours"), "week", "monday"),
+            (reverse("working_hours_detail", args=[self.owner_profile.pk]),
+             "week", "monday"),
+            (reverse("team_calendar"), "week", "monday"),
+            (reverse("team_hours_overview"), "anchor", "anchor"),
+        )
+        for url, param, context_key in pages:
+            for value in ("0001-01-01", "9999-12-31"):
+                with self.subTest(url=url, value=value):
+                    response = self.client.get(url, {param: value})
+
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(
+                        response.context[context_key], self.this_monday)
