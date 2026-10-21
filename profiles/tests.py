@@ -697,6 +697,17 @@ class InviteSignupSignalTests(ProfilesTestMixin, TestCase):
         self.assertIn("joined@example.com", html)
         self.assertIn(leave_agreement_url, html)
 
+    def test_plain_text_accepted_invite_email_is_not_html_escaped(self):
+        self.owner_profile.first_name = "D'Angelo"
+        self.owner_profile.save()
+
+        self.accept_invite_as("joined-apostrophe", "o'neil@example.com")
+
+        message = mail.outbox[0]
+        self.assertIn("| o'neil@example.com |", message.subject)
+        self.assertTrue(message.body.startswith("Hallo D'Angelo,"))
+        self.assertIn("dass o'neil@example.com Ihre Einladung", message.body)
+
     def test_accepted_invite_email_uses_owner_language(self):
         self.owner_profile.preferred_language = "en"
         self.owner_profile.save()
@@ -3312,6 +3323,27 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(mimetype, "text/html")
         self.assertIn(accept_url, html)
 
+    def test_plain_text_invite_email_is_not_html_escaped(self):
+        BusinessDetails.objects.filter(account=self.account).update(
+            name="Müller & Söhne")
+        self.owner_profile.first_name = "D'Angelo"
+        self.owner_profile.last_name = "O'Brien"
+        self.owner_profile.save()
+        self.login(self.owner_user)
+
+        self.client.post(reverse("seat_management"), {
+            "email": "escaped@example.com",
+        })
+
+        message = mail.outbox[0]
+        self.assertEqual(
+            message.subject, "Einladung zu Tagesmappe - Müller & Söhne")
+        self.assertIn(
+            "D'Angelo O'Brien hat Sie eingeladen, Tagesmappe für "
+            "Müller & Söhne zu nutzen.", message.body)
+        # The HTML version is still escaped
+        self.assertIn("Müller &amp; Söhne", message.alternatives[0][0])
+
     def test_seat_management_post_is_rate_limited(self):
         # 20 POSTs per hour per user, the 21st is refused.
         self.login(self.owner_user)
@@ -5155,6 +5187,15 @@ class SendTrialOnboardingEmailsCommandTests(ProfilesTestMixin, TestCase):
         self.assertIn("Your first week with Tagesmappe", email.subject)
         self.assertIn("for 7 days", email.body)
         self.assertIn("Days left in your trial: 23", email.body)
+
+    def test_plain_text_email_is_not_html_escaped(self):
+        account = self.make_trial(owner=None)
+        self.make_user_profile(
+            "owner", account=account, first_name="D'Angelo")
+
+        self.run_command()
+
+        self.assertIn("Hallo D'Angelo,", mail.outbox[0].body)
 
     def test_sends_only_once(self):
         account = self.make_trial()

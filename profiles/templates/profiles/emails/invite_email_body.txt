@@ -1,4 +1,4 @@
-{% load i18n %}{% trans "Guten Tag," %}
+{% load i18n %}{# Plain text: no HTML escaping, or "O'Brien" is sent as "O&#x27;Brien" #}{% autoescape off %}{% trans "Guten Tag," %}
 {% blocktrans %}{{ inviter_name }} hat Sie eingeladen, Tagesmappe für {{ business_name }} zu nutzen.{% endblocktrans %}
 {% trans "Tagesmappe ist ein Arbeitszeiterfassungs- und Urlaubsverwaltungssystem für Ihr Team." %}
 {% trans "Klicken Sie auf den folgenden Link, um Ihr Konto zu erstellen:" %}
@@ -6,4 +6,4 @@
 {% blocktrans count days=expires_days %}Dieser Link ist {{ days }} Tag gültig.{% plural %}Dieser Link ist {{ days }} Tage gültig.{% endblocktrans %}
 {% trans "Falls Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren." %}
 {% trans "Mit freundlichen Grüßen" %}
-{% trans "Ihr Tagesmappe-Team" %}
+{% trans "Ihr Tagesmappe-Team" %}{% endautoescape %}

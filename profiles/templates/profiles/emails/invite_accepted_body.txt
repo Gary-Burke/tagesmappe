@@ -1,4 +1,4 @@
-{% load i18n %}{% blocktrans trimmed with first_name=owner.first_name %}Hallo {{ first_name }},{% endblocktrans %}
+{% load i18n %}{# Plain text: no HTML escaping, or "O'Brien" is sent as "O&#x27;Brien" #}{% autoescape off %}{% blocktrans trimmed with first_name=owner.first_name %}Hallo {{ first_name }},{% endblocktrans %}
 
 {% blocktrans trimmed %}Dies ist eine Bestätigungs-E-Mail von Tagesmappe, dass {{ employee_email }} Ihre Einladung angenommen hat und Ihrem Konto beigetreten ist.{% endblocktrans %}
 
@@ -11,4 +11,4 @@
 {% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} support@tagesmappe.de
 
 {% trans "Mit freundlichen Grüßen" %}
-{% trans "Ihr Tagesmappe-Team" %}
+{% trans "Ihr Tagesmappe-Team" %}{% endautoescape %}

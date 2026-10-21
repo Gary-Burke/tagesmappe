@@ -1,1 +1,1 @@
-{% load i18n %}{% blocktrans %}Einladung zu Tagesmappe - {{ business_name }}{% endblocktrans %}
+{% load i18n %}{# Plain text: no HTML escaping, or "O'Brien" is sent as "O&#x27;Brien" #}{% autoescape off %}{% blocktrans %}Einladung zu Tagesmappe - {{ business_name }}{% endblocktrans %}{% endautoescape %}
