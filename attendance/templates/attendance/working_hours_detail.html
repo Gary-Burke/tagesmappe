@@ -61,9 +61,10 @@
             </div>
         </form>
 
-        <!-- Working Hours Time Table -->
+        <!-- Working Hours Time Table. Below 992px every day is shown as a card
+             (see "Working hours cards" in attendance.css), so nothing needs a sideways swipe. -->
         <div class="table-responsive col-12 col-xl-10 col-xxl-9">
-            <table class="table table-hover table-bordered border-secondary-subtle">
+            <table class="table table-hover table-bordered border-secondary-subtle wh-table">
                 <thead>
                     <tr>
                         <th>{% trans "Tag" %}</th>
@@ -77,17 +78,36 @@
                 </thead>
                 <tbody>
                     {% for day in week %}
-                    <tr {% if day.date == today %}class="table-info" {% elif day.public_holidays %}class="table-primary"
-                        {% elif day.leave and day.leave.category == "sick" %}class="table-warning"
-                        {% elif day.leave %}class="table-success" {% elif day.is_weekend %}class="table-secondary"
-                        {% endif %}>
-                        <td>{{ day.date|date:"D" }}</td>
-                        <td>{{ day.date|date:"d.m.Y" }}</td>
-                        <td>{{ day.record.time_arrived|time:'H:i' }}</td>
-                        <td>{{ day.record.time_departed|time:'H:i' }}</td>
-                        <td>{% if day.record.time_departed and not day.record.lunch_duration_minutes %}0{% else %}{{ day.record.lunch_duration_minutes }}{% endif %}</td>
+                    <!-- wh-empty-day: no hours recorded, wh-compact: start, end and break side by side.
+                         Both only change the card layout. -->
+                    <tr class="{% if day.date == today %}table-info wh-today
+                        {% elif day.public_holidays %}table-primary
+                        {% elif day.leave and day.leave.category == "sick" %}table-warning
+                        {% elif day.leave %}table-success {% elif day.is_weekend %}table-secondary
+                        {% endif %}
+                        {% if day.record %}wh-compact{% else %}wh-empty-day{% endif %}">
+                        <td class="wh-weekday">{{ day.date|date:"D" }}</td>
+                        <td class="wh-date">
+                            {{ day.date|date:"d.m.Y" }}
+                            {% if day.date == today %}
+                            <span class="badge wh-badge-today">{% trans "Heute" %}</span>
+                            {% endif %}
+                        </td>
+                        <!-- The labels are for screen readers in the table and visible in the cards -->
+                        <td class="wh-field">
+                            <span class="wh-label">{% trans "Arbeitsbeginn" %}</span>
+                            {{ day.record.time_arrived|time:'H:i' }}
+                        </td>
+                        <td class="wh-field">
+                            <span class="wh-label">{% trans "Arbeitsende" %}</span>
+                            {{ day.record.time_departed|time:'H:i' }}
+                        </td>
+                        <td class="wh-field">
+                            <span class="wh-label">{% trans "Mittagspause (Minuten)" %}</span>
+                            {% if day.record.time_departed and not day.record.lunch_duration_minutes %}0{% else %}{{ day.record.lunch_duration_minutes }}{% endif %}
+                        </td>
 
-                        <td class="total-hours" data-minutes="{{ day.record.total_minutes }}">
+                        <td class="total-hours wh-total" data-minutes="{{ day.record.total_minutes }}">
                             {% if day.record and day.record.total_minutes %}
                             {{ day.record.total_hours_display }}
                             {% else %}
@@ -95,7 +115,7 @@
                             {% endif %}
                         </td>
 
-                        <td>
+                        <td class="wh-absence{% if not day.public_holidays and not day.leave %} wh-no-absence{% endif %}">
                             <!-- Order of if/elif is important because leave gets ignored on public holidays -->
                             {% if day.public_holidays %}
                             {% blocktrans trimmed with holiday_name=day.public_holidays %}Feiertag:
@@ -111,12 +131,8 @@
 
                     </tr>
                     {% endfor %}
-                    <tr>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td class="fw-bold text-end">{% trans "Gesamtwochenstunden" %}</td>
+                    <tr class="wh-week-row">
+                        <td colspan="5" class="fw-bold text-end">{% trans "Gesamtwochenstunden" %}</td>
                         <td class="fw-bold" id="week-total">{{ total_hours }}h
                             {{ total_minutes|stringformat:"02d" }}min</td>
                         <td id="absence_total" data-leave-total="{{ leave_total }}"
