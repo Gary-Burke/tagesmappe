@@ -585,6 +585,14 @@ msgstr "End of work"
 msgid "Mittagspause (Minuten)"
 msgstr "Lunch break (minutes)"
 
+#: .\attendance\templates\attendance\working_hours.html:105
+msgid "Gespeichert, nicht mehr änderbar"
+msgstr "Saved, can no longer be changed"
+
+#: .\attendance\templates\attendance\working_hours.html:172
+msgid "Woche"
+msgstr "Week"
+
 #: .\attendance\templates\attendance\working_hours.html:113
 #: .\attendance\templates\attendance\working_hours_detail.html:101
 #, python-format
@@ -596,14 +604,13 @@ msgstr "Public holiday: %(holiday_name)s"
 msgid "Gesamtwochenstunden"
 msgstr "Total weekly hours"
 
-#: .\attendance\templates\attendance\working_hours.html:142
+#: .\attendance\templates\attendance\working_hours.html:64
 msgid ""
 "<strong>Wichtig:</strong> Sobald das <strong>Arbeitsende</strong> "
-"gespeichert wurde, kann diese gesamte Zeile <u>nicht mehr</u> geändert "
-"werden!"
+"gespeichert wurde, kann diese gesamte Zeile nicht mehr geändert werden!"
 msgstr ""
 "<strong>Important:</strong> Once the <strong>end of work</strong> has been "
-"saved, this entire row <u>can no longer</u> be changed!"
+"saved, this entire row can no longer be changed!"
 
 #: .\attendance\utils.py:97
 msgid "Diese Woche"

@@ -1,6 +1,28 @@
 /* ----- Flatpickr ----- */
+
+/* Time fields: clock icon on the right, in the same style as the calendar
+   icon of the date fields (input.datepicker below). For flatpickr (mouse)
+   and the native time input (touch screens) alike.
+   A background image turns off Chrome's own drawing of the field, which
+   leaves a hard 2px "inset" border. So border, corners and size are set
+   here to look like Chrome's field (the lunch break input next to it). */
 .timepicker {
-    width: 4.5rem;
+    width: 6rem;
+    padding: 2px 1.75rem 2px 3px;
+    border: 1px solid #767676;
+    border-radius: 2px;
+    background-clip: padding-box;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236c757d' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3e%3ccircle cx='8' cy='8' r='6.5'/%3e%3cpath d='M8 4.5V8l2.5 1.5'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.4rem center;
+    background-size: 1rem 1rem;
+}
+
+/* Disabled, as Chrome draws its own disabled fields (colours measured) */
+.timepicker:disabled {
+    border-color: rgba(118, 118, 118, 0.3);
+    background-color: rgba(245, 245, 245, 0.67);
 }
 
 .flatpickr-calendar {
@@ -41,7 +63,8 @@
         width: auto;
         min-width: 5.5rem;
         min-height: 2.5rem;
-        padding: 0.25rem 0.5rem;
+        /* Room on the right for the clock icon */
+        padding: 0.25rem 1.75rem 0.25rem 0.5rem;
         border: 1px solid #767676;
         border-radius: 0.25rem;
         background-color: #fff;
@@ -52,6 +75,12 @@
 
     input.timepicker[type="time"]::-webkit-date-and-time-value {
         text-align: left;
+    }
+
+    /* Our clock icon instead of Chrome's own, so there aren't two. A tap
+       on the field opens the time picker. */
+    input.timepicker[type="time"]::-webkit-calendar-picker-indicator {
+        display: none;
     }
 
     input.timepicker[type="time"]:disabled {
@@ -93,12 +122,28 @@ input.datepicker {
     width: 6rem;
 }
 
+/* Touch screens: as tall as the time inputs and "Jetzt" buttons */
+@media (pointer: coarse) {
+    #working-hours-form .lunch-break-input {
+        min-height: 2.5rem;
+    }
+}
+
 /* ----- Tables ----- */
 
-/* Custom color override for Bootstrap 5+ tables - Rows */
-.table-hover tbody tr:hover td,
-.table-hover tbody tr:hover th {
-    background-color: rgba(26, 113, 243, 0.25) !important;
+/* Custom color override for Bootstrap 5+ tables - Rows. Only with a mouse:
+   on touch screens a tap left the row highlighted. */
+@media (hover: hover) {
+    .table-hover tbody tr:hover td,
+    .table-hover tbody tr:hover th {
+        background-color: rgba(26, 113, 243, 0.25) !important;
+    }
+}
+
+/* Today (table-info) in the app's light blue instead of Bootstrap's cyan:
+   working hours, team calendar and team hours overview */
+.table-info {
+    --bs-table-bg: var(--secondary-color);
 }
 
 /* Table colums Hover colour */
@@ -252,13 +297,274 @@ input.datepicker {
     font-size: 1.1rem;
 }
 
+/* Tap area of at least 44px around the small icons */
+#prev,
+#next,
+#week-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+}
+
 #week-nav i {
     font-size: 1.6rem;
     color: var(--primary-color);
 }
 
+/* Labels in the cells of the week table: the column headers already name
+   the cells, so in the table only screen readers read them (same as
+   Bootstrap's .visually-hidden). The card layout below 992px shows them. */
+.wh-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Keeps the hidden labels inside the table's scroll box. Without it they
+   are placed relative to the page and make the whole page scroll sideways. */
+.wh-field {
+    position: relative;
+}
+
+/* Today and saved days are marked with text/icon too, not only by colour.
+   Badge and icon are moved up slightly to line up with the date. */
+.wh-badge-today {
+    margin-left: 0.3rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 3rem;
+    background-color: var(--primary-color);
+    font-weight: 500;
+    position: relative;
+    bottom: 0.1rem;
+}
+
+.wh-lock {
+    font-size: 0.95rem;
+    margin-left: 0.3rem;
+    color: var(--grey-color);
+    position: relative;
+    bottom: 0.15rem;
+}
+
 .hours-overview a {
     text-decoration: none;
+}
+
+/* Future and saved (locked) days, and every day of a read-only account:
+   grey text, in the table and in the cards. --grey-color keeps a contrast
+   of at least 4.4:1 on all row colours. */
+.wh-table tr.wh-locked-day td {
+    color: var(--grey-color);
+}
+
+/* ----- Working hours cards ----- */
+
+/* Below 992px the week table (.wh-table) is shown as one card per day, so
+   no column is hidden behind a sideways swipe. Same markup and inputs as
+   the table, only the layout changes. 991.98px is Bootstrap's lg
+   breakpoint, so the d-lg-* classes in the templates switch at the same
+   width. */
+@media screen and (max-width: 991.98px) {
+    .working-hours .table-responsive {
+        box-shadow: none;
+    }
+
+    .wh-table {
+        display: block;
+    }
+
+    .wh-table thead {
+        display: none;
+    }
+
+    /* Cards side by side as far as they fit (one on phones, two on
+       tablets), centred */
+    .wh-table>tbody {
+        display: flex;
+        flex-flow: row wrap;
+        gap: 2rem;
+        align-items: start;
+        border-top: 0;
+        justify-content: center;
+    }
+
+    /* One card per day, all the same width and minimum height */
+    .wh-table>tbody>tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--bs-table-border-color);
+        border-radius: 0.5rem;
+        background-color: var(--bs-table-bg);
+        box-shadow: 0 0 8px 2px rgba(0, 0, 0, 0.05);
+        flex-basis: 22rem;
+        min-height: 9.74rem;
+    }
+
+    .wh-table>tbody>tr.wh-today {
+        border-left: 0.35rem solid var(--alt-color);
+    }
+
+    /* Line break after the card header (day, date, working time): the
+       absence and the fields go below it */
+    .wh-table>tbody>tr::after {
+        content: "";
+        order: 1;
+        flex-basis: 100%;
+    }
+
+    /* The card carries the row colour: no cell padding, borders,
+       backgrounds or hover highlight. Comes after the .table-hover rule
+       above and overrides it. */
+    .table-hover.wh-table>tbody>tr>td {
+        padding: 0;
+        border: 0;
+        background-color: transparent !important;
+        box-shadow: none;
+    }
+
+    /* Card header */
+    .wh-table .wh-weekday,
+    .wh-table .wh-date,
+    .wh-table .wh-total {
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .wh-table .wh-date {
+        flex: 1 1 auto;
+    }
+
+    .wh-table .wh-absence {
+        order: 2;
+        flex-basis: 100%;
+        margin-top: 0.25rem;
+    }
+
+    /* "---" in the table */
+    .wh-table .wh-no-absence {
+        display: none;
+    }
+
+    /* Start, end and break side by side, each label above its value. The
+       same minimum height puts the values on one line, also when a label
+       takes two lines ("Mittagspause (Minuten)"). */
+    .wh-table .wh-field {
+        order: 3;
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+        min-height: 70px;
+    }
+
+    /* Editable days on touch screens: only the time columns have a "Jetzt"
+       button, so the columns differ in height. Top-aligned, the inputs
+       still line up. */
+    .wh-table tr:has(.time-now-button) .wh-field {
+        align-self: flex-start;
+    }
+
+    /* Room for two lines (line height 1.5) on every label, so the inputs
+       below start at the same height */
+    .wh-table .wh-label {
+        position: static;
+        width: auto;
+        height: auto;
+        min-height: 3em;
+        margin: 0;
+        overflow: visible;
+        clip: auto;
+        white-space: normal;
+        font-size: 0.75rem;
+    }
+
+    /* No input wider than its column (the 6rem lunch input was on phones
+       below 375px) */
+    .wh-table .wh-field input {
+        max-width: 100%;
+    }
+
+    /* Native time input and "Jetzt" button (touch screens): fill the narrow
+       column, the button below the input */
+    .wh-table .wh-field input.timepicker[type="time"] {
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* Smaller clock icon and padding, so a 12-hour time ("8:15 AM") still
+       fits next to it on phones from 360px */
+    .wh-table .wh-field input.timepicker[type="time"]:enabled {
+        padding-left: 0.375rem;
+        padding-right: 1.375rem;
+        background-position: right 0.25rem center;
+        background-size: 0.875rem 0.875rem;
+    }
+
+    .wh-table .wh-field .time-now-button {
+        width: 100%;
+        margin: 0.25rem 0 0;
+    }
+
+    /* Inputs that can't be changed (future and saved days) read like text */
+    .wh-table .wh-field input:disabled {
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        /* iOS greys out disabled text */
+        -webkit-text-fill-color: currentColor;
+        opacity: 1;
+    }
+
+    /* No spin buttons on a lunch break that can't be changed */
+    .wh-table .wh-field input[type="number"]:disabled {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+
+    .wh-table .wh-field input[type="number"]:disabled::-webkit-inner-spin-button,
+    .wh-table .wh-field input[type="number"]:disabled::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    /* Week total card (admin detail page only, the employee page shows the
+       total in the save bar): label, hours and the empty absence cell are
+       spread across the card, so the hours sit in the middle */
+    .wh-table .wh-week-row {
+        justify-content: space-between;
+    }
+
+    /* Save bar with the week total stays at the bottom of the screen, so
+       saving needs no scrolling past all days. Full width of the row; the
+       padding above and below comes from py-3 in the template. */
+    .wh-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        margin-inline: calc(var(--bs-gutter-x) * -0.5);
+        padding-inline: 2rem;
+        background-color: var(--light-color);
+        box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.08);
+    }
 }
 
 /* ----- Team Calendar ----- */
