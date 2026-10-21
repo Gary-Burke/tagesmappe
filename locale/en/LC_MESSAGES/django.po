@@ -2133,11 +2133,11 @@ msgstr "Weekends are not shown in my time tracking."
 #: .\pages\templates\pages\help.html:149
 #, python-format
 msgid ""
-"Auf der Seite <a href=\"#\" data-user-id=\"%(user_id)s\">Mein Profil</a> "
+"Auf der Seite <a href=\"%(profile_url)s\">Mein Profil</a> "
 "können Sie angeben, ob Sie am Wochenende arbeiten. Ist dies nicht der Fall, "
 "blendet der Arbeitszeiterfasser die Wochenenden automatisch aus."
 msgstr ""
-"On the <a href=\"#\" data-user-id=\"%(user_id)s\">My Profile</a> page you "
+"On the <a href=\"%(profile_url)s\">My Profile</a> page you "
 "can specify whether you work on weekends. If you do not, the time tracker "
 "automatically hides weekends."
 
@@ -2148,11 +2148,11 @@ msgstr "Public holidays are missing or displayed incorrectly."
 #: .\pages\templates\pages\help.html:164
 #, python-format
 msgid ""
-"Auf der Seite <a href=\"#\" data-user-id=\"%(user_id)s\">Mein Profil</a> "
+"Auf der Seite <a href=\"%(profile_url)s\">Mein Profil</a> "
 "können Sie angeben, in welchem Bundesland Sie arbeiten. Die Feiertage werden "
 "automatisch pro Bundesland zugeordnet."
 msgstr ""
-"On the <a href=\"#\" data-user-id=\"%(user_id)s\">My Profile</a> page you "
+"On the <a href=\"%(profile_url)s\">My Profile</a> page you "
 "can specify which federal state you work in. Public holidays are assigned "
 "automatically per federal state."
 

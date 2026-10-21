@@ -11,6 +11,7 @@
 {% url 'help' as help_url %}
 {% url 'pricing' as pricing_url %}
 {% url 'working_hours' as working_hours_url %}
+{% url 'userprofile' request.user.userprofile.id as userprofile_url %}
 
 
 <!DOCTYPE html>
@@ -110,8 +111,7 @@
                         </li>
                         {% endif %}
 
-                        <li><a class="dropdown-item" href="#"
-                                data-user-id="{{ request.user.userprofile.id }}">{% trans "Mein Profil" %}</a></li>
+                        <li><a class="dropdown-item" href="{{ userprofile_url }}">{% trans "Mein Profil" %}</a></li>
 
                         {% if request.user.userprofile.is_owner %}
                         <li><a class="dropdown-item" href="{% url 'business_dashboard' %}">{% trans "Unternehmen" %}</a>
@@ -277,7 +277,7 @@
                     {% if request.path == leave_dashboard_url %}aria-current="page"
                     {% endif %}>{% trans "Abwesenheit" %}</a>
 
-                <a href="#" data-user-id="{{ request.user.userprofile.id }}"
+                <a href="{{ userprofile_url }}"
                     class="list-group-item border-0 list-group-item-action{% if request.resolver_match.url_name == 'userprofile' %} active{% endif %}"
                     {% if request.resolver_match.url_name == 'userprofile' %}aria-current="page"
                     {% endif %}>{% trans "Mein Profil" %}</a>
@@ -372,7 +372,7 @@
             <!-- Bottom Bar -->
             <div class="contains-inline footer-bottom mt-3 pt-3 border-top border-secondary-subtle">
                 <ul class="list-group list-group-horizontal list-unstyled text-secondary-emphasis">
-                    <li class="">&copy; 2026 Tagesmappe</li>
+                    <li class="">&copy; {% now "Y" %} Tagesmappe</li>
                     <li class=" ms-auto">{% trans "Einfach. Günstig. Sicher" %}</li>
                 </ul>
             </div>

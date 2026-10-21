@@ -13,7 +13,8 @@ from django.http import HttpResponse
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
-from datetime import timedelta
+from datetime import datetime, timedelta
+from unittest.mock import patch
 
 from billing.models import SubscriptionPlan
 from business.export import SCHEMA_VERSION, build_export_zip, get_schema
@@ -178,6 +179,54 @@ class BaseTemplateAccessibilityTests(PagesTestBase):
         response = self.client.get(reverse("index"))
         self.assertContains(response, 'aria-label="Menu"')
         self.assertContains(response, 'aria-label="Back to top"')
+
+
+class ProfileLinkAndFooterTests(PagesTestBase):
+    """
+    "Mein Profil" is a real link: it used to be href="#" with the address
+    built by JavaScript, so it failed without JavaScript or in a new tab.
+    """
+
+    def profile_href(self, user):
+        url = reverse("userprofile", args=[user.userprofile.pk])
+        return f'href="{url}"'
+
+    def test_navigation_and_dashboard_link_to_own_profile(self):
+        self.login(self.user)
+
+        response = self.client.get(reverse("dashboard"))
+
+        # Burger menu, side navigation and the dashboard tile
+        self.assertContains(response, self.profile_href(self.user), count=3)
+        self.assertNotContains(response, "data-user-id")
+
+    def test_help_answers_link_to_own_profile(self):
+        self.login(self.staff)
+
+        response = self.client.get(reverse("help"))
+
+        # Burger menu, side navigation and two answers
+        self.assertContains(response, self.profile_href(self.staff), count=4)
+        self.assertNotContains(response, "data-user-id")
+
+    def test_help_profile_link_is_translated(self):
+        self.login(self.staff)
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+
+        response = self.client.get(reverse("help"))
+
+        self.assertContains(
+            response,
+            f'On the <a {self.profile_href(self.staff)}>My Profile</a> page',
+            count=2)
+
+    def test_footer_shows_the_current_year(self):
+        # Not the year the footer was written in
+        with patch("django.template.defaulttags.datetime") as clock:
+            clock.now.return_value = datetime(2030, 6, 1)
+            response = self.client.get(reverse("index"))
+
+        self.assertContains(response, "&copy; 2030 Tagesmappe")
 
 
 class HelpViewTests(PagesTestBase):

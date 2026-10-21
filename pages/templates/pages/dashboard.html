@@ -58,7 +58,7 @@
       </div>
 
       <div class="p-2" style="min-width: 9.2rem;">
-        <a href="#" data-user-id="{{ user.userprofile.id }}">
+        <a href="{% url 'userprofile' user.userprofile.id %}">
           <i class="fa-solid fa-user-tie"></i>
           <p>{% trans "Mein Profil" %}</p>
         </a>
