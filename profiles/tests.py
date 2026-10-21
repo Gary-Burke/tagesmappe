@@ -3488,6 +3488,30 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(len(mail.outbox), 0)
         self.assertIn(django_messages.WARNING, self.message_levels(response))
 
+    def test_owner_can_invite_again_after_the_invitation_expired(self):
+        # Expired invitations keep status PENDING; they must not block a
+        # new invitation to the same address.
+        self.plan.max_seats = 3
+        self.plan.save()
+        expired = self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="late@example.com",
+            expires_at=timezone.now() - timedelta(days=1),
+        )
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse("seat_management"), {
+            "email": "late@example.com",
+        })
+
+        self.assertRedirects(response, reverse("seat_management"))
+        invitation = Invitation.objects.exclude(pk=expired.pk).get(
+            email="late@example.com")
+        self.assertTrue(invitation.is_valid())
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn(django_messages.SUCCESS, self.message_levels(response))
+
     @patch("profiles.views.EmailMultiAlternatives")
     def test_invitation_is_deleted_when_email_fails_to_send(self, email_class):
         email_class.return_value.send.side_effect = Exception("Brevo down")

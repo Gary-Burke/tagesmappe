@@ -397,10 +397,13 @@ def seat_management(request):
                 "Bitte geben Sie eine gültige E-Mail-Adresse ein."))
             return redirect('seat_management')
 
+        # Expired invitations keep status PENDING, so filter by date too;
+        # otherwise an expired one blocks inviting the person again.
         already_invited = Invitation.objects.filter(
             account=account,
             email__iexact=email,
-            status=Invitation.Status.PENDING
+            status=Invitation.Status.PENDING,
+            expires_at__gt=timezone.now(),
         ).exists()
         if already_invited:
             messages.warning(
