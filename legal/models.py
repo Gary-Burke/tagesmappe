@@ -14,6 +14,14 @@ class ConsentRecord(models.Model):
     ip_address = models.GenericIPAddressField(null=True, blank=True)
     user_agent = models.CharField(max_length=500, null=True, blank=True)
 
+    def save(self, *args, **kwargs):
+        # The User-Agent header comes from the browser unchecked; a longer
+        # one than the column would make PostgreSQL reject the record.
+        if self.user_agent:
+            max_length = self._meta.get_field("user_agent").max_length
+            self.user_agent = self.user_agent[:max_length]
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.user_profile} | {self.document_type} | {self.consented_at}"  # noqa
 
