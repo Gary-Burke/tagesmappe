@@ -1,1 +1,1 @@
-{% load i18n %}{% trans "Mitarbeiter hat die Einladung angenommen" %} | {{ employee_email }} | Tagesmappe
+{% load i18n %}{# Plain text: no HTML escaping, or "O'Brien" is sent as "O&#x27;Brien" #}{% autoescape off %}{% trans "Mitarbeiter hat die Einladung angenommen" %} | {{ employee_email }} | Tagesmappe{% endautoescape %}

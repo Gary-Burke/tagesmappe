@@ -1,14 +1,14 @@
 # profiles/signals.py
 import logging
 
-from django.db import transaction
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.contrib.auth.models import User
 
 from allauth.account.signals import user_signed_up
 
-from .models import Account, Invitation, UserProfile
+from . import services
+from .models import Invitation, UserProfile
 from .utils import send_invite_accepted_email
 
 logger = logging.getLogger(__name__)
@@ -55,30 +55,18 @@ def handle_invite_signup(sender, request, user, **kwargs):
         request.session.pop('invite_email', None)
         return
 
-    with transaction.atomic():
-        # Lock the account so two invitees signing up at the same time
-        # cannot both take the last free seat. accept_invite already
-        # checked the seat, this covers the time until signup.
-        account = Account.objects.select_for_update().get(
-            pk=invitation.account_id)
-        if not account.has_free_seat():
-            logger.warning(
-                "Invite %s not linked: account %s has no free seat",
-                invitation.pk, account.pk)
-            request.session.pop('invite_token', None)
-            request.session.pop('invite_email', None)
-            return
-
-        profile = user.userprofile
-        profile.account = account
-        profile.role = UserProfile.Role.STAFF
-        profile.save()
-
-        invitation.status = Invitation.Status.ACCEPTED
-        invitation.save()
+    # accept_invite already checked the seat, join_account covers the
+    # time until signup.
+    profile = user.userprofile
+    error = services.join_account(invitation, profile)
 
     request.session.pop('invite_token', None)
     request.session.pop('invite_email', None)
+
+    if error:
+        logger.warning(
+            "Invite %s not linked: %s", invitation.pk, error)
+        return
 
     # The invitation is accepted exactly once (only PENDING ones get here),
     # so the owner is told exactly once. A mail failure must not break the

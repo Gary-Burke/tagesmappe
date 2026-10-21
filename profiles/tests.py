@@ -32,7 +32,8 @@ from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
 from billing.models import SubscriptionPlan
 from business.models import BusinessDetails
 from legal.models import ConsentArchive, ConsentRecord
-from legal.utils import LOCAL_DOCS, b2b_hash, local_doc_hash
+from legal.utils import (
+    LOCAL_DOCS, b2b_hash, local_doc_hash, resolve_consent_hashes)
 
 from .forms import UserProfileForm, get_subdivision_choices
 from .management.commands.lock_expired_trials import (
@@ -63,7 +64,7 @@ from .models import (
     WorkWeekendsHistory,
 )
 from .signals import handle_invite_signup
-from .services import reset_admins
+from .services import join_account, reset_admins
 from .views import set_language
 
 
@@ -696,6 +697,17 @@ class InviteSignupSignalTests(ProfilesTestMixin, TestCase):
         self.assertEqual(mimetype, "text/html")
         self.assertIn("joined@example.com", html)
         self.assertIn(leave_agreement_url, html)
+
+    def test_plain_text_accepted_invite_email_is_not_html_escaped(self):
+        self.owner_profile.first_name = "D'Angelo"
+        self.owner_profile.save()
+
+        self.accept_invite_as("joined-apostrophe", "o'neil@example.com")
+
+        message = mail.outbox[0]
+        self.assertIn("| o'neil@example.com |", message.subject)
+        self.assertTrue(message.body.startswith("Hallo D'Angelo,"))
+        self.assertIn("dass o'neil@example.com Ihre Einladung", message.body)
 
     def test_accepted_invite_email_uses_owner_language(self):
         self.owner_profile.preferred_language = "en"
@@ -1918,12 +1930,42 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
 
         self.assertRedirects(response, reverse("dashboard"))
 
+    def test_onboarding_double_submit_creates_only_one_account(self):
+        # A double click sends the form twice. Simulate the first request
+        # finishing after the second one passed the check at the top of
+        # the view, but before it creates an account.
+        user, profile = self.make_user_profile(
+            "double-submit",
+            account=None,
+            has_consented=False,
+        )
+        self.login(user)
+        first_account = self.make_account()
+
+        def first_request_finishes(documents):
+            UserProfile.objects.filter(pk=profile.pk).update(
+                account=first_account, has_consented=True)
+            return resolve_consent_hashes(documents)
+
+        with patch("profiles.views.resolve_consent_hashes",
+                   side_effect=first_request_finishes):
+            response = self.client.post(
+                reverse("onboarding"), self.onboarding_payload())
+
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False)
+        profile.refresh_from_db()
+        self.assertEqual(profile.account, first_account)
+        self.assertEqual(Account.objects.count(), 1)
+        self.assertEqual(ConsentRecord.objects.count(), 0)
+
     def test_employee_onboard_get_shows_profile_form_only(self):
         account = self.make_account()
         user, _ = self.make_user_profile(
             "employee-onboard-get",
             account=account,
             role=UserProfile.Role.STAFF,
+            first_name="",
         )
         self.login(user)
 
@@ -1940,6 +1982,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
             "employee-onboard-en",
             account=account,
             role=UserProfile.Role.STAFF,
+            first_name="",
         )
         self.login(user)
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
@@ -2014,6 +2057,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
             "employee-no-consent-records",
             account=account,
             role=UserProfile.Role.STAFF,
+            first_name="",
         )
         self.login(user)
 
@@ -2029,7 +2073,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
             "employee-bad-region",
             account=account,
             role=UserProfile.Role.STAFF,
-            first_name="Before",
+            first_name="",
             subdivision="BE",
         )
         self.login(user)
@@ -2042,7 +2086,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         profile.refresh_from_db()
         self.assertEqual(response.status_code, 200)
         self.assertIn("subdivision", response.context["profile_form"].errors)
-        self.assertEqual(profile.first_name, "Before")
+        self.assertEqual(profile.first_name, "")
         self.assertEqual(profile.subdivision, "BE")
 
     def test_employee_onboard_requires_names_and_weekend_choice(self):
@@ -2051,7 +2095,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
             "employee-missing-fields",
             account=account,
             role=UserProfile.Role.STAFF,
-            first_name="Before",
+            first_name="",
         )
         self.login(user)
 
@@ -2065,7 +2109,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("first_name", errors)
         self.assertIn("work_weekends", errors)
-        self.assertEqual(profile.first_name, "Before")
+        self.assertEqual(profile.first_name, "")
 
     def test_staff_without_first_name_is_sent_to_employee_onboard(self):
         account = self.make_account()
@@ -2164,6 +2208,57 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         response = self.client.get(reverse("employee_onboard"))
 
         self.assertRedirects(response, reverse("dashboard"))
+
+    def test_employee_onboard_redirects_onboarded_staff(self):
+        # Only for finishing the signup; changes go via the profile page.
+        account = self.make_account()
+        user, profile = self.make_user_profile(
+            "staff-onboarded",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            first_name="Anna",
+            subdivision="BE",
+        )
+        self.login(user)
+
+        get_response = self.client.get(reverse("employee_onboard"))
+        post_response = self.client.post(
+            reverse("employee_onboard"),
+            self.employee_payload(subdivision="BY"))
+
+        self.assertRedirects(get_response, reverse("dashboard"))
+        self.assertRedirects(post_response, reverse("dashboard"))
+        profile.refresh_from_db()
+        self.assertEqual(profile.first_name, "Anna")
+        self.assertEqual(profile.subdivision, "BE")
+
+    def test_onboarded_staff_cannot_change_profile_on_locked_account(self):
+        # employee-onboard stays open on a read-only account so new staff
+        # can finish signing up; it must not let anyone else write there.
+        account = self.make_account(
+            status=Account.Status.LOCKED, locked_at=timezone.now())
+        user, profile = self.make_user_profile(
+            "staff-locked-onboarded",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            first_name="Anna",
+            subdivision="BE",
+            work_weekends=False,
+        )
+        self.login(user)
+        history_count = profile.subdivision_history.count()
+
+        response = self.client.post(
+            reverse("employee_onboard"),
+            self.employee_payload(subdivision="BY", work_weekends="True"))
+
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False)
+        profile.refresh_from_db()
+        self.assertEqual(profile.first_name, "Anna")
+        self.assertEqual(profile.subdivision, "BE")
+        self.assertFalse(profile.work_weekends)
+        self.assertEqual(profile.subdivision_history.count(), history_count)
 
 
 # ======================================================================
@@ -2866,6 +2961,147 @@ class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
         self.assertContains(response, "Diese Einladung wurde widerrufen.")
         self.assertNotContains(response, "Abmelden und Einladung annehmen")
 
+    # --- invite link opened by an invitee with an unfinished signup -----
+    # They signed up on their own (e.g. by mistake) and never set up a
+    # business, so the invited address already has a user: signing up
+    # again is not possible, they join while logged in instead.
+    def unfinished_signup(self, email="new.staff@example.com"):
+        return self.make_user_profile(
+            "unfinished", email=email, account=None, first_name="",
+            last_name="", has_consented=False)
+
+    def invite(self, email="new.staff@example.com"):
+        self.account = self.make_account(plan=self.make_plan())
+        self.invitation = self.make_invitation(
+            account=self.account, email=email)
+        self.invite_path = reverse(
+            "accept_invite", args=[self.invitation.token])
+
+    def test_invitee_with_unfinished_signup_confirms_and_joins(self):
+        user, profile = self.unfinished_signup()
+        self.invite(email="New.Staff@example.com")
+        self.login(user)
+
+        page = self.client.get(self.invite_path)
+
+        # Opening the link alone changes nothing
+        self.assertTemplateUsed(page, "profiles/invite_join.html")
+        self.assertContains(page, "<strong>Test GmbH</strong>")
+        self.assertContains(page, 'method="post"')
+        profile.refresh_from_db()
+        self.assertIsNone(profile.account)
+
+        response = self.client.post(self.invite_path)
+
+        self.assertRedirects(response, reverse("employee_onboard"))
+        profile.refresh_from_db()
+        self.invitation.refresh_from_db()
+        self.assertEqual(profile.account, self.account)
+        self.assertEqual(profile.role, UserProfile.Role.STAFF)
+        self.assertEqual(
+            self.invitation.status, Invitation.Status.ACCEPTED)
+        self.assertIn("Sie haben die Einladung angenommen.",
+                      self.message_texts(response))
+        # The owner is told, as after an invited signup
+        self.assertEqual(
+            mail.outbox[-1].to, [self.invitation.invited_by.user.email])
+
+    def test_invite_for_another_address_still_asks_to_log_out(self):
+        user, profile = self.unfinished_signup(email="private@example.com")
+        self.invite()
+        self.login(user)
+
+        for method in (self.client.get, self.client.post):
+            with self.subTest(method=method.__name__):
+                response = method(self.invite_path)
+
+                self.assertTemplateUsed(
+                    response, "profiles/invite_logged_in.html")
+        profile.refresh_from_db()
+        self.invitation.refresh_from_db()
+        self.assertIsNone(profile.account)
+        self.assertEqual(
+            self.invitation.status, Invitation.Status.PENDING)
+
+    def test_join_is_refused_when_the_last_seat_went_meanwhile(self):
+        user, profile = self.unfinished_signup()
+        self.invite()
+        self.login(user)
+        self.client.get(self.invite_path)
+        for i in range(self.account.max_seats):
+            self.make_user_profile(
+                f"seat-{i}", account=self.account,
+                role=UserProfile.Role.STAFF)
+
+        response = self.client.post(self.invite_path)
+
+        self.assertTemplateUsed(response, "profiles/invite_invalid.html")
+        self.assertContains(response, "kein Mitarbeiterplatz")
+        profile.refresh_from_db()
+        self.assertIsNone(profile.account)
+        self.assertEqual(profile.role, UserProfile.Role.OWNER)
+
+    def test_join_account_rechecks_the_invitation(self):
+        # e.g. a double click: the first request accepted it already
+        _, profile = self.unfinished_signup()
+        self.invite()
+        Invitation.objects.filter(pk=self.invitation.pk).update(
+            status=Invitation.Status.ACCEPTED)
+
+        error = join_account(self.invitation, profile)
+
+        self.assertEqual(error, "Diese Einladung wurde bereits angenommen.")
+        profile.refresh_from_db()
+        self.assertIsNone(profile.account)
+
+    def test_invitee_with_unconfirmed_signup_gets_invitation_after_login(
+        self,
+    ):
+        # Signed up but never entered the code; later the employer
+        # invites the same address and the invitee opens the link.
+        self.sign_up("new.staff@example.com")
+        self.client.logout()
+        self.invite()
+        self.client.get(self.invite_path)
+        # Signing up again only sends "account already exists"
+        self.sign_up("new.staff@example.com")
+        cache.clear()  # one code email per address every 10 seconds
+
+        self.post(reverse("account_login"), {
+            "login": "new.staff@example.com",
+            "password": self.signup_password,
+        })
+        logged_in = self.enter_code(self.sent_code("new.staff@example.com"))
+        # The owner onboarding hands over to the invitation
+        response = self.client.get(logged_in.url, follow=True)
+
+        self.assertEqual(response.request["PATH_INFO"], self.invite_path)
+        self.assertTemplateUsed(response, "profiles/invite_join.html")
+
+        self.client.post(self.invite_path)
+
+        user = User.objects.get(email="new.staff@example.com")
+        self.assertEqual(user.userprofile.account, self.account)
+        self.assertEqual(user.userprofile.role, UserProfile.Role.STAFF)
+
+    def test_onboarding_hands_over_to_the_invitation_only_once(self):
+        user, _ = self.unfinished_signup(email="private@example.com")
+        self.invite()
+        self.login(user)
+        session = self.client.session
+        session["invite_token"] = str(self.invitation.token)
+        session["invite_email"] = self.invitation.email
+        session.save()
+
+        first = self.client.get(reverse("onboarding"))
+        second = self.client.get(reverse("onboarding"))
+
+        self.assertRedirects(first, self.invite_path,
+                             fetch_redirect_response=False)
+        # No loop: the owner onboarding works as usual afterwards
+        self.assertEqual(second.status_code, 200)
+        self.assertTemplateUsed(second, "profiles/onboarding.html")
+
 
 @FAST_TEST_SETTINGS
 class AllauthGermanTests(SignupFlowMixin, TestCase):
@@ -3258,6 +3494,27 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(mimetype, "text/html")
         self.assertIn(accept_url, html)
 
+    def test_plain_text_invite_email_is_not_html_escaped(self):
+        BusinessDetails.objects.filter(account=self.account).update(
+            name="Müller & Söhne")
+        self.owner_profile.first_name = "D'Angelo"
+        self.owner_profile.last_name = "O'Brien"
+        self.owner_profile.save()
+        self.login(self.owner_user)
+
+        self.client.post(reverse("seat_management"), {
+            "email": "escaped@example.com",
+        })
+
+        message = mail.outbox[0]
+        self.assertEqual(
+            message.subject, "Einladung zu Tagesmappe - Müller & Söhne")
+        self.assertIn(
+            "D'Angelo O'Brien hat Sie eingeladen, Tagesmappe für "
+            "Müller & Söhne zu nutzen.", message.body)
+        # The HTML version is still escaped
+        self.assertIn("Müller &amp; Söhne", message.alternatives[0][0])
+
     def test_seat_management_post_is_rate_limited(self):
         # 20 POSTs per hour per user, the 21st is refused.
         self.login(self.owner_user)
@@ -3433,6 +3690,30 @@ class InviteAndSeatManagementViewTests(ProfilesTestMixin, TestCase):
             Invitation.objects.filter(email="twice@example.com").count(), 1)
         self.assertEqual(len(mail.outbox), 0)
         self.assertIn(django_messages.WARNING, self.message_levels(response))
+
+    def test_owner_can_invite_again_after_the_invitation_expired(self):
+        # Expired invitations keep status PENDING; they must not block a
+        # new invitation to the same address.
+        self.plan.max_seats = 3
+        self.plan.save()
+        expired = self.make_invitation(
+            account=self.account,
+            invited_by=self.owner_profile,
+            email="late@example.com",
+            expires_at=timezone.now() - timedelta(days=1),
+        )
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse("seat_management"), {
+            "email": "late@example.com",
+        })
+
+        self.assertRedirects(response, reverse("seat_management"))
+        invitation = Invitation.objects.exclude(pk=expired.pk).get(
+            email="late@example.com")
+        self.assertTrue(invitation.is_valid())
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn(django_messages.SUCCESS, self.message_levels(response))
 
     @patch("profiles.views.EmailMultiAlternatives")
     def test_invitation_is_deleted_when_email_fails_to_send(self, email_class):
@@ -5077,6 +5358,15 @@ class SendTrialOnboardingEmailsCommandTests(ProfilesTestMixin, TestCase):
         self.assertIn("Your first week with Tagesmappe", email.subject)
         self.assertIn("for 7 days", email.body)
         self.assertIn("Days left in your trial: 23", email.body)
+
+    def test_plain_text_email_is_not_html_escaped(self):
+        account = self.make_trial(owner=None)
+        self.make_user_profile(
+            "owner", account=account, first_name="D'Angelo")
+
+        self.run_command()
+
+        self.assertIn("Hallo D'Angelo,", mail.outbox[0].body)
 
     def test_sends_only_once(self):
         account = self.make_trial()

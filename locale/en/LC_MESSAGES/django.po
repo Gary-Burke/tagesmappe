@@ -457,6 +457,7 @@ msgstr "Do you really want to cancel your request?"
 #: .\business\templates\business\seat_management.html:299
 #: .\profiles\templates\profiles\account_settings.html:146
 #: .\profiles\templates\profiles\pricing.html:121
+#: .\profiles\templates\profiles\invite_join.html:17
 #: .\profiles\templates\profiles\userprofile.html:35
 #: .\templates\account\password_reset_from_key.html:37
 msgid "Abbrechen"
@@ -3639,6 +3640,8 @@ msgstr ""
 "If you need help, please contact your employer or our <a href=\"/help/"
 "\">support</a>."
 
+#: .\profiles\templates\profiles\invite_join.html:7
+#: .\profiles\templates\profiles\invite_join.html:15
 #: .\profiles\templates\profiles\invite_logged_in.html:7
 msgid "Einladung annehmen"
 msgstr "Accept invitation"
@@ -3655,6 +3658,19 @@ msgstr ""
 #: .\profiles\templates\profiles\invite_logged_in.html:18
 msgid "Abmelden und Einladung annehmen"
 msgstr "Sign out and accept invitation"
+
+#: .\profiles\templates\profiles\invite_join.html:9
+#, python-format
+msgid ""
+"Sie wurden eingeladen, Tagesmappe als Mitarbeiter von <strong>%(business)s"
+"</strong> zu nutzen."
+msgstr ""
+"You have been invited to use Tagesmappe as an employee of <strong>"
+"%(business)s</strong>."
+
+#: .\profiles\views.py:410
+msgid "Sie haben die Einladung angenommen."
+msgstr "You have accepted the invitation."
 
 #: .\profiles\templates\profiles\onboarding.html:15
 msgid "Bitte geben Sie die folgenden Angaben ein"

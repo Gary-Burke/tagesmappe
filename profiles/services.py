@@ -115,6 +115,33 @@ def invitation_error(invitation):
     return None
 
 
+def join_account(invitation, profile):
+    """
+    Makes the profile staff of the invitation's account and marks the
+    invitation accepted. Returns None, or the message why not (see
+    invitation_error), e.g. when the last free seat was taken since the
+    caller checked the invitation.
+
+    The account row is locked and the invitation re-checked, so two
+    invitees cannot both take the last free seat, and an invitation is
+    accepted only once.
+    """
+    with transaction.atomic():
+        Account.objects.select_for_update().get(pk=invitation.account_id)
+        invitation.refresh_from_db()
+        error = invitation_error(invitation)
+        if error:
+            return error
+
+        profile.account = invitation.account
+        profile.role = UserProfile.Role.STAFF
+        profile.save()
+
+        invitation.status = Invitation.Status.ACCEPTED
+        invitation.save()
+    return None
+
+
 def login_record_usernames(user):
     """
     The usernames django-axes may have stored for this user: every

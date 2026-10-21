@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+<section class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-6 col-lg-5 mt-5 text-center">
+            <h1 class="h4 mb-3">{% trans "Einladung annehmen" %}</h1>
+            <p class="text-secondary mb-4">
+                {% blocktrans trimmed with business=business_name %}Sie wurden eingeladen, Tagesmappe als Mitarbeiter
+                von <strong>{{ business }}</strong> zu nutzen.{% endblocktrans %}
+            </p>
+            {% comment %}A POST, so following the link alone never joins a business.{% endcomment %}
+            <form method="post" class="mb-3">
+                {% csrf_token %}
+                <button class="button button-primary" type="submit">{% trans "Einladung annehmen" %}</button>
+            </form>
+            <a class="button button-cancel mb-5" href="{% url 'dashboard' %}">{% trans "Abbrechen" %}</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

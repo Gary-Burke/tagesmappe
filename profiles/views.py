@@ -19,7 +19,11 @@ from billing.utils import sync_customer_locale
 
 from .forms import UserProfileForm
 from .models import UserProfile, Account, Invitation
-from .utils import pending_code_verification, verification_code_seconds_left
+from .utils import (
+    pending_code_verification,
+    send_invite_accepted_email,
+    verification_code_seconds_left,
+)
 from . import services
 
 
@@ -153,6 +157,15 @@ def onboarding(request):
     if profile.account:
         return redirect('dashboard')
 
+    # An invitee who had started a signup of their own logs in and is
+    # sent here, to set up a business. If they opened an invite link in
+    # this session, show them the invitation instead. Taken from the
+    # session, so this happens once and cannot loop.
+    invite_token = request.session.pop('invite_token', None)
+    request.session.pop('invite_email', None)
+    if invite_token:
+        return redirect('accept_invite', token=invite_token)
+
     documents = {
         doc_type: url_name for doc_type, url_name in DOCUMENT_URLS.items()
     }
@@ -165,6 +178,13 @@ def onboarding(request):
         if consent_form.is_valid() and business_details_form.is_valid() and profile_form.is_valid():  # noqa
             document_hashes = resolve_consent_hashes(documents)
             with transaction.atomic():
+                # Lock and re-check: a double click sends the form twice,
+                # and both requests would otherwise create an account.
+                profile = UserProfile.objects.select_for_update().get(
+                    pk=profile.pk)
+                if profile.account_id:
+                    return redirect('dashboard')
+
                 ip_address = _get_client_ip(request)
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
 
@@ -329,10 +349,20 @@ def accept_invite(request, token):
         return render(
             request, 'profiles/invite_invalid.html', {'error': error})
 
-    # Someone is logged in, e.g. the owner on a shared computer. Logging
-    # out clears the session, so the page's logout button leads back to
-    # this link, which then stores the invitation for the invitee.
     if request.user.is_authenticated:
+        profile = request.user.userprofile
+        # The invitee started a signup of their own with the invited
+        # address (e.g. by mistake) and has no business yet, so signing
+        # up again is not possible: they join from here instead. The
+        # invite link proves the address.
+        if (not profile.account_id
+                and request.user.email.lower() == invitation.email.lower()):
+            return _join_from_invite(request, invitation, profile)
+
+        # Someone else is logged in, e.g. the owner on a shared computer.
+        # Logging out clears the session, so the page's logout button
+        # leads back to this link, which then stores the invitation for
+        # the invitee.
         return render(request, 'profiles/invite_logged_in.html')
 
     request.session['invite_token'] = str(invitation.token)
@@ -342,6 +372,43 @@ def accept_invite(request, token):
     # a signup page without the invitation then shows an empty field
     # instead of one that looks like the invitee's.
     return redirect('account_signup')
+
+
+def _join_from_invite(request, invitation, profile):
+    """
+    Makes a logged-in invitee without a business staff of the inviting
+    business. Joining takes a click on a button (POST): following a link
+    alone, e.g. one placed on another website, never moves a user into a
+    business.
+    """
+    if request.method != "POST":
+        business_name = (
+            invitation.account.business_details.name
+            if hasattr(invitation.account, 'business_details')
+            else 'Tagesmappe'
+        )
+        return render(request, 'profiles/invite_join.html', {
+            'business_name': business_name,
+        })
+
+    error = services.join_account(invitation, profile)
+    request.session.pop('invite_token', None)
+    request.session.pop('invite_email', None)
+    if error:
+        return render(
+            request, 'profiles/invite_invalid.html', {'error': error})
+
+    # As after an invited signup (handle_invite_signup): the owner is
+    # told, and a mail failure must not stop the employee from joining.
+    try:
+        send_invite_accepted_email(invitation, profile)
+    except Exception:
+        logger.exception(
+            "Failed to send invite accepted email for invite %s",
+            invitation.pk)
+
+    messages.success(request, _("Sie haben die Einladung angenommen."))
+    return redirect('employee_onboard')
 
 
 @owner_required
@@ -397,10 +464,13 @@ def seat_management(request):
                 "Bitte geben Sie eine gültige E-Mail-Adresse ein."))
             return redirect('seat_management')
 
+        # Expired invitations keep status PENDING, so filter by date too;
+        # otherwise an expired one blocks inviting the person again.
         already_invited = Invitation.objects.filter(
             account=account,
             email__iexact=email,
-            status=Invitation.Status.PENDING
+            status=Invitation.Status.PENDING,
+            expires_at__gt=timezone.now(),
         ).exists()
         if already_invited:
             messages.warning(
@@ -614,6 +684,12 @@ def employee_onboard(request):
     template = 'profiles/employee_onboard.html'
 
     if profile.role not in UserProfile.EMPLOYEE_ROLES:
+        return redirect('dashboard')
+
+    # Only until onboarding is done (same check as OnboardingMiddleware).
+    # This path stays open on a read-only account so a new employee can
+    # finish signing up; afterwards it must not be a way around it.
+    if profile.first_name:
         return redirect('dashboard')
 
     if request.method == "POST":
