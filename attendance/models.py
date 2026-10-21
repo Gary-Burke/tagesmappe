@@ -2,7 +2,7 @@
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from datetime import timedelta
+from datetime import date, timedelta
 from profiles.models import UserProfile
 
 
@@ -69,6 +69,28 @@ class Leave(models.Model):
             f"{self.date_start} to {self.date_end} | {self.status}"
         )
 
+    def can_be_changed(self):
+        """
+        Whether the employee may still edit or withdraw this leave:
+        pending leave always, approved leave until its last day.
+        The end date is checked too because approved leave only becomes
+        COMPLETED when the employee opens the leave summary. Without it,
+        leave already taken could be withdrawn to get the days back.
+        """
+        if self.status == self.Status.PENDING:
+            return True
+        return (self.status == self.Status.APPROVED
+                and self.date_end >= date.today())
+
+    def snapshot(self):
+        """
+        What the employee asked for, as one string. The decision page
+        sends it back, so a request changed by the employee after the
+        approver opened the page is not decided on unseen.
+        """
+        return (f"{self.category}|{self.leave_type}|"
+                f"{self.date_start}|{self.date_end}")
+
 
 class EmployeeLeaveYear(models.Model):
     user_profile = models.ForeignKey(
@@ -114,7 +136,7 @@ class WorkingHours(models.Model):
     time_arrived = models.TimeField()
     time_departed = models.TimeField(null=True, blank=True)
     lunch_duration_minutes = models.PositiveIntegerField(null=True, blank=True)
-    submitted = models.BooleanField(default=False)    
+    submitted = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def total_hours(self):

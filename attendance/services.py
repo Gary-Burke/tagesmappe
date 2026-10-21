@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from django.utils import timezone
 
-from .models import EmployeeLeaveYear, Leave
+from .models import EmployeeLeaveYear, Leave, WorkingHours
 from .utils import leave_days_in_period
 
 
@@ -247,3 +247,116 @@ def apply_leave_agreement_change(previous_profile, profile, as_of=None):
         leave_year.entitlement_days = entitlement_for_year(
             profile, leave_year.year)
         leave_year.save(update_fields=["entitlement_days"])
+
+
+def week_days_for(profile, monday):
+    """
+    The days shown for the week starting on monday: Mon-Sun if the
+    employee worked weekends that week, otherwise Mon-Fri.
+    """
+    day_count = 7 if profile.get_work_weekends_on(monday) else 5
+    return [monday + timedelta(days=i) for i in range(day_count)]
+
+
+def working_week_summary(profile, monday):
+    """
+    One week of an employee's working hours, leave and public holidays,
+    plus the week's totals. Shared by the employee's own page
+    (working_hours) and the team admin's read-only view
+    (working_hours_detail), so both always show the same numbers.
+    """
+    week_days = week_days_for(profile, monday)
+    end_of_week = week_days[-1]
+
+    # Return existing instances matching selected week (date range)
+    existing = WorkingHours.objects.filter(
+        user_profile=profile,
+        workday__in=week_days
+    )
+
+    # Fetch only leave records that overlap with the visible week
+    # (avoids loading entire leave history as the app grows)
+    leaves = Leave.objects.filter(
+        user_profile=profile,
+        status__in=APPROVED_LEAVE_STATUSES,
+        date_start__lte=end_of_week,
+        date_end__gte=monday,
+    )
+
+    # Handle weeks spanning New Year — Jan 1 would be missed if only
+    # fetching holidays for monday.year
+    week_subdivision = profile.get_subdivision_on(monday)
+
+    if end_of_week.year != monday.year:
+        public_holidays = {
+            **profile.get_holidays(monday.year, subdivision=week_subdivision),
+            **profile.get_holidays
+            (end_of_week.year, subdivision=week_subdivision),
+        }
+    else:
+        public_holidays = profile.get_holidays(
+            monday.year, subdivision=week_subdivision)
+
+    # Store all leave as individual days
+    # Used by adding to list week and passing to template
+    leave_days = {}
+    for leave in leaves:
+        start = leave.date_start
+        end = leave.date_end
+        duration = (end - start).days + 1
+        for i in range(duration):
+            leave_days[start + timedelta(days=i)] = leave
+
+    # Store working hours record per day in range
+    # Used by adding to list week and passing to template
+    records = {}
+    for record in existing:
+        records[record.workday] = record
+
+    week = []
+    for day in week_days:
+        week.append({
+            'date': day,
+            'record': records.get(day),
+            'leave': leave_days.get(day),
+            'is_weekend': day.weekday() >= 5,
+            'public_holidays': public_holidays.get(day),
+        })
+
+    # Calculate total amount of time worked during selected week
+    week_total = sum(
+        (
+            day["record"].total_hours()
+            for day in week
+            if day["record"] and day["record"].total_hours()
+        ),
+        timedelta()
+    )
+
+    total_minutes = int(week_total.total_seconds() // 60)
+    total_hours, total_minutes = divmod(total_minutes, 60)
+
+    # Calculate total amount of public holidays during selected week
+    public_holidays_total = sum(
+        8 if day["public_holidays"] else 0 for day in week
+    )
+
+    # Calculate total amount of leave during selected week
+    leave_total = sum(
+        4 if day["leave"] and not day["public_holidays"] and day["leave"].leave_type == Leave.LeaveType.HALF_DAY  # noqa
+        else 8 if day["leave"] and not day["public_holidays"]
+        else 0
+        for day in week
+    )
+
+    total_hours += leave_total
+    total_hours += public_holidays_total
+
+    return {
+        'week': week,
+        'end_of_week': end_of_week,
+        'total_hours': total_hours,
+        'total_minutes': total_minutes,
+        'leave_total': leave_total,
+        'public_holidays_total': public_holidays_total,
+    }

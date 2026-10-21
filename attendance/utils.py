@@ -6,12 +6,18 @@ from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils import translation
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from .models import Leave
 from profiles.models import UserProfile
 
 logger = logging.getLogger(__name__)
+
+# Week navigation only accepts dates in this range. The views add and
+# subtract weeks from the chosen date (prev/next links, 14-day
+# calendar, 8-week overview), which near date.min/date.max overflows.
+EARLIEST_NAV_DATE = date(2000, 1, 1)
+LATEST_NAV_DATE = date(2099, 12, 31)
 
 
 def existing_leave_check(profile, date_start, date_end, exclude_pk=None):
@@ -42,10 +48,13 @@ def leave_days_in_period(profile, leave, period_start, period_end):
     days = (end - start).days + 1
     days_list = [start + timedelta(days=i) for i in range(days)]
 
-    # Exclude public holidays. The employee's subdivision may have
-    # changed during or after this leave, so resolve the subdivision
-    # that was actually in effect on each day rather than using the
-    # profile's current subdivision.
+    # Exclude public holidays and non-working weekend days. Both are
+    # checked per day with elif, so a holiday on a weekend is subtracted
+    # once, not twice (which undercounted leave, down to -1 for leave
+    # on a single weekend holiday such as Easter Sunday in Brandenburg).
+    # The employee's subdivision and work_weekends may have changed
+    # during or after this leave, so resolve the values that were
+    # actually in effect on each day rather than the current ones.
     holiday_cache = {}
     for day in days_list:
         subdivision = profile.get_subdivision_on(day)
@@ -55,17 +64,29 @@ def leave_days_in_period(profile, leave, period_start, period_end):
                 day.year, subdivision=subdivision)
         if day in holiday_cache[cache_key]:
             days -= 1
-
-    # work_weekends may have changed during or after this leave, so
-    # resolve the setting in effect on each day rather than the
-    # profile's current value.
-    for day in days_list:
-        if day.weekday() > 4 and not profile.get_work_weekends_on(day):
+        elif day.weekday() > 4 and not profile.get_work_weekends_on(day):
             days -= 1
 
     if leave.leave_type == Leave.LeaveType.HALF_DAY:
         return days * 0.5
     return days
+
+
+def parse_monday(value, default):
+    """
+    Monday of the week containing the YYYY-MM-DD date in value (the
+    ?week= / ?anchor= navigation parameter). Returns default when value
+    is missing, malformed or outside the supported range.
+    """
+    if not value:
+        return default
+    try:
+        day = datetime.strptime(value, '%Y-%m-%d').date()
+    except ValueError:
+        return default
+    if not EARLIEST_NAV_DATE <= day <= LATEST_NAV_DATE:
+        return default
+    return day - timedelta(days=day.weekday())
 
 
 def date_validation(start, end):

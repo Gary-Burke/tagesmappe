@@ -12,17 +12,23 @@ from django.db.models import Prefetch
 from django.contrib import messages
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from datetime import date, timedelta, datetime
+from datetime import date, timedelta, datetime, time
 from django.urls import reverse, reverse_lazy
 from collections import defaultdict
 
-from .services import get_employee_leave_year_summary, deadline
+from .services import (
+    get_employee_leave_year_summary,
+    deadline,
+    week_days_for,
+    working_week_summary,
+)
 from .utils import (
     leave_days_in_period,
     get_week_ranges,
     minutes_to_display,
     existing_leave_check,
     date_validation,
+    parse_monday,
     send_leave_request_email,
     send_leave_request_decision_email,
 )
@@ -76,6 +82,20 @@ def _parse_lunch_minutes(value):
     return minutes
 
 
+def _worked_minutes(arrived, departed, lunch_minutes):
+    """
+    Minutes worked for validated HH:MM arrival/departure strings.
+    Uses the model's own calculation, so night shifts and the lunch
+    break are handled exactly as for a saved record.
+    """
+    record = WorkingHours(
+        time_arrived=time.fromisoformat(arrived),
+        time_departed=time.fromisoformat(departed),
+        lunch_duration_minutes=lunch_minutes,
+    )
+    return record.total_minutes()
+
+
 @team_admin_required
 def owner_hours_dashboard(request):
     template = "attendance/owner_hours_dashboard.html"
@@ -90,6 +110,7 @@ def working_hours(request):
     Filter allows for navigation to prev/next weeks.
     Query only updates a row if at least time arrived is entered.
     If time departed is saved, then the entries can't be changed anymore.
+    Hours can only be saved for today and earlier days.
     """
     template = 'attendance/working_hours.html'
     profile = request.user.userprofile
@@ -100,116 +121,23 @@ def working_hours(request):
     # The ?week= parameter carries an absolute date (YYYY-MM-DD) — not a
     # relative direction. This means each prev/next link knows exactly
     # which week to load, regardless of how many times the user has navigated.
-    week_str = request.GET.get('week')
-    if week_str:
-        try:
-            monday = datetime.strptime(week_str, '%Y-%m-%d').date()
-            # Snap to Monday in case of a malformed or non-Monday date
-            monday -= timedelta(days=monday.weekday())
-        except ValueError:
-            monday = today - timedelta(days=today.weekday())
-    else:
-        monday = today - timedelta(days=today.weekday())
-
-    # If user works weekends then display 7 days else 5 days
-    week_work_weekends = profile.get_work_weekends_on(monday)
-
-    day_count = 7 if week_work_weekends else 5
-    week_days = [monday + timedelta(days=i) for i in range(day_count)]
-    end_of_week = week_days[-1]
-
-    # Return existing instances matching selected week (date range)
-    existing = WorkingHours.objects.filter(
-        user_profile=profile,
-        workday__in=week_days
-    )
-
-    # Fetch only leave records that overlap with the visible week
-    # (avoids loading entire leave history as the app grows)
-    status_list = [Leave.Status.COMPLETED, Leave.Status.APPROVED]
-    leaves = Leave.objects.filter(
-        user_profile__user=request.user,
-        status__in=status_list,
-        date_start__lte=end_of_week,
-        date_end__gte=monday,
-    )
-
-    # Handle weeks spanning New Year — Jan 1 would be missed if only
-    # fetching holidays for monday.year
-    week_subdivision = profile.get_subdivision_on(monday)
-
-    if end_of_week.year != monday.year:
-        public_holidays = {
-            **profile.get_holidays(monday.year, subdivision=week_subdivision),
-            **profile.get_holidays
-            (end_of_week.year, subdivision=week_subdivision),
-        }
-    else:
-        public_holidays = profile.get_holidays(
-            monday.year, subdivision=week_subdivision)
-
-    # Store all leave as individual days
-    # Used by adding to list week and passing to template
-    leave_days = {}
-    for leave in leaves:
-        start = leave.date_start
-        end = leave.date_end
-        duration = (end - start).days + 1
-        for i in range(duration):
-            leave_days[start + timedelta(days=i)] = leave
-
-    # Store working hours record per day in range
-    # Used by adding to list week and passing to template
-    records = {}
-    for record in existing:
-        records[record.workday] = record
-
-    week = []
-    for day in week_days:
-        week.append({
-            'date': day,
-            'record': records.get(day),
-            'leave': leave_days.get(day),
-            'is_weekend': day.weekday() >= 5,
-            'public_holidays': public_holidays.get(day),
-        })
-
-    # Calculate total amount of time worked during selected week
-    week_total = sum(
-        (
-            day["record"].total_hours()
-            for day in week
-            if day["record"] and day["record"].total_hours()
-        ),
-        timedelta()
-    )
-
-    total_minutes = int(week_total.total_seconds() // 60)
-    total_hours, total_minutes = divmod(total_minutes, 60)
-
-    # Calculate total amount of public holidays during selected week
-    public_holidays_total = sum(
-        8 if day["public_holidays"] else 0 for day in week
-    )
-
-    # Calculate total amount of leave during selected week
-    leave_total = sum(
-        4 if day["leave"] and not day["public_holidays"] and day["leave"].leave_type == Leave.LeaveType.HALF_DAY  # noqa
-        else 8 if day["leave"] and not day["public_holidays"]
-        else 0
-        for day in week
-    )
-
-    total_hours += leave_total
-    total_hours += public_holidays_total
+    monday = parse_monday(request.GET.get('week'), this_monday)
 
     if request.method == "POST":
         invalid_days = []
-        for day in week_days:
+        for day in week_days_for(profile, monday):
             date_str = day.strftime('%Y-%m-%d')
             arrived_raw = request.POST.get(f'arrived_{date_str}') or None
             departed_raw = request.POST.get(f'departed_{date_str}') or None
             lunch_raw = request.POST.get(f'lunch_{date_str}') or None
+
+            # No hours for future days: they would be saved (and locked)
+            # before the day was worked. The template disables these
+            # inputs, so this only catches crafted or outdated forms.
+            if day > today:
+                if arrived_raw or departed_raw:
+                    invalid_days.append(date_str)
+                continue
 
             arrived = _parse_time_field(arrived_raw)
             departed = _parse_time_field(departed_raw)
@@ -223,23 +151,30 @@ def working_hours(request):
                 invalid_days.append(date_str)
                 continue
 
+            # The lunch break must be shorter than the shift, otherwise
+            # a zero or negative working time would be saved and locked.
+            if (arrived and departed
+                    and _worked_minutes(arrived, departed, lunch_value) <= 0):
+                invalid_days.append(date_str)
+                continue
+
             if arrived:
-                obj = WorkingHours.objects.filter(
+                # get_or_create instead of a lookup followed by create():
+                # a double-clicked "Speichern" sends two requests at once,
+                # and the second create() would break the one-record-
+                # per-day rule (unique_together) and crash with a 500.
+                obj, created = WorkingHours.objects.get_or_create(
                     user_profile=profile,
                     workday=day,
-                ).first()
+                    defaults={
+                        'time_arrived': arrived,
+                        'time_departed': departed,
+                        'lunch_duration_minutes': lunch_value,
+                        'submitted': True if departed else False,
+                    },
+                )
 
-                if obj is None:
-                    WorkingHours.objects.create(
-                        user_profile=profile,
-                        workday=day,
-                        time_arrived=arrived,
-                        time_departed=departed,
-                        lunch_duration_minutes=lunch_value,
-                        submitted=True if departed else False,
-                    )
-
-                elif not obj.submitted:
+                if not created and not obj.submitted:
                     obj.time_arrived = arrived
                     obj.time_departed = departed
                     obj.lunch_duration_minutes = lunch_value
@@ -266,18 +201,13 @@ def working_hours(request):
         )
 
     context = {
-        'week': week,
         'profile': profile,
         'today': today,
         'this_monday': this_monday,
         'monday': monday,
-        'end_of_week': end_of_week,
         'prev_week': (monday - timedelta(days=7)).strftime('%Y-%m-%d'),
         'next_week': (monday + timedelta(days=7)).strftime('%Y-%m-%d'),
-        'total_hours': total_hours,
-        'total_minutes': total_minutes,
-        'leave_total': leave_total,
-        'public_holidays_total': public_holidays_total,
+        **working_week_summary(profile, monday),
     }
     return render(request, template, context)
 
@@ -289,17 +219,8 @@ def team_hours_overview(request):
     today = date.today()
     current_monday = today - timedelta(days=today.weekday())
 
-    # --- Parse anchor from GET param ---
-    anchor_str = request.GET.get('anchor')
-    if anchor_str:
-        try:
-            anchor = date.fromisoformat(anchor_str)
-            # normalise to Monday
-            anchor = anchor - timedelta(days=anchor.weekday())
-        except ValueError:
-            anchor = current_monday
-    else:
-        anchor = current_monday
+    # --- Parse anchor from GET param (normalised to Monday) ---
+    anchor = parse_monday(request.GET.get('anchor'), current_monday)
 
     # Guard: never allow navigation beyond the current week
     if anchor > current_monday:
@@ -733,14 +654,24 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
     template_name = "attendance/team_leave_overview.html"
     context_object_name = "employee_overview"
 
+    def get_max_year(self):
+        # Same limit as the "next year" arrow in the template
+        return date.today().year + 1
+
     def get_selected_year(self):
         this_year = date.today().year
 
         try:
             year_selected = int(self.request.GET.get("year", this_year))
-            return year_selected
         except ValueError:
             return this_year
+
+        # date() only accepts years 1-9999, and the leave-year summary
+        # creates a row per employee for every year up to the selected
+        # one, so ?year=9999 would write thousands of rows.
+        if not 1 <= year_selected <= self.get_max_year():
+            return this_year
+        return year_selected
 
     def get_year_range(self):
         year = self.get_selected_year()
@@ -816,7 +747,7 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
         context["year"] = year
         context["prev_year"] = year - 1
         context["next_year"] = year + 1
-        context["max_year"] = this_year + 1
+        context["max_year"] = self.get_max_year()
 
         return context
 
@@ -842,15 +773,7 @@ class TeamCalendar(TeamAdminRequiredMixin, ListView):
         self.today = today
         self.this_monday = today - timedelta(days=today.weekday())
 
-        week_str = self.request.GET.get('week')
-        if week_str:
-            try:
-                monday = datetime.strptime(week_str, '%Y-%m-%d').date()
-                monday -= timedelta(days=monday.weekday())
-            except ValueError:
-                monday = self.this_monday
-        else:
-            monday = self.this_monday
+        monday = parse_monday(self.request.GET.get('week'), self.this_monday)
         self.monday = monday
 
         # 14 days: this week (Mon–Sun) + next week (Mon–Sun)
@@ -1025,14 +948,24 @@ class EmployeeLeaveRequestUpdate(TeamAdminRequiredMixin, UpdateView):
             # The owner and the admins can decide: lock the request
             # and make sure nobody else decided on it since this page was
             # loaded, otherwise the later decision would overwrite it.
-            still_pending = Leave.objects.select_for_update().filter(
+            locked_leave = Leave.objects.select_for_update().filter(
                 pk=self.object.pk, status=Leave.Status.PENDING,
-            ).exists()
-            if not still_pending:
+            ).first()
+            if locked_leave is None:
                 messages.warning(
                     self.request,
                     _("Dieser Antrag wurde bereits bearbeitet."))
                 return redirect(self.success_url)
+
+            # The employee may have edited the request (dates, category,
+            # type) after this page was loaded. Show it again instead of
+            # deciding on something the approver hasn't seen.
+            if form.cleaned_data["snapshot"] != locked_leave.snapshot():
+                messages.warning(
+                    self.request,
+                    _("Der Antrag wurde inzwischen geändert. "
+                      "Bitte prüfen Sie ihn erneut."))
+                return redirect("employee_leave_request", pk=self.object.pk)
 
             form.instance.approved_by = self.request.user.userprofile
             form.instance.approved_at = timezone.now()
@@ -1072,7 +1005,8 @@ def leave_withdraw(request, pk):
         user_profile__user=request.user  # ownership guard
     )
 
-    if leave.status not in [Leave.Status.PENDING, Leave.Status.APPROVED]:
+    # Not after approved leave has ended (see Leave.can_be_changed)
+    if not leave.can_be_changed():
         messages.warning(
             request,
             _("Dieser Antrag kann nicht mehr abgesagt werden.")
@@ -1101,10 +1035,8 @@ def leave_edit(request, pk):
         user_profile__user=request.user
     )
 
-    if leave.status not in [
-            Leave.Status.PENDING,
-            Leave.Status.APPROVED,
-    ]:
+    # Not after approved leave has ended (see Leave.can_be_changed)
+    if not leave.can_be_changed():
         messages.warning(
             request,
             _("Dieser Antrag kann nicht mehr geändert werden.")
@@ -1146,6 +1078,9 @@ def leave_edit(request, pk):
             leave = leave_request_form.save(commit=False)
             leave.user_profile = profile
             leave.status = Leave.Status.PENDING
+            # Back to pending: an earlier decision no longer applies
+            leave.approved_by = None
+            leave.approved_at = None
             leave.save()
             messages.success(request, _("Ihr Antrag wurde aktualisiert."))
 
@@ -1171,10 +1106,10 @@ def leave_edit(request, pk):
 @team_admin_required
 def working_hours_detail(request, pk):
     template = 'attendance/working_hours_detail.html'
-    profile = get_object_or_404(UserProfile, pk=pk)
-
-    if profile.account != request.user.userprofile.account:
-        return redirect("dashboard")
+    # 404 for an employee of another account, the same as for an unknown
+    # ID, so a team admin can't find out which profile IDs exist.
+    profile = get_object_or_404(
+        UserProfile, pk=pk, account=request.user.userprofile.account)
 
     today = date.today()
     this_monday = today - timedelta(days=today.weekday())
@@ -1183,122 +1118,16 @@ def working_hours_detail(request, pk):
     # The ?week= parameter carries an absolute date (YYYY-MM-DD) — not a
     # relative direction. This means each prev/next link knows exactly
     # which week to load, regardless of how many times the user has navigated.
-    week_str = request.GET.get('week')
-    if week_str:
-        try:
-            monday = datetime.strptime(week_str, '%Y-%m-%d').date()
-            # Snap to Monday in case of a malformed or non-Monday date
-            monday -= timedelta(days=monday.weekday())
-        except ValueError:
-            monday = today - timedelta(days=today.weekday())
-    else:
-        monday = today - timedelta(days=today.weekday())
-
-    # If user works weekends then display 7 days else 5 days
-    week_work_weekends = profile.get_work_weekends_on(monday)
-
-    day_count = 7 if week_work_weekends else 5
-    week_days = [monday + timedelta(days=i) for i in range(day_count)]
-    end_of_week = week_days[-1]
-
-    # Return existing instances matching selected week (date range)
-    existing = WorkingHours.objects.filter(
-        user_profile=profile,
-        workday__in=week_days
-    )
-
-    # Fetch only leave records that overlap with the visible week
-    # (avoids loading entire leave history as the app grows)
-    status_list = [Leave.Status.COMPLETED, Leave.Status.APPROVED]
-    leaves = Leave.objects.filter(
-        user_profile=profile,
-        status__in=status_list,
-        date_start__lte=end_of_week,
-        date_end__gte=monday,
-    )
-
-    # Handle weeks spanning New Year — Jan 1 would be missed if only
-    # fetching holidays for monday.year
-    week_subdivision = profile.get_subdivision_on(monday)
-
-    if end_of_week.year != monday.year:
-        public_holidays = {
-            **profile.get_holidays(monday.year, subdivision=week_subdivision),
-            **profile.get_holidays
-            (end_of_week.year, subdivision=week_subdivision),
-        }
-    else:
-        public_holidays = profile.get_holidays(
-            monday.year, subdivision=week_subdivision)
-
-    # Store all leave as individual days
-    # Used by adding to list week and passing to template
-    leave_days = {}
-    for leave in leaves:
-        start = leave.date_start
-        end = leave.date_end
-        duration = (end - start).days + 1
-        for i in range(duration):
-            leave_days[start + timedelta(days=i)] = leave
-
-    # Store working hours record per day in range
-    # Used by adding to list week and passing to template
-    records = {}
-    for record in existing:
-        records[record.workday] = record
-
-    week = []
-    for day in week_days:
-        week.append({
-            'date': day,
-            'record': records.get(day),
-            'leave': leave_days.get(day),
-            'is_weekend': day.weekday() >= 5,
-            'public_holidays': public_holidays.get(day),
-        })
-
-    # Calculate total amount of time worked during selected week
-    week_total = sum(
-        (
-            day["record"].total_hours()
-            for day in week
-            if day["record"] and day["record"].total_hours()
-        ),
-        timedelta()
-    )
-
-    total_minutes = int(week_total.total_seconds() // 60)
-    total_hours, total_minutes = divmod(total_minutes, 60)
-
-    # Calculate total amount of public holidays during selected week
-    public_holidays_total = sum(
-        8 if day["public_holidays"] else 0 for day in week
-    )
-
-    # Calculate total amount of leave during selected week
-    leave_total = sum(
-        4 if day["leave"] and not day["public_holidays"] and day["leave"].leave_type == Leave.LeaveType.HALF_DAY  # noqa
-        else 8 if day["leave"] and not day["public_holidays"]
-        else 0
-        for day in week
-    )
-
-    total_hours += leave_total
-    total_hours += public_holidays_total
+    monday = parse_monday(request.GET.get('week'), this_monday)
 
     context = {
-        'week': week,
         'profile': profile,
         'today': today,
         'this_monday': this_monday,
         'monday': monday,
-        'end_of_week': end_of_week,
         'prev_week': (monday - timedelta(days=7)).strftime('%Y-%m-%d'),
         'next_week': (monday + timedelta(days=7)).strftime('%Y-%m-%d'),
-        'total_hours': total_hours,
-        'total_minutes': total_minutes,
-        'leave_total': leave_total,
-        'public_holidays_total': public_holidays_total,
+        **working_week_summary(profile, monday),
     }
 
     return render(request, template, context)
