@@ -6,7 +6,8 @@ from django.contrib import admin
 from django.contrib.auth.models import User
 from django.db.models import ProtectedError
 from django.template.loader import get_template, render_to_string
-from django.test import RequestFactory, SimpleTestCase, TestCase
+from django.test import (
+    RequestFactory, SimpleTestCase, TestCase, override_settings)
 from django.urls import reverse
 from django.utils import timezone, translation
 
@@ -20,6 +21,11 @@ from .models import (
     ConsentRecord,
     ConsentArchive
 )
+
+
+# Prevents the 301 redirect to https that SECURE_SSL_REDIRECT would cause
+# in the test client when DEVELOPMENT is not set.
+NO_HTTPS_REDIRECT = override_settings(SECURE_SSL_REDIRECT=False)
 
 
 class ExtractTextTests(SimpleTestCase):
@@ -434,6 +440,7 @@ class ConsentRecordUserAgentTests(TestCase):
                 self.assertEqual(record.user_agent, user_agent)
 
 
+@NO_HTTPS_REDIRECT
 class LegalAdminTests(TestCase):
     """Consent proof is read-only in the admin, for superusers too."""
 
@@ -500,6 +507,7 @@ class LegalAdminTests(TestCase):
         self.assertFalse(model_admin.has_view_permission(request))
 
 
+@NO_HTTPS_REDIRECT
 class OnboardingConsentTests(TestCase):
 
     def setUp(self):

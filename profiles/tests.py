@@ -5096,6 +5096,7 @@ class SideNavActiveLinkTests(ProfilesTestMixin, TestCase):
         self.assertContains(response, 'aria-current="page"', count=1)
 
 
+@FAST_TEST_SETTINGS
 class LockedAccountHidesActionsTests(ProfilesTestMixin, TestCase):
     def setUp(self):
         super().setUp()
