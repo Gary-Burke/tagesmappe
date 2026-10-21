@@ -105,19 +105,19 @@ input.datepicker {
 /* Custom color override for Bootstrap 5+ tables - Rows. Only with a mouse:
    on touch screens a tap left the row highlighted. */
 @media (hover: hover) {
-
     .table-hover tbody tr:hover td,
     .table-hover tbody tr:hover th {
         background-color: rgba(26, 113, 243, 0.25) !important;
     }
 }
 
-/* Table colums Hover colour */
-
+/* Today (table-info) in the app's light blue instead of Bootstrap's cyan:
+   working hours, team calendar and team hours overview */
 .table-info {
     --bs-table-bg: var(--secondary-color);
 }
 
+/* Table colums Hover colour */
 .table td.column-hover,
 .table th.column-hover {
     box-shadow: inset 0 0 0 9999px rgba(26, 113, 243, 0.15);
@@ -306,18 +306,16 @@ input.datepicker {
     position: relative;
 }
 
-/* Today and saved days are marked with text/icon too, not only by colour */
+/* Today and saved days are marked with text/icon too, not only by colour.
+   Badge and icon are moved up slightly to line up with the date. */
 .wh-badge-today {
     margin-left: 0.3rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 3rem;
     background-color: var(--primary-color);
     font-weight: 500;
     position: relative;
     bottom: 0.1rem;
-}
-
-.badge.wh-badge-today {
-    padding: 0.2rem 0.5rem;
-    border-radius: 3rem;
 }
 
 .wh-lock {
@@ -359,6 +357,8 @@ input.datepicker {
         display: none;
     }
 
+    /* Cards side by side as far as they fit (one on phones, two on
+       tablets), centred */
     .wh-table>tbody {
         display: flex;
         flex-flow: row wrap;
@@ -366,9 +366,9 @@ input.datepicker {
         align-items: start;
         border-top: 0;
         justify-content: center;
-        align-content: space-evenly;
     }
 
+    /* One card per day, all the same width and minimum height */
     .wh-table>tbody>tr {
         display: flex;
         flex-wrap: wrap;
@@ -379,8 +379,7 @@ input.datepicker {
         border-radius: 0.5rem;
         background-color: var(--bs-table-bg);
         box-shadow: 0 0 8px 2px rgba(0, 0, 0, 0.05);
-        max-width: 22rem;
-        flex-basis: 352px;
+        flex-basis: 22rem;
         min-height: 9.74rem;
     }
 
@@ -406,6 +405,7 @@ input.datepicker {
         box-shadow: none;
     }
 
+    /* Card header */
     .wh-table .wh-weekday,
     .wh-table .wh-date,
     .wh-table .wh-total {
@@ -428,52 +428,39 @@ input.datepicker {
         display: none;
     }
 
-    /* Start, end and break below each other, label left, input right */
+    /* Start, end and break side by side, each label above its value. The
+       same minimum height puts the values on one line, also when a label
+       takes two lines ("Mittagspause (Minuten)"). */
     .wh-table .wh-field {
         order: 3;
-        flex-basis: 100%;
+        flex: 1 1 0;
+        min-width: 0;
         display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem;
-        margin-top: 0.75rem;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+        min-height: 70px;
     }
 
     .wh-table .wh-label {
         position: static;
         width: auto;
         height: auto;
-        margin: 0 auto 0 0;
+        margin: 0;
         overflow: visible;
         clip: auto;
         white-space: normal;
-    }
-
-    /* Native time input (touch screens): wider, there is room in the card */
-    .wh-table .wh-field input.timepicker[type="time"] {
-        min-width: 7.5rem;
-    }
-
-    /* Saved days: start, end and break side by side, each label above its
-       value, the locked inputs read like text */
-    .wh-table tr.wh-compact .wh-field {
-        flex: 1 1 0;
-        min-width: 0;
-        flex-direction: column;
-        /* Top, also when a field has no value yet */
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 0;
-        margin-top: 0.5rem;
-        min-height: 70px;
-    }
-
-    .wh-table tr.wh-compact .wh-label {
-        margin: 0;
         font-size: 0.75rem;
     }
 
-    .wh-table tr.wh-compact .wh-field input:disabled {
+    /* Native time input (touch screens): wider, there is room in the card */
+    .wh-table .wh-field input.timepicker[type="time"]:enabled {
+        min-width: 7.5rem;
+    }
+
+    /* Inputs that can't be changed (future and saved days) read like text */
+    .wh-table .wh-field input:disabled {
         width: 100%;
         min-width: 0;
         min-height: 0;
@@ -486,24 +473,28 @@ input.datepicker {
         opacity: 1;
     }
 
-    .wh-table tr.wh-compact input[type="time"]::-webkit-calendar-picker-indicator {
+    /* No clock icon in the narrow columns: a tap on the field opens the time
+       picker */
+    .wh-table .wh-field input[type="time"]::-webkit-calendar-picker-indicator {
         display: none;
     }
 
-    /* Week total: label left, hours right */
+    /* Week total card (admin detail page only, the employee page shows the
+       total in the save bar): label, hours and the empty absence cell are
+       spread across the card, so the hours sit in the middle */
     .wh-table .wh-week-row {
         justify-content: space-between;
     }
 
-
     /* Save bar with the week total stays at the bottom of the screen, so
-       saving needs no scrolling past all days. Full width of the row. */
+       saving needs no scrolling past all days. Full width of the row; the
+       padding above and below comes from py-3 in the template. */
     .wh-actions {
         position: sticky;
         bottom: 0;
         z-index: 10;
         margin-inline: calc(var(--bs-gutter-x) * -0.5);
-        padding: 0 2rem;
+        padding-inline: 2rem;
         background-color: var(--light-color);
         box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.08);
     }

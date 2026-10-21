@@ -84,19 +84,18 @@
                     <tbody>
                         {% for day in week %}
                         {% with date_str=day.date|date:'Y-m-d' %}
-                        <!-- wh-empty-day: nothing to enter or show yet, wh-compact: hours can no longer be
-                             changed. Both only change the card layout. -->
+                        <!-- wh-today: accent border on the card. wh-locked-day: grey text for future and
+                             saved days, and for every day of a read-only account. -->
                         <tr class="{% if day.date == today %}table-info wh-today
                             {% elif day.public_holidays %}table-primary
                             {% elif day.leave and day.leave.category == "sick" %}table-warning
                             {% elif day.leave %}table-success {% elif day.is_weekend %}table-secondary
                             {% endif %}
-                            wh-compact
                             {% if day.date > today or request.account_read_only or day.record.submitted %}wh-locked-day
                             {% endif %}">
                             <td class="wh-weekday">{{ day.date|date:"D" }}</td>
                             <td class="wh-date">
-                                {{ day.date|date:"d.m.Y" }}                                
+                                {{ day.date|date:"d.m.Y" }}
                                 {% if day.record.submitted %}
                                 <i class="fa-solid fa-lock wh-lock" role="img"
                                     aria-label="{% trans 'Gespeichert, nicht mehr änderbar' %}"
