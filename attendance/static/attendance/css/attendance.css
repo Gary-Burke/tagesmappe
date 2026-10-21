@@ -337,10 +337,13 @@ input.datepicker {
     }
 
     .wh-table > tbody {
-        display: grid;
-        gap: 0.75rem;
+        display: flex;
+        flex-flow: row wrap;
+        gap: 2.5rem;
         align-items: start;
         border-top: 0;
+        justify-content: center;
+        align-content: space-evenly;
     }
 
     .wh-table > tbody > tr {
@@ -353,6 +356,7 @@ input.datepicker {
         border-radius: 0.5rem;
         background-color: var(--bs-table-bg);
         box-shadow: 0 0 8px 2px rgba(0, 0, 0, 0.05);
+        max-width: 350px;
     }
 
     .wh-table > tbody > tr.wh-today {
@@ -424,10 +428,9 @@ input.datepicker {
         min-width: 7.5rem;
     }
 
-    /* Future days: nothing to enter yet, only the header and absence */
-    .wh-table tr.wh-empty-day .wh-field,
-    .wh-table tr.wh-empty-day .wh-total {
-        display: none;
+    /* Future days: greyed out */
+    .wh-table tr.wh-empty-day td {
+        color: var(--bs-tertiary-color);
     }
 
     /* Saved days: start, end and break side by side, each label above its
@@ -436,11 +439,12 @@ input.datepicker {
         flex: 1 1 0;
         min-width: 0;
         flex-direction: column;
-        /* Top, also when a field has no value yet */
-        align-self: flex-start;
+        /* Top, also when a field has no value yet */        
         align-items: flex-start;
+        justify-content: space-between;
         gap: 0;
         margin-top: 0.5rem;
+        min-height: 60px;
     }
 
     .wh-table tr.wh-compact .wh-label {
@@ -471,9 +475,7 @@ input.datepicker {
         justify-content: space-between;
     }
 
-    .wh-table .wh-week-row td:empty {
-        display: none;
-    }
+
 
     /* Save bar with the week total stays at the bottom of the screen, so
        saving needs no scrolling past all days. Full width of the row. */
@@ -482,20 +484,9 @@ input.datepicker {
         bottom: 0;
         z-index: 10;
         margin-inline: calc(var(--bs-gutter-x) * -0.5);
-        padding: 0.75rem calc(var(--bs-gutter-x) * 0.5);
+        padding: 0 2rem;
         background-color: var(--light-color);
         box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.08);
-    }
-}
-
-/* Tablets: two cards side by side */
-@media screen and (min-width: 768px) and (max-width: 991.98px) {
-    .wh-table > tbody {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .wh-table > tbody > .wh-week-row {
-        grid-column: 1 / -1;
     }
 }
 
