@@ -670,6 +670,12 @@ msgstr "This request can no longer be changed."
 msgid "Ihr Antrag wurde aktualisiert."
 msgstr "Your request has been updated."
 
+#: .\billing\templates\billing\checkout.html:11
+msgid ""
+"Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder "
+"kontaktieren Sie den Support."
+msgstr "An error occurred. Please try again or contact support."
+
 #: .\billing\templates\billing\complete.html:10
 msgid "Vielen Dank für Ihr Abonnement!"
 msgstr "Thank you for subscribing!"

@@ -25,6 +25,19 @@ def get_plan_from_subscription(stripe_subscription_id):
         return None
 
 
+def subscription_has_ended(stripe_subscription_id):
+    """
+    Whether Stripe has ended this subscription: cancelled, or its first
+    payment never went through. A Checkout Session stays 'complete'
+    after that, so an old return URL opened again (browser history, a
+    restored tab) or a late webhook retry must not activate the account
+    with it. StripeError is not caught: the webhook then returns 500 and
+    Stripe retries.
+    """
+    subscription = client.v1.subscriptions.retrieve(stripe_subscription_id)
+    return subscription.status in ("canceled", "incomplete_expired")
+
+
 def is_eu_address(session):
     """
     Returns True if the billing address collected at checkout is in
