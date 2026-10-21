@@ -30,7 +30,8 @@ class ConsentArchive(models.Model):
     """
     Proof of consent kept after an account is purged. Deliberately has
     NO foreign keys, so deleting users/profiles never touches it.
-    Not registered in admin, not used in any view or template.
+    Read-only in the admin and visible to superusers only
+    (ConsentArchiveAdmin), not used in any view or template.
     """
     email = models.EmailField()
     ip_address = models.GenericIPAddressField(null=True, blank=True)
