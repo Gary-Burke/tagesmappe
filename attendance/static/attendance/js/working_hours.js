@@ -61,8 +61,10 @@ document.addEventListener("DOMContentLoaded", function () {
         const hours = (Math.floor(weekMinutes / 60)) + weekLeave + weekPH;
         const minutes = weekMinutes % 60;
 
-        document.getElementById("week-total").textContent =
-            `${hours}h ${String(minutes).padStart(2, '0')}min`;
+        // Shown in the table and, below 992px, in the save bar
+        document.querySelectorAll("[data-week-total]").forEach(total => {
+            total.textContent = `${hours}h ${String(minutes).padStart(2, '0')}min`;
+        });
     }
 
     // "Jetzt" button: fills in the current time with one tap. Exact minute,

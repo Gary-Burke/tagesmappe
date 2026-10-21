@@ -60,6 +60,11 @@
 
             </div>
 
+            <!-- Above the table, so it is read before the hours are entered -->
+            <p class="mb-3 ms-1 small">{% blocktrans trimmed %}<strong>Wichtig:</strong> Sobald das
+                <strong>Arbeitsende</strong> gespeichert wurde, kann diese gesamte Zeile <u>nicht mehr</u> geändert
+                werden!{% endblocktrans %}</p>
+
             <!-- Working Hours Time Table. Below 992px every day is shown as a card
                  (see "Working hours cards" in attendance.css), so nothing needs a sideways swipe. -->
             <fieldset {% if request.account_read_only %}disabled{% endif %}>
@@ -147,9 +152,10 @@
                         </tr>
                         {% endwith %}
                         {% endfor %}
-                        <tr class="wh-week-row">
+                        <!-- Below 992px the week total is shown in the save bar instead -->
+                        <tr class="wh-week-row d-none d-lg-table-row">
                             <td colspan="5" class="fw-bold text-end">{% trans "Gesamtwochenstunden" %}</td>
-                            <td class="fw-bold" id="week-total">{{ total_hours }}h
+                            <td class="fw-bold" data-week-total>{{ total_hours }}h
                                 {{ total_minutes|stringformat:"02d" }}min</td>
                             <td id="absence_total" data-leave-total="{{ leave_total }}"
                                 data-public-holidays-total="{{public_holidays_total}}"></td>
@@ -159,18 +165,20 @@
             </div>
             </fieldset>
 
-            <p class="mb-3 mt-5 ms-1 small">{% blocktrans trimmed %}<strong>Wichtig:</strong> Sobald das
-                <strong>Arbeitsende</strong> gespeichert wurde, kann diese gesamte Zeile <u>nicht mehr</u> geändert
-                werden!{% endblocktrans %}</p>
-
-            <div class="d-flex flex-row flex-wrap justify-content-end">
+            <!-- Save bar: below 992px it stays at the bottom of the screen while scrolling
+                 through the days, with the week total -->
+            <div class="wh-actions d-flex flex-row flex-wrap justify-content-end align-items-center gap-2 gap-sm-3 mt-3">
+                <p class="d-lg-none m-0 me-auto lh-sm">
+                    <span class="small">{% trans "Woche" %}</span><br>
+                    <strong data-week-total>{{ total_hours }}h {{ total_minutes|stringformat:"02d" }}min</strong>
+                </p>
                 {% if request.user.userprofile.is_team_admin %}
-                <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
+                <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
                 {% else %}
-                <a href="{% url 'dashboard' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
+                <a href="{% url 'dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
                 {% endif %}
                 {% if not request.account_read_only %}
-                <button type="submit" class="button button-save ms-2 ms-sm-3 mt-3">{% trans "Speichern" %}</button>
+                <button type="submit" class="button button-save">{% trans "Speichern" %}</button>
                 {% endif %}
             </div>
 

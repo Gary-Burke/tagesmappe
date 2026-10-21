@@ -585,9 +585,13 @@ msgstr "End of work"
 msgid "Mittagspause (Minuten)"
 msgstr "Lunch break (minutes)"
 
-#: .\attendance\templates\attendance\working_hours.html:100
+#: .\attendance\templates\attendance\working_hours.html:105
 msgid "Gespeichert, nicht mehr änderbar"
 msgstr "Saved, can no longer be changed"
+
+#: .\attendance\templates\attendance\working_hours.html:172
+msgid "Woche"
+msgstr "Week"
 
 #: .\attendance\templates\attendance\working_hours.html:113
 #: .\attendance\templates\attendance\working_hours_detail.html:101

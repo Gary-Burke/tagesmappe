@@ -450,6 +450,18 @@ input.datepicker {
     .wh-table .wh-week-row td:empty {
         display: none;
     }
+
+    /* Save bar with the week total stays at the bottom of the screen, so
+       saving needs no scrolling past all days. Full width of the row. */
+    .wh-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        margin-inline: calc(var(--bs-gutter-x) * -0.5);
+        padding: 0.75rem calc(var(--bs-gutter-x) * 0.5);
+        background-color: var(--light-color);
+        box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.08);
+    }
 }
 
 /* Tablets: two cards side by side */
