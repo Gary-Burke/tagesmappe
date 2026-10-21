@@ -1607,3 +1607,20 @@ class ExportDataTests(BusinessTestMixin, TestCase):
 
         self.assertEqual(
             self.client.get(reverse(self.url_name)).status_code, 403)
+
+    def test_rate_limit_also_counts_head_requests(self):
+        self.login(self.owner_user)
+
+        with patch("business.views.build_export_zip",
+                   return_value=b"zip") as build_export_zip:
+            for _ in range(10):
+                self.assertEqual(
+                    self.client.head(reverse(self.url_name)).status_code,
+                    200)
+
+            self.assertEqual(
+                self.client.head(reverse(self.url_name)).status_code, 403)
+            self.assertEqual(
+                self.client.get(reverse(self.url_name)).status_code, 403)
+
+        self.assertEqual(build_export_zip.call_count, 10)

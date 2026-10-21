@@ -65,7 +65,9 @@ def business_details(request):
 
 
 @owner_required
-@ratelimit(key='user', rate='10/h', method='GET', block=True)
+# HEAD runs the view too (the ZIP is built, only the body is dropped),
+# so it counts towards the limit as well.
+@ratelimit(key='user', rate='10/h', method=['GET', 'HEAD'], block=True)
 def export_data(request):
     """Owner-only ZIP download (CSV + JSON) of all data of the account."""
     account = request.user.userprofile.account
