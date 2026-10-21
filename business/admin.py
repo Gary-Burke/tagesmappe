@@ -6,4 +6,6 @@ from .models import BusinessDetails
 class BusinessDetailsAdmin(admin.ModelAdmin):
 
     list_display = ("account", "name",)
-    search_fields = ("account", "name",)
+    # account is a relation: text search on it raises a FieldError, so
+    # it is matched by exact id instead.
+    search_fields = ("name", "=account__id",)

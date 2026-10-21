@@ -65,7 +65,9 @@ def business_details(request):
 
 
 @owner_required
-@ratelimit(key='user', rate='10/h', method='GET', block=True)
+# HEAD runs the view too (the ZIP is built, only the body is dropped),
+# so it counts towards the limit as well.
+@ratelimit(key='user', rate='10/h', method=['GET', 'HEAD'], block=True)
 def export_data(request):
     """Owner-only ZIP download (CSV + JSON) of all data of the account."""
     account = request.user.userprofile.account
@@ -94,8 +96,14 @@ class LeaveAgreementsList(TeamAdminRequiredMixin, ListView):
     context_object_name = "leave_agreements_list"
 
     def get_queryset(self):
+        account = self.request.user.userprofile.account
+        if not account:
+            # filter(account=None) would match every profile without an
+            # account, across all businesses.
+            return UserProfile.objects.none()
+
         qs = UserProfile.objects.filter(
-            account=self.request.user.userprofile.account,
+            account=account,
             is_active=True,
         )
 

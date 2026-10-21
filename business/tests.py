@@ -200,6 +200,35 @@ class BusinessDetailsModelTests(BusinessTestMixin, TestCase):
 
 
 # ---------------------------------------------------------------------------
+# Admin
+# ---------------------------------------------------------------------------
+
+@FAST_TEST_SETTINGS
+class BusinessDetailsAdminTests(BusinessTestMixin, TestCase):
+    def setUp(self):
+        self.alpha_account = self.make_account(name="Alpha GmbH")
+        self.make_account(name="Beta AG")
+        self.superuser = User.objects.create_superuser(
+            "admin-root", "root@example.com", self.password)
+        self.url = reverse("admin:business_businessdetails_changelist")
+
+    def search(self, query):
+        self.login(self.superuser)
+        response = self.client.get(self.url, {"q": query})
+        self.assertEqual(response.status_code, 200)
+        return [
+            business.name for business in response.context["cl"].result_list
+        ]
+
+    def test_search_by_name(self):
+        self.assertEqual(self.search("alpha"), ["Alpha GmbH"])
+
+    def test_search_by_account_id(self):
+        self.assertEqual(
+            self.search(str(self.alpha_account.pk)), ["Alpha GmbH"])
+
+
+# ---------------------------------------------------------------------------
 # Forms
 # ---------------------------------------------------------------------------
 
@@ -1010,6 +1039,25 @@ class LeaveAgreementListViewTests(BusinessTestMixin, TestCase):
         self.assertNotIn(self.inactive_profile, profiles)
         self.assertNotIn(self.other_profile, profiles)
 
+    def test_admin_without_account_sees_no_profiles(self):
+        # e.g. an admin whose account was deleted in the Django admin
+        # (UserProfile.account is SET_NULL): must not list the profiles
+        # of other users that have no account either.
+        _, unlinked_profile = self.make_user_profile(
+            "agreement-unlinked", account=None, first_name="Unlinked")
+        orphan_user, _ = self.make_user_profile(
+            "agreement-orphan-admin",
+            account=None,
+            role=UserProfile.Role.ADMIN,
+        )
+        self.login(orphan_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context["leave_agreements_list"]), [])
+        self.assertNotContains(response, unlinked_profile.first_name)
+
 
 @FAST_TEST_SETTINGS
 class EmployeeLeaveAgreementUpdateViewTests(BusinessTestMixin, TestCase):
@@ -1559,3 +1607,20 @@ class ExportDataTests(BusinessTestMixin, TestCase):
 
         self.assertEqual(
             self.client.get(reverse(self.url_name)).status_code, 403)
+
+    def test_rate_limit_also_counts_head_requests(self):
+        self.login(self.owner_user)
+
+        with patch("business.views.build_export_zip",
+                   return_value=b"zip") as build_export_zip:
+            for _ in range(10):
+                self.assertEqual(
+                    self.client.head(reverse(self.url_name)).status_code,
+                    200)
+
+            self.assertEqual(
+                self.client.head(reverse(self.url_name)).status_code, 403)
+            self.assertEqual(
+                self.client.get(reverse(self.url_name)).status_code, 403)
+
+        self.assertEqual(build_export_zip.call_count, 10)
