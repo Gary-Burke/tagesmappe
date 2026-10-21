@@ -94,8 +94,14 @@ class LeaveAgreementsList(TeamAdminRequiredMixin, ListView):
     context_object_name = "leave_agreements_list"
 
     def get_queryset(self):
+        account = self.request.user.userprofile.account
+        if not account:
+            # filter(account=None) would match every profile without an
+            # account, across all businesses.
+            return UserProfile.objects.none()
+
         qs = UserProfile.objects.filter(
-            account=self.request.user.userprofile.account,
+            account=account,
             is_active=True,
         )
 

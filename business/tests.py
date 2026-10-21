@@ -1039,6 +1039,25 @@ class LeaveAgreementListViewTests(BusinessTestMixin, TestCase):
         self.assertNotIn(self.inactive_profile, profiles)
         self.assertNotIn(self.other_profile, profiles)
 
+    def test_admin_without_account_sees_no_profiles(self):
+        # e.g. an admin whose account was deleted in the Django admin
+        # (UserProfile.account is SET_NULL): must not list the profiles
+        # of other users that have no account either.
+        _, unlinked_profile = self.make_user_profile(
+            "agreement-unlinked", account=None, first_name="Unlinked")
+        orphan_user, _ = self.make_user_profile(
+            "agreement-orphan-admin",
+            account=None,
+            role=UserProfile.Role.ADMIN,
+        )
+        self.login(orphan_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context["leave_agreements_list"]), [])
+        self.assertNotContains(response, unlinked_profile.first_name)
+
 
 @FAST_TEST_SETTINGS
 class EmployeeLeaveAgreementUpdateViewTests(BusinessTestMixin, TestCase):
