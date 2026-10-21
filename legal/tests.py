@@ -396,6 +396,44 @@ class ConsentRecordProtectionTests(TestCase):
         self.assertEqual(ConsentRecord.objects.count(), 1)
 
 
+class ConsentRecordUserAgentTests(TestCase):
+    """
+    The User-Agent header is stored as sent by the browser. One longer
+    than the column made PostgreSQL raise a DataError (500) at onboarding
+    and when promoting an admin; SQLite does not enforce the length.
+    """
+    LONG_USER_AGENT = "Mozilla/5.0 " + "x" * 600
+
+    def test_long_user_agent_is_cut_to_the_column_length(self):
+        user = User.objects.create_user(
+            username="ua@example.com", email="ua@example.com",
+            password="test-pass-123")
+
+        record = ConsentRecord.objects.create(
+            user_profile=user.userprofile, document_type="agb",
+            document_url="www.example.test/agb",
+            user_agent=self.LONG_USER_AGENT)
+        record.refresh_from_db()
+
+        max_length = ConsentRecord._meta.get_field("user_agent").max_length
+        self.assertEqual(
+            record.user_agent, self.LONG_USER_AGENT[:max_length])
+
+    def test_short_or_missing_user_agent_is_kept(self):
+        user = User.objects.create_user(
+            username="ua2@example.com", email="ua2@example.com",
+            password="test-pass-123")
+
+        for user_agent in ("Mozilla/5.0", "", None):
+            with self.subTest(user_agent=user_agent):
+                record = ConsentRecord.objects.create(
+                    user_profile=user.userprofile, document_type="agb",
+                    document_url="www.example.test/agb",
+                    user_agent=user_agent)
+                record.refresh_from_db()
+                self.assertEqual(record.user_agent, user_agent)
+
+
 class LegalAdminTests(TestCase):
     """Consent proof is read-only in the admin, for superusers too."""
 
@@ -511,6 +549,18 @@ class OnboardingConsentTests(TestCase):
             self.assertTrue(LegalTextSnapshot.objects.filter(
                 text_hash=record.document_hash,
                 doc_type=record.document_type).exists())
+
+    def test_long_user_agent_does_not_break_onboarding(self):
+        response = self.client.post(
+            self.url, self.form_data(),
+            HTTP_USER_AGENT="Mozilla/5.0 " + "x" * 600)
+
+        self.assertRedirects(
+            response, reverse("index"), fetch_redirect_response=False)
+        records = ConsentRecord.objects.filter(user_profile__user=self.user)
+        self.assertEqual(records.count(), 4)
+        for record in records:
+            self.assertEqual(len(record.user_agent), 500)
 
     def test_consent_labels_are_translated(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
