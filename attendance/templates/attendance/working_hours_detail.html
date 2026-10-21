@@ -28,23 +28,23 @@
 {% block content %}
 <section class="container-lg">
     <div class="row justify-content-center">
-        <form class="col-12 col-xl-10 col-xxl-9">
+        <form class="col-12 col-xl-10">
 
             <h1 class="text-center mb-3">{{ profile.first_name }} {{ profile.last_name }}</h1>
 
             <!-- Week navigation -->
-            <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-4">
+            <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-2">
 
-                <a href="?week={{ prev_week }}" id="prev" class="me-2 me-sm-4"><i
+                <a href="?week={{ prev_week }}" id="prev" class="me-sm-4"><i
                         class="fa-solid fa-circle-chevron-left"></i></a>
                 <h2 class="text-center m-0">
                     {{ monday|date:"d.m" }} - {{ end_of_week|date:"d.m.Y" }}
                 </h2>
-                <a href="?week={{ next_week }}" id="next" class="ms-2 ms-sm-4"><i
+                <a href="?week={{ next_week }}" id="next" class="ms-sm-4"><i
                         class="fa-solid fa-circle-chevron-right"></i></a>
 
 
-                <div class="col-12 d-flex justify-content-center align-items-center mt-3 mb-2">
+                <div class="col-12 d-flex justify-content-center align-items-center mt-1">
 
                     <!-- Calender Icon -->
                     <a href="#" id="week-nav">
@@ -63,7 +63,7 @@
 
         <!-- Working Hours Time Table. Below 992px every day is shown as a card
              (see "Working hours cards" in attendance.css), so nothing needs a sideways swipe. -->
-        <div class="table-responsive col-12 col-xl-10 col-xxl-9">
+        <div class="table-responsive col-12 col-xl-10 col-xxl-9 mt-3">
             <table class="table table-hover table-bordered border-secondary-subtle wh-table">
                 <thead>
                     <tr>
@@ -85,7 +85,8 @@
                         {% elif day.leave and day.leave.category == "sick" %}table-warning
                         {% elif day.leave %}table-success {% elif day.is_weekend %}table-secondary
                         {% endif %}
-                        {% if day.record %}wh-compact{% else %}wh-empty-day{% endif %}">
+                        wh-compact
+                        {% if day.date > today or request.account_read_only or day.record %}wh-locked-day{% endif %}">
                         <td class="wh-weekday">{{ day.date|date:"D" }}</td>
                         <td class="wh-date">
                             {{ day.date|date:"d.m.Y" }}
@@ -141,7 +142,7 @@
                 </tbody>
             </table>
 
-            <div class="d-flex flex-row flex-wrap justify-content-end">
+            <div class="d-flex flex-row flex-wrap justify-content-end mt-4 me-3">
                 <a href="{% url 'team_hours_overview' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
                 <a href="{% url 'dashboard' %}"
                     class="button button-primary ms-2 ms-sm-3 mt-3">{% trans "Dashboard" %}</a>

@@ -28,7 +28,7 @@
 {% block content %}
 <section class="container-lg">
     <div class="row justify-content-center working-hours">
-        <form method="POST" class="col-12 col-xl-10 col-xxl-9" id="working-hours-form"
+        <form method="POST" class="col-12 col-xl-10" id="working-hours-form"
             data-now-label="{% trans "Jetzt" %}">
             {% csrf_token %}
 
@@ -37,9 +37,9 @@
 
                 <a href="?week={{ prev_week }}" id="prev" class="me-sm-4"><i
                         class="fa-solid fa-circle-chevron-left"></i></a>
-                <h2 class="text-center m-0">
+                <h1 class="text-center m-0 h2">
                     {{ monday|date:"d.m" }} - {{ end_of_week|date:"d.m.Y" }}
-                </h2>
+                </h1>
                 <a href="?week={{ next_week }}" id="next" class="ms-sm-4"><i
                         class="fa-solid fa-circle-chevron-right"></i></a>
 
@@ -61,14 +61,14 @@
             </div>
 
             <!-- Above the table, so it is read before the hours are entered -->
-            <p class="mb-4 ms-1 small text-center text-body-secondary">{% blocktrans trimmed %}<strong>Wichtig:</strong> Sobald das
+            <p class="my-3 small text-center text-body-secondary">{% blocktrans trimmed %}<strong>Wichtig:</strong> Sobald das
                 <strong>Arbeitsende</strong> gespeichert wurde, kann diese gesamte Zeile nicht mehr geändert
                 werden!{% endblocktrans %}</p>
 
             <!-- Working Hours Time Table. Below 992px every day is shown as a card
                  (see "Working hours cards" in attendance.css), so nothing needs a sideways swipe. -->
             <fieldset {% if request.account_read_only %}disabled{% endif %}>
-            <div class="table-responsive mt-2 mt-lg-3">
+            <div class="table-responsive my-2 mt-lg-3">
                 <table class="table table-hover table-bordered border-secondary-subtle wh-table">
                     <thead>
                         <tr>
@@ -91,19 +91,19 @@
                             {% elif day.leave and day.leave.category == "sick" %}table-warning
                             {% elif day.leave %}table-success {% elif day.is_weekend %}table-secondary
                             {% endif %}
-                            {% if day.date > today or request.account_read_only and not day.record %}wh-empty-day
-                            {% elif day.record.submitted or request.account_read_only %}wh-compact
+                            wh-compact
+                            {% if day.date > today or request.account_read_only or day.record %}wh-locked-day                            
                             {% endif %}">
                             <td class="wh-weekday">{{ day.date|date:"D" }}</td>
                             <td class="wh-date">
-                                {{ day.date|date:"d.m.Y" }}
-                                {% if day.date == today %}
-                                <span class="badge wh-badge-today">{% trans "Heute" %}</span>
-                                {% endif %}
+                                {{ day.date|date:"d.m.Y" }}                                
                                 {% if day.record.submitted %}
                                 <i class="fa-solid fa-lock wh-lock" role="img"
                                     aria-label="{% trans 'Gespeichert, nicht mehr änderbar' %}"
                                     title="{% trans 'Gespeichert, nicht mehr änderbar' %}"></i>
+                                {% endif %}
+                                {% if day.date == today %}
+                                <span class="badge wh-badge-today">{% trans "Heute" %}</span>
                                 {% endif %}
                             </td>
                             <!-- Inputs are disabled once the day is submitted, and for future days:
@@ -168,7 +168,7 @@
 
             <!-- Save bar: below 992px it stays at the bottom of the screen while scrolling
                  through the days, with the week total -->
-            <div class="wh-actions d-flex flex-row flex-wrap justify-content-end align-items-center gap-2 gap-sm-3 mt-5 pt-3 pt-lg-0">
+            <div class="wh-actions d-flex flex-row flex-wrap justify-content-end align-items-center gap-2 gap-sm-3 mt-4 py-3 pt-lg-0">
                 <p class="d-lg-none m-0 me-auto lh-sm">
                     <span class="small">{% trans "Woche" %}</span><br>
                     <strong data-week-total>{{ total_hours }}h {{ total_minutes|stringformat:"02d" }}min</strong>
