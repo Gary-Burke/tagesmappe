@@ -194,6 +194,16 @@ tagesmappe (project)
   `Account` as `STAFF` (only if the signup email matches the invite email
   and the invite is still valid) → staff must then complete
   `employee_onboard` before reaching the dashboard.
+- **Invitee who already signed up on their own** (e.g. by mistake, so
+  the invited address has a user but no `Account` yet): signing up again
+  is not possible, so they join while logged in. Opening the invite link
+  logged in as that address shows "Einladung annehmen" with the business
+  name, and the button (a POST, so a link alone never joins a business)
+  makes them `STAFF` via `services.join_account`, the same step the signup
+  signal uses → `employee_onboard`. If they open the link while logged
+  out and then log in (e.g. after entering a new code), the owner
+  onboarding hands over to the invitation once, using the token the link
+  stored in the session.
 - Removed staff can be **reactivated** by re-inviting the same email; their
   original `UserProfile` (and all historical attendance data) is
   reactivated in place rather than recreated, and they're routed through

@@ -64,7 +64,7 @@ from .models import (
     WorkWeekendsHistory,
 )
 from .signals import handle_invite_signup
-from .services import reset_admins
+from .services import join_account, reset_admins
 from .views import set_language
 
 
@@ -2960,6 +2960,147 @@ class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
         self.assertTemplateUsed(response, "profiles/invite_invalid.html")
         self.assertContains(response, "Diese Einladung wurde widerrufen.")
         self.assertNotContains(response, "Abmelden und Einladung annehmen")
+
+    # --- invite link opened by an invitee with an unfinished signup -----
+    # They signed up on their own (e.g. by mistake) and never set up a
+    # business, so the invited address already has a user: signing up
+    # again is not possible, they join while logged in instead.
+    def unfinished_signup(self, email="new.staff@example.com"):
+        return self.make_user_profile(
+            "unfinished", email=email, account=None, first_name="",
+            last_name="", has_consented=False)
+
+    def invite(self, email="new.staff@example.com"):
+        self.account = self.make_account(plan=self.make_plan())
+        self.invitation = self.make_invitation(
+            account=self.account, email=email)
+        self.invite_path = reverse(
+            "accept_invite", args=[self.invitation.token])
+
+    def test_invitee_with_unfinished_signup_confirms_and_joins(self):
+        user, profile = self.unfinished_signup()
+        self.invite(email="New.Staff@example.com")
+        self.login(user)
+
+        page = self.client.get(self.invite_path)
+
+        # Opening the link alone changes nothing
+        self.assertTemplateUsed(page, "profiles/invite_join.html")
+        self.assertContains(page, "<strong>Test GmbH</strong>")
+        self.assertContains(page, 'method="post"')
+        profile.refresh_from_db()
+        self.assertIsNone(profile.account)
+
+        response = self.client.post(self.invite_path)
+
+        self.assertRedirects(response, reverse("employee_onboard"))
+        profile.refresh_from_db()
+        self.invitation.refresh_from_db()
+        self.assertEqual(profile.account, self.account)
+        self.assertEqual(profile.role, UserProfile.Role.STAFF)
+        self.assertEqual(
+            self.invitation.status, Invitation.Status.ACCEPTED)
+        self.assertIn("Sie haben die Einladung angenommen.",
+                      self.message_texts(response))
+        # The owner is told, as after an invited signup
+        self.assertEqual(
+            mail.outbox[-1].to, [self.invitation.invited_by.user.email])
+
+    def test_invite_for_another_address_still_asks_to_log_out(self):
+        user, profile = self.unfinished_signup(email="private@example.com")
+        self.invite()
+        self.login(user)
+
+        for method in (self.client.get, self.client.post):
+            with self.subTest(method=method.__name__):
+                response = method(self.invite_path)
+
+                self.assertTemplateUsed(
+                    response, "profiles/invite_logged_in.html")
+        profile.refresh_from_db()
+        self.invitation.refresh_from_db()
+        self.assertIsNone(profile.account)
+        self.assertEqual(
+            self.invitation.status, Invitation.Status.PENDING)
+
+    def test_join_is_refused_when_the_last_seat_went_meanwhile(self):
+        user, profile = self.unfinished_signup()
+        self.invite()
+        self.login(user)
+        self.client.get(self.invite_path)
+        for i in range(self.account.max_seats):
+            self.make_user_profile(
+                f"seat-{i}", account=self.account,
+                role=UserProfile.Role.STAFF)
+
+        response = self.client.post(self.invite_path)
+
+        self.assertTemplateUsed(response, "profiles/invite_invalid.html")
+        self.assertContains(response, "kein Mitarbeiterplatz")
+        profile.refresh_from_db()
+        self.assertIsNone(profile.account)
+        self.assertEqual(profile.role, UserProfile.Role.OWNER)
+
+    def test_join_account_rechecks_the_invitation(self):
+        # e.g. a double click: the first request accepted it already
+        _, profile = self.unfinished_signup()
+        self.invite()
+        Invitation.objects.filter(pk=self.invitation.pk).update(
+            status=Invitation.Status.ACCEPTED)
+
+        error = join_account(self.invitation, profile)
+
+        self.assertEqual(error, "Diese Einladung wurde bereits angenommen.")
+        profile.refresh_from_db()
+        self.assertIsNone(profile.account)
+
+    def test_invitee_with_unconfirmed_signup_gets_invitation_after_login(
+        self,
+    ):
+        # Signed up but never entered the code; later the employer
+        # invites the same address and the invitee opens the link.
+        self.sign_up("new.staff@example.com")
+        self.client.logout()
+        self.invite()
+        self.client.get(self.invite_path)
+        # Signing up again only sends "account already exists"
+        self.sign_up("new.staff@example.com")
+        cache.clear()  # one code email per address every 10 seconds
+
+        self.post(reverse("account_login"), {
+            "login": "new.staff@example.com",
+            "password": self.signup_password,
+        })
+        logged_in = self.enter_code(self.sent_code("new.staff@example.com"))
+        # The owner onboarding hands over to the invitation
+        response = self.client.get(logged_in.url, follow=True)
+
+        self.assertEqual(response.request["PATH_INFO"], self.invite_path)
+        self.assertTemplateUsed(response, "profiles/invite_join.html")
+
+        self.client.post(self.invite_path)
+
+        user = User.objects.get(email="new.staff@example.com")
+        self.assertEqual(user.userprofile.account, self.account)
+        self.assertEqual(user.userprofile.role, UserProfile.Role.STAFF)
+
+    def test_onboarding_hands_over_to_the_invitation_only_once(self):
+        user, _ = self.unfinished_signup(email="private@example.com")
+        self.invite()
+        self.login(user)
+        session = self.client.session
+        session["invite_token"] = str(self.invitation.token)
+        session["invite_email"] = self.invitation.email
+        session.save()
+
+        first = self.client.get(reverse("onboarding"))
+        second = self.client.get(reverse("onboarding"))
+
+        self.assertRedirects(first, self.invite_path,
+                             fetch_redirect_response=False)
+        # No loop: the owner onboarding works as usual afterwards
+        self.assertEqual(second.status_code, 200)
+        self.assertTemplateUsed(second, "profiles/onboarding.html")
 
 
 @FAST_TEST_SETTINGS
