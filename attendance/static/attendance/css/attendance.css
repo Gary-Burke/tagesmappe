@@ -323,7 +323,7 @@ input.datepicker {
 .wh-lock {
     font-size: 0.95rem;
     margin-left: 0.3rem;
-    color: var(--locked-color);
+    color: var(--grey-color);
     position: relative;
     bottom: 0.15rem;
 }
@@ -332,9 +332,11 @@ input.datepicker {
     text-decoration: none;
 }
 
-/* Future/locked days: greyed out */
+/* Future and saved (locked) days, and every day of a read-only account:
+   grey text, in the table and in the cards. --grey-color keeps a contrast
+   of at least 4.4:1 on all row colours. */
 .wh-table tr.wh-locked-day td {
-    color: var(--locked-color);
+    color: var(--grey-color);
 }
 
 /* ----- Working hours cards ----- */
