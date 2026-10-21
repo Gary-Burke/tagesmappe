@@ -59,7 +59,7 @@ def send_invite_accepted_email(invitation, employee):
     )
     email.attach_alternative(html_body, "text/html")
     email.send()
-    logger.info("Invite accepted email sent to %s", owner.user.email)
+    logger.info("Invite accepted email sent to profile %s", owner.pk)
 
 
 def send_trial_onboarding_email(account):
@@ -109,7 +109,7 @@ def send_trial_onboarding_email(account):
     )
     email.attach_alternative(html_body, "text/html")
     email.send()
-    logger.info("Trial onboarding email sent to %s", owner.user.email)
+    logger.info("Trial onboarding email sent to profile %s", owner.pk)
     return True
 
 

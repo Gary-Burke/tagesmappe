@@ -392,6 +392,23 @@ class BillingUtilityTests(BillingTestMixin, TestCase):
             all(message.to == ["owner@example.com"] for message in mail.outbox)
         )
 
+    def test_sent_email_is_logged_by_profile_not_address(self):
+        # INFO lines go to the production logs: no email addresses
+        account = self.make_account(plan=self.make_plan())
+        _, owner = self.make_user_profile(
+            "log-owner",
+            account=account,
+            role=UserProfile.Role.OWNER,
+            email="log-owner@example.com",
+        )
+
+        with self.assertLogs("billing.utils", level="INFO") as logs:
+            send_order_confirm_email(account)
+
+        output = "\n".join(logs.output)
+        self.assertIn(f"email sent to profile {owner.pk}", output)
+        self.assertNotIn("log-owner@example.com", output)
+
     def test_access_ended_email_explains_read_only_and_self_service_export(
         self,
     ):

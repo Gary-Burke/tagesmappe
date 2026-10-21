@@ -709,6 +709,16 @@ class InviteSignupSignalTests(ProfilesTestMixin, TestCase):
         self.assertTrue(message.body.startswith("Hallo D'Angelo,"))
         self.assertIn("dass o'neil@example.com Ihre Einladung", message.body)
 
+    def test_accepted_invite_email_is_logged_by_profile_not_address(self):
+        # INFO lines go to the production logs: no email addresses
+        with self.assertLogs("profiles.utils", level="INFO") as logs:
+            self.accept_invite_as("joined-log", "joined-log@example.com")
+
+        output = "\n".join(logs.output)
+        self.assertIn(
+            f"email sent to profile {self.owner_profile.pk}", output)
+        self.assertNotIn(self.owner_profile.user.email, output)
+
     def test_accepted_invite_email_uses_owner_language(self):
         self.owner_profile.preferred_language = "en"
         self.owner_profile.save()
@@ -5367,6 +5377,18 @@ class SendTrialOnboardingEmailsCommandTests(ProfilesTestMixin, TestCase):
         self.run_command()
 
         self.assertIn("Hallo D'Angelo,", mail.outbox[0].body)
+
+    def test_sent_email_is_logged_by_profile_not_address(self):
+        # INFO lines go to the production logs: no email addresses
+        account = self.make_trial()
+        owner = account.user_profiles.get()
+
+        with self.assertLogs("profiles.utils", level="INFO") as logs:
+            self.run_command()
+
+        output = "\n".join(logs.output)
+        self.assertIn(f"email sent to profile {owner.pk}", output)
+        self.assertNotIn(owner.user.email, output)
 
     def test_sends_only_once(self):
         account = self.make_trial()

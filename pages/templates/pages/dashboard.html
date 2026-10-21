@@ -24,17 +24,17 @@
   <section class="mx-auto col-md-10 col-lg-9 dashboard">
 
     <h1>{{ account.business_details }}</h1>
-    {% if user.userprofile.first_name %}
-    <h2 class="my-4 ms-3">{% blocktrans trimmed with first_name=user.userprofile.first_name %}Hallo
+    {% if request.user.userprofile.first_name %}
+    <h2 class="my-4 ms-3">{% blocktrans trimmed with first_name=request.user.userprofile.first_name %}Hallo
       {{ first_name }}{% endblocktrans %}</h2>
     {% else %}
-    <h2 class="my-4 ms-3">{% blocktrans trimmed %}Hallo {{ user }}{% endblocktrans %}</h2>
+    <h2 class="my-4 ms-3">{% blocktrans trimmed with user=request.user %}Hallo {{ user }}{% endblocktrans %}</h2>
     {% endif %}
 
     <!-- dashboard Icons -->
     <div class="d-flex flex-wrap justify-content-center text-center icons gap-4 gap-lg-5">
 
-      {% if user.userprofile.is_team_admin %}
+      {% if request.user.userprofile.is_team_admin %}
       <div class="p-2" style="min-width: 9.2rem;">
         <a href="{% url 'owner_hours_dashboard' %}">
           <i class="fa-solid fa-clock"></i>
@@ -58,13 +58,13 @@
       </div>
 
       <div class="p-2" style="min-width: 9.2rem;">
-        <a href="#" data-user-id="{{ user.userprofile.id }}">
+        <a href="{% url 'userprofile' request.user.userprofile.id %}">
           <i class="fa-solid fa-user-tie"></i>
           <p>{% trans "Mein Profil" %}</p>
         </a>
       </div>
 
-      {% if user.userprofile.is_owner %}
+      {% if request.user.userprofile.is_owner %}
       <div class="p-2" style="min-width: 9.2rem;">
         <a href="{% url 'business_dashboard' %}">
           <i class="fa-solid fa-sitemap"></i>

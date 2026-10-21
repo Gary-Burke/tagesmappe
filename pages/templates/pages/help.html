@@ -47,6 +47,7 @@ block are never rendered, so these URLs would be empty.
 {% url 'account_settings' as account_settings_url %}
 {% url 'pricing' as pricing_url %}
 {% url 'guide_detail' 'resturlaub' as guide_carryover_url %}
+{% url 'userprofile' user.userprofile.id as profile_url %}
 
 <section class="container">
     <div class="col-md-11 col-lg-10 col-xl-9 col-xxl-8 mx-md-auto help-page">
@@ -146,7 +147,7 @@ block are never rendered, so these URLs would be empty.
                 </h3>
                 <div id="wochenenden-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        {% blocktrans trimmed %}Auf der Seite <a href="#" data-user-id="{{ user_id }}">Mein Profil</a>
+                        {% blocktrans trimmed %}Auf der Seite <a href="{{ profile_url }}">Mein Profil</a>
                         können Sie angeben, ob Sie am Wochenende arbeiten. Ist dies nicht der Fall, blendet der
                         Arbeitszeiterfasser die Wochenenden automatisch aus.{% endblocktrans %}
                     </div>
@@ -161,7 +162,7 @@ block are never rendered, so these URLs would be empty.
                 </h3>
                 <div id="feiertage-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        {% blocktrans trimmed %}Auf der Seite <a href="#" data-user-id="{{ user_id }}">Mein Profil</a>
+                        {% blocktrans trimmed %}Auf der Seite <a href="{{ profile_url }}">Mein Profil</a>
                         können Sie angeben, in welchem Bundesland Sie arbeiten. Die Feiertage werden automatisch pro
                         Bundesland zugeordnet.{% endblocktrans %}
                     </div>

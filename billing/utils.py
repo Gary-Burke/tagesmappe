@@ -164,7 +164,7 @@ def _send_account_email(account, template_name, log_label, **extra_context):
     )
     email.attach_alternative(html_body, "text/html")
     email.send()
-    logger.info("%s email sent to %s", log_label, profile.user.email)
+    logger.info("%s email sent to profile %s", log_label, profile.pk)
 
 
 def send_order_confirm_email(account):

@@ -194,7 +194,7 @@ def _send_leave_email(account, leave, recipient, template_name, log_label):
     )
     email.attach_alternative(html_body, "text/html")
     email.send()
-    logger.info("%s email sent to %s", log_label, recipient.user.email)
+    logger.info("%s email sent to profile %s", log_label, recipient.pk)
 
 
 def _get_leave_approvers(account, leave):
