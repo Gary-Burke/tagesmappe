@@ -10,7 +10,8 @@ document.addEventListener("DOMContentLoaded", function () {
     initialize();
 
     async function initialize() {
-        const priceId = document.getElementById('checkout').dataset.priceId;
+        const checkoutElement = document.getElementById('checkout');
+        const priceId = checkoutElement.dataset.priceId;
         const fetchClientSecret = async () => {
             try {
                 const response = await fetch("/billing/", {
@@ -31,8 +32,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 return data.clientSecret;
             } catch (error) {
                 console.error("Checkout initialisation failed:", error);
-                document.getElementById('checkout').innerHTML =
-                    `<p class="text-danger">Es ist ein Fehler aufgetreten. Bitte versuche es erneut oder wende dich an den Support.</p>`;
+                // Translated in checkout.html, in the user's language
+                const message = document.createElement('p');
+                message.className = 'text-danger';
+                message.textContent = checkoutElement.dataset.errorMessage;
+                checkoutElement.replaceChildren(message);
                 throw error;
             }
         };

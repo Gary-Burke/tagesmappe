@@ -971,6 +971,27 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         self.assertEqual(response.context["STRIPE_PUBLIC_KEY"], "pk_test")
         self.assertEqual(response.context["price_id"], "price_micro")
 
+    def test_get_checkout_error_message_is_in_owners_language(self):
+        # checkout.js shows it if the Checkout can't be loaded; it used to
+        # be hard-coded German, with "du" instead of "Sie".
+        messages = {
+            "de": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es "
+                  "erneut oder kontaktieren Sie den Support.",
+            "en": "An error occurred. Please try again or contact support.",
+        }
+        for language, message in messages.items():
+            with self.subTest(language=language):
+                self.profile.preferred_language = language
+                self.profile.save()
+                self.client.cookies.pop(settings.LANGUAGE_COOKIE_NAME, None)
+
+                response = self.client.get(reverse("billing"), {
+                    "subscription_plan": self.plan.plan_key,
+                })
+
+                self.assertContains(
+                    response, f'data-error-message="{message}"')
+
     def test_post_checkout_rejects_invalid_json_missing_price_and_invalid_plan(self):  # noqa
         invalid_json = self.client.post(
             reverse("billing"),
