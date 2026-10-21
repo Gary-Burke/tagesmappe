@@ -200,6 +200,35 @@ class BusinessDetailsModelTests(BusinessTestMixin, TestCase):
 
 
 # ---------------------------------------------------------------------------
+# Admin
+# ---------------------------------------------------------------------------
+
+@FAST_TEST_SETTINGS
+class BusinessDetailsAdminTests(BusinessTestMixin, TestCase):
+    def setUp(self):
+        self.alpha_account = self.make_account(name="Alpha GmbH")
+        self.make_account(name="Beta AG")
+        self.superuser = User.objects.create_superuser(
+            "admin-root", "root@example.com", self.password)
+        self.url = reverse("admin:business_businessdetails_changelist")
+
+    def search(self, query):
+        self.login(self.superuser)
+        response = self.client.get(self.url, {"q": query})
+        self.assertEqual(response.status_code, 200)
+        return [
+            business.name for business in response.context["cl"].result_list
+        ]
+
+    def test_search_by_name(self):
+        self.assertEqual(self.search("alpha"), ["Alpha GmbH"])
+
+    def test_search_by_account_id(self):
+        self.assertEqual(
+            self.search(str(self.alpha_account.pk)), ["Alpha GmbH"])
+
+
+# ---------------------------------------------------------------------------
 # Forms
 # ---------------------------------------------------------------------------
 
