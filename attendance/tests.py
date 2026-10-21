@@ -2584,6 +2584,19 @@ class WorkingHoursViewTests(AttendanceTestMixin, TestCase):
                     self.assertEqual(bool(disabled), day["date"] > today)
 
     @patch(HOLIDAYS_PATH, return_value={})
+    def test_every_input_has_a_label(self, holidays_mock):
+        # On small screens the table header is hidden and the labels name
+        # the inputs of each day's card
+        response = self.client.get(self.url, {"week": "2026-01-05"})
+
+        for day in response.context["week"]:
+            for field in ("arrived", "departed", "lunch"):
+                name = f'{field}_{day["date"].isoformat()}'
+                with self.subTest(name=name):
+                    self.assertContains(response, f'<label for="{name}"')
+                    self.assertContains(response, f'id="{name}" name="{name}"')
+
+    @patch(HOLIDAYS_PATH, return_value={})
     def test_record_created_by_a_parallel_request_is_updated(
         self,
         holidays_mock,

@@ -585,6 +585,10 @@ msgstr "End of work"
 msgid "Mittagspause (Minuten)"
 msgstr "Lunch break (minutes)"
 
+#: .\attendance\templates\attendance\working_hours.html:100
+msgid "Gespeichert, nicht mehr änderbar"
+msgstr "Saved, can no longer be changed"
+
 #: .\attendance\templates\attendance\working_hours.html:113
 #: .\attendance\templates\attendance\working_hours_detail.html:101
 #, python-format
