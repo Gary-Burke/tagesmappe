@@ -124,6 +124,7 @@
                             <td class="wh-field">
                                 <label for="lunch_{{ date_str }}" class="wh-label">{% trans "Mittagspause (Minuten)" %}</label>
                                 <input type="number" id="lunch_{{ date_str }}" name="lunch_{{ date_str }}"
+                                    inputmode="numeric"
                                     value="{% if day.record.lunch_duration_minutes %}{{ day.record.lunch_duration_minutes }}{% else %}0{% endif %}"
                                     min="0" step="15" {% if day.record.submitted or day.date > today %}disabled{% endif %}
                                     class="lunch-break-input">

@@ -93,12 +93,22 @@ input.datepicker {
     width: 6rem;
 }
 
+/* Touch screens: as tall as the time inputs and "Jetzt" buttons */
+@media (pointer: coarse) {
+    #working-hours-form .lunch-break-input {
+        min-height: 2.5rem;
+    }
+}
+
 /* ----- Tables ----- */
 
-/* Custom color override for Bootstrap 5+ tables - Rows */
-.table-hover tbody tr:hover td,
-.table-hover tbody tr:hover th {
-    background-color: rgba(26, 113, 243, 0.25) !important;
+/* Custom color override for Bootstrap 5+ tables - Rows. Only with a mouse:
+   on touch screens a tap left the row highlighted. */
+@media (hover: hover) {
+    .table-hover tbody tr:hover td,
+    .table-hover tbody tr:hover th {
+        background-color: rgba(26, 113, 243, 0.25) !important;
+    }
 }
 
 /* Table colums Hover colour */
@@ -250,6 +260,18 @@ input.datepicker {
 #next {
     color: var(--primary-color);
     font-size: 1.1rem;
+}
+
+/* Tap area of at least 44px around the small icons */
+#prev,
+#next,
+#week-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    text-decoration: none;
 }
 
 #week-nav i {

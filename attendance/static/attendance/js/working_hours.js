@@ -153,9 +153,10 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    // Table col hover
+    // Table col hover. Only with a mouse: on touch screens a tap left the
+    // column highlighted.
     const table = document.querySelector(".table");
-    if (!table) return;
+    if (!table || !window.matchMedia("(hover: hover)").matches) return;
 
     let highlightedColumn = -1;
 
