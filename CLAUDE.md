@@ -4,6 +4,7 @@
 - Never commit or push directly to the `main` branch.
 - Before making changes, always create a new feature branch using the format `claude/your-feature-name`.
 - Commit your work to this feature branch and push it to the remote repository.
+- Make multiple commits on PR grouped by feature/topic as needed.
 - Automatically open a Pull Request (PR) from your feature branch to `main` once changes are pushed.
 
 ## Environment & Commands
