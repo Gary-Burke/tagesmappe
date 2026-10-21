@@ -616,6 +616,12 @@ def employee_onboard(request):
     if profile.role not in UserProfile.EMPLOYEE_ROLES:
         return redirect('dashboard')
 
+    # Only until onboarding is done (same check as OnboardingMiddleware).
+    # This path stays open on a read-only account so a new employee can
+    # finish signing up; afterwards it must not be a way around it.
+    if profile.first_name:
+        return redirect('dashboard')
+
     if request.method == "POST":
         profile_form = UserProfileForm(request.POST, instance=profile)
 

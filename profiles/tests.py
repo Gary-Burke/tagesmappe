@@ -1924,6 +1924,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
             "employee-onboard-get",
             account=account,
             role=UserProfile.Role.STAFF,
+            first_name="",
         )
         self.login(user)
 
@@ -1940,6 +1941,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
             "employee-onboard-en",
             account=account,
             role=UserProfile.Role.STAFF,
+            first_name="",
         )
         self.login(user)
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
@@ -2014,6 +2016,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
             "employee-no-consent-records",
             account=account,
             role=UserProfile.Role.STAFF,
+            first_name="",
         )
         self.login(user)
 
@@ -2029,7 +2032,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
             "employee-bad-region",
             account=account,
             role=UserProfile.Role.STAFF,
-            first_name="Before",
+            first_name="",
             subdivision="BE",
         )
         self.login(user)
@@ -2042,7 +2045,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         profile.refresh_from_db()
         self.assertEqual(response.status_code, 200)
         self.assertIn("subdivision", response.context["profile_form"].errors)
-        self.assertEqual(profile.first_name, "Before")
+        self.assertEqual(profile.first_name, "")
         self.assertEqual(profile.subdivision, "BE")
 
     def test_employee_onboard_requires_names_and_weekend_choice(self):
@@ -2051,7 +2054,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
             "employee-missing-fields",
             account=account,
             role=UserProfile.Role.STAFF,
-            first_name="Before",
+            first_name="",
         )
         self.login(user)
 
@@ -2065,7 +2068,7 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("first_name", errors)
         self.assertIn("work_weekends", errors)
-        self.assertEqual(profile.first_name, "Before")
+        self.assertEqual(profile.first_name, "")
 
     def test_staff_without_first_name_is_sent_to_employee_onboard(self):
         account = self.make_account()
@@ -2164,6 +2167,57 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         response = self.client.get(reverse("employee_onboard"))
 
         self.assertRedirects(response, reverse("dashboard"))
+
+    def test_employee_onboard_redirects_onboarded_staff(self):
+        # Only for finishing the signup; changes go via the profile page.
+        account = self.make_account()
+        user, profile = self.make_user_profile(
+            "staff-onboarded",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            first_name="Anna",
+            subdivision="BE",
+        )
+        self.login(user)
+
+        get_response = self.client.get(reverse("employee_onboard"))
+        post_response = self.client.post(
+            reverse("employee_onboard"),
+            self.employee_payload(subdivision="BY"))
+
+        self.assertRedirects(get_response, reverse("dashboard"))
+        self.assertRedirects(post_response, reverse("dashboard"))
+        profile.refresh_from_db()
+        self.assertEqual(profile.first_name, "Anna")
+        self.assertEqual(profile.subdivision, "BE")
+
+    def test_onboarded_staff_cannot_change_profile_on_locked_account(self):
+        # employee-onboard stays open on a read-only account so new staff
+        # can finish signing up; it must not let anyone else write there.
+        account = self.make_account(
+            status=Account.Status.LOCKED, locked_at=timezone.now())
+        user, profile = self.make_user_profile(
+            "staff-locked-onboarded",
+            account=account,
+            role=UserProfile.Role.STAFF,
+            first_name="Anna",
+            subdivision="BE",
+            work_weekends=False,
+        )
+        self.login(user)
+        history_count = profile.subdivision_history.count()
+
+        response = self.client.post(
+            reverse("employee_onboard"),
+            self.employee_payload(subdivision="BY", work_weekends="True"))
+
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False)
+        profile.refresh_from_db()
+        self.assertEqual(profile.first_name, "Anna")
+        self.assertEqual(profile.subdivision, "BE")
+        self.assertFalse(profile.work_weekends)
+        self.assertEqual(profile.subdivision_history.count(), history_count)
 
 
 # ======================================================================
