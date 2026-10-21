@@ -33,6 +33,7 @@ from .utils import (
     send_subscription_cancelled_email,
     send_subscription_reactivated_email,
     send_subscription_updated_email,
+    subscription_has_ended,
     sync_customer_locale,
     sync_customer_tax_id,
 )
@@ -326,6 +327,35 @@ class BillingUtilityTests(BillingTestMixin, TestCase):
         stripe_client.v1.subscriptions.retrieve.return_value = {"items": {}}
 
         self.assertIsNone(get_plan_from_subscription("sub_123"))
+
+    @patch("billing.utils.client")
+    def test_subscription_has_ended_only_for_terminal_statuses(
+        self,
+        stripe_client,
+    ):
+        statuses = {
+            "canceled": True,
+            "incomplete_expired": True,
+            "active": False,
+            "trialing": False,
+            "past_due": False,
+            "incomplete": False,
+        }
+        for status, ended in statuses.items():
+            with self.subTest(status=status):
+                stripe_client.v1.subscriptions.retrieve.return_value = (
+                    SimpleNamespace(status=status))
+
+                self.assertIs(subscription_has_ended("sub_123"), ended)
+
+    @patch("billing.utils.client")
+    def test_subscription_has_ended_raises_stripe_error(self, stripe_client):
+        # Not swallowed: the webhook returns 500 so Stripe retries.
+        stripe_client.v1.subscriptions.retrieve.side_effect = (
+            stripe.StripeError("boom"))
+
+        with self.assertRaises(stripe.StripeError):
+            subscription_has_ended("sub_123")
 
     @patch("billing.utils.client")
     def test_get_plan_from_subscription_returns_none_for_unknown_price(
@@ -725,6 +755,66 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         self.assertIn("{CHECKOUT_SESSION_ID}", params["return_url"])
 
     @patch("billing.views.client")
+    def test_post_checkout_expires_other_open_sessions(self, stripe_client):
+        # A session from another tab could still be paid and would start
+        # a second subscription.
+        self.account.stripe_customer_id = "cus_existing"
+        self.account.save()
+        stripe_client.v1.checkout.sessions.list.return_value.auto_paging_iter.return_value = [  # noqa
+            SimpleNamespace(id="cs_other_tab"),
+        ]
+        stripe_client.v1.checkout.sessions.create.return_value = (
+            SimpleNamespace(client_secret="secret"))
+
+        response = self.post_checkout()
+
+        self.assertEqual(response.json(), {"clientSecret": "secret"})
+        stripe_client.v1.checkout.sessions.list.assert_called_once_with(
+            params={"customer": "cus_existing", "status": "open"})
+        stripe_client.v1.checkout.sessions.expire.assert_called_once_with(
+            "cs_other_tab")
+
+    @patch("billing.views.client")
+    def test_post_checkout_continues_when_expiring_open_sessions_fails(
+        self,
+        stripe_client,
+    ):
+        self.account.stripe_customer_id = "cus_existing"
+        self.account.save()
+        stripe_client.v1.checkout.sessions.list.side_effect = (
+            stripe.StripeError("boom"))
+        stripe_client.v1.checkout.sessions.create.return_value = (
+            SimpleNamespace(client_secret="secret"))
+
+        response = self.post_checkout()
+
+        self.assertEqual(response.json(), {"clientSecret": "secret"})
+
+    @patch("billing.views.client")
+    def test_owner_without_account_is_sent_to_onboarding(self, stripe_client):
+        # The onboarding middleware lets /billing/ through before the
+        # owner has an account; these views used to crash with a 500.
+        user, _profile = self.make_user_profile("no-account", account=None)
+        self.login(user)
+        requests = [
+            (self.client.get, reverse("billing"),
+             {"subscription_plan": "micro"}),
+            (self.client.post, reverse("billing"), {}),
+            (self.client.get, reverse("complete"), {"session_id": "cs_x"}),
+            (self.client.post, reverse("cancel_subscription"), {}),
+            (self.client.post, reverse("change_plan"),
+             {"plan_key": "micro"}),
+        ]
+        for method, url, data in requests:
+            with self.subTest(url=url, method=method.__name__):
+                response = method(url, data)
+
+                self.assertRedirects(
+                    response, reverse("onboarding"),
+                    fetch_redirect_response=False)
+        stripe_client.v1.checkout.sessions.retrieve.assert_not_called()
+
+    @patch("billing.views.client")
     def test_new_customer_includes_tax_id_but_not_business_name(
         self,
         stripe_client,
@@ -1001,6 +1091,11 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
             account=self.account,
         )
         self.login(self.user)
+        # The session's subscription is live unless a test says otherwise
+        patcher = patch(
+            "billing.views.subscription_has_ended", return_value=False)
+        self.subscription_has_ended = patcher.start()
+        self.addCleanup(patcher.stop)
 
     def complete_session(self, *, account_id=None, status="complete",
                          country="DE"):
@@ -1009,6 +1104,93 @@ class BillingCompleteViewTests(BillingTestMixin, TestCase):
             status=status,
             country=country,
         )
+
+    @patch("billing.views.send_order_confirm_email")
+    @patch("billing.views.get_plan_from_subscription")
+    @patch("billing.views.client")
+    def test_complete_does_not_activate_when_subscription_has_ended(
+        self,
+        stripe_client,
+        get_plan,
+        send_email,
+    ):
+        # The subscription ended (customer.subscription.deleted), then the
+        # owner opens the old return URL again: the session is still
+        # 'complete' at Stripe, but nothing is paid any more.
+        self.account.account_status = Account.Status.LOCKED
+        self.account.locked_at = timezone.now()
+        self.account.save()
+        stripe_client.v1.checkout.sessions.retrieve.return_value = (
+            self.complete_session()
+        )
+        get_plan.return_value = self.plan
+        self.subscription_has_ended.return_value = True
+
+        response = self.client.get(reverse("complete"), {
+            "session_id": "cs_old",
+        })
+
+        self.account.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.account.account_status, Account.Status.LOCKED)
+        self.assertIsNotNone(self.account.locked_at)
+        self.assertIsNone(self.account.stripe_subscription_id)
+        self.subscription_has_ended.assert_called_once_with("sub_completed")
+        send_email.assert_not_called()
+
+    @patch("billing.views.send_order_confirm_email")
+    @patch("billing.utils.client")
+    @patch("billing.views.client")
+    def test_complete_leaves_subscribed_account_alone(
+        self,
+        views_stripe_client,
+        utils_stripe_client,
+        send_email,
+    ):
+        # An old return URL opened again while the account is subscribed:
+        # it used to forget a cancellation (back to ACTIVE, with a second
+        # order confirmation) or, for an old non-EU checkout, lock an
+        # account that is still paying.
+        self.account.stripe_subscription_id = "sub_completed"
+        for status in (Account.Status.GRACE, Account.Status.CANCELLED):
+            for country in ("DE", "US"):
+                with self.subTest(status=status, country=country):
+                    self.account.account_status = status
+                    self.account.save()
+                    views_stripe_client.v1.checkout.sessions.retrieve.return_value = (  # noqa
+                        self.complete_session(country=country)
+                    )
+
+                    response = self.client.get(reverse("complete"), {
+                        "session_id": "cs_old",
+                    })
+
+                    self.account.refresh_from_db()
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(self.account.account_status, status)
+                    self.assertIsNone(self.account.locked_at)
+        utils_stripe_client.v1.subscriptions.cancel.assert_not_called()
+        send_email.assert_not_called()
+        self.assertEqual(mail.outbox, [])
+
+    @patch("billing.views.client")
+    def test_complete_hides_other_accounts_session_from_active_account(
+        self,
+        stripe_client,
+    ):
+        # The ownership check used to run only for accounts that weren't
+        # ACTIVE yet; an ACTIVE owner saw any session's customer email.
+        self.account.account_status = Account.Status.ACTIVE
+        self.account.save()
+        stripe_client.v1.checkout.sessions.retrieve.return_value = (
+            self.complete_session(account_id=999)
+        )
+
+        response = self.client.get(reverse("complete"), {
+            "session_id": "cs_other",
+        })
+
+        self.assertRedirects(response, reverse("pricing"))
 
     @patch("billing.utils.client")
     @patch("billing.views.client")
@@ -1979,8 +2161,89 @@ class StripeWebhookHandlerTests(BillingTestMixin, TestCase):
             plan_key="small",
             stripe_price_id="price_small",
         )
+        # The session's subscription is live unless a test says otherwise
+        patcher = patch(
+            "billing.webhooks.subscription_has_ended", return_value=False)
+        self.subscription_has_ended = patcher.start()
+        self.addCleanup(patcher.stop)
 
     # --- checkout.session.completed ---
+
+    @patch("billing.webhooks.send_order_confirm_email")
+    @patch("billing.webhooks.get_plan_from_subscription")
+    def test_checkout_complete_does_not_reactivate_ended_subscription(
+        self,
+        get_plan,
+        send_email,
+    ):
+        # A late retry of the event after the subscription has ended
+        account = self.make_account(
+            plan=None,
+            status=Account.Status.LOCKED,
+            stripe_customer_id="cus_locked",
+            stripe_subscription_id=None,
+        )
+        get_plan.return_value = self.micro
+        self.subscription_has_ended.return_value = True
+
+        handle_checkout_complete(self.make_session(
+            customer="cus_locked", subscription="sub_ended"))
+
+        account.refresh_from_db()
+        self.assertEqual(account.account_status, Account.Status.LOCKED)
+        self.assertIsNone(account.stripe_subscription_id)
+        self.subscription_has_ended.assert_called_once_with("sub_ended")
+        send_email.assert_not_called()
+
+    @patch("billing.webhooks.send_order_confirm_email")
+    def test_checkout_complete_logs_second_subscription_of_subscribed_account(  # noqa
+        self,
+        send_email,
+    ):
+        # E.g. a checkout in a second tab was paid as well: Stripe bills
+        # it, so it must not be dropped silently.
+        for status in (
+            Account.Status.ACTIVE, Account.Status.GRACE,
+            Account.Status.CANCELLED,
+        ):
+            with self.subTest(status=status):
+                account = self.make_account(
+                    plan=self.micro,
+                    status=status,
+                    stripe_customer_id=f"cus_{status}",
+                    stripe_subscription_id=f"sub_first_{status}",
+                )
+
+                with self.assertLogs("billing.webhooks", level="ERROR") as logs:  # noqa
+                    handle_checkout_complete(self.make_session(
+                        customer=f"cus_{status}",
+                        subscription=f"sub_second_{status}",
+                    ))
+
+                account.refresh_from_db()
+                self.assertEqual(account.account_status, status)
+                self.assertEqual(
+                    account.stripe_subscription_id, f"sub_first_{status}")
+                self.assertIn(f"sub_second_{status}", logs.output[0])
+        send_email.assert_not_called()
+
+    @patch("billing.webhooks.send_order_confirm_email")
+    def test_checkout_complete_already_handled_is_silent(self, send_email):
+        # views.complete() activated the account first: same subscription
+        account = self.make_account(
+            plan=self.micro,
+            status=Account.Status.ACTIVE,
+            stripe_customer_id="cus_done",
+            stripe_subscription_id="sub_done",
+        )
+
+        with self.assertNoLogs("billing.webhooks", level="ERROR"):
+            handle_checkout_complete(self.make_session(
+                customer="cus_done", subscription="sub_done"))
+
+        account.refresh_from_db()
+        self.assertEqual(account.account_status, Account.Status.ACTIVE)
+        send_email.assert_not_called()
 
     @patch("billing.utils.client")
     def test_checkout_complete_rejects_non_eu_billing_and_notifies_owner(
@@ -2787,9 +3050,21 @@ class SignedStripeWebhookTests(BillingTestMixin, TestCase):
             datetime.fromtimestamp(1_790_000_000, tz=dt_timezone.utc),
         )
 
+    @patch("billing.utils.client")
     @patch("billing.webhooks.get_plan_from_subscription")
-    def test_checkout_completed_activates_account(self, get_plan):
+    def test_checkout_completed_activates_account(
+        self,
+        get_plan,
+        utils_client,
+    ):
         get_plan.return_value = self.make_plan()
+        utils_client.v1.subscriptions.retrieve.return_value = (
+            stripe.Subscription.construct_from(
+                {"id": "sub_new", "object": "subscription",
+                 "status": "active"},
+                "sk_test",
+            )
+        )
         account = self.make_account(
             status=Account.Status.TRIAL,
             stripe_customer_id="cus_new",
@@ -2834,5 +3109,26 @@ class SignedStripeWebhookTests(BillingTestMixin, TestCase):
         )
 
         self.assertEqual(response.status_code, 400)
+        account.refresh_from_db()
+        self.assertEqual(account.subscription_plan, micro)
+
+    @override_settings(STRIPE_WH_SECRET="")
+    def test_event_is_rejected_while_webhook_secret_is_unset(self):
+        # construct_event() accepts an event signed with an empty key, so
+        # with the secret unset anyone could forge events.
+        micro = self.make_plan(plan_key="micro", stripe_price_id="price_micro")
+        self.make_plan(plan_key="small", stripe_price_id="price_small")
+        account = self.make_account(plan=micro, stripe_subscription_id="sub_1")
+
+        response = self.post_signed(
+            self.event(
+                "customer.subscription.updated",
+                stripe_subscription_payload(
+                    subscription_id="sub_1", price_id="price_small"),
+            ),
+            secret="",
+        )
+
+        self.assertEqual(response.status_code, 500)
         account.refresh_from_db()
         self.assertEqual(account.subscription_plan, micro)

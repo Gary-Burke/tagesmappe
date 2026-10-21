@@ -238,6 +238,17 @@ Key billing safety patterns used throughout `billing/views.py` and
 - Plan changes go through the **existing** Stripe subscription
   (`change_plan`) rather than creating a new Checkout session, to avoid
   ending up with two live subscriptions for one account.
+- A completed checkout only changes a `TRIAL` or `LOCKED` account, and
+  only while Stripe still bills its subscription. A Checkout Session
+  stays "complete" for good, so an old return URL opened again (browser
+  history, a restored tab) must not unlock the account or undo a
+  cancellation.
+- Creating a Checkout Session expires the customer's other open ones
+  (another tab): each could otherwise still be paid for 24 hours and
+  start a second subscription. If one still gets through, the webhook
+  logs an error naming the subscription to cancel and refund in Stripe.
+- The webhook rejects every event (500) while `STRIPE_WH_SECRET` is
+  unset, since an empty secret would accept forged events.
 
 ### Billing & Stripe Webhooks
 
@@ -245,7 +256,7 @@ Handled events (`billing/webhooks.py`):
 
 | Event | Effect |
 |---|---|
-| `checkout.session.completed` | Activates the account, stores Stripe IDs, sends order confirmation email |
+| `checkout.session.completed` | Activates a `TRIAL`/`LOCKED` account (unless its subscription has already ended), stores Stripe IDs, sends order confirmation email |
 | `invoice.paid` | Updates `current_period_end`, restores `ACTIVE` from `GRACE`, refreshes the plan |
 | `invoice.payment_failed` | Moves account to `GRACE`, sends payment-failed email |
 | `customer.subscription.updated` | Syncs plan changes and cancel/resume toggles (including changes made directly in the Stripe Dashboard) |

@@ -22,6 +22,7 @@ from .utils import (
     send_subscription_cancelled_email,
     is_eu_address,
     reject_non_eu_checkout,
+    subscription_has_ended,
 )
 
 from profiles.models import Account
@@ -37,6 +38,11 @@ def billing(request):
     """
     Create Checkout Session Stripe
     """
+    account = request.user.userprofile.account
+    # An owner who hasn't finished onboarding has no account to bill yet
+    if not account:
+        return redirect("onboarding")
+
     if request.method == "POST":
         try:
             data = json.loads(request.body)
@@ -55,7 +61,6 @@ def billing(request):
         if price_id not in valid_price_ids:
             return JsonResponse({"error": "Invalid plan"}, status=400)
 
-        account = request.user.userprofile.account
         # Drives the Checkout page language and, via the customer's
         # preferred_locales, the language of Stripe invoices and emails.
         language = request.user.userprofile.preferred_language
@@ -129,6 +134,21 @@ def billing(request):
                 logger.error(
                     f"Stripe customer update failed for account {account.id}: {e}")  # noqa
 
+        # Expire this customer's other open Checkout Sessions (another
+        # tab, an earlier visit). Each stays payable for 24 hours, and
+        # paying a second one starts a second subscription that Stripe
+        # bills but the account never tracks.
+        try:
+            open_sessions = client.v1.checkout.sessions.list(params={
+                "customer": account.stripe_customer_id,
+                "status": "open",
+            })
+            for open_session in open_sessions.auto_paging_iter():
+                client.v1.checkout.sessions.expire(open_session.id)
+        except stripe.StripeError as e:
+            logger.error(
+                f"Could not expire open checkout sessions for account {account.id}: {e}")  # noqa
+
         try:
             session = client.v1.checkout.sessions.create(params={
                 'customer': account.stripe_customer_id,
@@ -186,34 +206,42 @@ def complete(request):
     session_id = request.GET.get('session_id')
     if not session_id:
         return redirect('pricing')
+    account = request.user.userprofile.account
+    if not account:
+        return redirect('onboarding')
     try:
         session = client.v1.checkout.sessions.retrieve(session_id)
     except stripe.StripeError:
         return redirect('pricing')
+    # Verify this session belongs to the current user's account before
+    # anything of it is used or shown (status, customer email)
+    if session.client_reference_id != str(account.id):
+        logger.warning(
+            f"Session/account mismatch: user {request.user.id}'s account "
+            f"is {account.id}, but session client_reference_id is "
+            f"{session.client_reference_id}"
+        )
+        return redirect('pricing')
     if session.status == 'complete':
         should_send_email = False
 
-        account = request.user.userprofile.account
         try:
             with transaction.atomic():
                 # Same row lock as handle_checkout_complete() in
                 # webhooks.py — whichever of the two gets there first
-                # wins, the other sees ACTIVE/LOCKED and skips, so we
-                # never double-activate, double-reject, or double-send
+                # handles the checkout, the other then finds it done, so
+                # we never double-activate, double-reject, or double-send
                 # an email.
                 account = Account.objects.select_for_update().get(
                     pk=account.pk)
 
-                if account.account_status != Account.Status.ACTIVE:
-                    # Verify this session belongs to the current user's account
-                    if session.client_reference_id != str(account.id):
-                        logger.warning(
-                            f"Session/account mismatch: user {request.user.id}'s account "  # noqa
-                            f"is {account.id}, but session client_reference_id is "  # noqa
-                            f"{session.client_reference_id}"
-                        )
-                        return redirect('pricing')
-
+                # Only TRIAL and LOCKED accounts can check out (see
+                # billing()). Any other status: the webhook already
+                # handled this checkout, or an old return URL was opened
+                # again (browser history, a restored tab).
+                if account.account_status in (
+                    Account.Status.TRIAL, Account.Status.LOCKED,
+                ):
                     if not is_eu_address(session):
                         logger.warning(
                             f"Rejected non-EU checkout for account {account.id}"  # noqa
@@ -230,6 +258,14 @@ def complete(request):
                         # Runs under the row lock so a concurrent webhook
                         # waits, then finds the subscription cancelled.
                         reject_non_eu_checkout(session, account)
+                    elif subscription_has_ended(session.subscription):
+                        # An old return URL, opened again after the
+                        # subscription ended: nothing is paid any more.
+                        logger.warning(
+                            f"Checkout for account {account.id} not "
+                            f"activated: subscription "
+                            f"{session.subscription} has ended"
+                        )
                     else:
                         account.stripe_customer_id = session.customer
                         account.stripe_subscription_id = session.subscription
@@ -313,6 +349,8 @@ def cancel_subscription(request):
     if request.method != "POST":
         return redirect("account_settings")
     account = request.user.userprofile.account
+    if not account:
+        return redirect("onboarding")
     should_send_email = False
     with transaction.atomic():
         # Locks the row against a concurrent customer.subscription.updated
@@ -421,6 +459,8 @@ def change_plan(request):
         return redirect("account_settings")
     price_id = new_plan.stripe_price_id
     account = request.user.userprofile.account
+    if not account:
+        return redirect("onboarding")
     with transaction.atomic():
         # Locks the row against a concurrent webhook or a second click.
         account = Account.objects.select_for_update().get(pk=account.pk)

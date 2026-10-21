@@ -22,6 +22,7 @@ from .utils import (
     is_eu_address,
     reject_non_eu_checkout,
     remove_unverified_vat_id,
+    subscription_has_ended,
 )
 
 from profiles.models import Account
@@ -35,6 +36,13 @@ logger = logging.getLogger(__name__)
 def stripe_webhook(request):
     payload = request.body
     sig_header = request.META.get('HTTP_STRIPE_SIGNATURE')
+
+    # With an empty secret, construct_event() accepts an event signed
+    # with an empty key, so anyone could forge one. 500: Stripe retries
+    # once the secret is set.
+    if not settings.STRIPE_WH_SECRET:
+        logger.error("STRIPE_WH_SECRET is not set; Stripe webhook rejected")
+        return HttpResponse(status=500)
 
     # Verify the event came from Stripe, not a malicious third party
     try:
@@ -106,11 +114,25 @@ def handle_checkout_complete(session):
                 f"No account found for stripe_customer_id: {stripe_customer_id}")  # noqa
             return
 
-        # Idempotency guard — don't reprocess if already active, and don't
-        # re-attempt a rejection: LOCKED here means a prior delivery of
-        # this same event already cancelled/refunded the subscription and
-        # sent the rejection email, so a Stripe retry must be a no-op.
-        if account.account_status == Account.Status.ACTIVE:
+        # Idempotency guard — only TRIAL and LOCKED accounts can check out
+        # (see billing()). ACTIVE with this subscription: views.complete()
+        # or an earlier delivery of this event got here first. LOCKED is
+        # not skipped, it may be subscribing again; a retried non-EU
+        # rejection is a no-op in reject_non_eu_checkout().
+        if account.account_status not in (
+            Account.Status.TRIAL, Account.Status.LOCKED,
+        ):
+            if account.stripe_subscription_id != stripe_subscription_id:
+                # E.g. a second Checkout tab was paid as well. Stripe
+                # bills this subscription, but the account doesn't
+                # track it.
+                logger.error(
+                    f"Checkout started subscription {stripe_subscription_id}"
+                    f" for account {account.id}, which already has "
+                    f"{account.stripe_subscription_id} "
+                    f"({account.account_status}); cancel and refund the "
+                    f"new subscription in Stripe"
+                )
             return
 
         if not is_eu_address(session):
@@ -122,6 +144,13 @@ def handle_checkout_complete(session):
             account.save()
             # Under the row lock, same reasoning as views.complete().
             reject_non_eu_checkout(session, account)
+            return
+        elif subscription_has_ended(stripe_subscription_id):
+            # A late retry of this event after the subscription ended
+            logger.warning(
+                f"Checkout for account {account.id} not activated: "
+                f"subscription {stripe_subscription_id} has ended"
+            )
             return
         else:
             plan = get_plan_from_subscription(stripe_subscription_id)
