@@ -160,6 +160,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let highlightedColumn = -1;
 
+    // Column a cell starts in. Not cellIndex: the week total label spans
+    // five columns (colspan), so the total itself is cell 1 of its row.
+    function columnOf(cell) {
+        let column = 0;
+        for (const before of cell.parentElement.cells) {
+            if (before === cell) break;
+            column += before.colSpan;
+        }
+        return column;
+    }
+
     function highlightColumn(index) {
         if (highlightedColumn === index) return;
 
@@ -168,8 +179,10 @@ document.addEventListener("DOMContentLoaded", function () {
         highlightedColumn = index;
 
         table.querySelectorAll("tr").forEach(row => {
-            if (row.cells[index]) {
-                row.cells[index].classList.add("column-hover");
+            // Cells spanning several columns are left out
+            const cell = [...row.cells].find(c => c.colSpan === 1 && columnOf(c) === index);
+            if (cell) {
+                cell.classList.add("column-hover");
             }
         });
     }
@@ -188,7 +201,12 @@ document.addEventListener("DOMContentLoaded", function () {
         const cell = event.target.closest("td, th");
         if (!cell || !table.contains(cell)) return;
 
-        highlightColumn(cell.cellIndex);
+        if (cell.colSpan > 1) {
+            clearHighlight();
+            return;
+        }
+
+        highlightColumn(columnOf(cell));
     });
 
     table.addEventListener("mouseleave", clearHighlight);
