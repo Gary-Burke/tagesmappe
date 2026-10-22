@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-22 23:19+0200\n"
+"POT-Creation-Date: 2026-10-22 23:44+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -152,7 +152,7 @@ msgstr "Employee"
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:6
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:109
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:5
-#: .\attendance\templates\attendance\working_hours.html:77
+#: .\attendance\templates\attendance\working_hours.html:83
 #: .\attendance\templates\attendance\working_hours_detail.html:71
 msgid "Datum"
 msgstr "Date"
@@ -281,8 +281,8 @@ msgstr "Absence request from %(profile_name)s %(profile_surname)s"
 #: .\attendance\templates\attendance\team_hours_overview.html:121
 #: .\attendance\templates\attendance\team_leave_overview.html:96
 #: .\attendance\templates\attendance\team_leave_requests.html:46
-#: .\attendance\templates\attendance\working_hours.html:182
-#: .\attendance\templates\attendance\working_hours.html:184
+#: .\attendance\templates\attendance\working_hours.html:188
+#: .\attendance\templates\attendance\working_hours.html:190
 #: .\attendance\templates\attendance\working_hours_detail.html:152
 #: .\business\templates\business\business_details.html:39
 #: .\business\templates\business\employee_leave_agreement.html:35
@@ -295,7 +295,7 @@ msgid "Zurück"
 msgstr "Back"
 
 #: .\attendance\templates\attendance\employee_leave_request.html:44
-#: .\attendance\templates\attendance\working_hours.html:187
+#: .\attendance\templates\attendance\working_hours.html:193
 #: .\business\templates\business\business_details.html:41
 #: .\business\templates\business\employee_leave_agreement.html:37
 #: .\profiles\templates\profiles\userprofile.html:37
@@ -303,7 +303,7 @@ msgid "Speichern"
 msgstr "Save"
 
 #: .\attendance\templates\attendance\leave_dashboard.html:29
-#: .\attendance\templates\attendance\working_hours.html:82
+#: .\attendance\templates\attendance\working_hours.html:88
 #: .\attendance\templates\attendance\working_hours_detail.html:76
 #: .\pages\templates\pages\dashboard.html:56 .\templates\base.html:106
 #: .\templates\base.html:110 .\templates\base.html:278
@@ -473,7 +473,7 @@ msgstr "Cancel request"
 
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:27
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:35
-#: .\attendance\templates\attendance\working_hours.html:81
+#: .\attendance\templates\attendance\working_hours.html:87
 #: .\attendance\templates\attendance\working_hours_detail.html:75
 #: .\pages\templates\pages\dashboard.html:41
 #: .\pages\templates\pages\dashboard.html:48 .\templates\base.html:98
@@ -484,8 +484,8 @@ msgstr "Working hours"
 
 #: .\attendance\templates\attendance\team_calendar.html:53
 #: .\attendance\templates\attendance\team_hours_overview.html:48
-#: .\attendance\templates\attendance\working_hours.html:57
-#: .\attendance\templates\attendance\working_hours.html:106
+#: .\attendance\templates\attendance\working_hours.html:63
+#: .\attendance\templates\attendance\working_hours.html:112
 #: .\attendance\templates\attendance\working_hours_detail.html:57
 #: .\attendance\templates\attendance\working_hours_detail.html:99
 msgid "Heute"
@@ -568,11 +568,11 @@ msgstr "Absence requests"
 msgid "Es liegt aktuell keine Abwesenheitsanträge vor"
 msgstr "There are currently no absence requests"
 
-#: .\attendance\templates\attendance\working_hours.html:32
+#: .\attendance\templates\attendance\working_hours.html:38
 msgid "Jetzt"
 msgstr "Now"
 
-#: .\attendance\templates\attendance\working_hours.html:64
+#: .\attendance\templates\attendance\working_hours.html:70
 msgid ""
 "<strong>Wichtig:</strong> Sobald das <strong>Arbeitsende</strong> "
 "gespeichert wurde, kann diese gesamte Zeile nicht mehr geändert werden!"
@@ -580,57 +580,61 @@ msgstr ""
 "<strong>Important:</strong> Once the <strong>end of work</strong> has been "
 "saved, this entire row can no longer be changed!"
 
-#: .\attendance\templates\attendance\working_hours.html:76
+#: .\attendance\templates\attendance\working_hours.html:82
 #: .\attendance\templates\attendance\working_hours_detail.html:70
 msgid "Tag"
 msgstr "Day"
 
-#: .\attendance\templates\attendance\working_hours.html:78
+#: .\attendance\templates\attendance\working_hours.html:84
 #: .\attendance\templates\attendance\working_hours_detail.html:72
 msgid "Arbeitsbeginn"
 msgstr "Start of work"
 
-#: .\attendance\templates\attendance\working_hours.html:79
+#: .\attendance\templates\attendance\working_hours.html:85
 #: .\attendance\templates\attendance\working_hours_detail.html:73
 msgid "Arbeitsende"
 msgstr "End of work"
 
-#: .\attendance\templates\attendance\working_hours.html:80
+#: .\attendance\templates\attendance\working_hours.html:86
 #: .\attendance\templates\attendance\working_hours_detail.html:74
 msgid "Mittagspause (Minuten)"
 msgstr "Lunch break (minutes)"
 
-#: .\attendance\templates\attendance\working_hours.html:102
-#: .\attendance\templates\attendance\working_hours.html:103
+#: .\attendance\templates\attendance\working_hours.html:108
+#: .\attendance\templates\attendance\working_hours.html:109
 #: .\attendance\templates\attendance\working_hours_detail.html:95
 #: .\attendance\templates\attendance\working_hours_detail.html:96
 msgid "Gespeichert, nicht mehr änderbar"
 msgstr "Saved, can no longer be changed"
 
-#: .\attendance\templates\attendance\working_hours.html:113
+#: .\attendance\templates\attendance\working_hours.html:119
 #: .\attendance\templates\attendance\working_hours_detail.html:104
 msgid "Beginn"
 msgstr "Start"
 
-#: .\attendance\templates\attendance\working_hours.html:119
+#: .\attendance\templates\attendance\working_hours.html:125
 #: .\attendance\templates\attendance\working_hours_detail.html:108
 msgid "Ende"
 msgstr "End"
 
-#: .\attendance\templates\attendance\working_hours.html:126
+#: .\attendance\templates\attendance\working_hours.html:132
 #: .\attendance\templates\attendance\working_hours_detail.html:112
 msgid "Pause (Min.)"
 msgstr "Break (Min.)"
 
-#: .\attendance\templates\attendance\working_hours.html:145
+#: .\attendance\templates\attendance\working_hours.html:151
+#, python-format
 msgid "Feiertag: %(holiday_name)s (8H)"
 msgstr "Public holiday: %(holiday_name)s (8H)"
 
-#: .\attendance\templates\attendance\working_hours.html:161
-#: .\attendance\templates\attendance\working_hours.html:177
+#: .\attendance\templates\attendance\working_hours.html:167
 #: .\attendance\templates\attendance\working_hours_detail.html:142
 msgid "Wochenstunden"
 msgstr "Week Total"
+
+#: .\attendance\templates\attendance\working_hours.html:183
+msgid "Woche"
+msgstr "Week"
 
 #: .\attendance\templates\attendance\working_hours_detail.html:128
 #, python-format

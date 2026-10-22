@@ -11,6 +11,12 @@
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
 
 <style>
+    @media screen and (max-width: 991.98px) {
+        main {
+            padding-bottom: 3rem;
+        }
+    }
+
     /* Medium screen sizes - 1200px up*/
     @media screen and (min-width: 1200px) {
 
@@ -172,9 +178,9 @@
             <!-- Save bar: below 992px it stays at the bottom of the screen while scrolling
                  through the days, with the week total -->
             <div
-                class="wh-actions d-flex flex-row flex-wrap justify-content-end align-items-center gap-2 gap-sm-3 mt-4 py-3 pt-lg-0">
+                class="wh-actions d-flex flex-row flex-wrap justify-content-end align-items-center gap-2 gap-sm-3 mt-4 pt-lg-0">
                 <p class="d-lg-none m-0 me-auto lh-sm">
-                    <span class="small">{% trans "Wochenstunden" %}</span><br>
+                    <span class="small">{% trans "Woche" %}</span><br>
                     <span class="fw-semibold" data-week-total>{{ total_hours }}H
                         {{ total_minutes|stringformat:"02d" }}M</span>
                 </p>

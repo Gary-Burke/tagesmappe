@@ -578,9 +578,11 @@ input.datepicker {
         bottom: 0;
         z-index: 10;
         margin-inline: calc(var(--bs-gutter-x) * -0.5);
-        padding-inline: 2rem;
+        padding-inline: 5vw;
         background-color: var(--light-color);
         box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.08);
+        padding-top: 0.8rem;
+        padding-bottom: 0.8rem;
     }
 }
 
