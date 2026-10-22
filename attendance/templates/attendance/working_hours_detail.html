@@ -63,7 +63,7 @@
 
         <!-- Working Hours Time Table. Below 992px every day is shown as a card
              (see "Working hours cards" in attendance.css), so nothing needs a sideways swipe. -->
-        <div class="table-responsive col-12 col-xl-10 mt-3">
+        <div class="table-responsive col-12 col-xl-11 col-xxl-10 mt-3">
             <table class="table table-hover table-bordered border-secondary-subtle wh-table">
                 <thead>
                     <tr>
@@ -140,8 +140,8 @@
                     {% endfor %}
                     <tr class="wh-week-row">
                         <td colspan="5" class="week-total-label">{% trans "Wochenstunden" %}</td>
-                        <td class="week-total-value" id="week-total">{{ total_hours }}h
-                            {{ total_minutes|stringformat:"02d" }}min</td>
+                        <td class="week-total-value" id="week-total">{{ total_hours }}H
+                            {{ total_minutes|stringformat:"02d" }}M</td>
                         <td id="absence_total" data-leave-total="{{ leave_total }}"
                             data-public-holidays-total="{{public_holidays_total}}"></td>
                     </tr>

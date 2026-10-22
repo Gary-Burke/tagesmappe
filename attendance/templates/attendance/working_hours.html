@@ -28,7 +28,7 @@
 {% block content %}
 <section class="container-lg">
     <div class="row justify-content-center working-hours">
-        <form method="POST" class="col-12 col-xl-10" id="working-hours-form" data-now-label="{% trans 'Jetzt' %}">
+        <form method="POST" class="col-12 col-xl-11 col-xxl-10" id="working-hours-form" data-now-label="{% trans 'Jetzt' %}">
             {% csrf_token %}
 
             <!-- Week navigation -->
@@ -158,8 +158,8 @@
 
                             <tr class="wh-week-row">
                                 <td colspan="5" class="week-total-label">{% trans "Wochenstunden" %}</td>
-                                <td class="week-total-value" id="week-total" data-week-total>{{ total_hours }}h
-                                    {{ total_minutes|stringformat:"02d" }}min</td>
+                                <td class="week-total-value" id="week-total" data-week-total>{{ total_hours }}H
+                                    {{ total_minutes|stringformat:"02d" }}M</td>
                                 <td id="absence_total" data-leave-total="{{ leave_total }}"
                                     data-public-holidays-total="{{public_holidays_total}}"></td>
                             </tr>
@@ -174,7 +174,8 @@
                 class="wh-actions d-flex flex-row flex-wrap justify-content-end align-items-center gap-2 gap-sm-3 mt-4 py-3 pt-lg-0">
                 <p class="d-lg-none m-0 me-auto lh-sm">
                     <span class="small">{% trans "Wochenstunden" %}</span><br>
-                    <strong data-week-total>{{ total_hours }}h {{ total_minutes|stringformat:"02d" }}min</strong>
+                    <span class="fw-semibold" data-week-total>{{ total_hours }}H
+                        {{ total_minutes|stringformat:"02d" }}M</span>
                 </p>
                 {% if request.user.userprofile.is_team_admin %}
                 <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>

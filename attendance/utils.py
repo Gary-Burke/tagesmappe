@@ -132,7 +132,7 @@ def minutes_to_display(total_minutes):
     if not total_minutes:
         return '—'
     hours, mins = divmod(total_minutes, 60)
-    return f'{hours}h {mins:02d}m'
+    return f'{hours}H {mins:02d}M'
 
 
 def _get_owner_profile(account):
