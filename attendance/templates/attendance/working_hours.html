@@ -28,7 +28,8 @@
 {% block content %}
 <section class="container-lg">
     <div class="row justify-content-center working-hours">
-        <form method="POST" class="col-12 col-xl-11 col-xxl-10" id="working-hours-form" data-now-label="{% trans 'Jetzt' %}">
+        <form method="POST" class="col-12 col-xl-11 col-xxl-10" id="working-hours-form"
+            data-now-label="{% trans 'Jetzt' %}">
             {% csrf_token %}
 
             <!-- Week navigation -->
@@ -88,7 +89,7 @@
                              saved days, and for every day of a read-only account. -->
                             <tr class="{% if day.date == today %}table-info wh-today
                             {% elif day.public_holidays %}table-primary
-                            {% elif day.leave and day.leave.category == "sick" %}table-warning
+                            {% elif day.leave and day.leave.category == 'sick' %}table-warning
                             {% elif day.leave %}table-success {% elif day.is_weekend %}table-secondary
                             {% endif %}
                             {% if day.date > today or request.account_read_only or day.record.submitted %}wh-locked-day
@@ -142,11 +143,11 @@
                                     <!-- Order of if/elif is important because leave gets ignored on public holidays -->
                                     {% if day.public_holidays %}
                                     {% blocktrans trimmed with holiday_name=day.public_holidays %}Feiertag:
-                                    {{ holiday_name }}{% endblocktrans %}
-
+                                    {{ holiday_name }} (8H){% endblocktrans %}
                                     {% elif day.leave %}
-                                    {{ day.leave.get_category_display }}: {{ day.leave.get_leave_type_display }}
-
+                                    {{ day.leave.get_category_display }}:
+                                    {{ day.leave.get_leave_type_display }}{% if day.leave.leave_type == Leave.LeaveType.HALF_DAY %}
+                                    (4H){% else %} (8H){% endif %}
                                     {% else %}
                                     ---
                                     {% endif %}

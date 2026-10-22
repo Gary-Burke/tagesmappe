@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (total > 0) {
                 const hours = Math.floor(total / 60);
                 const mins = total % 60;
-                totalCell.textContent = `${hours}h ${String(mins).padStart(2, '0')}min`;
+                totalCell.textContent = `${hours}H ${String(mins).padStart(2, '0')}M`;
                 totalCell.dataset.minutes = total;
             } else {
                 // Lunch duration meets or exceeds working time
@@ -63,7 +63,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Shown in the table and, below 992px, in the save bar
         document.querySelectorAll("[data-week-total]").forEach(total => {
-            total.textContent = `${hours}h ${String(minutes).padStart(2, '0')}min`;
+            total.textContent = `${hours}H ${String(minutes).padStart(2, '0')}M`;
         });
     }
 
