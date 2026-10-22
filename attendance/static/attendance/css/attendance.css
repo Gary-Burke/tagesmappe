@@ -356,7 +356,7 @@ input.datepicker {
     margin-left: 0.3rem;
     color: var(--grey-color);
     position: relative;
-    bottom: 0.15rem;
+    bottom: 0.14rem;
 }
 
 .hours-overview a {
@@ -473,7 +473,7 @@ input.datepicker {
         align-items: flex-start;
         justify-content: space-between;
         margin-top: 0.5rem;
-        
+
     }
 
     /* Editable days on touch screens: only the time columns have a "Jetzt"
@@ -489,7 +489,7 @@ input.datepicker {
         position: static;
         width: auto;
         height: auto;
-        
+
         margin: 0;
         overflow: visible;
         clip: auto;
@@ -554,7 +554,20 @@ input.datepicker {
        total in the save bar): label, hours and the empty absence cell are
        spread across the card, so the hours sit in the middle */
     .wh-table .wh-week-row {
-        justify-content: space-between;
+        display: flex;
+        flex-flow: column nowrap;
+        justify-content: center;
+    }
+
+    .wh-table .week-total-label {
+        font-weight: 700;
+        font-size: 1.3rem;
+        margin-bottom: 1rem;
+    }
+
+    .wh-table .week-total-value {
+        font-weight: 700;
+        font-size: 1.3rem;
     }
 
     /* Save bar with the week total stays at the bottom of the screen, so
@@ -570,6 +583,26 @@ input.datepicker {
         box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.08);
     }
 }
+
+/* Tables from 992px and bigger */
+@media screen and (min-width: 992px) {
+    .wh-table>tbody>tr.wh-today>.wh-weekday {
+        box-shadow: inset 0.25rem 0 var(--alt-color);
+    }
+}
+
+/* General Table Styles */
+
+.wh-table .week-total-label,
+.wh-table .week-total-value {
+    font-weight: 700;
+}
+
+.wh-table .week-total-label {
+    text-align: end;
+}
+
+
 
 /* ----- Team Calendar ----- */
 

@@ -80,7 +80,8 @@
                     {% for day in week %}
                     <!-- wh-today: accent border on the card. wh-locked-day: grey text for future and
                          saved days, and for every day of a read-only account. -->
-                    <tr class="{% if day.date == today %}table-info wh-today
+                    <tr
+                        class="{% if day.date == today %}table-info wh-today
                         {% elif day.public_holidays %}table-primary
                         {% elif day.leave and day.leave.category == "sick" %}table-warning
                         {% elif day.leave %}table-success {% elif day.is_weekend %}table-secondary
@@ -89,6 +90,11 @@
                         <td class="wh-weekday">{{ day.date|date:"D" }}</td>
                         <td class="wh-date">
                             {{ day.date|date:"d.m.Y" }}
+                            {% if day.record.submitted %}
+                            <i class="fa-solid fa-lock wh-lock" role="img"
+                                aria-label="{% trans 'Gespeichert, nicht mehr änderbar' %}"
+                                title="{% trans 'Gespeichert, nicht mehr änderbar' %}"></i>
+                            {% endif %}
                             {% if day.date == today %}
                             <span class="badge wh-badge-today">{% trans "Heute" %}</span>
                             {% endif %}
@@ -115,7 +121,8 @@
                             {% endif %}
                         </td>
 
-                        <td class="wh-absence{% if not day.public_holidays and not day.leave %} wh-no-absence{% endif %}">
+                        <td
+                            class="wh-absence{% if not day.public_holidays and not day.leave %} wh-no-absence{% endif %}">
                             <!-- Order of if/elif is important because leave gets ignored on public holidays -->
                             {% if day.public_holidays %}
                             {% blocktrans trimmed with holiday_name=day.public_holidays %}Feiertag:
@@ -132,8 +139,8 @@
                     </tr>
                     {% endfor %}
                     <tr class="wh-week-row">
-                        <td colspan="5" class="fw-bold text-end">{% trans "Wochenstunden" %}</td>
-                        <td class="fw-bold" id="week-total">{{ total_hours }}h
+                        <td colspan="5" class="week-total-label">{% trans "Wochenstunden" %}</td>
+                        <td class="week-total-value" id="week-total">{{ total_hours }}h
                             {{ total_minutes|stringformat:"02d" }}min</td>
                         <td id="absence_total" data-leave-total="{{ leave_total }}"
                             data-public-holidays-total="{{public_holidays_total}}"></td>
@@ -147,9 +154,6 @@
                     class="button button-primary ms-2 ms-sm-3 mt-3">{% trans "Dashboard" %}</a>
             </div>
         </div>
-
-
-
     </div>
 </section>
 {% endblock %}
