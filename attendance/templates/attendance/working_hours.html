@@ -29,7 +29,7 @@
 <section class="container-lg">
     <div class="row justify-content-center working-hours">
         <form method="POST" class="col-12 col-xl-10" id="working-hours-form"
-            data-now-label="{% trans "Jetzt" %}">
+            data-now-label="{% trans 'Jetzt' %}">
             {% csrf_token %}
 
             <!-- Week navigation -->
@@ -109,19 +109,19 @@
                                  hours can only be recorded for today or earlier (also checked in the view).
                                  The labels are for screen readers in the table and visible in the cards. -->
                             <td class="wh-field">
-                                <label for="arrived_{{ date_str }}" class="wh-label">{% trans "Arbeitsbeginn" %}</label>
+                                <label for="arrived_{{ date_str }}" class="wh-label">{% trans "Beginn" %}</label>
                                 <input type="text" id="arrived_{{ date_str }}" name="arrived_{{ date_str }}"
                                     class="timepicker" value="{{ day.record.time_arrived|time:'H:i' }}"
                                     {% if day.record.submitted or day.date > today %}disabled{% endif %}>
                             </td>
                             <td class="wh-field">
-                                <label for="departed_{{ date_str }}" class="wh-label">{% trans "Arbeitsende" %}</label>
+                                <label for="departed_{{ date_str }}" class="wh-label">{% trans "Ende" %}</label>
                                 <input type="text" id="departed_{{ date_str }}" name="departed_{{ date_str }}"
                                     class="timepicker" value="{{ day.record.time_departed|time:'H:i' }}"
                                     {% if day.record.submitted or day.date > today %}disabled{% endif %}>
                             </td>
                             <td class="wh-field">
-                                <label for="lunch_{{ date_str }}" class="wh-label">{% trans "Mittagspause (Minuten)" %}</label>
+                                <label for="lunch_{{ date_str }}" class="wh-label">{% trans "Pause (Min.)" %}</label>
                                 <input type="number" id="lunch_{{ date_str }}" name="lunch_{{ date_str }}"
                                     inputmode="numeric"
                                     value="{% if day.record.lunch_duration_minutes %}{{ day.record.lunch_duration_minutes }}{% else %}0{% endif %}"
@@ -154,7 +154,7 @@
                         {% endfor %}
                         <!-- Below 992px the week total is shown in the save bar instead -->
                         <tr class="wh-week-row d-none d-lg-table-row">
-                            <td colspan="5" class="fw-bold text-end">{% trans "Gesamtwochenstunden" %}</td>
+                            <td colspan="5" class="fw-bold text-end">{% trans "Wochenstunden" %}</td>
                             <td class="fw-bold" data-week-total>{{ total_hours }}h
                                 {{ total_minutes|stringformat:"02d" }}min</td>
                             <td id="absence_total" data-leave-total="{{ leave_total }}"
@@ -169,7 +169,7 @@
                  through the days, with the week total -->
             <div class="wh-actions d-flex flex-row flex-wrap justify-content-end align-items-center gap-2 gap-sm-3 mt-4 py-3 pt-lg-0">
                 <p class="d-lg-none m-0 me-auto lh-sm">
-                    <span class="small">{% trans "Woche" %}</span><br>
+                    <span class="small">{% trans "Wochenstunden" %}</span><br>
                     <strong data-week-total>{{ total_hours }}h {{ total_minutes|stringformat:"02d" }}min</strong>
                 </p>
                 {% if request.user.userprofile.is_team_admin %}
