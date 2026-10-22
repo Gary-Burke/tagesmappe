@@ -53,7 +53,7 @@
 
                     <!-- Today Button  -->
                     <a href="?week={{ this_monday|date:'Y-m-d' }}"
-                        class="button button-primary px-2 py-1 small ms-4 {% if monday == this_monday %}d-none{% endif %}">
+                        class="button button-primary px-2 py-0 small ms-4 {% if monday == this_monday %}d-none{% endif %}">
                         {% trans "Heute" %}
                     </a>
                 </div>
@@ -95,15 +95,15 @@
                         </td>
                         <!-- The labels are for screen readers in the table and visible in the cards -->
                         <td class="wh-field">
-                            <span class="wh-label">{% trans "Arbeitsbeginn" %}</span>
+                            <span class="wh-label">{% trans "Beginn" %}</span>
                             {{ day.record.time_arrived|time:'H:i' }}
                         </td>
                         <td class="wh-field">
-                            <span class="wh-label">{% trans "Arbeitsende" %}</span>
+                            <span class="wh-label">{% trans "Ende" %}</span>
                             {{ day.record.time_departed|time:'H:i' }}
                         </td>
                         <td class="wh-field">
-                            <span class="wh-label">{% trans "Mittagspause (Minuten)" %}</span>
+                            <span class="wh-label">{% trans "Pause (Min.)" %}</span>
                             {% if day.record.time_departed and not day.record.lunch_duration_minutes %}0{% else %}{{ day.record.lunch_duration_minutes }}{% endif %}
                         </td>
 
@@ -132,7 +132,7 @@
                     </tr>
                     {% endfor %}
                     <tr class="wh-week-row">
-                        <td colspan="5" class="fw-bold text-end">{% trans "Gesamtwochenstunden" %}</td>
+                        <td colspan="5" class="fw-bold text-end">{% trans "Wochenstunden" %}</td>
                         <td class="fw-bold" id="week-total">{{ total_hours }}h
                             {{ total_minutes|stringformat:"02d" }}min</td>
                         <td id="absence_total" data-leave-total="{{ leave_total }}"
