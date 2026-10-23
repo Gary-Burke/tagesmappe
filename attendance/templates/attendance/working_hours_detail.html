@@ -129,8 +129,7 @@
                             {{ holiday_name }}{% endblocktrans %}
                             {% elif day.leave %}
                             {{ day.leave.get_category_display }}:
-                            {{ day.leave.get_leave_type_display }}{% if day.leave.leave_type == Leave.LeaveType.HALF_DAY %}
-                            (4H){% else %} (8H){% endif %}
+                            {{ day.leave.get_leave_type_display }}{% if day.leave.leave_type == 'half_day' %} (4H){% else %} (8H){% endif %}
                             {% else %}
                             ---
                             {% endif %}
