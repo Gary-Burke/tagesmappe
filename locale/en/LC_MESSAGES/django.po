@@ -447,11 +447,11 @@ msgstr "Annual leave remaining"
 
 #: .\attendance\templates\attendance\leave_summary.html:167
 msgid "Antrag Absagen"
-msgstr "Cancel request"
+msgstr "Cancel Leave Request"
 
 #: .\attendance\templates\attendance\leave_summary.html:171
 msgid "Möchten Sie Ihren Antrag wirklich absagen?"
-msgstr "Do you really want to cancel your request?"
+msgstr "Do you really want to cancel your leave request?"
 
 #: .\attendance\templates\attendance\leave_summary.html:175
 #: .\billing\templates\billing\checkout.html:16
@@ -469,7 +469,7 @@ msgstr "Cancel"
 
 #: .\attendance\templates\attendance\leave_summary.html:178
 msgid "Absagen"
-msgstr "Cancel request"
+msgstr "Cancel leave"
 
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:27
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:35
@@ -514,7 +514,7 @@ msgstr "Full-day leave"
 #: .\attendance\templates\attendance\team_calendar.html:100
 #: .\attendance\views.py:856
 msgid "H"
-msgstr "½"
+msgstr "H"
 
 #: .\attendance\templates\attendance\team_calendar.html:100
 msgid "Urlaub halbtägig"
@@ -523,7 +523,7 @@ msgstr "Half-day leave"
 #: .\attendance\templates\attendance\team_calendar.html:101
 #: .\attendance\views.py:845
 msgid "F"
-msgstr "H"
+msgstr "P"
 
 #: .\attendance\templates\attendance\team_calendar.html:101
 #: .\attendance\views.py:846

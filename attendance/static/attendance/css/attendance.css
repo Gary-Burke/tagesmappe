@@ -621,24 +621,26 @@ input.datepicker {
     border-left: 2px solid var(--primary-color);
 }
 
+/* Leave colour schema */
+
 .public-holiday-class {
-    background-color: #9EC5FE !important;
+    background-color: #DEF5FF !important;
 }
 
 .sick-class {
-    background-color: #FFE69C !important;
+    background-color: #FFF3CD !important;
 }
 
 .leave-class {
-    background-color: #A3CFBB !important;
+    background-color: #D1E7DD !important;
 }
 
 .leave-half-class {
-    background-color: #C5B3E6 !important;
+    background-color: #E0CFFC !important;
 }
 
 .weekend-class {
-    background-color: #CED4DA !important;
+    background-color: #E2E3E5 !important;
 }
 
 .legend-swatch {
