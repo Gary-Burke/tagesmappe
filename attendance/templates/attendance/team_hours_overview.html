@@ -58,7 +58,7 @@
                     <tr>
                         <th>{% trans "Mitarbeiter" %}</th>
                         {% for week in display_weeks %}
-                        <th {% if week.this_week %}class="table-info" {% endif %}>
+                        <th {% if week.this_week %}class="table-info calendar-today"{% endif %}>
                             {{ week.label }}<br>
                             <small>{{ week.start|date:"d.m" }} - {{ week.end|date:"d.m" }}</small>
                         </th>

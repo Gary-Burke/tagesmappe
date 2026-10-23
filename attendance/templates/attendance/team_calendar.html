@@ -64,7 +64,7 @@
                             <th>{% trans "Mitarbeiter" %}</th>
                             {% for day in header_days %}
                             <th
-                                class="team-cal-cell {% if day.new_week %}week-boundary{% endif %} {% if day.is_today %}table-info{% endif %}">
+                                class="team-cal-cell {% if day.new_week %}week-boundary{% endif %} {% if day.is_today %}table-info calendar-today{% endif %}">
                                 {{ day.date|date:"D" }}<br>
                                 <small>{{ day.date|date:"d.m" }}</small>
                             </th>

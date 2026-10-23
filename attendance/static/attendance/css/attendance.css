@@ -318,6 +318,11 @@ input.datepicker {
     color: var(--primary-color);
 }
 
+/* team-hours-overview */
+thead>tr>th.calendar-today {
+    box-shadow: inset 0 0.25rem var(--alt-color);
+}
+
 /* Labels in the cells of the week table: the column headers already name
    the cells, so in the table only screen readers read them (same as
    Bootstrap's .visually-hidden). The card layout below 992px shows them. */
@@ -604,9 +609,11 @@ input.datepicker {
     text-align: end;
 }
 
-
-
 /* ----- Team Calendar ----- */
+
+.team-cal-cell.calendar-today {
+    box-shadow: inset 0 0.25rem var(--alt-color);
+}
 
 .team-cal-cell {
     width: 3rem;
