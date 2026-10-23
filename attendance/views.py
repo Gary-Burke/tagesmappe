@@ -845,15 +845,25 @@ class TeamCalendar(TeamAdminRequiredMixin, ListView):
                     label = _("F")
                     title = str(_("Feiertag"))
                 elif leave:
-                    if leave.category == Leave.Category.SICK:
+                    is_half_day = leave.leave_type == Leave.LeaveType.HALF_DAY
+                    if leave.category == Leave.Category.SICK and is_half_day:
+                        css_class = "sick-half-class"
+                        label = _("K½")
+                    elif leave.category == Leave.Category.SICK:
                         css_class = "sick-class"
                         label = _("K")
+                    elif leave.category == Leave.Category.SPECIAL and is_half_day:  # noqa
+                        css_class = "special-half-class"
+                        label = _("S½")
+                    elif leave.category == Leave.Category.SPECIAL:
+                        css_class = "special-class"
+                        label = _("S")
+                    elif is_half_day:
+                        css_class = "leave-half-class"
+                        label = _("U½")
                     else:
                         css_class = "leave-class"
                         label = _("U")
-                    if leave.leave_type == Leave.LeaveType.HALF_DAY:
-                        css_class = "leave-half-class"
-                        label = _("H")
                     title = (
                         f"{leave.get_category_display()}: "
                         f"{leave.get_leave_type_display()}"

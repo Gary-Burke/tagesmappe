@@ -624,19 +624,31 @@ input.datepicker {
 /* Leave colour schema */
 
 .public-holiday-class {
-    background-color: #DEF5FF !important;
+    background-color: #E0CFFC !important;
 }
 
 .sick-class {
     background-color: #FFF3CD !important;
 }
 
-.leave-class {
+.sick-half-class {
+    background-color: #FECBA1 !important;
+}
+
+.special-class {
     background-color: #D1E7DD !important;
 }
 
+.special-half-class {
+    background-color: #D2F4EA !important;
+}
+
+.leave-class {
+    background-color: #CFE2FF !important;
+}
+
 .leave-half-class {
-    background-color: #E0CFFC !important;
+    background-color: #CFF4FC !important;
 }
 
 .weekend-class {
@@ -648,7 +660,8 @@ input.datepicker {
     align-items: center;
     justify-content: center;
     height: 1.25rem;
-    width: 1.25rem;
+    width: 1.75rem;
+    padding: 0 0.15rem;
     flex-shrink: 0;
     box-sizing: border-box;
     border-radius: 0.2rem;

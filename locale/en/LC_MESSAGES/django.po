@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-22 23:44+0200\n"
+"POT-Creation-Date: 2026-10-23 20:09+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -77,7 +77,6 @@ msgid "Sonderurlaub"
 msgstr "Special leave"
 
 #: .\attendance\models.py:39
-#: .\attendance\templates\attendance\team_calendar.html:102
 msgid "Krankmeldung"
 msgstr "Sick leave"
 
@@ -277,13 +276,13 @@ msgstr "Absence request from %(profile_name)s %(profile_surname)s"
 #: .\attendance\templates\attendance\employee_leave_request.html:42
 #: .\attendance\templates\attendance\leave_request.html:53
 #: .\attendance\templates\attendance\leave_summary.html:156
-#: .\attendance\templates\attendance\team_calendar.html:107
+#: .\attendance\templates\attendance\team_calendar.html:110
 #: .\attendance\templates\attendance\team_hours_overview.html:121
 #: .\attendance\templates\attendance\team_leave_overview.html:96
 #: .\attendance\templates\attendance\team_leave_requests.html:46
-#: .\attendance\templates\attendance\working_hours.html:188
-#: .\attendance\templates\attendance\working_hours.html:190
-#: .\attendance\templates\attendance\working_hours_detail.html:152
+#: .\attendance\templates\attendance\working_hours.html:187
+#: .\attendance\templates\attendance\working_hours.html:189
+#: .\attendance\templates\attendance\working_hours_detail.html:151
 #: .\business\templates\business\business_details.html:39
 #: .\business\templates\business\employee_leave_agreement.html:35
 #: .\business\templates\business\leave_agreements.html:59
@@ -295,7 +294,7 @@ msgid "Zurück"
 msgstr "Back"
 
 #: .\attendance\templates\attendance\employee_leave_request.html:44
-#: .\attendance\templates\attendance\working_hours.html:193
+#: .\attendance\templates\attendance\working_hours.html:192
 #: .\business\templates\business\business_details.html:41
 #: .\business\templates\business\employee_leave_agreement.html:37
 #: .\profiles\templates\profiles\userprofile.html:37
@@ -340,11 +339,11 @@ msgstr "Leave agreements"
 #: .\attendance\templates\attendance\leave_dashboard.html:91
 #: .\attendance\templates\attendance\leave_summary.html:157
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:48
-#: .\attendance\templates\attendance\team_calendar.html:108
+#: .\attendance\templates\attendance\team_calendar.html:111
 #: .\attendance\templates\attendance\team_hours_overview.html:122
 #: .\attendance\templates\attendance\team_leave_overview.html:97
 #: .\attendance\templates\attendance\team_leave_requests.html:47
-#: .\attendance\templates\attendance\working_hours_detail.html:154
+#: .\attendance\templates\attendance\working_hours_detail.html:153
 #: .\billing\templates\billing\complete.html:13
 #: .\business\templates\business\business_dashboard.html:52
 #: .\business\templates\business\leave_agreements.html:63
@@ -503,7 +502,7 @@ msgid "Keine aktiven Mitarbeiter gefunden."
 msgstr "No active employees found."
 
 #: .\attendance\templates\attendance\team_calendar.html:99
-#: .\attendance\views.py:853
+#: .\attendance\views.py:866
 msgid "U"
 msgstr "L"
 
@@ -512,9 +511,9 @@ msgid "Urlaub ganztägig"
 msgstr "Full-day leave"
 
 #: .\attendance\templates\attendance\team_calendar.html:100
-#: .\attendance\views.py:856
-msgid "H"
-msgstr "H"
+#: .\attendance\views.py:863
+msgid "U½"
+msgstr "L½"
 
 #: .\attendance\templates\attendance\team_calendar.html:100
 msgid "Urlaub halbtägig"
@@ -531,16 +530,47 @@ msgid "Feiertag"
 msgstr "Public holiday"
 
 #: .\attendance\templates\attendance\team_calendar.html:102
-#: .\attendance\views.py:850
+#: .\attendance\views.py:854
 msgid "K"
 msgstr "S"
 
+#: .\attendance\templates\attendance\team_calendar.html:102
+msgid "Krankmeldung ganztägig"
+msgstr "Full-day sick leave"
+
 #: .\attendance\templates\attendance\team_calendar.html:103
-#: .\attendance\views.py:863
+#: .\attendance\views.py:851
+msgid "K½"
+msgstr "S½"
+
+#: .\attendance\templates\attendance\team_calendar.html:103
+msgid "Krankmeldung halbtägig"
+msgstr "Half-day sick leave"
+
+#: .\attendance\templates\attendance\team_calendar.html:104
+#: .\attendance\views.py:860
+msgid "S"
+msgstr "Z"
+
+#: .\attendance\templates\attendance\team_calendar.html:104
+msgid "Sonderurlaub ganztägig"
+msgstr "Full-day special leave"
+
+#: .\attendance\templates\attendance\team_calendar.html:105
+#: .\attendance\views.py:857
+msgid "S½"
+msgstr "Z½"
+
+#: .\attendance\templates\attendance\team_calendar.html:105
+msgid "Sonderurlaub halbtägig"
+msgstr "Half-day special leave"
+
+#: .\attendance\templates\attendance\team_calendar.html:106
+#: .\attendance\views.py:873
 msgid "W"
 msgstr "W"
 
-#: .\attendance\templates\attendance\team_calendar.html:103
+#: .\attendance\templates\attendance\team_calendar.html:106
 msgid "Wochenende (nicht arbeitend)"
 msgstr "Weekend (not working)"
 
@@ -627,12 +657,12 @@ msgstr "Break (Min.)"
 msgid "Feiertag: %(holiday_name)s (8H)"
 msgstr "Public holiday: %(holiday_name)s (8H)"
 
-#: .\attendance\templates\attendance\working_hours.html:167
-#: .\attendance\templates\attendance\working_hours_detail.html:142
+#: .\attendance\templates\attendance\working_hours.html:166
+#: .\attendance\templates\attendance\working_hours_detail.html:141
 msgid "Wochenstunden"
 msgstr "Week Total"
 
-#: .\attendance\templates\attendance\working_hours.html:183
+#: .\attendance\templates\attendance\working_hours.html:182
 msgid "Woche"
 msgstr "Week"
 
@@ -663,11 +693,11 @@ msgstr ""
 msgid "Ihre Arbeitszeit wurde gespeichert."
 msgstr "Your working hours have been saved."
 
-#: .\attendance\views.py:476 .\attendance\views.py:1056
+#: .\attendance\views.py:476 .\attendance\views.py:1066
 msgid "Das Enddatum muss nach dem Startdatum liegen"
 msgstr "The end date must be after the start date"
 
-#: .\attendance\views.py:487 .\attendance\views.py:1068
+#: .\attendance\views.py:487 .\attendance\views.py:1078
 msgid ""
 "Ihr Antrag überschneidet sich mit einem bestehenden Urlaubsantrag. Bitte "
 "wählen Sie einen anderen Zeitraum."
@@ -679,31 +709,31 @@ msgstr ""
 msgid "Ihr Urlaubsantrag wurde abgesendet."
 msgstr "Your leave request has been submitted."
 
-#: .\attendance\views.py:957
+#: .\attendance\views.py:967
 msgid "Dieser Antrag wurde bereits bearbeitet."
 msgstr "This request has already been decided."
 
-#: .\attendance\views.py:966
+#: .\attendance\views.py:976
 msgid "Der Antrag wurde inzwischen geändert. Bitte prüfen Sie ihn erneut."
 msgstr "This request has been changed in the meantime. Please review it again."
 
-#: .\attendance\views.py:974
+#: .\attendance\views.py:984
 msgid "Der Antrag wurde aktualisiert."
 msgstr "The request has been updated."
 
-#: .\attendance\views.py:1012
+#: .\attendance\views.py:1022
 msgid "Dieser Antrag kann nicht mehr abgesagt werden."
 msgstr "This request can no longer be cancelled."
 
-#: .\attendance\views.py:1018
+#: .\attendance\views.py:1028
 msgid "Ihr Antrag wurde abgesagt."
 msgstr "Your request has been cancelled."
 
-#: .\attendance\views.py:1042
+#: .\attendance\views.py:1052
 msgid "Dieser Antrag kann nicht mehr geändert werden."
 msgstr "This request can no longer be changed."
 
-#: .\attendance\views.py:1085
+#: .\attendance\views.py:1095
 msgid "Ihr Antrag wurde aktualisiert."
 msgstr "Your request has been updated."
 
@@ -5205,3 +5235,4 @@ msgstr "Current"
 #: .\templates\usersessions\usersession_list.html:72
 msgid "Sign Out Other Sessions"
 msgstr "Sign Out Other Sessions"
+
