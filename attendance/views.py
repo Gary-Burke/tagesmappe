@@ -110,7 +110,6 @@ def working_hours(request):
     Filter allows for navigation to prev/next weeks.
     Query only updates a row if at least time arrived is entered.
     If time departed is saved, then the entries can't be changed anymore.
-    Hours can only be saved for today and earlier days.
     """
     template = 'attendance/working_hours.html'
     profile = request.user.userprofile
@@ -130,14 +129,6 @@ def working_hours(request):
             arrived_raw = request.POST.get(f'arrived_{date_str}') or None
             departed_raw = request.POST.get(f'departed_{date_str}') or None
             lunch_raw = request.POST.get(f'lunch_{date_str}') or None
-
-            # No hours for future days: they would be saved (and locked)
-            # before the day was worked. The template disables these
-            # inputs, so this only catches crafted or outdated forms.
-            if day > today:
-                if arrived_raw or departed_raw:
-                    invalid_days.append(date_str)
-                continue
 
             arrived = _parse_time_field(arrived_raw)
             departed = _parse_time_field(departed_raw)
