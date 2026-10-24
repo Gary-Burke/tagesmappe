@@ -239,8 +239,10 @@ block are never rendered, so these URLs would be empty.
                 </h3>
                 <div id="resturlaub-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        <p>{% trans "Nicht genommener Jahresurlaub wird ins nächste Jahr übertragen. Übertragenen Urlaub, der bis zum 31. März nicht genommen wurde, zeigt Tagesmappe als abgelaufen an und zählt ihn nicht mehr zu den verbleibenden Tagen. Ihre Übersicht im Bereich „Abwesenheit“ zeigt Ihnen Anspruch, übertragene Tage und verbleibende Tage." %}</p>
-                        <p class="mb-0">{% blocktrans trimmed %}Wichtig: Nach der Rechtsprechung verfällt der gesetzliche
+                        <p>{% trans "Nicht genommener Jahresurlaub wird ins nächste Jahr übertragen. Übertragenen Urlaub, der bis zum 31. März nicht genommen wurde, zeigt Tagesmappe als abgelaufen an und zählt ihn nicht mehr zu den verbleibenden Tagen. Ihre Übersicht im Bereich „Abwesenheit“ zeigt Ihnen Anspruch, übertragene Tage und verbleibende Tage." %}
+                        </p>
+                        <p class="mb-0">{% blocktrans trimmed %}Wichtig: Nach der Rechtsprechung verfällt der
+                            gesetzliche
                             Urlaub nur, wenn der Arbeitgeber den Mitarbeiter rechtzeitig aufgefordert hat, den Urlaub
                             zu nehmen, und ihn auf den Verfall hingewiesen hat. Die Anzeige in Tagesmappe ersetzt
                             diesen Hinweis nicht. Mehr dazu im Ratgeber:
@@ -265,10 +267,10 @@ block are never rendered, so these URLs would be empty.
                     <div class="accordion-body">
                         <p>{% blocktrans trimmed %}Als Admin sehen Sie die Arbeitszeiten und Abwesenheiten aller
                             Mitarbeiter, einschließlich Krankmeldungen, unter <a
-                            href="{{ team_hours_overview_url }}">Team-Arbeitszeiten</a>, <a
-                            href="{{ employee_overview_url }}">Team-Überblick</a> und <a
-                            href="{{ team_calendar_url }}">Teamkalender</a>. Außerdem pflegen Sie die <a
-                            href="{{ leave_agreements_url }}">Urlaubsvereinbarungen</a> der
+                                href="{{ team_hours_overview_url }}">Team-Arbeitszeiten</a>, <a
+                                href="{{ employee_overview_url }}">Team-Überblick</a> und <a
+                                href="{{ team_calendar_url }}">Teamkalender</a>. Außerdem pflegen Sie die <a
+                                href="{{ leave_agreements_url }}">Urlaubsvereinbarungen</a> der
                             Mitarbeiter.{% endblocktrans %}</p>
                         <p class="mb-0">{% blocktrans trimmed %}Unternehmensdaten, Abo, Mitarbeiterplätze und
                             Datenexport bleiben dem Inhaber vorbehalten. Ihren eigenen Urlaubsanspruch und den anderer
@@ -393,8 +395,8 @@ block are never rendered, so these URLs would be empty.
                 <div id="admin-ernennen-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
                         <p>{% blocktrans trimmed %}In den Plänen mit Admin-Plätzen (siehe <a
-                            href="{{ pricing_url }}">Preise</a>) können Sie aktive Mitarbeiter auf der Seite <a
-                            href="{{ seat_management_url }}">Mitarbeiterverwaltung</a> zum Admin ernennen. Ein Admin
+                                href="{{ pricing_url }}">Preise</a>) können Sie aktive Mitarbeiter auf der Seite <a
+                                href="{{ seat_management_url }}">Mitarbeiterverwaltung</a> zum Admin ernennen. Ein Admin
                             belegt weiterhin einen Mitarbeiterplatz.{% endblocktrans %}</p>
                         <p>{% blocktrans trimmed %}Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter
                             einschließlich Krankmeldungen, entscheiden über Urlaubsanträge (nicht über ihre eigenen und
@@ -480,17 +482,22 @@ block are never rendered, so these URLs would be empty.
                     </div>
                 </div>
             </div>
-            
+
         </div>
         {% endif %}
 
         {% endwith %}
         {% endif %}
-
-        <p class="mt-5">{% trans "Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an " %}<a
+        
+        <h3 class="h4 mt-5" id="kontakt">{% trans "Kontakt" %}</h3>
+        <p class="mb-2">{% trans "Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an " %}<a
                 href="mailto:support@tagesmappe.de">support@tagesmappe.de</a></p>
         <p>{% trans "Bei allgemeinen Anfragen wenden Sie sich bitte an " %}<a
                 href="mailto:info@tagesmappe.de">info@tagesmappe.de</a></p>
+
+        <h3 class="h4 mt-5">{% trans "Feedback" %}</h3>
+        <p>{% trans "Gern können Sie uns Ihr Feedback zukommen lassen an " %}<a
+                href="mailto:feedback@tagesmappe.de">feedback@tagesmappe.de</a></p>
     </div>
 </section>
 {% endblock %}

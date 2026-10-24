@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-23 20:09+0200\n"
+"POT-Creation-Date: 2026-10-24 08:46+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -2317,7 +2317,7 @@ msgstr ""
 "longer counts it towards your remaining days. Your overview in the “Absence” "
 "section shows your entitlement, carried-over days and remaining days."
 
-#: .\pages\templates\pages\help.html:243
+#: .\pages\templates\pages\help.html:244
 #, python-format
 msgid ""
 "Wichtig: Nach der Rechtsprechung verfällt der gesetzliche Urlaub nur, wenn "
@@ -2332,15 +2332,15 @@ msgstr ""
 "notice. More in our guide (in German): <a "
 "href=\"%(guide_carryover_url)s\">Wann verfällt Resturlaub?</a>"
 
-#: .\pages\templates\pages\help.html:255
+#: .\pages\templates\pages\help.html:257
 msgid "Für Admins"
 msgstr "For admins"
 
-#: .\pages\templates\pages\help.html:262
+#: .\pages\templates\pages\help.html:264
 msgid "Was kann ich als Admin tun?"
 msgstr "What can I do as an admin?"
 
-#: .\pages\templates\pages\help.html:266
+#: .\pages\templates\pages\help.html:268
 #, python-format
 msgid ""
 "Als Admin sehen Sie die Arbeitszeiten und Abwesenheiten aller Mitarbeiter, "
@@ -2356,7 +2356,7 @@ msgstr ""
 "and <a href=\"%(team_calendar_url)s\">Team Calendar</a>. You also maintain "
 "the employees' <a href=\"%(leave_agreements_url)s\">Leave agreements</a>."
 
-#: .\pages\templates\pages\help.html:273
+#: .\pages\templates\pages\help.html:275
 msgid ""
 "Unternehmensdaten, Abo, Mitarbeiterplätze und Datenexport bleiben dem "
 "Inhaber vorbehalten. Ihren eigenen Urlaubsanspruch und den anderer Admins "
@@ -2366,11 +2366,11 @@ msgstr ""
 "owner. The owner also sets your own leave entitlement and that of other "
 "admins."
 
-#: .\pages\templates\pages\help.html:284
+#: .\pages\templates\pages\help.html:286
 msgid "Welche Urlaubsanträge kann ich genehmigen?"
 msgstr "Which leave requests can I approve?"
 
-#: .\pages\templates\pages\help.html:288
+#: .\pages\templates\pages\help.html:290
 #, python-format
 msgid ""
 "Unter <a href=\"%(team_leave_requests_url)s\">Urlaubsanträge</a> entscheiden "
@@ -2383,15 +2383,15 @@ msgstr ""
 "on your own requests and on the owner's. You receive an email for each new "
 "request you can decide on."
 
-#: .\pages\templates\pages\help.html:301
+#: .\pages\templates\pages\help.html:303
 msgid "Für Inhaber"
 msgstr "For owners"
 
-#: .\pages\templates\pages\help.html:308
+#: .\pages\templates\pages\help.html:310
 msgid "Wie füge ich meine Mitarbeiter hinzu?"
 msgstr "How do I add my employees?"
 
-#: .\pages\templates\pages\help.html:312
+#: .\pages\templates\pages\help.html:314
 #, python-format
 msgid ""
 "Gehen Sie zu <a href=\"%(seat_management_url)s\">Mitarbeiterverwaltung</a> "
@@ -2402,11 +2402,11 @@ msgstr ""
 "employee an invitation to their email address. The invitation is valid for 7 "
 "days."
 
-#: .\pages\templates\pages\help.html:323
+#: .\pages\templates\pages\help.html:325
 msgid "Kann ich einen Mitarbeiter aus Tagesmappe entfernen?"
 msgstr "Can I remove an employee from Tagesmappe?"
 
-#: .\pages\templates\pages\help.html:327
+#: .\pages\templates\pages\help.html:329
 #, python-format
 msgid ""
 "Ja. Über die Seite <a "
@@ -2417,7 +2417,7 @@ msgstr ""
 "Yes. On the <a href=\"%(seat_management_url)s\">Seat management</a> page you "
 "can remove an active employee or revoke a pending invitation at any time."
 
-#: .\pages\templates\pages\help.html:331
+#: .\pages\templates\pages\help.html:333
 msgid ""
 "Ein entfernter Mitarbeiter kann sich nicht mehr anmelden und sein Platz wird "
 "frei. Seine Arbeitszeit- und Urlaubsdaten bleiben für Berichte erhalten. "
@@ -2427,7 +2427,7 @@ msgstr ""
 "again. Their working time and leave data is retained for reports. Any "
 "pending leave requests are rejected."
 
-#: .\pages\templates\pages\help.html:334
+#: .\pages\templates\pages\help.html:336
 msgid ""
 "Um einen entfernten Mitarbeiter wieder zu aktivieren, laden Sie dieselbe E-"
 "Mail-Adresse erneut ein. Alle bisherigen Daten sind dann wieder verfügbar, "
@@ -2437,11 +2437,11 @@ msgstr ""
 "previous data will then be available again, and the person will receive an "
 "email to set a new password."
 
-#: .\pages\templates\pages\help.html:344
+#: .\pages\templates\pages\help.html:346
 msgid "Wo kann ich die Angaben zu meinem Unternehmen vervollständigen?"
 msgstr "Where can I complete my company details?"
 
-#: .\pages\templates\pages\help.html:348
+#: .\pages\templates\pages\help.html:350
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"%(business_details_url)s\">Unternehmensdetails</a> "
@@ -2450,11 +2450,11 @@ msgstr ""
 "On the <a href=\"%(business_details_url)s\">Business details</a> page you "
 "can complete your company information."
 
-#: .\pages\templates\pages\help.html:359
+#: .\pages\templates\pages\help.html:361
 msgid "Wie lege ich den Urlaubsanspruch meiner Mitarbeiter fest?"
 msgstr "How do I set my employees' leave entitlement?"
 
-#: .\pages\templates\pages\help.html:363
+#: .\pages\templates\pages\help.html:365
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"%(leave_agreements_url)s\">Urlaubsvereinbarungen</a> "
@@ -2465,11 +2465,11 @@ msgstr ""
 "can set the initial leave allowance (leave in the year of joining, pro rata) "
 "and the annual leave entitlement for each employee."
 
-#: .\pages\templates\pages\help.html:375
+#: .\pages\templates\pages\help.html:377
 msgid "Wo genehmige ich Urlaubsanträge?"
 msgstr "Where do I approve leave requests?"
 
-#: .\pages\templates\pages\help.html:379
+#: .\pages\templates\pages\help.html:381
 #, python-format
 msgid ""
 "Offene Anträge finden Sie unter <a "
@@ -2482,11 +2482,11 @@ msgstr ""
 "awaiting your decision, the menu shows a notification dot next to “Absence”. "
 "You also receive an email for each new request."
 
-#: .\pages\templates\pages\help.html:391
+#: .\pages\templates\pages\help.html:393
 msgid "Wie ernenne ich einen Admin?"
 msgstr "How do I make someone an admin?"
 
-#: .\pages\templates\pages\help.html:395
+#: .\pages\templates\pages\help.html:397
 #, python-format
 msgid ""
 "In den Plänen mit Admin-Plätzen (siehe <a href=\"%(pricing_url)s\">Preise</"
@@ -2499,7 +2499,7 @@ msgstr ""
 "href=\"%(seat_management_url)s\">Seat management</a> page. An admin still "
 "takes an employee seat."
 
-#: .\pages\templates\pages\help.html:399
+#: .\pages\templates\pages\help.html:401
 msgid ""
 "Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter "
 "einschließlich Krankmeldungen, entscheiden über Urlaubsanträge (nicht über "
@@ -2512,7 +2512,7 @@ msgstr ""
 "employees' leave agreements. Company details, subscription, seats and data "
 "export remain reserved for you."
 
-#: .\pages\templates\pages\help.html:403
+#: .\pages\templates\pages\help.html:405
 msgid ""
 "Wechseln Sie in einen Plan mit weniger Admin-Plätzen, werden alle Admins "
 "wieder zu Mitarbeitern. Sie können sie danach im Rahmen des neuen Plans "
@@ -2521,11 +2521,11 @@ msgstr ""
 "If you switch to a plan with fewer admin seats, all admins become employees "
 "again. You can then appoint them again within the new plan's limit."
 
-#: .\pages\templates\pages\help.html:414
+#: .\pages\templates\pages\help.html:416
 msgid "Wie funktioniert die Testphase?"
 msgstr "How does the trial period work?"
 
-#: .\pages\templates\pages\help.html:418
+#: .\pages\templates\pages\help.html:420
 #, python-format
 msgid ""
 "Sie können Tagesmappe %(days)s Tage lang testen, mit bis zu %(seats)s "
@@ -2534,7 +2534,7 @@ msgstr ""
 "You can try Tagesmappe for %(days)s days, with up to %(seats)s employee "
 "seats."
 
-#: .\pages\templates\pages\help.html:421
+#: .\pages\templates\pages\help.html:423
 #, python-format
 msgid ""
 "Nach Ablauf der Testphase wird Ihr Konto schreibgeschützt: Sie können Ihre "
@@ -2547,11 +2547,11 @@ msgstr ""
 "entries until you choose a plan on the <a href=\"%(pricing_url)s\">Pricing</"
 "a> page."
 
-#: .\pages\templates\pages\help.html:433
+#: .\pages\templates\pages\help.html:435
 msgid "Wie ändere ich meinen Plan oder meine Zahlungsdaten?"
 msgstr "How do I change my plan or payment details?"
 
-#: .\pages\templates\pages\help.html:437
+#: .\pages\templates\pages\help.html:439
 #, python-format
 msgid ""
 "Unter <a href=\"%(account_settings_url)s\">Mein Konto</a> können Sie Ihren "
@@ -2563,7 +2563,7 @@ msgstr ""
 "your plan and manage your payment details in the customer portal. Any "
 "credits or additional charges will be reflected on your next invoice."
 
-#: .\pages\templates\pages\help.html:442
+#: .\pages\templates\pages\help.html:444
 msgid ""
 "Beim Wechsel auf einen kleineren Plan darf die Zahl Ihrer aktiven "
 "Mitarbeiter die Grenze des neuen Plans nicht überschreiten. Entfernen Sie in "
@@ -2572,11 +2572,11 @@ msgstr ""
 "When switching to a smaller plan, the number of your active employees must "
 "not exceed the limit of the new plan. In that case, remove employees first."
 
-#: .\pages\templates\pages\help.html:452
+#: .\pages\templates\pages\help.html:454
 msgid "Wie kündige ich mein Abonnement?"
 msgstr "How do I cancel my subscription?"
 
-#: .\pages\templates\pages\help.html:456
+#: .\pages\templates\pages\help.html:458
 #, python-format
 msgid ""
 "Sie können unter <a href=\"%(account_settings_url)s\">Mein Konto</a> "
@@ -2588,11 +2588,11 @@ msgstr ""
 "You keep access until the end of the period already paid for. Until then, "
 "you can undo the cancellation by choosing a plan."
 
-#: .\pages\templates\pages\help.html:467
+#: .\pages\templates\pages\help.html:469
 msgid "Was passiert mit meinen Daten, wenn mein Konto gesperrt ist?"
 msgstr "What happens to my data if my account is locked?"
 
-#: .\pages\templates\pages\help.html:471
+#: .\pages\templates\pages\help.html:473
 #, python-format
 msgid ""
 "Ein gesperrtes Konto ist schreibgeschützt: Alle Personen im Konto können "
@@ -2605,7 +2605,7 @@ msgstr ""
 "data as a ZIP file (CSV and JSON) under <a "
 "href=\"%(account_settings_url)s\">My Account</a>."
 
-#: .\pages\templates\pages\help.html:475
+#: .\pages\templates\pages\help.html:477
 #, python-format
 msgid ""
 "Innerhalb von %(days)s Tagen können Sie das Konto jederzeit durch die Wahl "
@@ -2618,13 +2618,27 @@ msgstr ""
 "working time and leave data as well as the personal data, will be "
 "permanently deleted."
 
-#: .\pages\templates\pages\help.html:490
+#: .\pages\templates\pages\help.html:492
+#: .\pages\templates\pages\ueber_uns.html:51 .\templates\base.html:355
+#: .\templates\base.html:356
+msgid "Kontakt"
+msgstr "Contact"
+
+#: .\pages\templates\pages\help.html:493
 msgid "Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an "
 msgstr "If your question has not been answered here, please contact "
 
-#: .\pages\templates\pages\help.html:492
+#: .\pages\templates\pages\help.html:495
 msgid "Bei allgemeinen Anfragen wenden Sie sich bitte an "
 msgstr "For general enquiries, please contact "
+
+#: .\pages\templates\pages\help.html:498
+msgid "Feedback"
+msgstr "Feedback"
+
+#: .\pages\templates\pages\help.html:499
+msgid "Gern können Sie uns Ihr Feedback zukommen lassen an "
+msgstr "Please feel free to send us your feedback at"
 
 #: .\pages\templates\pages\impressum.html:5
 #: .\pages\templates\pages\impressum.html:7 .\templates\base.html:359
@@ -3049,7 +3063,7 @@ msgstr ""
 #: .\pages\templates\pages\ueber_uns.html:6
 #: .\pages\templates\pages\ueber_uns.html:8
 #: .\pages\templates\pages\ueber_uns.html:10 .\templates\base.html:134
-#: .\templates\base.html:356
+#: .\templates\base.html:357
 msgid "Über uns"
 msgstr "About us"
 
@@ -3146,11 +3160,6 @@ msgid ""
 msgstr ""
 "For businesses: Tagesmappe is aimed exclusively at businesses, not at "
 "consumers."
-
-#: .\pages\templates\pages\ueber_uns.html:51 .\templates\base.html:355
-#: .\templates\base.html:357
-msgid "Kontakt"
-msgstr "Contact"
 
 #: .\pages\templates\pages\ueber_uns.html:53
 msgid "Fragen zur Nutzung"
@@ -4639,7 +4648,7 @@ msgstr ""
 "absolutely necessary for the secure operation of this website. No tracking. "
 "No advertising."
 
-#: .\templates\base.html:376
+#: .\templates\base.html:377
 msgid "Einfach. Günstig. Sicher"
 msgstr "Simple. Affordable. Secure"
 
@@ -5235,4 +5244,3 @@ msgstr "Current"
 #: .\templates\usersessions\usersession_list.html:72
 msgid "Sign Out Other Sessions"
 msgstr "Sign Out Other Sessions"
-

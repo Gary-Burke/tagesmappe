@@ -353,8 +353,8 @@
                 <!-- Contact -->
                 <ul class="list-unstyled d-block col-10 col-sm-3 mt-2 mt-sm-0" style="max-width: 5.2rem;">
                     <li class="footer-heading">{% trans "Kontakt" %}</li>
+                    <li><a href="{% url 'help' %}#kontakt">{% trans "Kontakt" %}</a></li>
                     <li><a href="{% url 'about' %}">{% trans "Über uns" %}</a></li>
-                    <li><a href="{% url 'help' %}">{% trans "Kontakt" %}</a></li>
                     <!-- Impressum -->
                     <li><a href="{% url 'impressum' %}" target="_blank">{% trans "Impressum" %}</a></li>
                 </ul>
@@ -364,11 +364,12 @@
             <!-- Cookie banner -->
             <p class="text-start ms-2 mb-3 mt-4">
                 {% blocktrans trimmed %}
-                <strong>Datenschutz als Erstes:</strong> Wir verwenden ausschließlich notwendige Cookies, die für den sicheren Betrieb
+                <strong>Datenschutz als Erstes:</strong> Wir verwenden ausschließlich notwendige Cookies, die für den
+                sicheren Betrieb
                 dieser Website erforderlich sind. Kein Tracking. Keine Werbung.
                 {% endblocktrans %}
             </p>
-            
+
             <!-- Bottom Bar -->
             <div class="contains-inline footer-bottom mt-3 pt-3 border-top border-secondary-subtle">
                 <ul class="list-group list-group-horizontal list-unstyled text-secondary-emphasis">
