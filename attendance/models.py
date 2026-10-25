@@ -170,7 +170,7 @@ class WorkingHours(models.Model):
 
     def total_hours_display(self):
         """
-        Returns total hours as a readable string e.g. '7h 30m'.
+        Returns total hours as a readable string e.g. '7H 30M'.
         Returns '---' if departure time is not yet recorded.
         """
         total = self.total_hours()
