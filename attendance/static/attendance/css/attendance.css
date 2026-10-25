@@ -1,3 +1,13 @@
+/* ----- CSS Variables ----- */
+
+:root {
+    --public-color: #e9dbff;
+    --leave-color: #dbe7fa;
+    --sick-color: #fcf5dd;
+    --special-color: #e3f1eb;
+    --weekend-color: #efeff0;
+}
+
 /* ----- Flatpickr ----- */
 
 /* Time fields: clock icon on the right, in the same style as the calendar
@@ -175,27 +185,27 @@ input.datepicker {
 
 /* public holidays */
 .table-primary {
-    --bs-table-bg: #E0CFFC;
+    --bs-table-bg: var(--public-color);
 }
 
 /* Sick */
 .table-warning {
-    --bs-table-bg: #FFF3CD;
+    --bs-table-bg: var(--sick-color);
 }
 
 /* Leave */
 .table-success {
-    --bs-table-bg: #CFE2FF;
+    --bs-table-bg: var(--leave-color);
 }
 
 /* Special */
 .table-light {
-    --bs-table-bg: #D1E7DD;
+    --bs-table-bg: var(--special-color);
 }
 
 /* Weekend */
 .table-secondary {
-    --bs-table-bg: #E2E3E5;
+    --bs-table-bg: var(--weekend-color);
 }
 
 /* Table colums Hover colour */
@@ -256,12 +266,12 @@ input.datepicker {
 
 .status-pending {
     color: #332701 !important;
-    background-color: #FFF3CD !important;
+    background-color: var(--sick-color) !important;
 }
 
 .status-approved {
     color: #051B11 !important;
-    background-color: #D1E7DD !important;
+    background-color: var(--special-color) !important;
 }
 
 .status-denied {
@@ -271,7 +281,7 @@ input.datepicker {
 
 .status-withdrawn {
     color: #212529 !important;
-    background-color: #E2E3E5 !important;
+    background-color: var(--weekend-color) !important;
 }
 
 .status-completed {
@@ -280,7 +290,7 @@ input.datepicker {
 
 .status-public {
     color: #140330 !important;
-    background-color: #E0CFFC !important;
+    background-color: var(--public-color) !important;
 }
 
 .edit {
@@ -689,35 +699,35 @@ thead>tr>th.calendar-today {
 /* Leave colour schema */
 
 .public-holiday-class {
-    background-color: #E0CFFC !important;
+    background-color: var(--public-color) !important;
 }
 
 .sick-class {
-    background-color: #FFF3CD !important;
+    background-color: var(--sick-color) !important;
 }
 
 .sick-half-class {
-    background-color: #FECBA1 !important;
+    background-color: #FFDA6A !important;
 }
 
 .special-class {
-    background-color: #D1E7DD !important;
+    background-color: var(--special-color) !important;
 }
 
 .special-half-class {
-    background-color: #D2F4EA !important;
+    background-color: #75B798 !important;
 }
 
 .leave-class {
-    background-color: #CFE2FF !important;
+    background-color: var(--leave-color) !important;
 }
 
 .leave-half-class {
-    background-color: #CFF4FC !important;
+    background-color: #6EA8FE !important;
 }
 
 .weekend-class {
-    background-color: #E2E3E5 !important;
+    background-color: var(--weekend-color) !important;
 }
 
 .legend-swatch {
