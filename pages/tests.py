@@ -398,7 +398,7 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
     def test_privacy_policy_shows_the_supplement_and_cookie_table(self):
         response = self.client.get(reverse("privacy_policy"))
         self.assertContains(response, 'id="ergaenzende-datenschutzhinweise"')
-        self.assertContains(response, "Version 1.3 - Stand 20.10.2026")
+        self.assertContains(response, "Version 1.4 - Stand 25.10.2026")
         for cookie in ("sessionid", "csrftoken", "django_language"):
             self.assertContains(response, cookie)
 
@@ -420,7 +420,7 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
     def test_it_recht_texts_are_self_hosted(self):
         stand = {
             "agb": "Stand: 18.10.2026, 07:52:22",
-            "privacy_policy": "Stand: 18.10.2026, 07:52:10",
+            "privacy_policy": "Stand: 25.10.2026, 14:02:52",
             "impressum": "Stand: 18.10.2026, 11:06:14",
         }
         for url_name, stand_line in stand.items():
