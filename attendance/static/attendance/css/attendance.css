@@ -368,6 +368,11 @@ thead>tr>th.calendar-today {
     text-decoration: none;
 }
 
+.lunch-warning {    
+    background-color: #F8D7DA !important;
+    border: 1px solid #767676;       
+}
+
 /* Future and saved (locked) days, and every day of a read-only account:
    grey text, in the table and in the cards. --grey-color keeps a contrast
    of at least 4.4:1 on all row colours. */
