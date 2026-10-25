@@ -426,7 +426,8 @@ thead>tr>th.calendar-today {
     text-decoration: none;
 }
 
-.lunch-warning {    
+.lunch-warning,
+.shift-overlap-warning {
     background-color: #F8D7DA !important;
     border: 1px solid #767676;       
 }

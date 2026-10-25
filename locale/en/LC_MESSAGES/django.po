@@ -606,6 +606,10 @@ msgstr "Now"
 msgid "Löschen"
 msgstr "Clear"
 
+#: .\attendance\templates\attendance\working_hours.html:39
+msgid "Beginnt vor dem Ende der Nachtschicht des Vortags"
+msgstr "Starts before the end of the previous day's night shift"
+
 #: .\attendance\templates\attendance\working_hours.html:70
 msgid ""
 "<strong>Wichtig:</strong> Sie können Ihre Arbeitszeiten bis zum Ende des "
