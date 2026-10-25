@@ -18,16 +18,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const arrivedMins = timeToMinutes(arrivedInput.value);
         const departedMins = timeToMinutes(departedInput.value);
-        const lunch = parseInt(lunchInput.value) || 0;
-
-        const total = departedMins - arrivedMins;
-
-        // Highlight lunchbreak input if German labour law requirements not met
-        if ((total > (6*60) && total <= (8*60) && lunch < 30) || (total > (9*60) && lunch < 45)) {
-            lunchInput.classList.add("lunch-warning");
-        } else {
-            lunchInput.classList.remove("lunch-warning");
-        }
+        const lunch = parseInt(lunchInput.value) || 0;        
 
         if (arrivedMins !== null && departedMins !== null) {
             let total;
@@ -48,6 +39,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 totalCell.textContent = '---';
                 totalCell.dataset.minutes = 0;
             }
+
+            // Highlight lunchbreak input if German labour law requirements not met
+            if ((total > (6*60) && total <= (8*60) && lunch < 30) || (total > (9*60) && lunch < 45)) {
+                lunchInput.classList.add("lunch-warning");
+            } else {
+                lunchInput.classList.remove("lunch-warning");
+            }            
+
         } else {
             totalCell.textContent = '---';
             // A cleared time no longer counts towards the week total
