@@ -2453,6 +2453,83 @@ class WorkingHoursViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(record.lunch_duration_minutes, 30)
         self.assertEqual(self.message_levels(response), [messages.SUCCESS])
 
+    @patch(LOCALDATE_PATH, return_value=date(2026, 1, 31))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_clearing_the_start_time_deletes_an_open_day(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        self.make_working_hours(self.profile, date(2026, 1, 6))
+
+        response = self.post_week({
+            "arrived_2026-01-06": "",
+            "departed_2026-01-06": "17:00",
+            "lunch_2026-01-06": "0",
+            "had_entry_2026-01-06": "1",
+        })
+
+        self.assertFalse(WorkingHours.objects.exists())
+        self.assertEqual(self.message_levels(response), [messages.SUCCESS])
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 2, 10))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_clearing_the_start_time_keeps_a_locked_day(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        self.make_working_hours(self.profile, date(2026, 1, 6))
+
+        # Not possible in the page (the inputs are disabled), only with
+        # a crafted request
+        self.post_week({
+            "arrived_2026-01-06": "",
+            "had_entry_2026-01-06": "1",
+        })
+
+        self.assertTrue(
+            WorkingHours.objects.filter(workday=date(2026, 1, 6)).exists())
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 1, 31))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_day_is_kept_unless_the_page_showed_it_and_sent_an_empty_start(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        self.make_working_hours(self.profile, date(2026, 1, 6))
+
+        for data in (
+            # A form opened before the day was saved on another device
+            {"arrived_2026-01-06": "", "departed_2026-01-06": ""},
+            # The start field was not sent at all
+            {"had_entry_2026-01-06": "1"},
+        ):
+            with self.subTest(data=data):
+                self.post_week(data)
+                self.assertTrue(WorkingHours.objects.filter(
+                    workday=date(2026, 1, 6)).exists())
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 2, 10))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_had_entry_is_rendered_for_open_days_with_an_entry_only(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        self.make_working_hours(  # January: open, no end time yet
+            self.profile, date(2026, 1, 5), departed=None)
+        self.make_working_hours(  # January: locked
+            self.profile, date(2026, 1, 6))
+
+        html = self.client.get(
+            self.url, {"week": "2026-01-05"}).content.decode()
+
+        self.assertIn('name="had_entry_2026-01-05"', html)
+        self.assertNotIn('name="had_entry_2026-01-06"', html)
+        self.assertNotIn('name="had_entry_2026-01-07"', html)
+
     @patch(LOCALDATE_PATH, return_value=date(2026, 2, 10))
     @patch(HOLIDAYS_PATH, return_value={})
     def test_only_locked_days_have_disabled_inputs_and_a_lock(

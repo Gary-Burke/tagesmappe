@@ -108,7 +108,8 @@ def working_hours(request):
     """
     Displays user current work week and lets them save their working hours.
     Filter allows for navigation to prev/next weeks.
-    Query only updates a row if at least time arrived is entered.
+    Query only updates a row if at least time arrived is entered; clearing
+    the time arrived deletes the row.
     A day can be changed until it is locked: its month is over and start
     and end are recorded (WorkingHours.is_locked).
     """
@@ -150,26 +151,39 @@ def working_hours(request):
                 invalid_days.append(date_str)
                 continue
 
-            if arrived:
-                # get_or_create instead of a lookup followed by create():
-                # a double-clicked "Speichern" sends two requests at once,
-                # and the second create() would break the one-record-
-                # per-day rule (unique_together) and crash with a 500.
-                obj, created = WorkingHours.objects.get_or_create(
-                    user_profile=profile,
-                    workday=day,
-                    defaults={
-                        'time_arrived': arrived,
-                        'time_departed': departed,
-                        'lunch_duration_minutes': lunch_value,
-                    },
-                )
+            if not arrived:
+                # Clearing the start time deletes the day while it is open.
+                # Only if the field was sent (a locked day's inputs are
+                # disabled and not sent) and the page showed an entry for
+                # the day (had_entry_): a form left open on another device
+                # must not delete a day saved there in the meantime.
+                if (f'arrived_{date_str}' in request.POST
+                        and request.POST.get(f'had_entry_{date_str}')):
+                    record = WorkingHours.objects.filter(
+                        user_profile=profile, workday=day).first()
+                    if record and not record.locked:
+                        record.delete()
+                continue
 
-                if not created and not obj.locked:
-                    obj.time_arrived = arrived
-                    obj.time_departed = departed
-                    obj.lunch_duration_minutes = lunch_value
-                    obj.save()
+            # get_or_create instead of a lookup followed by create():
+            # a double-clicked "Speichern" sends two requests at once,
+            # and the second create() would break the one-record-
+            # per-day rule (unique_together) and crash with a 500.
+            obj, created = WorkingHours.objects.get_or_create(
+                user_profile=profile,
+                workday=day,
+                defaults={
+                    'time_arrived': arrived,
+                    'time_departed': departed,
+                    'lunch_duration_minutes': lunch_value,
+                },
+            )
+
+            if not created and not obj.locked:
+                obj.time_arrived = arrived
+                obj.time_departed = departed
+                obj.lunch_duration_minutes = lunch_value
+                obj.save()
 
         if invalid_days:
             messages.error(

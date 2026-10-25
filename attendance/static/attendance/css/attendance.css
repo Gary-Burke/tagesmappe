@@ -89,9 +89,15 @@
     }
 }
 
-/* "Jetzt" button next to the native time input */
-.time-now-button {
+/* "Jetzt" and "×" buttons next to the native time input */
+.time-buttons {
+    display: inline-flex;
+    gap: 0.25rem;
     margin-left: 0.25rem;
+    vertical-align: middle;
+}
+
+.time-now-button {
     padding: 0.1 0.6rem;
     border: 1px solid var(--alt-color);
     border-radius: 0.25rem;
@@ -102,6 +108,21 @@
 }
 
 .time-now-button:active {
+    background-color: var(--secondary-color);
+}
+
+/* "×" empties the time (an empty Beginn deletes the day) */
+.time-clear-button {
+    padding: 0 0.5rem;
+    border: 1px solid var(--alt-color);
+    border-radius: 0.25rem;
+    background: transparent;
+    color: var(--alt-color);
+    font-size: 0.875rem;
+    vertical-align: middle;
+}
+
+.time-clear-button:active {
     background-color: var(--secondary-color);
 }
 
@@ -529,9 +550,14 @@ thead>tr>th.calendar-today {
         background-size: 0.875rem 0.875rem;
     }
 
-    .wh-table .wh-field .time-now-button {
+    .wh-table .wh-field .time-buttons {
+        display: flex;
         width: 100%;
         margin: 0.3rem 0 0;
+    }
+
+    .wh-table .wh-field .time-now-button {
+        flex: 1 1 auto;
     }
 
     /* Inputs that can't be changed (future and saved days) read like text */

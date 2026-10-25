@@ -35,7 +35,7 @@
 <section class="container-lg">
     <div class="row justify-content-center working-hours">
         <form method="POST" class="col-12 col-xl-11 col-xxl-10" id="working-hours-form"
-            data-now-label="{% trans 'Jetzt' %}">
+            data-now-label="{% trans 'Jetzt' %}" data-clear-label="{% trans 'Leeren' %}">
             {% csrf_token %}
 
             <!-- Week navigation -->
@@ -114,12 +114,17 @@
                                     {% endif %}
                                 </td>
                                 <!-- Inputs are disabled once the day is locked (WorkingHours.is_locked).
-                                 The labels are for screen readers in the table and visible in the cards. -->
+                                 The labels are for screen readers in the table and visible in the cards.
+                                 had_entry_: an emptied Beginn deletes the day only if this page showed
+                                 an entry for it (see the working_hours view). -->
                                 <td class="wh-field">
                                     <label for="arrived_{{ date_str }}" class="wh-label">{% trans "Beginn" %}</label>
                                     <input type="text" id="arrived_{{ date_str }}" name="arrived_{{ date_str }}"
                                         class="timepicker" value="{{ day.record.time_arrived|time:'H:i' }}"
                                         {% if day.record.locked %}disabled{% endif %}>
+                                    {% if day.record and not day.record.locked %}
+                                    <input type="hidden" name="had_entry_{{ date_str }}" value="1">
+                                    {% endif %}
                                 </td>
                                 <td class="wh-field">
                                     <label for="departed_{{ date_str }}" class="wh-label">{% trans "Ende" %}</label>

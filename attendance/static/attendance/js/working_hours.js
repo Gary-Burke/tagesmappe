@@ -50,6 +50,8 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         } else {
             totalCell.textContent = '---';
+            // A cleared time no longer counts towards the week total
+            totalCell.dataset.minutes = 0;
         }
 
         updateWeekTotal();
@@ -77,15 +79,22 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // "Jetzt" button: fills in the current time with one tap. Exact minute,
-    // not rounded to minuteIncrement. The label comes from the template so
-    // it is translated.
-    const nowLabel = document.getElementById('working-hours-form')?.dataset.nowLabel || 'Jetzt';
+    // not rounded to minuteIncrement. "Leeren" button: empties the field;
+    // saving with an empty Beginn deletes the day. The labels come from the
+    // template so they are translated.
+    const form = document.getElementById('working-hours-form');
+    const nowLabel = form?.dataset.nowLabel || 'Jetzt';
+    const clearLabel = form?.dataset.clearLabel || 'Leeren';
 
-    function createNowButton(className, onClick) {
+    function createButton(className, text, onClick, ariaLabel) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = className;
-        button.textContent = nowLabel;
+        button.textContent = text;
+        if (ariaLabel) {
+            button.setAttribute('aria-label', ariaLabel);
+            button.title = ariaLabel;
+        }
         button.addEventListener('click', onClick);
         return button;
     }
@@ -103,13 +112,21 @@ document.addEventListener("DOMContentLoaded", function () {
             if (input.disabled) return;
 
             input.parentElement.classList.add('text-nowrap');
-            input.after(createNowButton('time-now-button', () => {
+            const nowButton = createButton('time-now-button', nowLabel, () => {
                 const now = new Date();
                 input.value = [now.getHours(), now.getMinutes()]
                     .map(n => String(n).padStart(2, '0'))
                     .join(':');
                 updateTotalHours(row);
-            }));
+            });
+            const clearButton = createButton('time-clear-button', '×', () => {
+                input.value = '';
+                updateTotalHours(row);
+            }, clearLabel);
+            const buttons = document.createElement('span');
+            buttons.className = 'time-buttons';
+            buttons.append(nowButton, clearButton);
+            input.after(buttons);
         });
     } else {
         // Time slot selector - input
@@ -120,13 +137,19 @@ document.addEventListener("DOMContentLoaded", function () {
             time_24hr: true,
             minuteIncrement: 15,
             onReady: function (selectedDates, dateStr, instance) {
-                // "Jetzt" button under the picker
-                instance.calendarContainer.appendChild(
-                    createNowButton('flatpickr-now-button', () => {
+                // "Jetzt" and "Leeren" buttons under the picker. The input
+                // is read-only with flatpickr, so this is the way to empty it.
+                instance.calendarContainer.append(
+                    createButton('flatpickr-now-button', nowLabel, () => {
                         const now = new Date();
                         now.setSeconds(0, 0);
                         // true: fire onChange so the row total updates
                         instance.setDate(now, true);
+                        instance.close();
+                    }),
+                    createButton('flatpickr-now-button', clearLabel, () => {
+                        // Fires onChange, so the row total updates
+                        instance.clear();
                         instance.close();
                     })
                 );

@@ -602,6 +602,10 @@ msgstr "There are currently no absence requests"
 msgid "Jetzt"
 msgstr "Now"
 
+#: .\attendance\templates\attendance\working_hours.html:38
+msgid "Leeren"
+msgstr "Clear"
+
 #: .\attendance\templates\attendance\working_hours.html:70
 msgid ""
 "<strong>Wichtig:</strong> Sie können Ihre Arbeitszeiten bis zum Ende des "
@@ -2238,12 +2242,13 @@ msgid ""
 "Ja, bis zum Ende des Monats können Sie Ihre Einträge jederzeit ändern, auch "
 "für kommende Tage. Danach wird jeder Tag gesperrt, an dem Ankunfts- und "
 "Abgangszeit eingetragen sind. Bitte prüfen Sie Ihre Angaben deshalb vor "
-"Monatsende."
+"Monatsende. Um einen Eintrag zu löschen, leeren Sie die Ankunftszeit und "
+"speichern Sie."
 msgstr ""
 "Yes, you can change your entries at any time until the end of the month, "
 "including for upcoming days. After that, every day with an arrival and "
 "departure time is locked. Please therefore check your entries before the end "
-"of the month."
+"of the month. To delete an entry, clear the arrival time and save."
 
 #: .\pages\templates\pages\help.html:183
 msgid ""
