@@ -603,7 +603,7 @@ msgid "Jetzt"
 msgstr "Now"
 
 #: .\attendance\templates\attendance\working_hours.html:38
-msgid "Leeren"
+msgid "Löschen"
 msgstr "Clear"
 
 #: .\attendance\templates\attendance\working_hours.html:70

@@ -79,12 +79,12 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // "Jetzt" button: fills in the current time with one tap. Exact minute,
-    // not rounded to minuteIncrement. "Leeren" button: empties the field;
+    // not rounded to minuteIncrement. "Löschen" button: empties the field;
     // saving with an empty Beginn deletes the day. The labels come from the
     // template so they are translated.
     const form = document.getElementById('working-hours-form');
     const nowLabel = form?.dataset.nowLabel || 'Jetzt';
-    const clearLabel = form?.dataset.clearLabel || 'Leeren';
+    const clearLabel = form?.dataset.clearLabel || 'Löschen';
 
     function createButton(className, text, onClick, ariaLabel) {
         const button = document.createElement('button');
@@ -137,7 +137,7 @@ document.addEventListener("DOMContentLoaded", function () {
             time_24hr: true,
             minuteIncrement: 15,
             onReady: function (selectedDates, dateStr, instance) {
-                // "Jetzt" and "Leeren" buttons under the picker. The input
+                // "Jetzt" and "Löschen" buttons under the picker. The input
                 // is read-only with flatpickr, so this is the way to empty it.
                 instance.calendarContainer.append(
                     createButton('flatpickr-now-button', nowLabel, () => {

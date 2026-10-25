@@ -165,10 +165,37 @@ input.datepicker {
     }
 }
 
-/* Today (table-info) in the app's light blue instead of Bootstrap's cyan:
+/* Bootstrap classes overwrite:
    working hours, team calendar and team hours overview */
+
+   /* Today */
 .table-info {
     --bs-table-bg: var(--secondary-color);
+}
+
+/* public holidays */
+.table-primary {
+    --bs-table-bg: #E0CFFC;
+}
+
+/* Sick */
+.table-warning {
+    --bs-table-bg: #FFF3CD;
+}
+
+/* Leave */
+.table-success {
+    --bs-table-bg: #CFE2FF;
+}
+
+/* Special */
+.table-light {
+    --bs-table-bg: #D1E7DD;
+}
+
+/* Weekend */
+.table-secondary {
+    --bs-table-bg: #E2E3E5;
 }
 
 /* Table colums Hover colour */
