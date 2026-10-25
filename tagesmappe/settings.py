@@ -95,6 +95,10 @@ def scrub_sentry_event(event, hint):
     return event
 
 
+# Share of requests sent to Sentry as performance traces. The privacy
+# supplement (Ziffer 8.3) states it as a percentage.
+SENTRY_TRACES_SAMPLE_RATE = 0.1
+
 if not DEVELOPMENT:
     ALLAUTH_TRUSTED_CLIENT_IP_HEADER = "X-Real-IP"
     AXES_IPWARE_META_PRECEDENCE_ORDER = ('HTTP_X_REAL_IP', 'REMOTE_ADDR')
@@ -110,7 +114,7 @@ if not DEVELOPMENT:
     sentry_sdk.init(
         dsn=os.environ.get("SENTRY_DSN"),
         send_default_pii=False,
-        traces_sample_rate=0.1,
+        traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
         include_local_variables=False,
         max_request_body_size="never",
         before_send=scrub_sentry_event,

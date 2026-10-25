@@ -255,6 +255,11 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
         self.assertEqual(settings.CONSENT_ARCHIVE_RETENTION_DAYS, 3 * 365)
         self.assertIn("drei Jahre nach dem Ende des Kalenderjahres", text)
 
+    def test_privacy_supplement_matches_sentry_sample_rate(self):
+        text = self.text(utils.LOCAL_DOCS["gdpr"])
+        percent = round(settings.SENTRY_TRACES_SAMPLE_RATE * 100)
+        self.assertIn(f"etwa {percent} % der Anfragen", text)
+
     def test_avv_matches_retention_settings(self):
         text = self.text(utils.LOCAL_DOCS["avv"])
         self.assertIn(
