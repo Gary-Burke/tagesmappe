@@ -31,7 +31,7 @@ from profiles.models import (
 
 from .models import BusinessDetails
 
-SCHEMA_VERSION = "1.1"
+SCHEMA_VERSION = "1.2"
 
 CSV_DELIMITER = ";"  # German Excel opens this directly
 # Cells starting with these characters can be run as formulas by Excel.
@@ -99,7 +99,8 @@ CATEGORIES = (
             Field("time_departed", "time", _("Arbeitsende (HH:MM)")),
             Field("lunch_duration_minutes", "integer",
                   _("Pausendauer in Minuten")),
-            Field("submitted", "boolean", _("Eintrag abgeschlossen")),
+            Field("locked", "boolean", _("Eintrag gesperrt: Monat vorbei, "
+                                         "Beginn und Ende erfasst")),
             Field("created_at", "datetime", _("Zeitpunkt der Erstellung")),
         ),
     ),

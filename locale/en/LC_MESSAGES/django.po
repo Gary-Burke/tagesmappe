@@ -602,13 +602,20 @@ msgstr "There are currently no absence requests"
 msgid "Jetzt"
 msgstr "Now"
 
+#: .\attendance\templates\attendance\working_hours.html:38
+msgid "Leeren"
+msgstr "Clear"
+
 #: .\attendance\templates\attendance\working_hours.html:70
 msgid ""
-"<strong>Wichtig:</strong> Sobald das <strong>Arbeitsende</strong> "
-"gespeichert wurde, kann diese gesamte Zeile nicht mehr geändert werden!"
+"<strong>Wichtig:</strong> Sie können Ihre Arbeitszeiten bis zum Ende des "
+"Monats ändern. Danach wird jeder Tag gesperrt, an dem "
+"<strong>Arbeitsbeginn</strong> und <strong>Arbeitsende</strong> eingetragen "
+"sind."
 msgstr ""
-"<strong>Important:</strong> Once the <strong>end of work</strong> has been "
-"saved, this entire row can no longer be changed!"
+"<strong>Important:</strong> You can change your working hours until the end "
+"of the month. After that, every day with a <strong>start of work</strong> "
+"and an <strong>end of work</strong> is locked."
 
 #: .\attendance\templates\attendance\working_hours.html:82
 #: .\attendance\templates\attendance\working_hours_detail.html:70
@@ -1209,8 +1216,8 @@ msgid "Pausendauer in Minuten"
 msgstr "Break duration in minutes"
 
 #: .\business\export.py:102
-msgid "Eintrag abgeschlossen"
-msgstr "Entry completed"
+msgid "Eintrag gesperrt: Monat vorbei, Beginn und Ende erfasst"
+msgstr "Entry locked: month over, start and end recorded"
 
 #: .\business\export.py:108
 msgid "Abwesenheiten: Jahresurlaub, Sonderurlaub und Krankmeldungen."
@@ -1782,11 +1789,11 @@ msgstr "Enter the start of work"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:55
 msgid ""
-"Zu Arbeitsbeginn trägt der Mitarbeiter seine Ankunftszeit ein. Solange nur "
-"die Ankunftszeit gespeichert ist, kann er den Eintrag noch ändern."
+"Zu Arbeitsbeginn trägt der Mitarbeiter seine Ankunftszeit ein. Bis zum Ende "
+"des Monats kann er seine Einträge jederzeit ändern."
 msgstr ""
-"When starting work, the employee enters their arrival time. As long as only "
-"the arrival time is saved, they can still change the entry."
+"When starting work, the employee enters their arrival time. They can change "
+"their entries at any time until the end of the month."
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:60
 msgid "Arbeitsende und Pause eintragen"
@@ -1801,16 +1808,17 @@ msgstr ""
 "minutes. Tagesmappe uses this to calculate the day's working hours."
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:66
-msgid "Tag abschließen"
-msgstr "Complete the day"
+msgid "Monat abschließen"
+msgstr "Complete the month"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:67
 msgid ""
-"Mit dem Speichern des Arbeitsendes ist der Tag abgeschlossen und kann nicht "
-"mehr geändert werden. So bleiben die Aufzeichnungen verlässlich."
+"Ist der Monat vorbei, wird jeder Tag mit Arbeitsbeginn und Arbeitsende "
+"gesperrt und kann nicht mehr geändert werden. So bleiben die Aufzeichnungen "
+"verlässlich."
 msgstr ""
-"Once the end of work is saved, the day is complete and can no longer be "
-"changed. This keeps the records reliable."
+"Once the month is over, every day with a start and end of work is locked and "
+"can no longer be changed. This keeps the records reliable."
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:75
 msgid "Alle Funktionen der Arbeitszeiterfassung"
@@ -1833,8 +1841,10 @@ msgstr "Weekends are hidden for employees who do not work on weekends"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:82
 #: .\pages\templates\pages\index.html:216
-msgid "Abgeschlossene Arbeitstage sind vor nachträglichen Änderungen geschützt"
-msgstr "Completed working days are protected against later changes"
+msgid ""
+"Vollständig erfasste Tage vergangener Monate sind vor nachträglichen "
+"Änderungen geschützt"
+msgstr "Fully recorded days of past months are protected against later changes"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:83
 msgid ""
@@ -1910,13 +1920,13 @@ msgstr "Can an employee correct a wrong entry?"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:151
 msgid ""
-"Solange nur die Ankunftszeit gespeichert ist, ja. Ein abgeschlossener Tag "
-"kann nicht mehr geändert werden. Bei einem Fehler hilft unser Support unter "
-"support@tagesmappe.de."
+"Ja, bis zum Ende des Monats. Danach ist jeder Tag mit Arbeitsbeginn und "
+"Arbeitsende gesperrt. Bei einem Fehler in einem vergangenen Monat hilft "
+"unser Support unter support@tagesmappe.de."
 msgstr ""
-"Yes, as long as only the arrival time is saved. A completed day can no "
-"longer be changed. If there is a mistake, our support team can help at "
-"support@tagesmappe.de."
+"Yes, until the end of the month. After that, every day with a start and end "
+"of work is locked. If there is a mistake in a past month, our support team "
+"can help at support@tagesmappe.de."
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:161
 msgid "Für wie viele Mitarbeiter eignet sich Tagesmappe?"
@@ -2229,15 +2239,16 @@ msgstr "I made a typo in my working hours. Can I change an entry?"
 
 #: .\pages\templates\pages\help.html:180
 msgid ""
-"Solange Sie nur die Ankunftszeit gespeichert haben, können Sie den Eintrag "
-"noch ändern. Sobald die Abgangszeit gespeichert ist, gilt der Tag als "
-"abgeschlossen und kann nicht mehr geändert werden. Bitte prüfen Sie Ihre "
-"Angaben deshalb vor dem Speichern der Abgangszeit."
+"Ja, bis zum Ende des Monats können Sie Ihre Einträge jederzeit ändern, auch "
+"für kommende Tage. Danach wird jeder Tag gesperrt, an dem Ankunfts- und "
+"Abgangszeit eingetragen sind. Bitte prüfen Sie Ihre Angaben deshalb vor "
+"Monatsende. Um einen Eintrag zu löschen, leeren Sie die Ankunftszeit und "
+"speichern Sie."
 msgstr ""
-"As long as you have only saved the arrival time, you can still change the "
-"entry. Once the departure time has been saved, the day is considered "
-"completed and can no longer be changed. Please therefore check your entries "
-"before saving the departure time."
+"Yes, you can change your entries at any time until the end of the month, "
+"including for upcoming days. After that, every day with an arrival and "
+"departure time is locked. Please therefore check your entries before the end "
+"of the month. To delete an entry, clear the arrival time and save."
 
 #: .\pages\templates\pages\help.html:183
 msgid ""
@@ -2869,12 +2880,12 @@ msgstr ""
 #: .\pages\templates\pages\index.html:273
 msgid ""
 "Tagesmappe ist genau dafür gebaut: Jeder Mitarbeiter erfasst seine Zeiten "
-"selbst, abgeschlossene Tage sind vor nachträglichen Änderungen geschützt, "
-"und Sie als Inhaber sehen alle Einträge jederzeit."
+"selbst, vollständig erfasste Tage vergangener Monate sind vor nachträglichen "
+"Änderungen geschützt, und Sie als Inhaber sehen alle Einträge jederzeit."
 msgstr ""
 "Tagesmappe is built for exactly this: every employee records their own "
-"hours, completed days are protected against later changes, and as the owner "
-"you can see all entries at any time."
+"hours, fully recorded days of past months are protected against later "
+"changes, and as the owner you can see all entries at any time."
 
 #: .\pages\templates\pages\index.html:277
 msgid "Mehr dazu im Ratgeber: Ist Arbeitszeiterfassung Pflicht?"

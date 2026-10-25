@@ -35,7 +35,7 @@
 <section class="container-lg">
     <div class="row justify-content-center working-hours">
         <form method="POST" class="col-12 col-xl-11 col-xxl-10" id="working-hours-form"
-            data-now-label="{% trans 'Jetzt' %}">
+            data-now-label="{% trans 'Jetzt' %}" data-clear-label="{% trans 'Leeren' %}">
             {% csrf_token %}
 
             <!-- Week navigation -->
@@ -68,9 +68,9 @@
 
             <!-- Above the table, so it is read before the hours are entered -->
             <p class="my-3 small text-center text-body-secondary">{% blocktrans trimmed %}<strong>Wichtig:</strong>
-                Sobald das
-                <strong>Arbeitsende</strong> gespeichert wurde, kann diese gesamte Zeile nicht mehr geändert
-                werden!{% endblocktrans %}</p>
+                Sie können Ihre Arbeitszeiten bis zum Ende des Monats ändern. Danach wird jeder Tag gesperrt, an
+                dem <strong>Arbeitsbeginn</strong> und <strong>Arbeitsende</strong> eingetragen
+                sind.{% endblocktrans %}</p>
 
             <!-- Working Hours Time Table. Below 992px every day is shown as a card
                  (see "Working hours cards" in attendance.css), so nothing needs a sideways swipe. -->
@@ -92,18 +92,19 @@
                             {% for day in week %}
                             {% with date_str=day.date|date:'Y-m-d' %}
                             <!-- wh-today: accent border on the card. wh-locked-day: grey text for
-                             saved days, and for every day of a read-only account. -->
+                             locked days (month over, start and end recorded), and for every day of a
+                             read-only account. -->
                             <tr class="{% if day.date == today %}table-info wh-today
                             {% elif day.public_holidays %}table-primary
                             {% elif day.leave and day.leave.category == 'sick' %}table-warning
                             {% elif day.leave %}table-success {% elif day.is_weekend %}table-secondary
                             {% endif %}
-                            {% if request.account_read_only or day.record.submitted %}wh-locked-day
+                            {% if request.account_read_only or day.record.locked %}wh-locked-day
                             {% endif %}">
                                 <td class="wh-weekday">{{ day.date|date:"D" }}</td>
                                 <td class="wh-date">
                                     {{ day.date|date:"d.m.Y" }}
-                                    {% if day.record.submitted %}
+                                    {% if day.record.locked %}
                                     <i class="fa-solid fa-lock wh-lock" role="img"
                                         aria-label="{% trans 'Gespeichert, nicht mehr änderbar' %}"
                                         title="{% trans 'Gespeichert, nicht mehr änderbar' %}"></i>
@@ -112,19 +113,24 @@
                                     <span class="badge wh-badge-today">{% trans "Heute" %}</span>
                                     {% endif %}
                                 </td>
-                                <!-- Inputs are disabled once the day is submitted.
-                                 The labels are for screen readers in the table and visible in the cards. -->
+                                <!-- Inputs are disabled once the day is locked (WorkingHours.is_locked).
+                                 The labels are for screen readers in the table and visible in the cards.
+                                 had_entry_: an emptied Beginn deletes the day only if this page showed
+                                 an entry for it (see the working_hours view). -->
                                 <td class="wh-field">
                                     <label for="arrived_{{ date_str }}" class="wh-label">{% trans "Beginn" %}</label>
                                     <input type="text" id="arrived_{{ date_str }}" name="arrived_{{ date_str }}"
                                         class="timepicker" value="{{ day.record.time_arrived|time:'H:i' }}"
-                                        {% if day.record.submitted %}disabled{% endif %}>
+                                        {% if day.record.locked %}disabled{% endif %}>
+                                    {% if day.record and not day.record.locked %}
+                                    <input type="hidden" name="had_entry_{{ date_str }}" value="1">
+                                    {% endif %}
                                 </td>
                                 <td class="wh-field">
                                     <label for="departed_{{ date_str }}" class="wh-label">{% trans "Ende" %}</label>
                                     <input type="text" id="departed_{{ date_str }}" name="departed_{{ date_str }}"
                                         class="timepicker" value="{{ day.record.time_departed|time:'H:i' }}"
-                                        {% if day.record.submitted %}disabled{% endif %}>
+                                        {% if day.record.locked %}disabled{% endif %}>
                                 </td>
                                 <td class="wh-field">
                                     <label for="lunch_{{ date_str }}"
@@ -133,7 +139,7 @@
                                         inputmode="numeric"
                                         value="{% if day.record.lunch_duration_minutes %}{{ day.record.lunch_duration_minutes }}{% else %}0{% endif %}"
                                         min="0" step="15"
-                                        {% if day.record.submitted %}disabled{% endif %}
+                                        {% if day.record.locked %}disabled{% endif %}
                                         class="lunch-break-input">
                                 </td>
                                 <td class="total-hours wh-total" data-minutes="{{ day.record.total_minutes }}">

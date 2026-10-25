@@ -136,8 +136,27 @@ class WorkingHours(models.Model):
     time_arrived = models.TimeField()
     time_departed = models.TimeField(null=True, blank=True)
     lunch_duration_minutes = models.PositiveIntegerField(null=True, blank=True)
+    # No longer used: is_locked() decides whether a day can be changed.
+    # Remove the column in a later release; while this one is deployed,
+    # the previous version still writes it.
     submitted = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def is_locked(self, today=None):
+        """
+        A day is locked once its month is over and both start and end
+        were recorded. Until then it can be changed, for the current and
+        future months. A day of a past month without an end time stays
+        open, so it can still be completed.
+        """
+        if self.time_departed is None:
+            return False
+        today = today or timezone.localdate()
+        return self.workday < today.replace(day=1)
+
+    @property
+    def locked(self):
+        return self.is_locked()
 
     def total_hours(self):
         """

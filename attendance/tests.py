@@ -57,6 +57,8 @@ from .views import EmployeeLeaveRequestUpdate
 # attendance.views imports UserProfile from profiles.models, so this
 # patches the one shared class no matter where it is looked up from.
 HOLIDAYS_PATH = "profiles.models.UserProfile.get_holidays"
+# WorkingHours.is_locked() compares with the local date in Berlin
+LOCALDATE_PATH = "django.utils.timezone.localdate"
 
 FAST_TEST_SETTINGS = override_settings(
     PASSWORD_HASHERS=[
@@ -173,7 +175,6 @@ class AttendanceTestMixin:
             time_arrived=arrived,
             time_departed=departed,
             lunch_duration_minutes=lunch,
-            submitted=departed is not None,
         )
 
     def login(self, user):
@@ -243,6 +244,38 @@ class WorkingHoursModelTests(AttendanceTestMixin, TestCase):
         )
 
         self.assertEqual(record.total_hours(), timedelta(hours=8))
+
+    def test_day_is_locked_once_its_month_is_over(self):
+        record = self.make_working_hours(self.profile, date(2026, 1, 31))
+
+        self.assertFalse(record.is_locked(today=date(2026, 1, 31)))
+        self.assertTrue(record.is_locked(today=date(2026, 2, 1)))
+
+    def test_december_is_locked_in_january(self):
+        record = self.make_working_hours(self.profile, date(2025, 12, 31))
+
+        self.assertTrue(record.is_locked(today=date(2026, 1, 1)))
+
+    def test_days_of_the_current_and_future_months_stay_open(self):
+        for workday in (date(2026, 3, 1), date(2026, 3, 31),
+                        date(2026, 4, 2)):
+            with self.subTest(workday=workday):
+                record = self.make_working_hours(self.profile, workday)
+                self.assertFalse(record.is_locked(today=date(2026, 3, 15)))
+
+    def test_day_without_end_time_stays_open_after_its_month(self):
+        record = self.make_working_hours(
+            self.profile, date(2026, 1, 5), departed=None)
+
+        self.assertFalse(record.is_locked(today=date(2026, 6, 1)))
+
+    def test_locked_compares_with_the_local_date(self):
+        record = self.make_working_hours(self.profile, date(2026, 1, 31))
+
+        with patch(LOCALDATE_PATH, return_value=date(2026, 1, 31)):
+            self.assertFalse(record.locked)
+        with patch(LOCALDATE_PATH, return_value=date(2026, 2, 1)):
+            self.assertTrue(record.locked)
 
     def test_only_one_record_per_profile_and_day(self):
         self.make_working_hours(self.profile, date(2026, 1, 5))
@@ -2368,47 +2401,165 @@ class WorkingHoursViewTests(AttendanceTestMixin, TestCase):
             user_profile=self.profile,
             workday=date(2026, 1, 6),
         )
-        self.assertTrue(monday_record.submitted)
         self.assertEqual(monday_record.total_minutes(), 450)
-        self.assertFalse(tuesday_record.submitted)
         self.assertIsNone(tuesday_record.time_departed)
 
+    @patch(LOCALDATE_PATH, return_value=date(2026, 2, 10))
     @patch(HOLIDAYS_PATH, return_value={})
-    def test_working_hours_post_updates_only_unsubmitted_records(
+    def test_working_hours_post_does_not_change_locked_days(
         self,
         holidays_mock,
+        localdate_mock,
     ):
-        monday = date(2026, 1, 5)
-        unsubmitted = WorkingHours.objects.create(
-            user_profile=self.profile,
-            workday=monday,
-            time_arrived=time(9, 0),
-        )
-        submitted = WorkingHours.objects.create(
-            user_profile=self.profile,
-            workday=date(2026, 1, 6),
-            time_arrived=time(9, 0),
-            time_departed=time(17, 0),
-            submitted=True,
-        )
+        # January is over: the complete day is locked, the day with
+        # only a start time is still open.
+        open_day = self.make_working_hours(
+            self.profile, date(2026, 1, 5), departed=None)
+        locked_day = self.make_working_hours(self.profile, date(2026, 1, 6))
 
-        self.client.post(
-            f"{reverse('working_hours')}?week={monday.isoformat()}",
-            {
-                "arrived_2026-01-05": "08:30",
-                "departed_2026-01-05": "16:30",
-                "arrived_2026-01-06": "08:00",
-                "departed_2026-01-06": "16:00",
-            },
-        )
+        self.post_week({
+            "arrived_2026-01-05": "08:30",
+            "departed_2026-01-05": "16:30",
+            "arrived_2026-01-06": "08:00",
+            "departed_2026-01-06": "16:00",
+        })
 
-        unsubmitted.refresh_from_db()
-        submitted.refresh_from_db()
-        self.assertEqual(unsubmitted.time_arrived, time(8, 30))
-        self.assertEqual(unsubmitted.time_departed, time(16, 30))
-        self.assertTrue(unsubmitted.submitted)
-        self.assertEqual(submitted.time_arrived, time(9, 0))
-        self.assertEqual(submitted.time_departed, time(17, 0))
+        open_day.refresh_from_db()
+        locked_day.refresh_from_db()
+        self.assertEqual(open_day.time_arrived, time(8, 30))
+        self.assertEqual(open_day.time_departed, time(16, 30))
+        self.assertTrue(open_day.locked)
+        self.assertEqual(locked_day.time_arrived, time(9, 0))
+        self.assertEqual(locked_day.time_departed, time(17, 0))
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 1, 31))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_complete_day_of_the_current_month_can_be_changed(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        record = self.make_working_hours(self.profile, date(2026, 1, 6))
+
+        response = self.post_week({
+            "arrived_2026-01-06": "08:00",
+            "departed_2026-01-06": "15:00",
+            "lunch_2026-01-06": "30",
+        })
+
+        record.refresh_from_db()
+        self.assertEqual(record.time_arrived, time(8, 0))
+        self.assertEqual(record.time_departed, time(15, 0))
+        self.assertEqual(record.lunch_duration_minutes, 30)
+        self.assertEqual(self.message_levels(response), [messages.SUCCESS])
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 1, 31))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_clearing_the_start_time_deletes_an_open_day(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        self.make_working_hours(self.profile, date(2026, 1, 6))
+
+        response = self.post_week({
+            "arrived_2026-01-06": "",
+            "departed_2026-01-06": "17:00",
+            "lunch_2026-01-06": "0",
+            "had_entry_2026-01-06": "1",
+        })
+
+        self.assertFalse(WorkingHours.objects.exists())
+        self.assertEqual(self.message_levels(response), [messages.SUCCESS])
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 2, 10))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_clearing_the_start_time_keeps_a_locked_day(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        self.make_working_hours(self.profile, date(2026, 1, 6))
+
+        # Not possible in the page (the inputs are disabled), only with
+        # a crafted request
+        self.post_week({
+            "arrived_2026-01-06": "",
+            "had_entry_2026-01-06": "1",
+        })
+
+        self.assertTrue(
+            WorkingHours.objects.filter(workday=date(2026, 1, 6)).exists())
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 1, 31))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_day_is_kept_unless_the_page_showed_it_and_sent_an_empty_start(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        self.make_working_hours(self.profile, date(2026, 1, 6))
+
+        for data in (
+            # A form opened before the day was saved on another device
+            {"arrived_2026-01-06": "", "departed_2026-01-06": ""},
+            # The start field was not sent at all
+            {"had_entry_2026-01-06": "1"},
+        ):
+            with self.subTest(data=data):
+                self.post_week(data)
+                self.assertTrue(WorkingHours.objects.filter(
+                    workday=date(2026, 1, 6)).exists())
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 2, 10))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_had_entry_is_rendered_for_open_days_with_an_entry_only(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        self.make_working_hours(  # January: open, no end time yet
+            self.profile, date(2026, 1, 5), departed=None)
+        self.make_working_hours(  # January: locked
+            self.profile, date(2026, 1, 6))
+
+        html = self.client.get(
+            self.url, {"week": "2026-01-05"}).content.decode()
+
+        self.assertIn('name="had_entry_2026-01-05"', html)
+        self.assertNotIn('name="had_entry_2026-01-06"', html)
+        self.assertNotIn('name="had_entry_2026-01-07"', html)
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 2, 10))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_only_locked_days_have_disabled_inputs_and_a_lock(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        self.make_working_hours(  # January: open, no end time yet
+            self.profile, date(2026, 1, 5), departed=None)
+        self.make_working_hours(  # January: locked
+            self.profile, date(2026, 1, 6))
+        self.make_working_hours(  # February: open, current month
+            self.profile, date(2026, 2, 2))
+
+        for week, day, locked in (
+            ("2026-01-05", "2026-01-05", False),
+            ("2026-01-05", "2026-01-06", True),
+            ("2026-01-05", "2026-01-07", False),
+            ("2026-02-02", "2026-02-02", False),
+        ):
+            with self.subTest(day=day):
+                html = self.client.get(
+                    self.url, {"week": week}).content.decode()
+                disabled = re.search(
+                    rf'name="arrived_{day}"[^>]*disabled', html)
+                self.assertEqual(bool(disabled), locked)
+
+        html = self.client.get(
+            self.url, {"week": "2026-01-05"}).content.decode()
+        self.assertEqual(html.count("fa-lock wh-lock"), 1)
 
     @patch(HOLIDAYS_PATH, return_value={})
     def test_successful_save_shows_a_success_message(self, holidays_mock):
@@ -2627,7 +2778,7 @@ class WorkingHoursViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(self.message_levels(response), [messages.SUCCESS])
         record = WorkingHours.objects.get(workday=self.monday)
         self.assertEqual(record.time_arrived, time(8, 0))
-        self.assertTrue(record.submitted)
+        self.assertEqual(record.time_departed, time(16, 0))
 
     @patch(HOLIDAYS_PATH, return_value={})
     def test_other_users_records_are_never_touched(self, holidays_mock):
