@@ -52,7 +52,7 @@
         <li class="col-12 col-md-4">
             <span class="step-number" aria-hidden="true">1</span>
             <h3 class="h5">{% trans "Arbeitsbeginn eintragen" %}</h3>
-            <p>{% trans "Zu Arbeitsbeginn trägt der Mitarbeiter seine Ankunftszeit ein. Solange nur die Ankunftszeit gespeichert ist, kann er den Eintrag noch ändern." %}
+            <p>{% trans "Zu Arbeitsbeginn trägt der Mitarbeiter seine Ankunftszeit ein. Bis zum Ende des Monats kann er seine Einträge jederzeit ändern." %}
             </p>
         </li>
         <li class="col-12 col-md-4">
@@ -63,8 +63,8 @@
         </li>
         <li class="col-12 col-md-4">
             <span class="step-number" aria-hidden="true">3</span>
-            <h3 class="h5">{% trans "Tag abschließen" %}</h3>
-            <p>{% trans "Mit dem Speichern des Arbeitsendes ist der Tag abgeschlossen und kann nicht mehr geändert werden. So bleiben die Aufzeichnungen verlässlich." %}
+            <h3 class="h5">{% trans "Monat abschließen" %}</h3>
+            <p>{% trans "Ist der Monat vorbei, wird jeder Tag mit Arbeitsbeginn und Arbeitsende gesperrt und kann nicht mehr geändert werden. So bleiben die Aufzeichnungen verlässlich." %}
             </p>
         </li>
     </ol>
@@ -79,7 +79,7 @@
                 <li>{% trans "Tägliche Arbeitszeit und Wochenstunden werden automatisch berechnet" %}</li>
                 <li>{% trans "Gesetzliche Feiertage werden pro Bundesland automatisch berücksichtigt" %}</li>
                 <li>{% trans "Wochenenden werden ausgeblendet, wenn nicht am Wochenende gearbeitet wird" %}</li>
-                <li>{% trans "Abgeschlossene Arbeitstage sind vor nachträglichen Änderungen geschützt" %}</li>
+                <li>{% trans "Vollständig erfasste Tage vergangener Monate sind vor nachträglichen Änderungen geschützt" %}</li>
                 <li>{% trans "Als Inhaber sehen Sie die Wochenstunden aller Mitarbeiter nach Kalenderwoche" %}</li>
                 <li>{% blocktrans trimmed %}Als Inhaber laden Sie alle Daten als ZIP-Datei mit CSV- und JSON-Dateien
                     herunter (<a href="{{ data_schema_url }}">Aufbau des Exports</a>){% endblocktrans %}</li>
@@ -148,7 +148,7 @@
                 <div id="time-faq-correct" class="accordion-collapse collapse" data-bs-parent="#time-faq">
                     <div class="accordion-body">
                         <p class="mb-0">
-                            {% trans "Solange nur die Ankunftszeit gespeichert ist, ja. Ein abgeschlossener Tag kann nicht mehr geändert werden. Bei einem Fehler hilft unser Support unter support@tagesmappe.de." %}
+                            {% trans "Ja, bis zum Ende des Monats. Danach ist jeder Tag mit Arbeitsbeginn und Arbeitsende gesperrt. Bei einem Fehler in einem vergangenen Monat hilft unser Support unter support@tagesmappe.de." %}
                         </p>
                     </div>
                 </div>
