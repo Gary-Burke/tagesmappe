@@ -125,7 +125,7 @@ class LocalDocTests(TestCase):
     # The "Stand:" line of an IT-Recht text, the version line of our own
     VERSIONS = {
         "agb": "Stand: 18.10.2026, 07:52:22",
-        "gdpr": "Version 1.3 - Stand 20.10.2026",
+        "gdpr": "Version 1.4 - Stand 25.10.2026",
         "avv": "Version 1.1 - Stand 18.10.2026",
     }
 
@@ -149,9 +149,9 @@ class LocalDocTests(TestCase):
         self.assertTrue(text.startswith(
             "Datenschutzerklärung\n1) Einleitung und Kontaktdaten"))
         self.assertLess(
-            text.index("Stand: 18.10.2026, 07:52:10"),
+            text.index("Stand: 25.10.2026, 14:02:52"),
             text.index("Ergänzende Datenschutzhinweise\nTagesmappe · "
-                       "Version 1.3"))
+                       "Version 1.4"))
 
         # The separating comment is in the template, not in the hash
         source = get_template(utils.LOCAL_DOCS["gdpr"]).template.source
@@ -159,6 +159,15 @@ class LocalDocTests(TestCase):
             source.index("<!-- IT-Recht Kanzlei: end -->"),
             source.index('<section class="avv-supplement"'))
         self.assertNotIn("IT-Recht Kanzlei: end", text)
+
+    def test_sentry_is_described_in_our_supplement_only(self):
+        # The IT-Recht Sentry section did not match our setup (IP address,
+        # US storage, no performance data), so it was removed from the
+        # IT-Recht text. A new IT-Recht text must not bring it back.
+        text = self.doc_text("gdpr")
+        supplement = text.index("Ergänzende Datenschutzhinweise\nTagesmappe")
+        self.assertNotIn("Sentry", text[:supplement])
+        self.assertIn("Sentry", text[supplement:])
 
     def test_resolve_consent_hashes_covers_all_documents(self):
         hashes = utils.resolve_consent_hashes(["agb", "gdpr", "avv", "b2b"])
@@ -197,7 +206,7 @@ class LocalDocTests(TestCase):
         "agb":
             "56184cb97ee6f7fd894cd0b9c202e77f95615ae3de71dad9b9f12729c19355a3",
         "gdpr":
-            "2ed063510864e0c7a89d3ea789898e192102502d83241ae7a5acde046ce3517d",
+            "e4704c96e29dad58d6f3862775af45ec81342ec48ee0219b63c443eff4724b1b",
         "avv":
             "69d6c561980be17bf28b9eab76151f32e33361c1c7c62c4a1bb3cac28d69c98e",
     }
@@ -245,6 +254,11 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
             f"{settings.INCOMPLETE_SIGNUP_RETENTION_DAYS} Tage zurück", text)
         self.assertEqual(settings.CONSENT_ARCHIVE_RETENTION_DAYS, 3 * 365)
         self.assertIn("drei Jahre nach dem Ende des Kalenderjahres", text)
+
+    def test_privacy_supplement_matches_sentry_sample_rate(self):
+        text = self.text(utils.LOCAL_DOCS["gdpr"])
+        percent = round(settings.SENTRY_TRACES_SAMPLE_RATE * 100)
+        self.assertIn(f"etwa {percent} % der Anfragen", text)
 
     def test_avv_matches_retention_settings(self):
         text = self.text(utils.LOCAL_DOCS["avv"])

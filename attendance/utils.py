@@ -128,7 +128,7 @@ def get_week_ranges(anchor=None, num_weeks=5):
 
 
 def minutes_to_display(total_minutes):
-    """Converts an integer of minutes to a readable string like '7h 30m'."""
+    """Converts an integer of minutes to a readable string like '7H 30M'."""
     if not total_minutes:
         return '—'
     hours, mins = divmod(total_minutes, 60)

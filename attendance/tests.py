@@ -207,7 +207,7 @@ class WorkingHoursModelTests(AttendanceTestMixin, TestCase):
         )
 
         self.assertEqual(record.total_hours(), timedelta(hours=8))
-        self.assertEqual(record.total_hours_display(), "8h 00min")
+        self.assertEqual(record.total_hours_display(), "8H 00M")
         self.assertEqual(record.total_minutes(), 480)
 
     def test_total_hours_without_lunch_subtracts_nothing(self):
@@ -220,7 +220,7 @@ class WorkingHoursModelTests(AttendanceTestMixin, TestCase):
 
         self.assertEqual(
             record.total_hours(), timedelta(hours=7, minutes=30))
-        self.assertEqual(record.total_hours_display(), "7h 30min")
+        self.assertEqual(record.total_hours_display(), "7H 30M")
 
     def test_total_hours_handles_missing_departure(self):
         record = WorkingHours.objects.create(
@@ -512,7 +512,7 @@ class AttendanceUtilityTests(AttendanceTestMixin, TestCase):
         self.assertTrue(date_validation(date(2026, 1, 1), date(2026, 1, 1)))
         self.assertFalse(date_validation(date(2026, 1, 2), date(2026, 1, 1)))
         self.assertEqual(minutes_to_display(0), "—")
-        self.assertEqual(minutes_to_display(455), "7h 35m")
+        self.assertEqual(minutes_to_display(455), "7H 35M")
 
     def test_get_week_ranges_returns_newest_first_from_anchor(self):
         weeks = get_week_ranges(anchor=date(2026, 1, 14), num_weeks=3)
@@ -2540,17 +2540,19 @@ class WorkingHoursViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(record.total_minutes(), 450)
 
     @patch(HOLIDAYS_PATH, return_value={})
-    def test_hours_for_future_days_are_not_saved(self, holidays_mock):
+    def test_hours_for_future_days_are_saved(self, holidays_mock):
         today = date.today()
-        next_monday = (today + timedelta(days=7 - today.weekday())).isoformat()
+        next_monday = today + timedelta(days=7 - today.weekday())
+        day = next_monday.isoformat()
 
-        response = self.client.post(f"{self.url}?week={next_monday}", {
-            f"arrived_{next_monday}": "09:00",
-            f"departed_{next_monday}": "17:00",
+        response = self.client.post(f"{self.url}?week={day}", {
+            f"arrived_{day}": "09:00",
+            f"departed_{day}": "17:00",
         })
 
-        self.assertEqual(WorkingHours.objects.count(), 0)
-        self.assertEqual(self.message_levels(response), [messages.ERROR])
+        self.assertTrue(
+            WorkingHours.objects.filter(workday=next_monday).exists())
+        self.assertEqual(self.message_levels(response), [messages.SUCCESS])
 
     @patch(HOLIDAYS_PATH, return_value={})
     def test_hours_for_today_are_saved(self, holidays_mock):
@@ -2568,7 +2570,7 @@ class WorkingHoursViewTests(AttendanceTestMixin, TestCase):
             WorkingHours.objects.filter(workday=date.today()).exists())
 
     @patch(HOLIDAYS_PATH, return_value={})
-    def test_inputs_for_future_days_are_disabled(self, holidays_mock):
+    def test_inputs_for_future_days_are_enabled(self, holidays_mock):
         self.profile.work_weekends = True
         self.profile.save()
         today = date.today()
@@ -2581,7 +2583,7 @@ class WorkingHoursViewTests(AttendanceTestMixin, TestCase):
                 with self.subTest(day=day["date"]):
                     name = f'arrived_{day["date"].isoformat()}'
                     disabled = re.search(rf'name="{name}"[^>]*disabled', html)
-                    self.assertEqual(bool(disabled), day["date"] > today)
+                    self.assertIsNone(disabled)
 
     @patch(HOLIDAYS_PATH, return_value={})
     def test_every_input_has_a_label(self, holidays_mock):
@@ -2897,7 +2899,7 @@ class TeamHoursOverviewViewTests(AttendanceTestMixin, TestCase):
         response = self.get_overview()
 
         row = row_by_name(response.context["employee_rows"], "Sam Staff")
-        self.assertEqual(row["weekly_totals"][-1]["value"], "8h 00m")
+        self.assertEqual(row["weekly_totals"][-1]["value"], "8H 00M")
         # Earlier weeks have no hours.
         self.assertEqual(
             row["weekly_totals"][0]["value"], minutes_to_display(0))
@@ -2911,7 +2913,7 @@ class TeamHoursOverviewViewTests(AttendanceTestMixin, TestCase):
         response = self.get_overview()
 
         row = row_by_name(response.context["employee_rows"], "Sam Staff")
-        self.assertEqual(row["weekly_totals"][-1]["value"], "14h 00m")
+        self.assertEqual(row["weekly_totals"][-1]["value"], "14H 00M")
 
     def test_hours_of_other_accounts_are_not_shown(self):
         self.make_working_hours(self.other_profile, date(2026, 1, 12))
@@ -2941,7 +2943,7 @@ class TeamHoursOverviewViewTests(AttendanceTestMixin, TestCase):
         combined = row_by_name(
             response.context["combined_rows"], "Sam Staff")
         self.assertEqual(
-            combined["weekly_combined_totals"][-1]["value"], "8h 00m")
+            combined["weekly_combined_totals"][-1]["value"], "8H 00M")
         worked = row_by_name(response.context["employee_rows"], "Sam Staff")
         self.assertEqual(
             worked["weekly_totals"][-1]["value"], minutes_to_display(0))
@@ -2957,7 +2959,7 @@ class TeamHoursOverviewViewTests(AttendanceTestMixin, TestCase):
         combined = row_by_name(
             response.context["combined_rows"], "Sam Staff")
         self.assertEqual(
-            combined["weekly_combined_totals"][-1]["value"], "4h 00m")
+            combined["weekly_combined_totals"][-1]["value"], "4H 00M")
 
     def test_pending_leave_is_not_added_to_the_combined_total(self):
         self.make_leave(
@@ -2996,11 +2998,11 @@ class TeamHoursOverviewViewTests(AttendanceTestMixin, TestCase):
         holiday_row = row_by_name(
             response.context["holiday_rows"], "Sam Staff")
         self.assertEqual(
-            holiday_row["weekly_holiday_totals"][-1]["value"], "8h 00m")
+            holiday_row["weekly_holiday_totals"][-1]["value"], "8H 00M")
         combined = row_by_name(
             response.context["combined_rows"], "Sam Staff")
         self.assertEqual(
-            combined["weekly_combined_totals"][-1]["value"], "8h 00m")
+            combined["weekly_combined_totals"][-1]["value"], "8H 00M")
 
     def test_leave_on_a_public_holiday_is_not_counted_twice(self):
         self.holidays_mock.return_value = {date(2026, 1, 14): "Feiertag"}
@@ -3013,7 +3015,7 @@ class TeamHoursOverviewViewTests(AttendanceTestMixin, TestCase):
         combined = row_by_name(
             response.context["combined_rows"], "Sam Staff")
         self.assertEqual(
-            combined["weekly_combined_totals"][-1]["value"], "8h 00m")
+            combined["weekly_combined_totals"][-1]["value"], "8H 00M")
 
     def test_defaults_to_the_current_week(self):
         today = date.today()
@@ -3209,7 +3211,7 @@ class TeamCalendarViewTests(AttendanceTestMixin, TestCase):
             (days[2]["css_class"], days[2]["label"]), ("sick-class", "K"))
         self.assertEqual(
             (days[3]["css_class"], days[3]["label"]),
-            ("leave-half-class", "H"))
+            ("leave-half-class", "U½"))
         # A public holiday wins over leave booked on the same day.
         self.assertEqual(
             (days[4]["css_class"], days[4]["label"]),
@@ -3219,6 +3221,32 @@ class TeamCalendarViewTests(AttendanceTestMixin, TestCase):
             ("weekend-class", "W"))
         self.assertEqual(days[7]["css_class"], "")
         self.assertTrue(days[7]["new_week"])
+
+    def test_special_and_half_day_sick_leave_have_their_own_cells(self):
+        self.make_leave(  # Mon: special leave
+            self.staff_profile, start=date(2026, 1, 5),
+            category=Leave.Category.SPECIAL, status=Leave.Status.APPROVED)
+        self.make_leave(  # Tue: special leave, half day
+            self.staff_profile, start=date(2026, 1, 6),
+            category=Leave.Category.SPECIAL,
+            leave_type=Leave.LeaveType.HALF_DAY,
+            status=Leave.Status.APPROVED)
+        self.make_leave(  # Wed: sick leave, half day
+            self.staff_profile, start=date(2026, 1, 7),
+            category=Leave.Category.SICK,
+            leave_type=Leave.LeaveType.HALF_DAY,
+            status=Leave.Status.APPROVED)
+
+        days = self.days_for(self.get_calendar(), self.staff_profile)
+
+        self.assertEqual(
+            (days[0]["css_class"], days[0]["label"]), ("special-class", "S"))
+        self.assertEqual(
+            (days[1]["css_class"], days[1]["label"]),
+            ("special-half-class", "S½"))
+        self.assertEqual(
+            (days[2]["css_class"], days[2]["label"]),
+            ("sick-half-class", "K½"))
 
     def test_weekend_is_not_marked_for_employees_who_work_weekends(self):
         days = self.days_for(self.get_calendar(), self.weekend_profile)
