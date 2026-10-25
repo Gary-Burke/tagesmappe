@@ -696,6 +696,17 @@ msgstr ""
 "Invalid values were submitted for the following days and were not saved: "
 "%(days)s"
 
+#: .\attendance\views.py:212
+#, python-format
+msgid ""
+"Folgende Tage wurden nicht gespeichert, weil sich eine Nachtschicht mit der "
+"Schicht des nächsten Tages überschneidet. Die nächste Schicht darf "
+"frühestens zum Ende der Nachtschicht beginnen: %(days)s"
+msgstr ""
+"The following days were not saved because a night shift overlaps the next "
+"day's shift. The next shift can start no earlier than the end of the night "
+"shift: %(days)s"
+
 #: .\attendance\views.py:196
 msgid "Ihre Arbeitszeit wurde gespeichert."
 msgstr "Your working hours have been saved."

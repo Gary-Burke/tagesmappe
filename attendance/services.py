@@ -258,6 +258,69 @@ def week_days_for(profile, monday):
     return [monday + timedelta(days=i) for i in range(day_count)]
 
 
+def overlapping_shift_days(profile, shifts):
+    """
+    The days of shifts that must not be saved because they would
+    overlap a nightshift. A nightshift ends on the next day, and that
+    day's shift must not start before it ends: start Mon 20:00, end
+    Tue 08:00 means Tue starts at 08:00 at the earliest.
+
+    shifts: the days to save as {day: unsaved WorkingHours, or None if
+    the day is deleted}. Each day is checked against the day before and
+    the day after, as they will be after saving. Of two overlapping
+    days the later one is not saved; if the earlier one still overlaps
+    the later day as it was saved before, it is not saved either.
+    Only changed start and end times are checked, so an overlap saved
+    before this check existed does not block other changes. A locked
+    day is not changed (see the working_hours view).
+    """
+    if not shifts:
+        return []
+    one_day = timedelta(days=1)
+    saved = {
+        record.workday: record
+        for record in WorkingHours.objects.filter(
+            user_profile=profile,
+            workday__range=(min(shifts) - one_day, max(shifts) + one_day),
+        )
+    }
+
+    def times(record):
+        if record is None:
+            return None
+        return (record.time_arrived, record.time_departed)
+
+    changed = {
+        day for day, shift in shifts.items()
+        if not (day in saved and saved[day].locked)
+        and times(shift) != times(saved.get(day))
+    }
+    after_saving = {**saved, **{day: shifts[day] for day in changed}}
+
+    def starts_too_early(day):
+        # Whether the shift of the day before is still running when the
+        # day's shift starts
+        before = after_saving.get(day - one_day)
+        shift = after_saving.get(day)
+        if before is None or shift is None or before.ends_at() is None:
+            return False
+        return before.ends_at() > shift.starts_at()
+
+    overlapping = []
+    while True:
+        # Every pair of days with a change, named by its later day
+        later_days = sorted(changed | {day + one_day for day in changed})
+        later = next((day for day in later_days if starts_too_early(day)),
+                     None)
+        if later is None:
+            return sorted(overlapping)
+        # Keep the later day as it was saved, or else the earlier one
+        day = later if later in changed else later - one_day
+        changed.remove(day)
+        after_saving[day] = saved.get(day)
+        overlapping.append(day)
+
+
 def working_week_summary(profile, monday):
     """
     One week of an employee's working hours, leave and public holidays,

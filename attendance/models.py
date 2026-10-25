@@ -2,7 +2,7 @@
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from profiles.models import UserProfile
 
 
@@ -157,6 +157,21 @@ class WorkingHours(models.Model):
     @property
     def locked(self):
         return self.is_locked()
+
+    def starts_at(self):
+        return datetime.combine(self.workday, self.time_arrived)
+
+    def ends_at(self):
+        """
+        When the shift ends, or None if the end is not recorded yet.
+        A nightshift (end earlier than start) ends on the next day.
+        """
+        if self.time_departed is None:
+            return None
+        ends = datetime.combine(self.workday, self.time_departed)
+        if self.time_departed < self.time_arrived:
+            ends += timedelta(days=1)
+        return ends
 
     def total_hours(self):
         """
