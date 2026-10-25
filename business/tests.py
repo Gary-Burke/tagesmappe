@@ -1482,7 +1482,8 @@ class ExportDataTests(BusinessTestMixin, TestCase):
         files = self.read_zip(self.download(self.owner_user))
 
         hours = files["working_hours.csv"].decode("utf-8-sig")
-        self.assertIn("2026-03-01;08:00;16:30;30;false;", hours)
+        # locked: March 2026 is over and start and end are recorded
+        self.assertIn("2026-03-01;08:00;16:30;30;true;", hours)
         leave = files["leave.csv"].decode("utf-8-sig")
         # approved_by / approved_at are empty cells
         self.assertIn(";2026-04-01;2026-04-02;full_day;pending;;;", leave)

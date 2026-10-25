@@ -109,7 +109,8 @@ def working_hours(request):
     Displays user current work week and lets them save their working hours.
     Filter allows for navigation to prev/next weeks.
     Query only updates a row if at least time arrived is entered.
-    If time departed is saved, then the entries can't be changed anymore.
+    A day can be changed until it is locked: its month is over and start
+    and end are recorded (WorkingHours.is_locked).
     """
     template = 'attendance/working_hours.html'
     profile = request.user.userprofile
@@ -143,7 +144,7 @@ def working_hours(request):
                 continue
 
             # The lunch break must be shorter than the shift, otherwise
-            # a zero or negative working time would be saved and locked.
+            # a zero or negative working time would be saved.
             if (arrived and departed
                     and _worked_minutes(arrived, departed, lunch_value) <= 0):
                 invalid_days.append(date_str)
@@ -161,18 +162,13 @@ def working_hours(request):
                         'time_arrived': arrived,
                         'time_departed': departed,
                         'lunch_duration_minutes': lunch_value,
-                        'submitted': True if departed else False,
                     },
                 )
 
-                if not created and not obj.submitted:
+                if not created and not obj.locked:
                     obj.time_arrived = arrived
                     obj.time_departed = departed
                     obj.lunch_duration_minutes = lunch_value
-
-                    if departed:
-                        obj.submitted = True
-
                     obj.save()
 
         if invalid_days:

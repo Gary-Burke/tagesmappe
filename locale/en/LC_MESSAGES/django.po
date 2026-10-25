@@ -604,11 +604,14 @@ msgstr "Now"
 
 #: .\attendance\templates\attendance\working_hours.html:70
 msgid ""
-"<strong>Wichtig:</strong> Sobald das <strong>Arbeitsende</strong> "
-"gespeichert wurde, kann diese gesamte Zeile nicht mehr geändert werden!"
+"<strong>Wichtig:</strong> Sie können Ihre Arbeitszeiten bis zum Ende des "
+"Monats ändern. Danach wird jeder Tag gesperrt, an dem "
+"<strong>Arbeitsbeginn</strong> und <strong>Arbeitsende</strong> eingetragen "
+"sind."
 msgstr ""
-"<strong>Important:</strong> Once the <strong>end of work</strong> has been "
-"saved, this entire row can no longer be changed!"
+"<strong>Important:</strong> You can change your working hours until the end "
+"of the month. After that, every day with a <strong>start of work</strong> "
+"and an <strong>end of work</strong> is locked."
 
 #: .\attendance\templates\attendance\working_hours.html:82
 #: .\attendance\templates\attendance\working_hours_detail.html:70
@@ -1209,8 +1212,8 @@ msgid "Pausendauer in Minuten"
 msgstr "Break duration in minutes"
 
 #: .\business\export.py:102
-msgid "Eintrag abgeschlossen"
-msgstr "Entry completed"
+msgid "Eintrag gesperrt: Monat vorbei, Beginn und Ende erfasst"
+msgstr "Entry locked: month over, start and end recorded"
 
 #: .\business\export.py:108
 msgid "Abwesenheiten: Jahresurlaub, Sonderurlaub und Krankmeldungen."
