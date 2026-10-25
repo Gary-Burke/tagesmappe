@@ -180,6 +180,29 @@ class BaseTemplateAccessibilityTests(PagesTestBase):
         self.assertContains(response, 'aria-label="Menu"')
         self.assertContains(response, 'aria-label="Back to top"')
 
+    def test_apostrophe_in_english_alt_text_keeps_the_markup_intact(self):
+        # {% trans %} output is not escaped, so the apostrophe ended a
+        # single-quoted alt='...' early and broke the <img> tag.
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        for url_name in ("index", "leave_management"):
+            with self.subTest(page=url_name):
+                response = self.client.get(reverse(url_name))
+                self.assertContains(
+                    response, 'alt="An employee\'s absence history with '
+                    'leave, sick leave and remaining leave days"')
+
+    def test_translated_attributes_use_double_quotes(self):
+        # English texts may contain apostrophes; see the test above.
+        single_quoted = re.compile(r"=\s*'\{%\s*(trans|translate|blocktrans)")
+        base = Path(settings.BASE_DIR)
+        templates = [*base.glob("templates/**/*.html"),
+                     *base.glob("*/templates/**/*.html")]
+        self.assertTrue(templates)
+        for path in templates:
+            with self.subTest(template=str(path)):
+                self.assertIsNone(
+                    single_quoted.search(path.read_text(encoding="utf-8")))
+
 
 class ProfileLinkAndFooterTests(PagesTestBase):
     """
