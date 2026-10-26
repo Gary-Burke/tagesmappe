@@ -3699,8 +3699,7 @@ class TeamCalendarViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(
             (days[2]["css_class"], days[2]["label"]), ("sick-class", "K"))
         self.assertEqual(
-            (days[3]["css_class"], days[3]["label"]),
-            ("leave-half-class", "U½"))
+            (days[3]["css_class"], days[3]["label"]), ("leave-class", "U½"))
         # A public holiday wins over leave booked on the same day.
         self.assertEqual(
             (days[4]["css_class"], days[4]["label"]),
@@ -3711,7 +3710,7 @@ class TeamCalendarViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(days[7]["css_class"], "")
         self.assertTrue(days[7]["new_week"])
 
-    def test_special_and_half_day_sick_leave_have_their_own_cells(self):
+    def test_special_and_half_day_sick_leave_have_their_own_labels(self):
         self.make_leave(  # Mon: special leave
             self.staff_profile, start=date(2026, 1, 5),
             category=Leave.Category.SPECIAL, status=Leave.Status.APPROVED)
@@ -3728,14 +3727,13 @@ class TeamCalendarViewTests(AttendanceTestMixin, TestCase):
 
         days = self.days_for(self.get_calendar(), self.staff_profile)
 
+        # A half day has the colour of a full day, only the label differs
         self.assertEqual(
             (days[0]["css_class"], days[0]["label"]), ("special-class", "S"))
         self.assertEqual(
-            (days[1]["css_class"], days[1]["label"]),
-            ("special-half-class", "S½"))
+            (days[1]["css_class"], days[1]["label"]), ("special-class", "S½"))
         self.assertEqual(
-            (days[2]["css_class"], days[2]["label"]),
-            ("sick-half-class", "K½"))
+            (days[2]["css_class"], days[2]["label"]), ("sick-class", "K½"))
 
     def test_weekend_is_not_marked_for_employees_who_work_weekends(self):
         days = self.days_for(self.get_calendar(), self.weekend_profile)
