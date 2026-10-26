@@ -1274,16 +1274,22 @@ msgid "Eintrag gesperrt: Monat vorbei, Beginn und Ende erfasst"
 msgstr "Entry locked: month over, start and end recorded"
 
 #: .\business\export.py:108
-msgid "Abwesenheiten: Jahresurlaub, Sonderurlaub und Krankmeldungen."
-msgstr "Absences: annual leave, special leave and sick leave."
+msgid ""
+"Abwesenheiten: Jahresurlaub, Krankmeldung, Kindkrankmeldung, Elternzeit und "
+"Sonderurlaub. Summen je Kategorie werden nicht berechnet; Salden gibt es nur "
+"für den Jahresurlaub (siehe leave_year_balances)."
+msgstr ""
+"Absences: annual leave, sick leave, child sick leave, parental leave and "
+"special leave. No totals are calculated per category; balances exist for "
+"annual leave only (see leave_year_balances)."
 
 #: .\business\export.py:113
 msgid "Kennung der Abwesenheit"
 msgstr "Absence ID"
 
 #: .\business\export.py:117
-msgid "Kategorie: annual, special oder sick"
-msgstr "Category: annual, special or sick"
+msgid "Kategorie: annual, sick, child, parental oder special"
+msgstr "Category: annual, sick, child, parental or special"
 
 #: .\business\export.py:119
 msgid "Erster Tag"

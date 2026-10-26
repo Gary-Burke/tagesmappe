@@ -1567,6 +1567,14 @@ class ExportDataTests(BusinessTestMixin, TestCase):
         self.assertEqual(schema["schema_version"], SCHEMA_VERSION)
         self.assertEqual(schema["files"], get_schema())
 
+    def test_schema_names_every_leave_category(self):
+        leave = next(c for c in get_schema() if c["key"] == "leave")
+        category = next(
+            f for f in leave["fields"] if f["name"] == "category")
+        for value in Leave.Category.values:
+            with self.subTest(value=value):
+                self.assertIn(value, category["description"])
+
     def test_anonymous_is_redirected_to_login(self):
         response = self.download()
 

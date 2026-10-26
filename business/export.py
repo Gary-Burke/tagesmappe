@@ -106,8 +106,11 @@ CATEGORIES = (
     ),
     Category(
         key="leave",
-        description=_("Abwesenheiten: Jahresurlaub, Sonderurlaub und "
-                      "Krankmeldungen."),
+        description=_("Abwesenheiten: Jahresurlaub, Krankmeldung, "
+                      "Kindkrankmeldung, Elternzeit und Sonderurlaub. "
+                      "Summen je Kategorie werden nicht berechnet; Salden "
+                      "gibt es nur für den Jahresurlaub (siehe "
+                      "leave_year_balances)."),
         queryset=lambda account: Leave.objects.filter(
             user_profile__account=account).order_by("id"),
         fields=(
@@ -115,8 +118,8 @@ CATEGORIES = (
             Field("profile_id", "integer", _("Kennung des Profils "
                                              "(siehe profiles)"),
                   "user_profile_id"),
-            Field("category", "text", _("Kategorie: annual, special "
-                                        "oder sick")),
+            Field("category", "text", _("Kategorie: annual, sick, child, "
+                                        "parental oder special")),
             Field("date_start", "date", _("Erster Tag")),
             Field("date_end", "date", _("Letzter Tag")),
             Field("leave_type", "text", _("full_day (ganztägig) oder "
