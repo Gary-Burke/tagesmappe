@@ -129,6 +129,24 @@ block are never rendered, so these URLs would be empty.
                     </div>
                 </div>
             </div>
+
+            <div class="accordion-item" id="elternzeit-kinderkrank">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#elternzeit-kinderkrank-body" aria-expanded="false"
+                        aria-controls="elternzeit-kinderkrank-body">{% trans "Wie werden Elternzeit oder Kinderkrankheitstage registriert?" %}</button>
+                </h3>
+                <div id="elternzeit-kinderkrank-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>{% trans "Genau wie Urlaub: Öffnen Sie den Bereich „Abwesenheit“ und stellen Sie einen Antrag mit der Kategorie „Elternzeit“ oder „Kindkrankmeldung“. Wählen Sie den Zeitraum und ob der Tag ganz- oder halbtägig ist. Der Inhaber oder ein Admin genehmigt oder lehnt den Antrag ab, und Sie werden per E-Mail über die Entscheidung informiert." %}
+                        </p>
+                        <p>{% trans "Diese Tage werden nicht vom Jahresurlaub abgezogen. Bei den Wochenstunden zählt ein ganzer Tag als 8 Stunden und ein halber Tag als 4 Stunden, wie bei Urlaub." %}
+                        </p>
+                        <p class="mb-0">{% trans "Tagesmappe erfasst nur die Abwesenheit. Den Antrag auf Kinderkrankengeld bei der Krankenkasse oder auf Elterngeld bei der Elterngeldstelle ersetzt es nicht." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
         {% endfilter %}
 

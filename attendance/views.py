@@ -83,7 +83,8 @@ def _parse_lunch_minutes(value):
     return minutes
 
 
-# Leave colour schema in attendance.css, one colour per leave category
+# Leave colour schema in attendance.css, one colour per leave category.
+# Used by the working hours tables and TeamCalendar.
 LEAVE_CSS_CLASSES = {
     Leave.Category.ANNUAL: "leave-class",
     Leave.Category.SICK: "sick-class",
@@ -813,7 +814,7 @@ class TeamCalendar(TeamAdminRequiredMixin, ListView):
     one row per active employee, one column per day, each cell
     coloured according to any leave/holiday/weekend on that day.
     Uses the same leave colour classes as the working hours tables
-    (_week_day_css_class), applied per cell instead of per row.
+    (LEAVE_CSS_CLASSES), applied per cell instead of per row.
     Navigation mirrors working_hours(): the `week` GET param carries
     an absolute Monday date, moved back/forward by 7 days per click.
     Model: profiles/UserProfile
@@ -874,6 +875,17 @@ class TeamCalendar(TeamAdminRequiredMixin, ListView):
                     day.year, subdivision=subdivision)
             return holiday_cache[key]
 
+        # Label per leave category: (full day, half day). Here and not
+        # next to LEAVE_CSS_CLASSES, so they are translated into the
+        # language of the request.
+        leave_labels = {
+            Leave.Category.ANNUAL: (_("U"), _("U½")),
+            Leave.Category.SICK: (_("K"), _("K½")),
+            Leave.Category.CHILD: (_("C"), _("C½")),
+            Leave.Category.PARENTAL: (_("E"), _("E½")),
+            Leave.Category.SPECIAL: (_("S"), _("S½")),
+        }
+
         rows = []
         for profile in profiles:
             profile_leaves = leave_days_by_profile.get(profile.pk, {})
@@ -899,38 +911,15 @@ class TeamCalendar(TeamAdminRequiredMixin, ListView):
                     label = _("F")
                     title = str(_("Feiertag"))
                 elif leave:
-                    is_half = leave.leave_type == Leave.LeaveType.HALF_DAY
-
-                    if leave.category == Leave.Category.SICK and is_half:
-                        css_class = "sick-class"
-                        label = _("K½")
-                    elif leave.category == Leave.Category.SICK:
-                        css_class = "sick-class"
-                        label = _("K")
-                    elif leave.category == Leave.Category.SPECIAL and is_half:
-                        css_class = "special-class"
-                        label = _("S½")
-                    elif leave.category == Leave.Category.SPECIAL:
-                        css_class = "special-class"
-                        label = _("S")
-                    elif leave.category == Leave.Category.CHILD and is_half:
-                        css_class = "child-class"
-                        label = _("C½")
-                    elif leave.category == Leave.Category.CHILD:
-                        css_class = "child-class"
-                        label = _("C")
-                    elif leave.category == Leave.Category.PARENTAL and is_half:
-                        css_class = "parental-class"
-                        label = _("E½")
-                    elif leave.category == Leave.Category.PARENTAL:
-                        css_class = "parental-class"
-                        label = _("E")
-                    elif is_half:
-                        css_class = "leave-class"
-                        label = _("U½")
+                    # A half day has the colour of a full day, only the
+                    # label differs
+                    css_class = LEAVE_CSS_CLASSES[leave.category]
+                    full_day_label, half_day_label = (
+                        leave_labels[leave.category])
+                    if leave.leave_type == Leave.LeaveType.HALF_DAY:
+                        label = half_day_label
                     else:
-                        css_class = "leave-class"
-                        label = _("U")
+                        label = full_day_label
                     title = (
                         f"{leave.get_category_display()}: "
                         f"{leave.get_leave_type_display()}"
