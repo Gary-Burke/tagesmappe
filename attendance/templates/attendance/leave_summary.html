@@ -55,7 +55,7 @@
 
             {% if leave_list %}
             <!-- Display leave history Table -->
-            <div class="table-responsive">
+            <div class="table-responsive mb-3">
                 <table class="table table-hover table-bordered">
                     <thead>
                         <tr>
@@ -95,20 +95,19 @@
                         {% endfor %}
                     </tbody>
                 </table>
-
-                <!-- Pagination Load More Line -->
-                {% if page_obj.has_next %}
-                <a href="?{{ query_string }}&limit={{ page_obj.paginator.per_page|add:10 }}" class="my-3 text-primary">
-                    {% blocktrans trimmed with shown=leave_list|length total=page_obj.paginator.count %}Mehr anzeigen
-                    ({{ shown }} vom {{ total }}){% endblocktrans %}
-                </a>
-                {% endif %}
-            </div>
-
+            </div>                            
             {% else %}
             <p class="text-primary-emphasis my-3">
                 {% trans "Es gibt keine Suchergebnisse, die diesem Filter entsprechen." %}</p>
             {% endif %}
+
+            <!-- Pagination Load More Line -->
+                {% if page_obj.has_next %}
+                <a href="?{{ query_string }}&limit={{ page_obj.paginator.per_page|add:10 }}" class="text-primary links ms-1">
+                    {% blocktrans trimmed with shown=leave_list|length total=page_obj.paginator.count %}Mehr anzeigen
+                    ({{ shown }} vom {{ total }}){% endblocktrans %}
+                </a>
+                {% endif %}
 
             <!-- Table Employee Overview -->
             <div class="table-responsive mt-5">

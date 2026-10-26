@@ -95,21 +95,54 @@
             </div>
 
             <!-- Legend -->
-            <ul class="list-unstyled mt-5 ms-3 ms-lg-0 legend-list">
-                <li class="my-2"><span class="legend-swatch leave-class me-2">{% trans "U" %}</span>{% trans "Urlaub ganztägig" %}</li>
-                <li class="my-2"><span class="legend-swatch leave-half-class me-2">{% trans "U½" %}</span>{% trans "Urlaub halbtägig" %}</li>
-                <li class="my-2"><span class="legend-swatch public-holiday-class me-2">{% trans "F" %}</span>{% trans "Feiertag" %}</li>
-                <li class="my-2"><span class="legend-swatch sick-class me-2">{% trans "K" %}</span>{% trans "Krankmeldung ganztägig" %}</li>
-                <li class="my-2"><span class="legend-swatch sick-half-class me-2">{% trans "K½" %}</span>{% trans "Krankmeldung halbtägig" %}</li>
-                <li class="my-2"><span class="legend-swatch special-class me-2">{% trans "S" %}</span>{% trans "Sonderurlaub ganztägig" %}</li>
-                <li class="my-2"><span class="legend-swatch special-half-class me-2">{% trans "S½" %}</span>{% trans "Sonderurlaub halbtägig" %}</li>
-                <li class="my-2"><span class="legend-swatch weekend-class me-2">{% trans "W" %}</span>{% trans "Wochenende (nicht arbeitend)" %}</li>
-            </ul>
+            <div class="d-flex flex-row flex-wrap mt-3">
+                <ul class="list-unstyled legend-list w-auto me-5 ms-2">
+                    <li class="my-2"><span
+                            class="legend-swatch leave-class me-2">{% trans "U" %}</span>{% trans "Urlaub ganztägig" %}
+                    </li>
+                    <li class="my-2"><span
+                            class="legend-swatch leave-class me-2">{% trans "U½" %}</span>{% trans "Urlaub halbtägig" %}
+                    </li>
+                    <li class="my-2"><span
+                            class="legend-swatch sick-class me-2">{% trans "K" %}</span>{% trans "Krank ganztägig" %}
+                    </li>
+                    <li class="my-2"><span
+                            class="legend-swatch sick-class me-2">{% trans "K½" %}</span>{% trans "Krank halbtägig" %}
+                    </li>
+                    <li class="my-2"><span
+                            class="legend-swatch child-class me-2">{% trans "C" %}</span>{% trans "Kindkrank ganztägig" %}
+                    </li>
+                    <li class="my-2"><span
+                            class="legend-swatch child-class me-2">{% trans "C½" %}</span>{% trans "Kindkrank halbtägig" %}
+                    </li>
+                </ul>
+
+                <ul class="list-unstyled legend-list w-auto ms-2">
+                    <li class="my-2"><span
+                            class="legend-swatch public-holiday-class me-2">{% trans "F" %}</span>{% trans "Feiertag" %}
+                    </li>
+                    <li class="my-2"><span
+                            class="legend-swatch parental-class me-2">{% trans "E" %}</span>{% trans "Elternzeit ganztägig" %}
+                    </li>
+                    <li class="my-2"><span
+                            class="legend-swatch parental-class me-2">{% trans "E½" %}</span>{% trans "Elternzeit halbtägig" %}
+                    </li>
+                    <li class="my-2"><span
+                            class="legend-swatch special-class me-2">{% trans "S" %}</span>{% trans "Sonderurlaub ganztägig" %}
+                    </li>
+                    <li class="my-2"><span
+                            class="legend-swatch special-class me-2">{% trans "S½" %}</span>{% trans "Sonderurlaub halbtägig" %}
+                    </li>
+                    <li class="my-2"><span
+                            class="legend-swatch weekend-class me-2">{% trans "W" %}</span>{% trans "Wochenende (nicht arbeitend)" %}
+                    </li>
+                </ul>
+            </div>
 
             <div class="col-12 text-end mt-5">
-            <a href="{% url 'leave_dashboard' %}" class="button button-cancel mx-2">{% trans "Zurück" %}</a>
-            <a href="{% url 'dashboard' %}" class="button button-primary mx-2">{% trans "Dashboard" %}</a>
-        </div>
+                <a href="{% url 'leave_dashboard' %}" class="button button-cancel mx-2">{% trans "Zurück" %}</a>
+                <a href="{% url 'dashboard' %}" class="button button-primary mx-2">{% trans "Dashboard" %}</a>
+            </div>
 
         </div>
     </div>

@@ -870,21 +870,34 @@ class TeamCalendar(TeamAdminRequiredMixin, ListView):
                     label = _("F")
                     title = str(_("Feiertag"))
                 elif leave:
-                    is_half_day = leave.leave_type == Leave.LeaveType.HALF_DAY
-                    if leave.category == Leave.Category.SICK and is_half_day:
-                        css_class = "sick-half-class"
+                    is_half = leave.leave_type == Leave.LeaveType.HALF_DAY
+
+                    if leave.category == Leave.Category.SICK and is_half:
+                        css_class = "sick-class"
                         label = _("K½")
                     elif leave.category == Leave.Category.SICK:
                         css_class = "sick-class"
                         label = _("K")
-                    elif leave.category == Leave.Category.SPECIAL and is_half_day:  # noqa
-                        css_class = "special-half-class"
+                    elif leave.category == Leave.Category.SPECIAL and is_half:
+                        css_class = "special-class"
                         label = _("S½")
                     elif leave.category == Leave.Category.SPECIAL:
                         css_class = "special-class"
                         label = _("S")
-                    elif is_half_day:
-                        css_class = "leave-half-class"
+                    elif leave.category == Leave.Category.CHILD and is_half:
+                        css_class = "child-class"
+                        label = _("C½")
+                    elif leave.category == Leave.Category.CHILD:
+                        css_class = "child-class"
+                        label = _("C")
+                    elif leave.category == Leave.Category.PARENTAL and is_half:
+                        css_class = "parental-class"
+                        label = _("E½")
+                    elif leave.category == Leave.Category.PARENTAL:
+                        css_class = "parental-class"
+                        label = _("E")
+                    elif is_half:
+                        css_class = "leave-class"
                         label = _("U½")
                     else:
                         css_class = "leave-class"

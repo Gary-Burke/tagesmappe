@@ -1,10 +1,12 @@
 /* ----- CSS Variables ----- */
 
 :root {
-    --public-color: #e9dbff;
+    --public-color: #d2c0f0;
     --leave-color: #dbe7fa;
-    --sick-color: #fcf5dd;
-    --special-color: #e3f1eb;
+    --sick-color: #fdf1cd;
+    --special-color: #d3e6dd;
+    --parental-color: #f7d0e2;
+    --child-color: #FECBA1;
     --weekend-color: #efeff0;
 }
 
@@ -183,30 +185,6 @@ input.datepicker {
     --bs-table-bg: var(--secondary-color);
 }
 
-/* public holidays */
-.table-primary {
-    --bs-table-bg: var(--public-color);
-}
-
-/* Sick */
-.table-warning {
-    --bs-table-bg: var(--sick-color);
-}
-
-/* Leave */
-.table-success {
-    --bs-table-bg: var(--leave-color);
-}
-
-/* Special */
-.table-light {
-    --bs-table-bg: var(--special-color);
-}
-
-/* Weekend */
-.table-secondary {
-    --bs-table-bg: var(--weekend-color);
-}
 
 /* Table colums Hover colour */
 .table td.column-hover,
@@ -707,24 +685,20 @@ thead>tr>th.calendar-today {
     background-color: var(--sick-color) !important;
 }
 
-.sick-half-class {
-    background-color: #FFDA6A !important;
-}
-
 .special-class {
     background-color: var(--special-color) !important;
-}
-
-.special-half-class {
-    background-color: #75B798 !important;
 }
 
 .leave-class {
     background-color: var(--leave-color) !important;
 }
 
-.leave-half-class {
-    background-color: #6EA8FE !important;
+.parental-class {
+    background-color: var(--parental-color) !important;
+}
+
+.child-class {
+    background-color: var(--child-color) !important;
 }
 
 .weekend-class {

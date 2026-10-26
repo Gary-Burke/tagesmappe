@@ -35,8 +35,10 @@ class Leave(models.Model):
 
     class Category(models.TextChoices):
         ANNUAL = 'annual',  _('Jahresurlaub')
-        SPECIAL = 'special', _('Sonderurlaub')
         SICK = 'sick',    _('Krankmeldung')
+        CHILD = 'child',    _('Kindkrankmeldung')
+        PARENTAL = 'parental',    _('Elternzeit')
+        SPECIAL = 'special', _('Sonderurlaub')
 
     class LeaveType(models.TextChoices):
         FULL_DAY = 'full_day', _('Ganztägig')
