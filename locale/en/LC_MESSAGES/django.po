@@ -3466,11 +3466,10 @@ msgstr "Is sick leave deducted from annual leave?"
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:211
 msgid ""
-"Nein. Krankmeldungen sind eine eigene Kategorie. Tagesmappe zählt "
-"Krankheitstage getrennt vom Jahresurlaub."
+"Nein. Krankmeldungen sind eine eigene Kategorie und werden nicht vom "
+"Jahresurlaub abgezogen."
 msgstr ""
-"No. Sick leave is a separate category. Tagesmappe counts sick days "
-"separately from annual leave."
+"No. Sick leave is a separate category and is not deducted from annual leave."
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:224
 msgid "Bereit für eine einfache Urlaubsverwaltung?"
