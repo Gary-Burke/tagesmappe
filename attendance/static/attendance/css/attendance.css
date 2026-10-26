@@ -457,7 +457,6 @@ thead>tr>th.calendar-today {
         padding: 0.75rem 1rem;
         border: 1px solid var(--bs-table-border-color);
         border-radius: 0.5rem;
-        background-color: var(--bs-table-bg);
         box-shadow: 0 0 8px 2px rgba(0, 0, 0, 0.05);
         flex-basis: 22rem;
         min-height: 11.25rem;
@@ -646,6 +645,18 @@ thead>tr>th.calendar-today {
 }
 
 /* General Table Styles */
+
+/* The row (and the card) carries the colour: today (.table-info), the
+   leave colour schema below (css_class from the view) or else Bootstrap's
+   table background. Bootstrap gives every cell its own background, which
+   would cover the row colour, so the cells take the row colour instead. */
+.wh-table>tbody>tr {
+    background-color: var(--bs-table-bg);
+}
+
+.wh-table>tbody>tr>td {
+    background-color: inherit;
+}
 
 .wh-table .week-total-label,
 .wh-table .week-total-value {

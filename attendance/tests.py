@@ -3175,6 +3175,50 @@ class WorkingHoursViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(week[3]["date"], date(2026, 1, 1))
         self.assertEqual(week[3]["public_holidays"], "Neujahr")
 
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_days_are_coloured_by_leave_category(self, holidays_mock):
+        categories = [
+            Leave.Category.ANNUAL,
+            Leave.Category.SICK,
+            Leave.Category.CHILD,
+            Leave.Category.PARENTAL,
+            Leave.Category.SPECIAL,
+        ]
+        for i, category in enumerate(categories):
+            self.make_leave(
+                self.profile, start=self.monday + timedelta(days=i),
+                category=category, status=Leave.Status.APPROVED)
+        # A half day has the same colour as a full day
+        Leave.objects.filter(category=Leave.Category.SICK).update(
+            leave_type=Leave.LeaveType.HALF_DAY)
+
+        response = self.client.get(self.url, {"week": "2026-01-05"})
+
+        self.assertEqual(
+            [day["css_class"] for day in response.context["week"]],
+            ["leave-class", "sick-class", "child-class", "parental-class",
+             "special-class"])
+
+    def test_public_holiday_and_weekend_days_are_coloured(self):
+        self.profile.work_weekends = True
+        self.profile.save()
+        # Leave on a public holiday is shown as the public holiday
+        self.make_leave(
+            self.profile, start=date(2026, 1, 6),
+            category=Leave.Category.SICK, status=Leave.Status.APPROVED)
+
+        with patch(
+            HOLIDAYS_PATH,
+            return_value={date(2026, 1, 6): "Feiertag"},
+        ):
+            response = self.client.get(self.url, {"week": "2026-01-05"})
+
+        week = response.context["week"]
+        self.assertEqual(week[0]["css_class"], "")
+        self.assertEqual(week[1]["css_class"], "public-holiday-class")
+        self.assertEqual(week[5]["css_class"], "weekend-class")
+        self.assertEqual(week[6]["css_class"], "weekend-class")
+
 
 @FAST_TEST_SETTINGS
 class WorkingHoursDetailViewTests(AttendanceTestMixin, TestCase):
