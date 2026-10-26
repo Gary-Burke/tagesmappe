@@ -3735,6 +3735,36 @@ class TeamCalendarViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(
             (days[2]["css_class"], days[2]["label"]), ("sick-class", "K½"))
 
+    def test_child_sick_and_parental_leave_have_their_own_cells(self):
+        self.make_leave(  # Mon: child sick leave
+            self.staff_profile, start=date(2026, 1, 5),
+            category=Leave.Category.CHILD, status=Leave.Status.APPROVED)
+        self.make_leave(  # Tue: child sick leave, half day
+            self.staff_profile, start=date(2026, 1, 6),
+            category=Leave.Category.CHILD,
+            leave_type=Leave.LeaveType.HALF_DAY,
+            status=Leave.Status.APPROVED)
+        self.make_leave(  # Wed: parental leave
+            self.staff_profile, start=date(2026, 1, 7),
+            category=Leave.Category.PARENTAL, status=Leave.Status.APPROVED)
+        self.make_leave(  # Thu: parental leave, half day
+            self.staff_profile, start=date(2026, 1, 8),
+            category=Leave.Category.PARENTAL,
+            leave_type=Leave.LeaveType.HALF_DAY,
+            status=Leave.Status.APPROVED)
+
+        days = self.days_for(self.get_calendar(), self.staff_profile)
+
+        self.assertEqual(
+            (days[0]["css_class"], days[0]["label"]), ("child-class", "C"))
+        self.assertEqual(
+            (days[1]["css_class"], days[1]["label"]), ("child-class", "C½"))
+        self.assertEqual(
+            (days[2]["css_class"], days[2]["label"]), ("parental-class", "E"))
+        self.assertEqual(
+            (days[3]["css_class"], days[3]["label"]),
+            ("parental-class", "E½"))
+
     def test_weekend_is_not_marked_for_employees_who_work_weekends(self):
         days = self.days_for(self.get_calendar(), self.weekend_profile)
 
