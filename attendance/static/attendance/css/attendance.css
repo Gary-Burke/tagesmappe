@@ -587,12 +587,12 @@ thead>tr>th.calendar-today {
 }
 
 /* Save bar with the week total stays at the bottom of the screen, so
-   saving needs no scrolling past all days. Full width of the row. */
+   saving needs no scrolling past all days. Full width next to the side
+   nav: it sits outside the page container (see working_hours.html). */
 .wh-actions {
     position: sticky;
     bottom: 0;
     z-index: 10;
-    margin-inline: calc(var(--bs-gutter-x) * -0.5);
     padding-inline: 5vw;
     background-color: var(--light-color);
     box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.08);
