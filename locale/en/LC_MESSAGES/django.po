@@ -2257,6 +2257,42 @@ msgstr ""
 "On the sign-in page, click “Forgot password”. You will then receive an email "
 "that allows you to set a new password."
 
+#: .\pages\templates\pages\help.html:137
+msgid "Wie werden Elternzeit oder Kinderkrankheitstage registriert?"
+msgstr "How are parental leave or child sick days recorded?"
+
+#: .\pages\templates\pages\help.html:141
+msgid ""
+"Genau wie Urlaub: Öffnen Sie den Bereich „Abwesenheit“ und stellen Sie einen "
+"Antrag mit der Kategorie „Elternzeit“ oder „Kindkrankmeldung“. Wählen Sie den "
+"Zeitraum und ob der Tag ganz- oder halbtägig ist. Der Inhaber oder ein Admin "
+"genehmigt oder lehnt den Antrag ab, und Sie werden per E-Mail über die "
+"Entscheidung informiert."
+msgstr ""
+"The same way as leave: open the “Absence” section and submit a request with "
+"the category “Parental leave” or “Child sick leave”. Select the period and "
+"whether the day is a full or half day. The owner or an admin approves or "
+"rejects the request, and you will be notified of the decision by email."
+
+#: .\pages\templates\pages\help.html:143
+msgid ""
+"Diese Tage werden nicht vom Jahresurlaub abgezogen. Bei den Wochenstunden "
+"zählt ein ganzer Tag als 8 Stunden und ein halber Tag als 4 Stunden, wie bei "
+"Urlaub."
+msgstr ""
+"These days are not deducted from your annual leave. In the week total, a full "
+"day counts as 8 hours and a half day as 4 hours, the same as leave."
+
+#: .\pages\templates\pages\help.html:145
+msgid ""
+"Tagesmappe erfasst nur die Abwesenheit. Den Antrag auf Kinderkrankengeld bei "
+"der Krankenkasse oder auf Elterngeld bei der Elterngeldstelle ersetzt es "
+"nicht."
+msgstr ""
+"Tagesmappe only records the absence. It does not replace the application for "
+"child sickness benefit (Kinderkrankengeld) with the health insurance fund or "
+"for parental allowance (Elterngeld) with the parental allowance office."
+
 #: .\pages\templates\pages\help.html:139
 msgid "Arbeitszeit und Urlaub"
 msgstr "Working time and leave"

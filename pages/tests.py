@@ -867,7 +867,10 @@ class StructuredDataTests(PagesTestBase):
         [faq] = self.blocks_of_type(response, "FAQPage")
         questions = [q["name"] for q in faq["mainEntity"]]
         self.assertIn("Was ist Tagesmappe?", questions)
-        self.assertEqual(len(questions), 4)
+        self.assertIn(
+            "Wie werden Elternzeit oder Kinderkrankheitstage registriert?",
+            questions)
+        self.assertEqual(len(questions), 5)
 
     @override_settings(SITE_URL=CANONICAL_SITE_URL)
     def test_subpages_have_breadcrumbs(self):
