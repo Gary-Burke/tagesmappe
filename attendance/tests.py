@@ -4,6 +4,7 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.messages import get_messages
@@ -3764,6 +3765,22 @@ class TeamCalendarViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(
             (days[3]["css_class"], days[3]["label"]),
             ("parental-class", "E½"))
+
+    def test_labels_are_in_the_language_of_the_request(self):
+        self.make_leave(  # Mon: sick leave
+            self.staff_profile, start=date(2026, 1, 5),
+            category=Leave.Category.SICK, status=Leave.Status.APPROVED)
+        self.make_leave(  # Tue: sick leave, half day
+            self.staff_profile, start=date(2026, 1, 6),
+            category=Leave.Category.SICK,
+            leave_type=Leave.LeaveType.HALF_DAY,
+            status=Leave.Status.APPROVED)
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+
+        days = self.days_for(self.get_calendar(), self.staff_profile)
+
+        self.assertEqual(days[0]["label"], "S")
+        self.assertEqual(days[1]["label"], "S½")
 
     def test_weekend_is_not_marked_for_employees_who_work_weekends(self):
         days = self.days_for(self.get_calendar(), self.weekend_profile)
