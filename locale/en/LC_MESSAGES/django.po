@@ -414,11 +414,6 @@ msgstr "There are no search results matching this filter."
 msgid "Zeitraum"
 msgstr "Period"
 
-#: .\attendance\templates\attendance\leave_summary.html:120
-#: .\attendance\templates\attendance\team_leave_overview.html:58
-msgid "Krankheitstage"
-msgstr "Sick days"
-
 #: .\attendance\templates\attendance\leave_summary.html:121
 #: .\attendance\templates\attendance\team_leave_overview.html:59
 #: .\business\forms.py:67
@@ -1279,16 +1274,22 @@ msgid "Eintrag gesperrt: Monat vorbei, Beginn und Ende erfasst"
 msgstr "Entry locked: month over, start and end recorded"
 
 #: .\business\export.py:108
-msgid "Abwesenheiten: Jahresurlaub, Sonderurlaub und Krankmeldungen."
-msgstr "Absences: annual leave, special leave and sick leave."
+msgid ""
+"Abwesenheiten: Jahresurlaub, Krankmeldung, Kindkrankmeldung, Elternzeit und "
+"Sonderurlaub. Summen je Kategorie werden nicht berechnet; Salden gibt es nur "
+"für den Jahresurlaub (siehe leave_year_balances)."
+msgstr ""
+"Absences: annual leave, sick leave, child sick leave, parental leave and "
+"special leave. No totals are calculated per category; balances exist for "
+"annual leave only (see leave_year_balances)."
 
 #: .\business\export.py:113
 msgid "Kennung der Abwesenheit"
 msgstr "Absence ID"
 
 #: .\business\export.py:117
-msgid "Kategorie: annual, special oder sick"
-msgstr "Category: annual, special or sick"
+msgid "Kategorie: annual, sick, child, parental oder special"
+msgstr "Category: annual, sick, child, parental or special"
 
 #: .\business\export.py:119
 msgid "Erster Tag"
@@ -2885,13 +2886,14 @@ msgstr "Simple leave management"
 #: .\pages\templates\pages\index.html:225
 #: .\pages\templates\pages\urlaubsverwaltung.html:28
 msgid ""
-"Mitarbeiter beantragen Jahresurlaub oder Sonderurlaub und melden sich krank, "
-"ganztägig oder halbtägig. Der Inhaber genehmigt oder lehnt ab, und beide "
-"Seiten werden per E-Mail informiert."
+"Mitarbeiter beantragen Jahresurlaub, Sonderurlaub oder Elternzeit und melden "
+"sich krank oder wegen eines kranken Kindes ab, ganztägig oder halbtägig. Der "
+"Inhaber genehmigt oder lehnt ab, und beide Seiten werden per E-Mail "
+"informiert."
 msgstr ""
-"Employees request annual leave or special leave and report sick, for a full "
-"or half day. The owner approves or rejects the request, and both sides are "
-"notified by email."
+"Employees request annual leave, special leave or parental leave and report "
+"their own or their child's sickness, for a full or half day. The owner "
+"approves or rejects the request, and both sides are notified by email."
 
 #: .\pages\templates\pages\index.html:228
 #: .\pages\templates\pages\urlaubsverwaltung.html:108
@@ -3329,11 +3331,13 @@ msgstr "Request leave"
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:54
 msgid ""
-"Der Mitarbeiter wählt die Kategorie (Jahresurlaub, Sonderurlaub oder "
-"Krankmeldung), den Zeitraum und ob der Tag ganz- oder halbtägig ist."
+"Der Mitarbeiter wählt die Kategorie (Jahresurlaub, Krankmeldung, "
+"Kindkrankmeldung, Elternzeit oder Sonderurlaub), den Zeitraum und ob der Tag "
+"ganz- oder halbtägig ist."
 msgstr ""
-"The employee chooses the category (annual leave, special leave or sick "
-"leave), the period and whether it is a full or half day."
+"The employee chooses the category (annual leave, sick leave, child sick "
+"leave, parental leave or special leave), the period and whether it is a full "
+"or half day."
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:59
 msgid "Antrag prüfen"
@@ -3377,8 +3381,12 @@ msgid "Alle Funktionen der Urlaubsverwaltung"
 msgstr "All leave management features"
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:105
-msgid "Jahresurlaub, Sonderurlaub und Krankmeldungen, ganztägig oder halbtägig"
-msgstr "Annual leave, special leave and sick leave, for a full or half day"
+msgid ""
+"Jahresurlaub, Krankmeldungen, Kindkrankmeldungen, Elternzeit und "
+"Sonderurlaub, ganztägig oder halbtägig"
+msgstr ""
+"Annual leave, sick leave, child sick leave, parental leave and special leave, "
+"for a full or half day"
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:106
 msgid ""
@@ -3471,11 +3479,10 @@ msgstr "Is sick leave deducted from annual leave?"
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:211
 msgid ""
-"Nein. Krankmeldungen sind eine eigene Kategorie. Tagesmappe zählt "
-"Krankheitstage getrennt vom Jahresurlaub."
+"Nein. Krankmeldungen sind eine eigene Kategorie und werden nicht vom "
+"Jahresurlaub abgezogen."
 msgstr ""
-"No. Sick leave is a separate category. Tagesmappe counts sick days "
-"separately from annual leave."
+"No. Sick leave is a separate category and is not deducted from annual leave."
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:224
 msgid "Bereit für eine einfache Urlaubsverwaltung?"
