@@ -33,7 +33,7 @@
 {% block content %}
 <section class="container-lg">
     <div class="row justify-content-center working-hours">
-        <form method="POST" class="col-12 col-xl-11 col-xxl-10" id="working-hours-form"
+        <form method="POST" class="" id="working-hours-form"
             data-now-label="{% trans 'Jetzt' %}" data-clear-label="{% trans 'Löschen' %}"
             data-overlap-label="{% trans 'Beginnt vor dem Ende der Nachtschicht des Vortags' %}">
             {% csrf_token %}
@@ -67,7 +67,7 @@
             </div>
 
             <!-- Above the table, so it is read before the hours are entered -->
-            <p class="my-3 small text-center text-body-secondary">{% blocktrans trimmed %}<strong>Wichtig:</strong>
+            <p class="mt-2 mb-3 small text-center text-body-secondary">{% blocktrans trimmed %}<strong>Wichtig:</strong>
                 Sie können Ihre Arbeitszeiten bis zum Ende des Monats ändern. Danach wird jeder Tag gesperrt, an
                 dem <strong>Arbeitsbeginn</strong> und <strong>Arbeitsende</strong> eingetragen
                 sind.{% endblocktrans %}</p>
@@ -95,7 +95,7 @@
                              holidays and weekends (set in the view). wh-locked-day: grey text for
                              locked days (month over, start and end recorded), and for every day of a
                              read-only account. -->
-                            <tr class="{% if day.date == today %}table-info wh-today{% else %}{{ day.css_class }}{% endif %}
+                            <tr class="{% if day.date == today %}wh-today{% else %}{{ day.css_class }}{% endif %}
                             {% if request.account_read_only or day.record.locked %}wh-locked-day
                             {% endif %}">
                                 <td class="wh-weekday">{{ day.date|date:"D" }}</td>

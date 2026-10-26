@@ -63,7 +63,7 @@
 
         <!-- Working Hours Time Table. Every day is shown as a card
              (see "Working hours cards" in attendance.css), so nothing needs a sideways swipe. -->
-        <div class="table-responsive col-12 col-xl-11 col-xxl-10 mt-3">
+        <div class="table-responsive mt-3">
             <table class="table table-bordered border-secondary-subtle wh-table">
                 <thead>
                     <tr>
@@ -83,7 +83,7 @@
                          days (month over, start and end recorded), and for every day of a read-only
                          account. Same as on the employee's own page. -->
                     <tr
-                        class="{% if day.date == today %}table-info wh-today{% else %}{{ day.css_class }}{% endif %}
+                        class="{% if day.date == today %}wh-today{% else %}{{ day.css_class }}{% endif %}
                         {% if request.account_read_only or day.record.locked %}wh-locked-day{% endif %}">
                         <td class="wh-weekday">{{ day.date|date:"D" }}</td>
                         <td class="wh-date">

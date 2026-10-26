@@ -1,12 +1,12 @@
 /* ----- CSS Variables ----- */
 
 :root {
-    --public-color: #d2c0f0;
-    --leave-color: #dbe7fa;
-    --sick-color: #fdf1cd;
-    --special-color: #d3e6dd;
-    --parental-color: #f7d0e2;
-    --child-color: #FECBA1;
+    --public-color: #dccef3d2;
+    --leave-color: #dbe7fae7;
+    --sick-color: #fdf1cdd3;
+    --special-color: #d3e6ddc9;
+    --parental-color: #f7d0e2de;
+    --child-color: #fecba1de;
     --weekend-color: #efeff0;
 }
 
@@ -19,7 +19,7 @@
    leaves a hard 2px "inset" border. So border, corners and size are set
    here to look like Chrome's field (the lunch break input next to it). */
 .timepicker {
-    width: 6rem;
+    width: 5rem;
     padding: 2px 1.75rem 2px 3px;
     border: 1px solid #767676;
     border-radius: 2px;
@@ -73,7 +73,7 @@
         appearance: none;
         box-sizing: border-box;
         width: auto;
-        min-width: 5.5rem;
+        min-width: 5rem;
         min-height: 2rem;
         /* Room on the right for the clock icon */
         padding: 0.25rem 1.75rem 0.25rem 0.5rem;
@@ -110,7 +110,7 @@
 }
 
 .time-now-button {
-    padding: 0.1 0.6rem;
+    padding: 0.15rem 0.6rem;
     border: 1px solid var(--alt-color);
     border-radius: 0.25rem;
     background: var(--alt-color);
@@ -151,7 +151,7 @@ input.datepicker {
 }
 
 #working-hours-form .lunch-break-input {
-    width: 6rem;
+    width: 5rem;
 }
 
 /* Touch screens: as tall as the time inputs and "Jetzt" buttons */
@@ -180,7 +180,7 @@ input.datepicker {
 /* Bootstrap classes overwrite:
    working hours, team calendar and team hours overview */
 
-   /* Today */
+/* Today */
 .table-info {
     --bs-table-bg: var(--secondary-color);
 }
@@ -361,13 +361,13 @@ thead>tr>th.calendar-today {
 /* Today and saved days are marked with text/icon too, not only by colour.
    Badge and icon are moved up slightly to line up with the date. */
 .wh-badge-today {
-    margin-left: 0.3rem;
-    padding: 0.2rem 0.5rem;
+    margin-left: 0.2rem;
+    padding: 0.15rem 0.4rem;
     border-radius: 3rem;
     background-color: var(--primary-color);
-    font-weight: 500;
+    font-weight: 400;
     position: relative;
-    bottom: 0.1rem;
+    bottom: 0.15rem;
 }
 
 .wh-lock {
@@ -385,7 +385,7 @@ thead>tr>th.calendar-today {
 .lunch-warning,
 .shift-overlap-warning {
     background-color: #F8D7DA !important;
-    border: 1px solid #767676;       
+    border: 1px solid #767676;
 }
 
 /* Future and saved (locked) days, and every day of a read-only account:
@@ -427,17 +427,17 @@ thead>tr>th.calendar-today {
     flex-wrap: wrap;
     align-items: center;
     column-gap: 0.5rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--bs-table-border-color);
+    padding: 0.9rem 0.8rem;
+    border: 1px solid #afb5bda8;
     border-radius: 0.5rem;
     box-shadow: 0 0 8px 2px rgba(0, 0, 0, 0.05);
     flex-basis: 22rem;
-    min-height: 11.25rem;
+    min-height: 11.785rem;
     background-color: var(--bs-table-bg);
 }
 
 .wh-table>tbody>tr.wh-today {
-    border-left: 0.35rem solid var(--alt-color);
+    border-left: 0.35rem solid var(--primary-color);
 }
 
 /* Line break after the card header (day, date, working time): the
@@ -472,12 +472,15 @@ thead>tr>th.calendar-today {
 .wh-table .wh-absence {
     order: 2;
     flex-basis: 100%;
-    margin-top: 0.25rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0.3rem;
+    font-weight: 500;
 }
 
 /* "---" when there is no absence */
 .wh-table .wh-no-absence {
-    display: none;
+    visibility: hidden;
+    margin-top: 0.5rem;
 }
 
 /* Start, end and break side by side, each label above its value. The
@@ -504,10 +507,10 @@ thead>tr>th.calendar-today {
 /* Label above each value (the column headers are hidden) */
 .wh-table .wh-label {
     font-size: 0.9rem;
+    font-weight: 700;
 }
 
-/* No input wider than its column (the 6rem lunch input was on phones
-   below 375px) */
+/* No input wider than its column */
 .wh-table .wh-field input {
     max-width: 100%;
 }
@@ -569,18 +572,18 @@ thead>tr>th.calendar-today {
 .wh-table .wh-week-row {
     display: flex;
     flex-flow: column nowrap;
-    justify-content: center;
+    justify-content: flex-start;
 }
 
 .wh-table .week-total-label {
     font-weight: 700;
-    font-size: 1.3rem;
-    margin-bottom: 1rem;
+    font-size: 1.3rem;    
+    margin-bottom: 1.5rem;
 }
 
 .wh-table .week-total-value {
     font-weight: 700;
-    font-size: 1.3rem;
+    font-size: 1.5rem;
 }
 
 /* Save bar with the week total stays at the bottom of the screen, so
@@ -667,6 +670,27 @@ thead>tr>th.calendar-today {
 }
 
 /* Media Queries*/
+
+/* Medium screen sizes - 370px up*/
+@media screen and (min-width: 370px) {
+
+    /* Card header */
+    .wh-table .wh-weekday,
+    .wh-table .wh-date,
+    .wh-table .wh-total {
+        font-size: 1.2rem;
+    }
+
+    .wh-badge-today {
+        margin-left: 0.5rem;
+        padding: 0.15rem 0.5rem;
+    }
+
+    .wh-table>tbody>tr {
+    padding: 0.9rem 0.9rem;
+    column-gap: 0.75rem;
+}
+}
 
 /* Small screen sizes - 576px down*/
 @media screen and (max-width: 576px) {
