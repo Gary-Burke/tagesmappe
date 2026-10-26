@@ -474,13 +474,12 @@ thead>tr>th.calendar-today {
         flex-basis: 100%;
     }
 
-    /* The card carries the row colour: no cell padding, borders,
-       backgrounds or hover highlight. Comes after the .table-hover rule
-       above and overrides it. */
-    .table-hover.wh-table>tbody>tr>td {
+    /* The card carries the row colour: no cell padding, borders or
+       backgrounds */
+    .wh-table>tbody>tr>td {
         padding: 0;
         border: 0;
-        background-color: transparent !important;
+        background-color: transparent;
         box-shadow: none;
     }
 
