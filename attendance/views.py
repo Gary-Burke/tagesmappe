@@ -1197,6 +1197,10 @@ def working_hours_detail(request, pk):
     # which week to load, regardless of how many times the user has navigated.
     monday = parse_monday(request.GET.get('week'), this_monday)
 
+    week_summary = working_week_summary(profile, monday)
+    for day in week_summary['week']:
+        day['css_class'] = _week_day_css_class(day)
+
     context = {
         'profile': profile,
         'today': today,
@@ -1204,7 +1208,7 @@ def working_hours_detail(request, pk):
         'monday': monday,
         'prev_week': (monday - timedelta(days=7)).strftime('%Y-%m-%d'),
         'next_week': (monday + timedelta(days=7)).strftime('%Y-%m-%d'),
-        **working_week_summary(profile, monday),
+        **week_summary,
     }
 
     return render(request, template, context)

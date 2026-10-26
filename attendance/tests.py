@@ -3270,6 +3270,35 @@ class WorkingHoursDetailViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(week[1]["leave"], staff_leave)
         self.assertIsNone(week[2]["leave"])
 
+    def test_days_are_coloured_by_leave_and_public_holiday(self):
+        self.make_leave(
+            self.staff_profile, start=date(2026, 1, 5),
+            category=Leave.Category.SPECIAL, status=Leave.Status.APPROVED)
+        self.make_leave(
+            self.staff_profile, start=date(2026, 1, 6),
+            category=Leave.Category.CHILD,
+            leave_type=Leave.LeaveType.HALF_DAY,
+            status=Leave.Status.APPROVED)
+        # Leave on a public holiday is shown as the public holiday
+        self.make_leave(
+            self.staff_profile, start=date(2026, 1, 7),
+            status=Leave.Status.APPROVED)
+
+        with patch(
+            HOLIDAYS_PATH,
+            return_value={date(2026, 1, 7): "Feiertag"},
+        ):
+            response = self.client.get(
+                reverse(
+                    "working_hours_detail", args=[self.staff_profile.pk]),
+                {"week": "2026-01-05"},
+            )
+
+        self.assertEqual(
+            [day["css_class"] for day in response.context["week"]],
+            ["special-class", "child-class", "public-holiday-class", "",
+             ""])
+
     @patch(HOLIDAYS_PATH, return_value={})
     def test_week_parameter_is_snapped_to_monday_or_falls_back(
         self,
