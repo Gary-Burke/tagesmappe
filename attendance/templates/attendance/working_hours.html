@@ -11,10 +11,9 @@
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
 
 <style>
-    @media screen and (max-width: 991.98px) {
-        main {
-            padding-bottom: 3rem;
-        }
+    /* Less space below the save bar */
+    main {
+        padding-bottom: 3rem;
     }
 
     /* Medium screen sizes - 1200px up*/
@@ -73,7 +72,7 @@
                 dem <strong>Arbeitsbeginn</strong> und <strong>Arbeitsende</strong> eingetragen
                 sind.{% endblocktrans %}</p>
 
-            <!-- Working Hours Time Table. Below 992px every day is shown as a card
+            <!-- Working Hours Time Table. Every day is shown as a card
                  (see "Working hours cards" in attendance.css), so nothing needs a sideways swipe. -->
             <fieldset {% if request.account_read_only %}disabled{% endif %}>
                 <div class="table-responsive my-2 mt-lg-3">
@@ -177,11 +176,11 @@
                 </div>
             </fieldset>
 
-            <!-- Save bar: below 992px it stays at the bottom of the screen while scrolling
-                 through the days, with the week total -->
+            <!-- Save bar: stays at the bottom of the screen while scrolling through the
+                 days, with the week total -->
             <div
-                class="wh-actions d-flex flex-row flex-wrap justify-content-end align-items-center gap-2 gap-sm-3 mt-4 pt-lg-0">
-                <p class="d-lg-none m-0 me-auto lh-sm">
+                class="wh-actions d-flex flex-row flex-wrap justify-content-end align-items-center gap-2 gap-sm-3 mt-4">
+                <p class="m-0 me-auto lh-sm">
                     <span class="small">{% trans "Woche" %}</span><br>
                     <span class="fw-semibold" data-week-total>{{ total_hours }}H
                         {{ total_minutes|stringformat:"02d" }}M</span>

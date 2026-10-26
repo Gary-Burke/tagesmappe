@@ -97,7 +97,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const hours = (Math.floor(weekMinutes / 60)) + weekLeave + weekPH;
         const minutes = weekMinutes % 60;
 
-        // Shown in the table and, below 992px, in the save bar
+        // Shown in the week total card and in the save bar
         document.querySelectorAll("[data-week-total]").forEach(total => {
             total.textContent = `${hours}H ${String(minutes).padStart(2, '0')}M`;
         });
