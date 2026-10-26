@@ -19,6 +19,7 @@ from collections import defaultdict
 from .services import (
     get_employee_leave_year_summary,
     deadline,
+    overlapping_shift_days,
     week_days_for,
     working_week_summary,
 )
@@ -82,20 +83,6 @@ def _parse_lunch_minutes(value):
     return minutes
 
 
-def _worked_minutes(arrived, departed, lunch_minutes):
-    """
-    Minutes worked for validated HH:MM arrival/departure strings.
-    Uses the model's own calculation, so night shifts and the lunch
-    break are handled exactly as for a saved record.
-    """
-    record = WorkingHours(
-        time_arrived=time.fromisoformat(arrived),
-        time_departed=time.fromisoformat(departed),
-        lunch_duration_minutes=lunch_minutes,
-    )
-    return record.total_minutes()
-
-
 @team_admin_required
 def owner_hours_dashboard(request):
     template = "attendance/owner_hours_dashboard.html"
@@ -112,6 +99,8 @@ def working_hours(request):
     the time arrived deletes the row.
     A day can be changed until it is locked: its month is over and start
     and end are recorded (WorkingHours.is_locked).
+    A shift must not start before the nightshift of the day before has
+    ended (overlapping_shift_days).
     """
     template = 'attendance/working_hours.html'
     profile = request.user.userprofile
@@ -126,6 +115,10 @@ def working_hours(request):
 
     if request.method == "POST":
         invalid_days = []
+        # The days to save, checked together for overlapping nightshifts
+        # before any of them is saved: {day: unsaved WorkingHours, or
+        # None to delete the day}
+        shifts = {}
         for day in week_days_for(profile, monday):
             date_str = day.strftime('%Y-%m-%d')
             arrived_raw = request.POST.get(f'arrived_{date_str}') or None
@@ -144,13 +137,6 @@ def working_hours(request):
                 invalid_days.append(date_str)
                 continue
 
-            # The lunch break must be shorter than the shift, otherwise
-            # a zero or negative working time would be saved.
-            if (arrived and departed
-                    and _worked_minutes(arrived, departed, lunch_value) <= 0):
-                invalid_days.append(date_str)
-                continue
-
             if not arrived:
                 # Clearing the start time deletes the day while it is open.
                 # Only if the field was sent (a locked day's inputs are
@@ -159,10 +145,37 @@ def working_hours(request):
                 # must not delete a day saved there in the meantime.
                 if (f'arrived_{date_str}' in request.POST
                         and request.POST.get(f'had_entry_{date_str}')):
-                    record = WorkingHours.objects.filter(
-                        user_profile=profile, workday=day).first()
-                    if record and not record.locked:
-                        record.delete()
+                    shifts[day] = None
+                continue
+
+            shift = WorkingHours(
+                user_profile=profile,
+                workday=day,
+                time_arrived=time.fromisoformat(arrived),
+                time_departed=(
+                    time.fromisoformat(departed) if departed else None),
+                lunch_duration_minutes=lunch_value,
+            )
+
+            # The lunch break must be shorter than the shift, otherwise
+            # a zero or negative working time would be saved.
+            if departed and shift.total_minutes() <= 0:
+                invalid_days.append(date_str)
+                continue
+
+            shifts[day] = shift
+
+        overlapping_days = overlapping_shift_days(profile, shifts)
+
+        for day, shift in shifts.items():
+            if day in overlapping_days:
+                continue
+
+            if shift is None:
+                record = WorkingHours.objects.filter(
+                    user_profile=profile, workday=day).first()
+                if record and not record.locked:
+                    record.delete()
                 continue
 
             # get_or_create instead of a lookup followed by create():
@@ -173,16 +186,16 @@ def working_hours(request):
                 user_profile=profile,
                 workday=day,
                 defaults={
-                    'time_arrived': arrived,
-                    'time_departed': departed,
-                    'lunch_duration_minutes': lunch_value,
+                    'time_arrived': shift.time_arrived,
+                    'time_departed': shift.time_departed,
+                    'lunch_duration_minutes': shift.lunch_duration_minutes,
                 },
             )
 
             if not created and not obj.locked:
-                obj.time_arrived = arrived
-                obj.time_departed = departed
-                obj.lunch_duration_minutes = lunch_value
+                obj.time_arrived = shift.time_arrived
+                obj.time_departed = shift.time_departed
+                obj.lunch_duration_minutes = shift.lunch_duration_minutes
                 obj.save()
 
         if invalid_days:
@@ -193,7 +206,18 @@ def working_hours(request):
                     "days": ", ".join(invalid_days)
                 }
             )
-        else:
+        if overlapping_days:
+            messages.error(
+                request,
+                _("Folgende Tage wurden nicht gespeichert, weil sich eine "
+                  "Nachtschicht mit der Schicht des nächsten Tages "
+                  "überschneidet. Die nächste Schicht darf frühestens zum "
+                  "Ende der Nachtschicht beginnen: %(days)s") % {
+                    "days": ", ".join(
+                        day.strftime('%Y-%m-%d') for day in overlapping_days)
+                }
+            )
+        if not invalid_days and not overlapping_days:
             messages.success(request, _("Ihre Arbeitszeit wurde gespeichert."))
 
         # Return to the same week after saving, not the dashboard

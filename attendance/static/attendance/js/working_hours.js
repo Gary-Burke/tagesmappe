@@ -54,6 +54,32 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         updateWeekTotal();
+        updateOverlapWarnings();
+    }
+
+    // Highlight a start time before the end of the previous day's
+    // nightshift (start Mon 20:00, end Tue 08:00: Tue from 08:00), which
+    // is not saved. The rows are consecutive days; the first day of the
+    // week is checked against the week before when saving.
+    function updateOverlapWarnings() {
+        let nightshiftEnd = null;
+
+        document.querySelectorAll('input[name^="arrived_"]').forEach(arrivedInput => {
+            const dateStr = arrivedInput.name.replace('arrived_', '');
+            const departedInput = document.querySelector(`input[name="departed_${dateStr}"]`);
+            const arrivedMins = timeToMinutes(arrivedInput.value);
+            const departedMins = timeToMinutes(departedInput.value);
+
+            const startsTooEarly = nightshiftEnd !== null && arrivedMins !== null
+                && arrivedMins < nightshiftEnd;
+            arrivedInput.classList.toggle('shift-overlap-warning', startsTooEarly);
+            arrivedInput.title = startsTooEarly ? overlapLabel : '';
+
+            // Nightshift: ends on the next day, at the departure time
+            const isNightshift = arrivedMins !== null && departedMins !== null
+                && departedMins < arrivedMins;
+            nightshiftEnd = isNightshift ? departedMins : null;
+        });
     }
 
     function updateWeekTotal() {
@@ -84,6 +110,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById('working-hours-form');
     const nowLabel = form?.dataset.nowLabel || 'Jetzt';
     const clearLabel = form?.dataset.clearLabel || 'Löschen';
+    const overlapLabel = form?.dataset.overlapLabel
+        || 'Beginnt vor dem Ende der Nachtschicht des Vortags';
 
     function createButton(className, text, onClick, ariaLabel) {
         const button = document.createElement('button');
@@ -166,6 +194,9 @@ document.addEventListener("DOMContentLoaded", function () {
             updateTotalHours(row);
         });
     });
+
+    // Also for the saved times, so an overlap saved before is shown
+    updateOverlapWarnings();
 
 
     // Date range selector - navigation

@@ -35,7 +35,8 @@
 <section class="container-lg">
     <div class="row justify-content-center working-hours">
         <form method="POST" class="col-12 col-xl-11 col-xxl-10" id="working-hours-form"
-            data-now-label="{% trans 'Jetzt' %}" data-clear-label="{% trans 'Löschen' %}">
+            data-now-label="{% trans 'Jetzt' %}" data-clear-label="{% trans 'Löschen' %}"
+            data-overlap-label="{% trans 'Beginnt vor dem Ende der Nachtschicht des Vortags' %}">
             {% csrf_token %}
 
             <!-- Week navigation -->

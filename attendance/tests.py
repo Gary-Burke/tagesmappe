@@ -245,6 +245,26 @@ class WorkingHoursModelTests(AttendanceTestMixin, TestCase):
 
         self.assertEqual(record.total_hours(), timedelta(hours=8))
 
+    def test_nightshift_ends_on_the_next_day(self):
+        record = self.make_working_hours(
+            self.profile, date(2026, 1, 5),
+            arrived=time(20, 0), departed=time(8, 0))
+
+        self.assertEqual(record.starts_at(), datetime(2026, 1, 5, 20, 0))
+        self.assertEqual(record.ends_at(), datetime(2026, 1, 6, 8, 0))
+
+    def test_day_shift_ends_on_the_same_day(self):
+        record = self.make_working_hours(self.profile, date(2026, 1, 5))
+
+        self.assertEqual(record.starts_at(), datetime(2026, 1, 5, 9, 0))
+        self.assertEqual(record.ends_at(), datetime(2026, 1, 5, 17, 0))
+
+    def test_shift_without_end_time_has_no_end(self):
+        record = self.make_working_hours(
+            self.profile, date(2026, 1, 5), departed=None)
+
+        self.assertIsNone(record.ends_at())
+
     def test_day_is_locked_once_its_month_is_over(self):
         record = self.make_working_hours(self.profile, date(2026, 1, 31))
 
@@ -2689,6 +2709,251 @@ class WorkingHoursViewTests(AttendanceTestMixin, TestCase):
 
         record = WorkingHours.objects.get(workday=self.monday)
         self.assertEqual(record.total_minutes(), 450)
+
+    def saved_times(self):
+        return {
+            record.workday: (record.time_arrived, record.time_departed)
+            for record in WorkingHours.objects.filter(
+                user_profile=self.profile)
+        }
+
+    def message_texts(self, response):
+        return [str(m) for m in get_messages(response.wsgi_request)]
+
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_shift_can_start_when_the_nightshift_before_ends(
+        self,
+        holidays_mock,
+    ):
+        response = self.post_week({
+            "arrived_2026-01-05": "20:00",
+            "departed_2026-01-05": "08:00",
+            "arrived_2026-01-06": "08:00",
+            "departed_2026-01-06": "16:00",
+        })
+
+        self.assertEqual(self.saved_times(), {
+            date(2026, 1, 5): (time(20, 0), time(8, 0)),
+            date(2026, 1, 6): (time(8, 0), time(16, 0)),
+        })
+        self.assertEqual(self.message_levels(response), [messages.SUCCESS])
+
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_shift_starting_before_the_nightshift_ends_is_not_saved(
+        self,
+        holidays_mock,
+    ):
+        for departed in ("15:00", ""):
+            with self.subTest(departed=departed):
+                WorkingHours.objects.all().delete()
+                self.client.logout()
+                self.login(self.user)
+
+                response = self.post_week({
+                    "arrived_2026-01-05": "20:00",
+                    "departed_2026-01-05": "08:00",
+                    "arrived_2026-01-06": "07:45",
+                    "departed_2026-01-06": departed,
+                })
+
+                # The nightshift is saved, the shift of the next day not
+                self.assertEqual(self.saved_times(), {
+                    date(2026, 1, 5): (time(20, 0), time(8, 0)),
+                })
+                self.assertEqual(
+                    self.message_levels(response), [messages.ERROR])
+                self.assertIn("2026-01-06", self.message_texts(response)[0])
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 1, 31))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_nightshift_ending_after_the_saved_next_day_starts_is_not_saved(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        self.make_working_hours(self.profile, self.monday)
+        self.make_working_hours(
+            self.profile, date(2026, 1, 6),
+            arrived=time(7, 0), departed=time(15, 0))
+
+        response = self.post_week({
+            "arrived_2026-01-05": "20:00",
+            "departed_2026-01-05": "08:00",
+            "arrived_2026-01-06": "07:00",
+            "departed_2026-01-06": "15:00",
+        })
+
+        self.assertEqual(self.saved_times(), {
+            date(2026, 1, 5): (time(9, 0), time(17, 0)),
+            date(2026, 1, 6): (time(7, 0), time(15, 0)),
+        })
+        self.assertEqual(self.message_levels(response), [messages.ERROR])
+        self.assertIn("2026-01-05", self.message_texts(response)[0])
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 1, 31))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_nightshift_and_later_start_of_the_next_day_are_saved_together(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        self.make_working_hours(
+            self.profile, date(2026, 1, 6),
+            arrived=time(7, 0), departed=time(15, 0))
+
+        response = self.post_week({
+            "arrived_2026-01-05": "20:00",
+            "departed_2026-01-05": "08:00",
+            "arrived_2026-01-06": "09:00",
+            "departed_2026-01-06": "17:00",
+        })
+
+        self.assertEqual(self.saved_times(), {
+            date(2026, 1, 5): (time(20, 0), time(8, 0)),
+            date(2026, 1, 6): (time(9, 0), time(17, 0)),
+        })
+        self.assertEqual(self.message_levels(response), [messages.SUCCESS])
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 1, 31))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_nightshift_and_deleted_next_day_are_saved_together(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        self.make_working_hours(
+            self.profile, date(2026, 1, 6),
+            arrived=time(7, 0), departed=time(15, 0))
+
+        response = self.post_week({
+            "arrived_2026-01-05": "20:00",
+            "departed_2026-01-05": "08:00",
+            "arrived_2026-01-06": "",
+            "had_entry_2026-01-06": "1",
+        })
+
+        self.assertEqual(self.saved_times(), {
+            date(2026, 1, 5): (time(20, 0), time(8, 0)),
+        })
+        self.assertEqual(self.message_levels(response), [messages.SUCCESS])
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 1, 31))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_nightshift_of_the_previous_week_is_checked(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        # Sunday of the week before, not shown on the page
+        self.make_working_hours(
+            self.profile, date(2026, 1, 4),
+            arrived=time(22, 0), departed=time(6, 0))
+
+        for arrived, saved in (("05:30", False), ("06:00", True)):
+            with self.subTest(arrived=arrived):
+                self.post_week({"arrived_2026-01-05": arrived})
+
+                self.assertEqual(
+                    WorkingHours.objects.filter(
+                        workday=self.monday).exists(),
+                    saved)
+
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_day_shift_does_not_restrict_the_next_day(self, holidays_mock):
+        response = self.post_week({
+            "arrived_2026-01-05": "14:00",
+            "departed_2026-01-05": "23:30",
+            "arrived_2026-01-06": "00:00",
+            "departed_2026-01-06": "08:00",
+        })
+
+        self.assertEqual(len(self.saved_times()), 2)
+        self.assertEqual(self.message_levels(response), [messages.SUCCESS])
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 1, 31))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_earlier_nightshift_is_kept_back_when_the_next_one_is(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        before = {
+            date(2026, 1, 5): (time(9, 0), time(17, 0)),
+            date(2026, 1, 6): (time(7, 0), time(15, 0)),
+            date(2026, 1, 7): (time(6, 0), time(14, 0)),
+        }
+        for day, (arrived, departed) in before.items():
+            self.make_working_hours(
+                self.profile, day, arrived=arrived, departed=departed)
+
+        # Tuesday's nightshift overlaps Wednesday, so Tuesday keeps its
+        # saved start of 07:00, which Monday's nightshift then overlaps
+        response = self.post_week({
+            "arrived_2026-01-05": "20:00",
+            "departed_2026-01-05": "08:00",
+            "arrived_2026-01-06": "21:00",
+            "departed_2026-01-06": "07:00",
+            "arrived_2026-01-07": "06:00",
+            "departed_2026-01-07": "14:00",
+        })
+
+        self.assertEqual(self.saved_times(), before)
+        self.assertEqual(self.message_levels(response), [messages.ERROR])
+        self.assertIn(
+            "2026-01-05, 2026-01-06", self.message_texts(response)[0])
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 2, 10))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_values_sent_for_a_locked_day_do_not_block_the_next_day(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        self.make_working_hours(self.profile, self.monday)  # locked
+        self.make_working_hours(  # open, no end time yet
+            self.profile, date(2026, 1, 6),
+            arrived=time(7, 0), departed=None)
+
+        # Not possible in the page (the inputs are disabled), only with
+        # a crafted request
+        self.post_week({
+            "arrived_2026-01-05": "20:00",
+            "departed_2026-01-05": "08:00",
+            "arrived_2026-01-06": "07:00",
+            "departed_2026-01-06": "15:00",
+        })
+
+        self.assertEqual(self.saved_times(), {
+            date(2026, 1, 5): (time(9, 0), time(17, 0)),
+            date(2026, 1, 6): (time(7, 0), time(15, 0)),
+        })
+
+    @patch(LOCALDATE_PATH, return_value=date(2026, 1, 31))
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_overlap_saved_before_does_not_block_other_changes(
+        self,
+        holidays_mock,
+        localdate_mock,
+    ):
+        # Saved before overlapping shifts were checked
+        self.make_working_hours(
+            self.profile, self.monday,
+            arrived=time(20, 0), departed=time(8, 0))
+        tuesday = self.make_working_hours(
+            self.profile, date(2026, 1, 6),
+            arrived=time(7, 0), departed=time(15, 0))
+
+        response = self.post_week({
+            "arrived_2026-01-05": "20:00",
+            "departed_2026-01-05": "08:00",
+            "arrived_2026-01-06": "07:00",
+            "departed_2026-01-06": "15:00",
+            "lunch_2026-01-06": "30",
+        })
+
+        tuesday.refresh_from_db()
+        self.assertEqual(tuesday.lunch_duration_minutes, 30)
+        self.assertEqual(self.message_levels(response), [messages.SUCCESS])
 
     @patch(HOLIDAYS_PATH, return_value={})
     def test_hours_for_future_days_are_saved(self, holidays_mock):
