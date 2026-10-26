@@ -665,6 +665,7 @@ class LeaveList(LoginRequiredMixin, ListView):
         # Separate queryset for the summary — not affected by the list filters
         this_year_leaves = Leave.objects.filter(
             user_profile=employee,
+            category=Leave.Category.ANNUAL,
             status__in=[Leave.Status.APPROVED, Leave.Status.COMPLETED],
             date_start__lte=year_end,
             date_end__gte=year_start,
@@ -673,19 +674,12 @@ class LeaveList(LoginRequiredMixin, ListView):
         context["carryover_deadline"] = carryover_deadline
         context["year"] = year
         context["annual_leave_taken"] = 0
-        context["special_leave_taken"] = 0
-        context["sick_leave_taken"] = 0
         context["leave_year_summary"] = get_employee_leave_year_summary(
             employee, year)
 
         for leave in this_year_leaves:
-            days = leave_days_in_period(employee, leave, year_start, year_end)
-            if leave.category == Leave.Category.ANNUAL:
-                context["annual_leave_taken"] += days
-            elif leave.category == Leave.Category.SPECIAL:
-                context["special_leave_taken"] += days
-            elif leave.category == Leave.Category.SICK:
-                context["sick_leave_taken"] += days
+            context["annual_leave_taken"] += leave_days_in_period(
+                employee, leave, year_start, year_end)
 
         # Guaranteed to be date objects and always match what was filtered.
         context['start_date'] = self.date_start
@@ -738,11 +732,7 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
 
         leave_qs = Leave.objects.filter(
             user_profile__account=self.request.user.userprofile.account,
-            category__in=[
-                Leave.Category.ANNUAL,
-                Leave.Category.SPECIAL,
-                Leave.Category.SICK,
-            ],
+            category=Leave.Category.ANNUAL,
             status__in=[
                 Leave.Status.APPROVED,
                 Leave.Status.COMPLETED,
@@ -780,21 +770,12 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
 
         for employee in context["employee_overview"]:
             employee.annual_leave_taken = 0
-            employee.special_leave_taken = 0
-            employee.sick_leave_taken = 0
             employee.leave_year_summary = get_employee_leave_year_summary(
                 employee, year, leaves_for_year=employee.selected_year_leaves)
 
             for leave in employee.selected_year_leaves:
-                days = leave_days_in_period(
+                employee.annual_leave_taken += leave_days_in_period(
                     employee, leave, year_start, year_end)
-
-                if leave.category == Leave.Category.ANNUAL:
-                    employee.annual_leave_taken += days
-                elif leave.category == Leave.Category.SPECIAL:
-                    employee.special_leave_taken += days
-                elif leave.category == Leave.Category.SICK:
-                    employee.sick_leave_taken += days
 
         carryover_deadline = deadline(self.request.user.userprofile, year)
 

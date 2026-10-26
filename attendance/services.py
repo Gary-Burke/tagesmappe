@@ -117,9 +117,9 @@ def calculate_employee_leave_year(
     )
 
     # leaves_for_year: pass the caller's own already-fetched leaves for
-    # this exact year (e.g. EmployeeLeaveOverviewList's prefetch already
-    # covers every category for the year being viewed) to skip this
-    # query entirely — filtering to ANNUAL happens in Python instead.
+    # this exact year (e.g. EmployeeLeaveOverviewList's prefetch of the
+    # annual leave for the year being viewed) to skip this query
+    # entirely — filtering to ANNUAL happens in Python instead.
     # Falls back to querying when nothing was passed in, unchanged from
     # before.
     if leaves_for_year is not None:

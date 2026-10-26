@@ -414,11 +414,6 @@ msgstr "There are no search results matching this filter."
 msgid "Zeitraum"
 msgstr "Period"
 
-#: .\attendance\templates\attendance\leave_summary.html:120
-#: .\attendance\templates\attendance\team_leave_overview.html:58
-msgid "Krankheitstage"
-msgstr "Sick days"
-
 #: .\attendance\templates\attendance\leave_summary.html:121
 #: .\attendance\templates\attendance\team_leave_overview.html:59
 #: .\business\forms.py:67

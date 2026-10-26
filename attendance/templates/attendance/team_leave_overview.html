@@ -54,8 +54,6 @@
                 <thead>
                     <tr>
                         <th>{% trans "Name" %}</th>
-                        <th>{% trans "Sonderurlaub" %}</th>
-                        <th>{% trans "Krankheitstage" %}</th>
                         <th class="bg-body-secondary">{% trans "Jahresurlaub Anspruch" %}</th>
                         <th>{% trans "Resturlaub Anfang" %}</th>
                         <th>{% trans "Resturlaub Genommen" %}</th>
@@ -72,8 +70,6 @@
                     {% for employee in employee_overview  %}
                     <tr>
                         <td>{{ employee.first_name }} {{ employee.last_name }}</td>
-                        <td>{{ employee.special_leave_taken|floatformat:"-1" }}</td>
-                        <td>{{ employee.sick_leave_taken|floatformat:"-1" }}</td>
                         <td class="bg-body-secondary">
                             {{ employee.leave_year_summary.entitlement_days|floatformat:"-1" }}</td>
                         <td>{{ employee.leave_year_summary.carried_over_days|floatformat:"-1" }}</td>

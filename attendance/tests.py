@@ -1917,7 +1917,7 @@ class LeaveSummaryViewTests(AttendanceTestMixin, TestCase):
 
     @patch("attendance.views.deadline", return_value=None)
     @patch("attendance.views.get_employee_leave_year_summary")
-    def test_leave_summary_totals_leave_taken_per_category(
+    def test_leave_summary_totals_annual_leave_only(
         self,
         summary_mock,
         deadline_mock,
@@ -1945,9 +1945,11 @@ class LeaveSummaryViewTests(AttendanceTestMixin, TestCase):
         with patch(HOLIDAYS_PATH, return_value={}):
             response = self.client.get(reverse("leave_summary"))
 
+        # Sick and special leave are not counted, only annual leave
         self.assertEqual(response.context["annual_leave_taken"], 2)
-        self.assertEqual(response.context["sick_leave_taken"], 1)
-        self.assertEqual(response.context["special_leave_taken"], 1)
+        self.assertNotIn("sick_leave_taken", response.context)
+        self.assertNotIn("special_leave_taken", response.context)
+        self.assertNotContains(response, "Krankheitstage")
 
     @patch("attendance.views.deadline", return_value=None)
     @patch("attendance.views.get_employee_leave_year_summary")
@@ -2298,7 +2300,7 @@ class OwnerLeaveViewTests(AttendanceTestMixin, TestCase):
         self.assertNotIn(self.staff_profile.pk, profile_ids)
 
     @patch(HOLIDAYS_PATH, return_value={})
-    def test_employee_overview_totals_leave_per_category(
+    def test_employee_overview_totals_annual_leave_only(
         self,
         holidays_mock,
     ):
@@ -2325,9 +2327,11 @@ class OwnerLeaveViewTests(AttendanceTestMixin, TestCase):
             p for p in response.context["employee_overview"]
             if p.pk == self.staff_profile.pk
         )
+        # Sick and special leave are not counted
         self.assertEqual(staff.annual_leave_taken, 3)
-        self.assertEqual(staff.special_leave_taken, 1)
-        self.assertEqual(staff.sick_leave_taken, 1)
+        self.assertFalse(hasattr(staff, "special_leave_taken"))
+        self.assertFalse(hasattr(staff, "sick_leave_taken"))
+        self.assertNotContains(response, "Krankheitstage")
 
     @patch(HOLIDAYS_PATH, return_value={})
     def test_employee_overview_year_navigation_context(self, holidays_mock):
