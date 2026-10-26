@@ -83,6 +83,32 @@ def _parse_lunch_minutes(value):
     return minutes
 
 
+# Leave colour schema in attendance.css, one colour per leave category
+LEAVE_CSS_CLASSES = {
+    Leave.Category.ANNUAL: "leave-class",
+    Leave.Category.SICK: "sick-class",
+    Leave.Category.CHILD: "child-class",
+    Leave.Category.PARENTAL: "parental-class",
+    Leave.Category.SPECIAL: "special-class",
+}
+
+
+def _week_day_css_class(day):
+    """
+    The row colour of a day of working_week_summary's week, for the
+    working hours tables. Order matters: a public holiday overrides
+    leave, the same as in TeamCalendar. A half day has the same colour
+    as a full day.
+    """
+    if day['public_holidays']:
+        return "public-holiday-class"
+    if day['leave']:
+        return LEAVE_CSS_CLASSES[day['leave'].category]
+    if day['is_weekend']:
+        return "weekend-class"
+    return ""
+
+
 @team_admin_required
 def owner_hours_dashboard(request):
     template = "attendance/owner_hours_dashboard.html"
@@ -225,6 +251,10 @@ def working_hours(request):
             f"{reverse('working_hours')}?week={monday.strftime('%Y-%m-%d')}"
         )
 
+    week_summary = working_week_summary(profile, monday)
+    for day in week_summary['week']:
+        day['css_class'] = _week_day_css_class(day)
+
     context = {
         'profile': profile,
         'today': today,
@@ -232,7 +262,7 @@ def working_hours(request):
         'monday': monday,
         'prev_week': (monday - timedelta(days=7)).strftime('%Y-%m-%d'),
         'next_week': (monday + timedelta(days=7)).strftime('%Y-%m-%d'),
-        **working_week_summary(profile, monday),
+        **week_summary,
     }
     return render(request, template, context)
 
@@ -782,9 +812,8 @@ class TeamCalendar(TeamAdminRequiredMixin, ListView):
     Displays a 14-day (this week + next week) calendar to the owner:
     one row per active employee, one column per day, each cell
     coloured according to any leave/holiday/weekend on that day.
-    Uses the same Bootstrap contextual classes as working_hours.html's
-    row colouring (table-primary/warning/success/secondary), applied
-    per cell instead of per row.
+    Uses the same leave colour classes as the working hours tables
+    (_week_day_css_class), applied per cell instead of per row.
     Navigation mirrors working_hours(): the `week` GET param carries
     an absolute Monday date, moved back/forward by 7 days per click.
     Model: profiles/UserProfile
@@ -1168,6 +1197,10 @@ def working_hours_detail(request, pk):
     # which week to load, regardless of how many times the user has navigated.
     monday = parse_monday(request.GET.get('week'), this_monday)
 
+    week_summary = working_week_summary(profile, monday)
+    for day in week_summary['week']:
+        day['css_class'] = _week_day_css_class(day)
+
     context = {
         'profile': profile,
         'today': today,
@@ -1175,7 +1208,7 @@ def working_hours_detail(request, pk):
         'monday': monday,
         'prev_week': (monday - timedelta(days=7)).strftime('%Y-%m-%d'),
         'next_week': (monday + timedelta(days=7)).strftime('%Y-%m-%d'),
-        **working_week_summary(profile, monday),
+        **week_summary,
     }
 
     return render(request, template, context)

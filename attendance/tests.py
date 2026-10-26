@@ -3175,6 +3175,50 @@ class WorkingHoursViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(week[3]["date"], date(2026, 1, 1))
         self.assertEqual(week[3]["public_holidays"], "Neujahr")
 
+    @patch(HOLIDAYS_PATH, return_value={})
+    def test_days_are_coloured_by_leave_category(self, holidays_mock):
+        categories = [
+            Leave.Category.ANNUAL,
+            Leave.Category.SICK,
+            Leave.Category.CHILD,
+            Leave.Category.PARENTAL,
+            Leave.Category.SPECIAL,
+        ]
+        for i, category in enumerate(categories):
+            self.make_leave(
+                self.profile, start=self.monday + timedelta(days=i),
+                category=category, status=Leave.Status.APPROVED)
+        # A half day has the same colour as a full day
+        Leave.objects.filter(category=Leave.Category.SICK).update(
+            leave_type=Leave.LeaveType.HALF_DAY)
+
+        response = self.client.get(self.url, {"week": "2026-01-05"})
+
+        self.assertEqual(
+            [day["css_class"] for day in response.context["week"]],
+            ["leave-class", "sick-class", "child-class", "parental-class",
+             "special-class"])
+
+    def test_public_holiday_and_weekend_days_are_coloured(self):
+        self.profile.work_weekends = True
+        self.profile.save()
+        # Leave on a public holiday is shown as the public holiday
+        self.make_leave(
+            self.profile, start=date(2026, 1, 6),
+            category=Leave.Category.SICK, status=Leave.Status.APPROVED)
+
+        with patch(
+            HOLIDAYS_PATH,
+            return_value={date(2026, 1, 6): "Feiertag"},
+        ):
+            response = self.client.get(self.url, {"week": "2026-01-05"})
+
+        week = response.context["week"]
+        self.assertEqual(week[0]["css_class"], "")
+        self.assertEqual(week[1]["css_class"], "public-holiday-class")
+        self.assertEqual(week[5]["css_class"], "weekend-class")
+        self.assertEqual(week[6]["css_class"], "weekend-class")
+
 
 @FAST_TEST_SETTINGS
 class WorkingHoursDetailViewTests(AttendanceTestMixin, TestCase):
@@ -3225,6 +3269,35 @@ class WorkingHoursDetailViewTests(AttendanceTestMixin, TestCase):
         week = response.context["week"]
         self.assertEqual(week[1]["leave"], staff_leave)
         self.assertIsNone(week[2]["leave"])
+
+    def test_days_are_coloured_by_leave_and_public_holiday(self):
+        self.make_leave(
+            self.staff_profile, start=date(2026, 1, 5),
+            category=Leave.Category.SPECIAL, status=Leave.Status.APPROVED)
+        self.make_leave(
+            self.staff_profile, start=date(2026, 1, 6),
+            category=Leave.Category.CHILD,
+            leave_type=Leave.LeaveType.HALF_DAY,
+            status=Leave.Status.APPROVED)
+        # Leave on a public holiday is shown as the public holiday
+        self.make_leave(
+            self.staff_profile, start=date(2026, 1, 7),
+            status=Leave.Status.APPROVED)
+
+        with patch(
+            HOLIDAYS_PATH,
+            return_value={date(2026, 1, 7): "Feiertag"},
+        ):
+            response = self.client.get(
+                reverse(
+                    "working_hours_detail", args=[self.staff_profile.pk]),
+                {"week": "2026-01-05"},
+            )
+
+        self.assertEqual(
+            [day["css_class"] for day in response.context["week"]],
+            ["special-class", "child-class", "public-holiday-class", "",
+             ""])
 
     @patch(HOLIDAYS_PATH, return_value={})
     def test_week_parameter_is_snapped_to_monday_or_falls_back(
@@ -3626,8 +3699,7 @@ class TeamCalendarViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(
             (days[2]["css_class"], days[2]["label"]), ("sick-class", "K"))
         self.assertEqual(
-            (days[3]["css_class"], days[3]["label"]),
-            ("leave-half-class", "U½"))
+            (days[3]["css_class"], days[3]["label"]), ("leave-class", "U½"))
         # A public holiday wins over leave booked on the same day.
         self.assertEqual(
             (days[4]["css_class"], days[4]["label"]),
@@ -3638,7 +3710,7 @@ class TeamCalendarViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(days[7]["css_class"], "")
         self.assertTrue(days[7]["new_week"])
 
-    def test_special_and_half_day_sick_leave_have_their_own_cells(self):
+    def test_special_and_half_day_sick_leave_have_their_own_labels(self):
         self.make_leave(  # Mon: special leave
             self.staff_profile, start=date(2026, 1, 5),
             category=Leave.Category.SPECIAL, status=Leave.Status.APPROVED)
@@ -3655,14 +3727,43 @@ class TeamCalendarViewTests(AttendanceTestMixin, TestCase):
 
         days = self.days_for(self.get_calendar(), self.staff_profile)
 
+        # A half day has the colour of a full day, only the label differs
         self.assertEqual(
             (days[0]["css_class"], days[0]["label"]), ("special-class", "S"))
         self.assertEqual(
-            (days[1]["css_class"], days[1]["label"]),
-            ("special-half-class", "S½"))
+            (days[1]["css_class"], days[1]["label"]), ("special-class", "S½"))
         self.assertEqual(
-            (days[2]["css_class"], days[2]["label"]),
-            ("sick-half-class", "K½"))
+            (days[2]["css_class"], days[2]["label"]), ("sick-class", "K½"))
+
+    def test_child_sick_and_parental_leave_have_their_own_cells(self):
+        self.make_leave(  # Mon: child sick leave
+            self.staff_profile, start=date(2026, 1, 5),
+            category=Leave.Category.CHILD, status=Leave.Status.APPROVED)
+        self.make_leave(  # Tue: child sick leave, half day
+            self.staff_profile, start=date(2026, 1, 6),
+            category=Leave.Category.CHILD,
+            leave_type=Leave.LeaveType.HALF_DAY,
+            status=Leave.Status.APPROVED)
+        self.make_leave(  # Wed: parental leave
+            self.staff_profile, start=date(2026, 1, 7),
+            category=Leave.Category.PARENTAL, status=Leave.Status.APPROVED)
+        self.make_leave(  # Thu: parental leave, half day
+            self.staff_profile, start=date(2026, 1, 8),
+            category=Leave.Category.PARENTAL,
+            leave_type=Leave.LeaveType.HALF_DAY,
+            status=Leave.Status.APPROVED)
+
+        days = self.days_for(self.get_calendar(), self.staff_profile)
+
+        self.assertEqual(
+            (days[0]["css_class"], days[0]["label"]), ("child-class", "C"))
+        self.assertEqual(
+            (days[1]["css_class"], days[1]["label"]), ("child-class", "C½"))
+        self.assertEqual(
+            (days[2]["css_class"], days[2]["label"]), ("parental-class", "E"))
+        self.assertEqual(
+            (days[3]["css_class"], days[3]["label"]),
+            ("parental-class", "E½"))
 
     def test_weekend_is_not_marked_for_employees_who_work_weekends(self):
         days = self.days_for(self.get_calendar(), self.weekend_profile)

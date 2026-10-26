@@ -92,15 +92,11 @@
                         <tbody>
                             {% for day in week %}
                             {% with date_str=day.date|date:'Y-m-d' %}
-                            <!-- wh-today: accent border on the card. wh-locked-day: grey text for
+                            <!-- wh-today: accent border on the card. css_class: colour of leave, public
+                             holidays and weekends (set in the view). wh-locked-day: grey text for
                              locked days (month over, start and end recorded), and for every day of a
                              read-only account. -->
-                            <tr class="{% if day.date == today %}table-info wh-today
-                            {% elif day.public_holidays %}table-primary
-                            {% elif day.leave and day.leave.category == 'sick' %}table-warning
-                            {% elif day.leave and day.leave.category == 'special' %}table-light
-                            {% elif day.leave %}table-success {% elif day.is_weekend %}table-secondary
-                            {% endif %}
+                            <tr class="{% if day.date == today %}table-info wh-today{% else %}{{ day.css_class }}{% endif %}
                             {% if request.account_read_only or day.record.locked %}wh-locked-day
                             {% endif %}">
                                 <td class="wh-weekday">{{ day.date|date:"D" }}</td>
