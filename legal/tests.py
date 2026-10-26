@@ -11,6 +11,7 @@ from django.test import (
 from django.urls import reverse
 from django.utils import timezone, translation
 
+from attendance.models import Leave
 from profiles.forms import get_subdivision_choices
 
 from . import utils
@@ -125,8 +126,8 @@ class LocalDocTests(TestCase):
     # The "Stand:" line of an IT-Recht text, the version line of our own
     VERSIONS = {
         "agb": "Stand: 18.10.2026, 07:52:22",
-        "gdpr": "Version 1.4 - Stand 25.10.2026",
-        "avv": "Version 1.1 - Stand 18.10.2026",
+        "gdpr": "Version 1.5 - Stand 26.10.2026",
+        "avv": "Version 1.2 - Stand 26.10.2026",
     }
 
     def test_every_local_doc_shows_its_version(self):
@@ -151,7 +152,7 @@ class LocalDocTests(TestCase):
         self.assertLess(
             text.index("Stand: 25.10.2026, 14:02:52"),
             text.index("Ergänzende Datenschutzhinweise\nTagesmappe · "
-                       "Version 1.4"))
+                       "Version 1.5"))
 
         # The separating comment is in the template, not in the hash
         source = get_template(utils.LOCAL_DOCS["gdpr"]).template.source
@@ -206,9 +207,9 @@ class LocalDocTests(TestCase):
         "agb":
             "56184cb97ee6f7fd894cd0b9c202e77f95615ae3de71dad9b9f12729c19355a3",
         "gdpr":
-            "e4704c96e29dad58d6f3862775af45ec81342ec48ee0219b63c443eff4724b1b",
+            "60b37a9750523a45e2e6f819e555c25ebc68c4caeb160977bcb60e2e2d67af68",
         "avv":
-            "69d6c561980be17bf28b9eab76151f32e33361c1c7c62c4a1bb3cac28d69c98e",
+            "27c059efe1b272c00959656284a0bf3e6bf8811fcd9d76ac23265968b9840314",
     }
 
     def test_local_doc_hashes_only_change_on_purpose(self):
@@ -290,7 +291,7 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
     def test_avv_no_fee_for_switching(self):
         text = self.text(utils.LOCAL_DOCS["avv"])
         self.assertIn("hierfür wird keine Vergütung berechnet", text)
-        self.assertIn("Version 1.1", text)
+        self.assertIn("Version 1.2", text)
 
 
 class AdminRoleLegalTextTests(SimpleTestCase):
@@ -319,6 +320,35 @@ class AdminRoleLegalTextTests(SimpleTestCase):
         text = self.text(utils.LOCAL_DOCS["gdpr"])
         self.assertIn("die vom Inhaber ernannten Admins und die betroffene "
                       "Person selbst", text)
+
+
+class LeaveCategoryLegalTextTests(SimpleTestCase):
+    """
+    The legal texts must name every leave category and say that no
+    totals are calculated for the absences other than annual leave.
+    """
+
+    def text(self, template_name):
+        source = get_template(template_name).template.source
+        return " ".join(utils.extract_text(source).split())
+
+    def test_every_leave_category_is_named(self):
+        with translation.override("de"):
+            categories = [str(label) for label in Leave.Category.labels]
+        for template_name in (utils.LOCAL_DOCS["avv"],
+                              "legal/service_description_text.html"):
+            text = self.text(template_name)
+            for category in categories:
+                with self.subTest(template=template_name, category=category):
+                    self.assertIn(category, text)
+
+    def test_no_totals_for_absences_other_than_annual_leave(self):
+        for template_name in (utils.LOCAL_DOCS["avv"],
+                              utils.LOCAL_DOCS["gdpr"],
+                              "legal/service_description_text.html"):
+            with self.subTest(template=template_name):
+                self.assertIn(
+                    "Summen oder Auswertungen", self.text(template_name))
 
 
 class LegalTemplateMarkupTests(SimpleTestCase):
