@@ -1917,7 +1917,7 @@ class LeaveSummaryViewTests(AttendanceTestMixin, TestCase):
 
     @patch("attendance.views.deadline", return_value=None)
     @patch("attendance.views.get_employee_leave_year_summary")
-    def test_leave_summary_totals_annual_leave_only(
+    def test_leave_summary_shows_no_totals_per_category(
         self,
         summary_mock,
         deadline_mock,
@@ -1925,30 +1925,20 @@ class LeaveSummaryViewTests(AttendanceTestMixin, TestCase):
         summary_mock.return_value = empty_leave_year_summary(self.year)
         monday = first_monday(self.year)
         self.make_leave(
-            self.profile, start=monday, end=monday + timedelta(days=1),
-            category=Leave.Category.ANNUAL, status=Leave.Status.APPROVED)
-        self.make_leave(
-            self.profile, start=monday + timedelta(days=2),
+            self.profile, start=monday,
             category=Leave.Category.SICK, status=Leave.Status.APPROVED)
         self.make_leave(
-            self.profile, start=monday + timedelta(days=3),
+            self.profile, start=monday + timedelta(days=1),
             category=Leave.Category.SPECIAL, status=Leave.Status.COMPLETED)
-        # Neither of these may count: pending, and another user's leave.
-        self.make_leave(
-            self.profile, start=monday + timedelta(days=4),
-            category=Leave.Category.ANNUAL, status=Leave.Status.PENDING)
-        self.make_leave(
-            self.other_profile, start=monday,
-            category=Leave.Category.ANNUAL, status=Leave.Status.APPROVED)
         self.login(self.user)
 
         with patch(HOLIDAYS_PATH, return_value={}):
             response = self.client.get(reverse("leave_summary"))
 
-        # Sick and special leave are not counted, only annual leave
-        self.assertEqual(response.context["annual_leave_taken"], 2)
-        self.assertNotIn("sick_leave_taken", response.context)
-        self.assertNotIn("special_leave_taken", response.context)
+        # The summary is the annual leave of leave_year_summary only
+        for total in ("annual_leave_taken", "sick_leave_taken",
+                      "special_leave_taken"):
+            self.assertNotIn(total, response.context)
         self.assertNotContains(response, "Krankheitstage")
 
     @patch("attendance.views.deadline", return_value=None)
@@ -2300,7 +2290,7 @@ class OwnerLeaveViewTests(AttendanceTestMixin, TestCase):
         self.assertNotIn(self.staff_profile.pk, profile_ids)
 
     @patch(HOLIDAYS_PATH, return_value={})
-    def test_employee_overview_totals_annual_leave_only(
+    def test_employee_overview_counts_annual_leave_only(
         self,
         holidays_mock,
     ):
@@ -2328,9 +2318,11 @@ class OwnerLeaveViewTests(AttendanceTestMixin, TestCase):
             if p.pk == self.staff_profile.pk
         )
         # Sick and special leave are not counted
-        self.assertEqual(staff.annual_leave_taken, 3)
-        self.assertFalse(hasattr(staff, "special_leave_taken"))
-        self.assertFalse(hasattr(staff, "sick_leave_taken"))
+        self.assertEqual(
+            staff.leave_year_summary.annual_leave_taken_days, Decimal("3"))
+        for total in ("annual_leave_taken", "sick_leave_taken",
+                      "special_leave_taken"):
+            self.assertFalse(hasattr(staff, total))
         self.assertNotContains(response, "Krankheitstage")
 
     @patch(HOLIDAYS_PATH, return_value={})
