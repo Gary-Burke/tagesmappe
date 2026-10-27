@@ -2745,7 +2745,7 @@ msgstr "Feedback"
 
 #: .\pages\templates\pages\help.html:499
 msgid "Gern können Sie uns Ihr Feedback zukommen lassen an "
-msgstr "Please feel free to send us your feedback at"
+msgstr "Please feel free to send us your feedback at "
 
 #: .\pages\templates\pages\impressum.html:5
 #: .\pages\templates\pages\impressum.html:7 .\templates\base.html:359
