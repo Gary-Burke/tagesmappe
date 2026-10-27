@@ -97,7 +97,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const hours = (Math.floor(weekMinutes / 60)) + weekLeave + weekPH;
         const minutes = weekMinutes % 60;
 
-        // Shown in the table and, below 992px, in the save bar
+        // Shown in the week total card and in the save bar
         document.querySelectorAll("[data-week-total]").forEach(total => {
             total.textContent = `${hours}H ${String(minutes).padStart(2, '0')}M`;
         });
@@ -213,63 +213,4 @@ document.addEventListener("DOMContentLoaded", function () {
             window.location.href = `?week=${dateStr}`;
         }
     });
-
-
-    // Table col hover. Only with a mouse: on touch screens a tap left the
-    // column highlighted.
-    const table = document.querySelector(".table");
-    if (!table || !window.matchMedia("(hover: hover)").matches) return;
-
-    let highlightedColumn = -1;
-
-    // Column a cell starts in. Not cellIndex: the week total label spans
-    // five columns (colspan), so the total itself is cell 1 of its row.
-    function columnOf(cell) {
-        let column = 0;
-        for (const before of cell.parentElement.cells) {
-            if (before === cell) break;
-            column += before.colSpan;
-        }
-        return column;
-    }
-
-    function highlightColumn(index) {
-        if (highlightedColumn === index) return;
-
-        clearHighlight();
-
-        highlightedColumn = index;
-
-        table.querySelectorAll("tr").forEach(row => {
-            // Cells spanning several columns are left out
-            const cell = [...row.cells].find(c => c.colSpan === 1 && columnOf(c) === index);
-            if (cell) {
-                cell.classList.add("column-hover");
-            }
-        });
-    }
-
-    function clearHighlight() {
-        if (highlightedColumn === -1) return;
-
-        table.querySelectorAll(".column-hover").forEach(cell => {
-            cell.classList.remove("column-hover");
-        });
-
-        highlightedColumn = -1;
-    }
-
-    table.addEventListener("mouseover", (event) => {
-        const cell = event.target.closest("td, th");
-        if (!cell || !table.contains(cell)) return;
-
-        if (cell.colSpan > 1) {
-            clearHighlight();
-            return;
-        }
-
-        highlightColumn(columnOf(cell));
-    });
-
-    table.addEventListener("mouseleave", clearHighlight);
 });

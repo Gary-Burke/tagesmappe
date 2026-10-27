@@ -11,10 +11,9 @@
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
 
 <style>
-    @media screen and (max-width: 991.98px) {
-        main {
-            padding-bottom: 3rem;
-        }
+    /* Less space below the save bar */
+    main {
+        padding-bottom: 3rem;
     }
 
     /* Medium screen sizes - 1200px up*/
@@ -32,156 +31,163 @@
 {% endblock %}
 
 {% block content %}
-<section class="container-lg">
-    <div class="row justify-content-center working-hours">
-        <form method="POST" class="col-12 col-xl-11 col-xxl-10" id="working-hours-form"
-            data-now-label="{% trans 'Jetzt' %}" data-clear-label="{% trans 'Löschen' %}"
-            data-overlap-label="{% trans 'Beginnt vor dem Ende der Nachtschicht des Vortags' %}">
-            {% csrf_token %}
+<!-- The form spans the full width next to the side nav, so the save bar at its
+     end does too. The page content is centred in the container inside it. -->
+<form method="POST" id="working-hours-form"
+    data-now-label="{% trans 'Jetzt' %}" data-clear-label="{% trans 'Löschen' %}"
+    data-overlap-label="{% trans 'Beginnt vor dem Ende der Nachtschicht des Vortags' %}">
+    {% csrf_token %}
 
-            <!-- Week navigation -->
-            <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-2">
+    <section class="container-lg working-hours">
 
-                <a href="?week={{ prev_week }}" id="prev" class="me-sm-4"><i
-                        class="fa-solid fa-circle-chevron-left"></i></a>
-                <h1 class="text-center m-0 h2">
-                    {{ monday|date:"d.m" }} - {{ end_of_week|date:"d.m.Y" }}
-                </h1>
-                <a href="?week={{ next_week }}" id="next" class="ms-sm-4"><i
-                        class="fa-solid fa-circle-chevron-right"></i></a>
+        <!-- Week navigation -->
+        <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-2">
+
+            <a href="?week={{ prev_week }}" id="prev" class="me-sm-4"><i
+                    class="fa-solid fa-circle-chevron-left"></i></a>
+            <h1 class="text-center m-0 h2">
+                {{ monday|date:"d.m" }} - {{ end_of_week|date:"d.m.Y" }}
+            </h1>
+            <a href="?week={{ next_week }}" id="next" class="ms-sm-4"><i
+                    class="fa-solid fa-circle-chevron-right"></i></a>
 
 
-                <div class="col-12 d-flex justify-content-center align-items-center mt-1">
+            <div class="col-12 d-flex justify-content-center align-items-center mt-1">
 
-                    <!-- Calender Icon -->
-                    <a href="#" id="week-nav">
-                        <i class="fa-solid fa-calendar-days"></i>
-                    </a>
+                <!-- Calender Icon -->
+                <a href="#" id="week-nav">
+                    <i class="fa-solid fa-calendar-days"></i>
+                </a>
 
-                    <!-- Today Button  -->
-                    <a href="?week={{ this_monday|date:'Y-m-d' }}"
-                        class="button button-primary px-2 py-0 small ms-4 {% if monday == this_monday %}d-none{% endif %}">
-                        {% trans "Heute" %}
-                    </a>
-                </div>
-
+                <!-- Today Button  -->
+                <a href="?week={{ this_monday|date:'Y-m-d' }}"
+                    class="button button-primary px-2 py-0 small ms-4 {% if monday == this_monday %}d-none{% endif %}">
+                    {% trans "Heute" %}
+                </a>
             </div>
 
-            <!-- Above the table, so it is read before the hours are entered -->
-            <p class="my-3 small text-center text-body-secondary">{% blocktrans trimmed %}<strong>Wichtig:</strong>
-                Sie können Ihre Arbeitszeiten bis zum Ende des Monats ändern. Danach wird jeder Tag gesperrt, an
-                dem <strong>Arbeitsbeginn</strong> und <strong>Arbeitsende</strong> eingetragen
-                sind.{% endblocktrans %}</p>
+        </div>
 
-            <!-- Working Hours Time Table. Below 992px every day is shown as a card
-                 (see "Working hours cards" in attendance.css), so nothing needs a sideways swipe. -->
-            <fieldset {% if request.account_read_only %}disabled{% endif %}>
-                <div class="table-responsive my-2 mt-lg-3">
-                    <table class="table table-hover table-bordered border-secondary-subtle wh-table">
-                        <thead>
-                            <tr>
-                                <th>{% trans "Tag" %}</th>
-                                <th>{% trans "Datum" %}</th>
-                                <th>{% trans "Arbeitsbeginn" %}</th>
-                                <th>{% trans "Arbeitsende" %}</th>
-                                <th>{% trans "Mittagspause (Minuten)" %}</th>
-                                <th>{% trans "Arbeitszeit" %}</th>
-                                <th>{% trans "Abwesenheit" %}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for day in week %}
-                            {% with date_str=day.date|date:'Y-m-d' %}
-                            <!-- wh-today: accent border on the card. css_class: colour of leave, public
-                             holidays and weekends (set in the view). wh-locked-day: grey text for
-                             locked days (month over, start and end recorded), and for every day of a
-                             read-only account. -->
-                            <tr class="{% if day.date == today %}table-info wh-today{% else %}{{ day.css_class }}{% endif %}
-                            {% if request.account_read_only or day.record.locked %}wh-locked-day
-                            {% endif %}">
-                                <td class="wh-weekday">{{ day.date|date:"D" }}</td>
-                                <td class="wh-date">
-                                    {{ day.date|date:"d.m.Y" }}
-                                    {% if day.record.locked %}
-                                    <i class="fa-solid fa-lock wh-lock" role="img"
-                                        aria-label="{% trans 'Gespeichert, nicht mehr änderbar' %}"
-                                        title="{% trans 'Gespeichert, nicht mehr änderbar' %}"></i>
-                                    {% endif %}
-                                    {% if day.date == today %}
-                                    <span class="badge wh-badge-today">{% trans "Heute" %}</span>
-                                    {% endif %}
-                                </td>
-                                <!-- Inputs are disabled once the day is locked (WorkingHours.is_locked).
-                                 The labels are for screen readers in the table and visible in the cards.
-                                 had_entry_: an emptied Beginn deletes the day only if this page showed
-                                 an entry for it (see the working_hours view). -->
-                                <td class="wh-field">
-                                    <label for="arrived_{{ date_str }}" class="wh-label">{% trans "Beginn" %}</label>
-                                    <input type="text" id="arrived_{{ date_str }}" name="arrived_{{ date_str }}"
-                                        class="timepicker" value="{{ day.record.time_arrived|time:'H:i' }}"
-                                        {% if day.record.locked %}disabled{% endif %}>
-                                    {% if day.record and not day.record.locked %}
-                                    <input type="hidden" name="had_entry_{{ date_str }}" value="1">
-                                    {% endif %}
-                                </td>
-                                <td class="wh-field">
-                                    <label for="departed_{{ date_str }}" class="wh-label">{% trans "Ende" %}</label>
-                                    <input type="text" id="departed_{{ date_str }}" name="departed_{{ date_str }}"
-                                        class="timepicker" value="{{ day.record.time_departed|time:'H:i' }}"
-                                        {% if day.record.locked %}disabled{% endif %}>
-                                </td>
-                                <td class="wh-field">
-                                    <label for="lunch_{{ date_str }}"
-                                        class="wh-label">{% trans "Pause (Min.)" %}</label>
-                                    <input type="number" id="lunch_{{ date_str }}" name="lunch_{{ date_str }}"
-                                        inputmode="numeric"
-                                        value="{% if day.record.lunch_duration_minutes %}{{ day.record.lunch_duration_minutes }}{% else %}0{% endif %}"
-                                        min="0" step="15"
-                                        {% if day.record.locked %}disabled{% endif %}
-                                        class="lunch-break-input">
-                                </td>
-                                <td class="total-hours wh-total" data-minutes="{{ day.record.total_minutes }}">
-                                    {% if day.record and day.record.total_minutes %}
-                                    {{ day.record.total_hours_display }}
-                                    {% else %}
-                                    ---
-                                    {% endif %}
-                                </td>
-                                <td
-                                    class="wh-absence{% if not day.public_holidays and not day.leave %} wh-no-absence{% endif %}">
-                                    <!-- Order of if/elif is important because leave gets ignored on public holidays -->
-                                    {% if day.public_holidays %}
-                                    {% blocktrans trimmed with holiday_name=day.public_holidays %}Feiertag:
-                                    {{ holiday_name }} (8H){% endblocktrans %}
-                                    {% elif day.leave %}
-                                    {{ day.leave.get_category_display }}:
-                                    {{ day.leave.get_leave_type_display }}{% if day.leave.leave_type == 'half_day' %} (4H){% else %} (8H){% endif %}
-                                    {% else %}
-                                    ---
-                                    {% endif %}
-                                </td>
+        <!-- Above the table, so it is read before the hours are entered -->
+        <p class="mt-2 mb-3 small text-center text-body-secondary">{% blocktrans trimmed %}<strong>Wichtig:</strong>
+            Sie können Ihre Arbeitszeiten bis zum Ende des Monats ändern. Danach wird jeder Tag gesperrt, an
+            dem <strong>Arbeitsbeginn</strong> und <strong>Arbeitsende</strong> eingetragen
+            sind.{% endblocktrans %}</p>
 
-                            </tr>
-                            {% endwith %}
-                            {% endfor %}
+        <!-- Working Hours Time Table. Every day is shown as a card
+             (see "Working hours cards" in attendance.css), so nothing needs a sideways swipe. -->
+        <fieldset {% if request.account_read_only %}disabled{% endif %}>
+            <div class="table-responsive my-2 mt-lg-3">
+                <table class="table table-bordered border-secondary-subtle wh-table">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Tag" %}</th>
+                            <th>{% trans "Datum" %}</th>
+                            <th>{% trans "Arbeitsbeginn" %}</th>
+                            <th>{% trans "Arbeitsende" %}</th>
+                            <th>{% trans "Mittagspause (Minuten)" %}</th>
+                            <th>{% trans "Arbeitszeit" %}</th>
+                            <th>{% trans "Abwesenheit" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for day in week %}
+                        {% with date_str=day.date|date:'Y-m-d' %}
+                        <!-- wh-today: accent border on the card. css_class: colour of leave, public
+                         holidays and weekends (set in the view). wh-locked-day: grey text for
+                         locked days (month over, start and end recorded), and for every day of a
+                         read-only account. -->
+                        <tr class="{% if day.date == today %}wh-today{% else %}{{ day.css_class }}{% endif %}
+                        {% if request.account_read_only or day.record.locked %}wh-locked-day
+                        {% endif %}">
+                            <td class="wh-weekday">{{ day.date|date:"D" }}</td>
+                            <td class="wh-date">
+                                {{ day.date|date:"d.m.Y" }}
+                                {% if day.record.locked %}
+                                <i class="fa-solid fa-lock wh-lock" role="img"
+                                    aria-label="{% trans 'Gespeichert, nicht mehr änderbar' %}"
+                                    title="{% trans 'Gespeichert, nicht mehr änderbar' %}"></i>
+                                {% endif %}
+                                {% if day.date == today %}
+                                <span class="badge wh-badge-today">{% trans "Heute" %}</span>
+                                {% endif %}
+                            </td>
+                            <!-- Inputs are disabled once the day is locked (WorkingHours.is_locked).
+                             The labels are for screen readers in the table and visible in the cards.
+                             had_entry_: an emptied Beginn deletes the day only if this page showed
+                             an entry for it (see the working_hours view). -->
+                            <td class="wh-field">
+                                <label for="arrived_{{ date_str }}" class="wh-label">{% trans "Beginn" %}</label>
+                                <input type="text" id="arrived_{{ date_str }}" name="arrived_{{ date_str }}"
+                                    class="timepicker" value="{{ day.record.time_arrived|time:'H:i' }}"
+                                    {% if day.record.locked %}disabled{% endif %}>
+                                {% if day.record and not day.record.locked %}
+                                <input type="hidden" name="had_entry_{{ date_str }}" value="1">
+                                {% endif %}
+                            </td>
+                            <td class="wh-field">
+                                <label for="departed_{{ date_str }}" class="wh-label">{% trans "Ende" %}</label>
+                                <input type="text" id="departed_{{ date_str }}" name="departed_{{ date_str }}"
+                                    class="timepicker" value="{{ day.record.time_departed|time:'H:i' }}"
+                                    {% if day.record.locked %}disabled{% endif %}>
+                            </td>
+                            <td class="wh-field">
+                                <label for="lunch_{{ date_str }}"
+                                    class="wh-label">{% trans "Pause (Min.)" %}</label>
+                                <input type="number" id="lunch_{{ date_str }}" name="lunch_{{ date_str }}"
+                                    inputmode="numeric"
+                                    value="{% if day.record.lunch_duration_minutes %}{{ day.record.lunch_duration_minutes }}{% else %}0{% endif %}"
+                                    min="0" step="15"
+                                    {% if day.record.locked %}disabled{% endif %}
+                                    class="lunch-break-input">
+                            </td>
+                            <td class="total-hours wh-total" data-minutes="{{ day.record.total_minutes }}">
+                                {% if day.record and day.record.total_minutes %}
+                                {{ day.record.total_hours_display }}
+                                {% else %}
+                                ---
+                                {% endif %}
+                            </td>
+                            <td
+                                class="wh-absence{% if not day.public_holidays and not day.leave %} wh-no-absence{% endif %}">
+                                <!-- Order of if/elif is important because leave gets ignored on public holidays -->
+                                {% if day.public_holidays %}
+                                {% blocktrans trimmed with holiday_name=day.public_holidays %}Feiertag:
+                                {{ holiday_name }} (8H){% endblocktrans %}
+                                {% elif day.leave %}
+                                {{ day.leave.get_category_display }}:
+                                {{ day.leave.get_leave_type_display }}{% if day.leave.leave_type == 'half_day' %} (4H){% else %} (8H){% endif %}
+                                {% else %}
+                                ---
+                                {% endif %}
+                            </td>
 
-                            <tr class="wh-week-row">
-                                <td colspan="5" class="week-total-label">{% trans "Wochenstunden" %}</td>
-                                <td class="week-total-value" id="week-total" data-week-total>{{ total_hours }}H
-                                    {{ total_minutes|stringformat:"02d" }}M</td>
-                                <td id="absence_total" data-leave-total="{{ leave_total }}"
-                                    data-public-holidays-total="{{public_holidays_total}}"></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </fieldset>
+                        </tr>
+                        {% endwith %}
+                        {% endfor %}
 
-            <!-- Save bar: below 992px it stays at the bottom of the screen while scrolling
-                 through the days, with the week total -->
+                        <tr class="wh-week-row">
+                            <td colspan="5" class="week-total-label">{% trans "Wochenstunden" %}</td>
+                            <td class="week-total-value" id="week-total" data-week-total>{{ total_hours }}H
+                                {{ total_minutes|stringformat:"02d" }}M</td>
+                            <td id="absence_total" data-leave-total="{{ leave_total }}"
+                                data-public-holidays-total="{{public_holidays_total}}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+    </section>
+
+    <!-- Save bar: stays at the bottom of the screen while scrolling through the
+         days, with the week total. Its content lines up with the cards: same
+         container as the page content, and wh-actions-content is as wide as a
+         row of cards. -->
+    <div class="wh-actions mt-4">
+        <div class="container-lg">
             <div
-                class="wh-actions d-flex flex-row flex-wrap justify-content-end align-items-center gap-2 gap-sm-3 mt-4 pt-lg-0">
-                <p class="d-lg-none m-0 me-auto lh-sm">
+                class="wh-actions-content d-flex flex-row flex-wrap justify-content-end align-items-center gap-2 gap-sm-3">
+                <p class="m-0 me-auto lh-sm">
                     <span class="small">{% trans "Woche" %}</span><br>
                     <span class="fw-semibold" data-week-total>{{ total_hours }}H
                         {{ total_minutes|stringformat:"02d" }}M</span>
@@ -195,10 +201,9 @@
                 <button type="submit" class="button button-save">{% trans "Speichern" %}</button>
                 {% endif %}
             </div>
-
-        </form>
+        </div>
     </div>
-</section>
+</form>
 {% endblock %}
 
 {% block extras %}
