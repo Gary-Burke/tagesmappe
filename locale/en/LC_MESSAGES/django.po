@@ -2812,6 +2812,14 @@ msgstr "Simple. Secure. Affordable."
 msgid "Demo ansehen"
 msgstr "Watch demo"
 
+#: .\pages\templates\pages\index.html:126
+msgid "Arbeitszeiterfassung und Abwesenheitsantrag auf dem Smartphone"
+msgstr "Time tracking and an absence request on a smartphone"
+
+#: .\pages\templates\pages\index.html:128
+msgid "Auch auf dem Smartphone"
+msgstr "Also on your smartphone"
+
 #: .\pages\templates\pages\index.html:124
 #: .\pages\templates\pages\urlaubsverwaltung.html:119
 msgid ""
