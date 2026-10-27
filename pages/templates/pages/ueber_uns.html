@@ -23,7 +23,16 @@
     <div class="col-lg-10 col-xl-8 mx-auto">
         <h1>{% trans "Über Tagesmappe" %}</h1>
         <p class="fs-5 mt-3">
-            {% trans "Tagesmappe ist eine Anwendung für Arbeitszeiterfassung und Urlaubsverwaltung. Sie wurde für kleine Unternehmen in Deutschland entwickelt und steht Unternehmen in der gesamten EU zur Verfügung." %}
+            {% blocktrans trimmed %}Tagesmappe ist eine Anwendung für Arbeitszeiterfassung und Urlaubsverwaltung. Als
+            Anwender arbeite ich selbst seit 16 Jahren in der 3D/CAD-Branche und war immer wieder frustriert darüber,
+            wie bestimmte Programme und Software funktionieren. Sie sind entweder zu kompliziert, zu teuer oder einfach
+            nicht benutzerfreundlich.{% endblocktrans %}
+        </p>
+
+        <p class="fs-5 mt-3">
+            {% blocktrans trimmed %}Deshalb habe ich mich entschlossen, eine Softwarelösung genau für dieses
+            Problem zu entwickeln. <span class="fw-semibold" style="color: var(--primary-color);">Tagesmappe</span> ist
+            speziell für kleine Unternehmen (1-50 Mitarbeiter) geeignet.{% endblocktrans %}
         </p>
 
         <h2 class="mt-5">{% trans "Warum gibt es Tagesmappe?" %}</h2>
@@ -36,7 +45,7 @@
 
         <h2 class="mt-5">{% trans "Wofür Tagesmappe steht" %}</h2>
         <ul class="feature-list">
-            <li>{% trans "Einfach: Ihre Mitarbeiter tragen ihre Zeiten im Browser ein, ohne etwas zu installieren." %}
+            <li>{% trans "Einfach: Ihre Mitarbeiter tragen ihre Zeiten im Browser ein (auf Handy oder Rechner), ohne etwas zu installieren." %}
             </li>
             <li>{% trans "Transparent: keine versteckten Kosten, und das Abonnement ist monatlich kündbar." %}</li>
             <li>{% blocktrans trimmed %}Sicher: Alle Daten werden auf Servern innerhalb der EU gespeichert. Den

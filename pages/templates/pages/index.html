@@ -47,8 +47,8 @@ transparent, DSGVO-konform.{% endblock %}
                 {% trans "Zeiterfassung und Urlaubsplanung für kleine Unternehmen. DSGVO-konform. Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU gespeichert." %}
             </p>
             <p class="mt-3" style="font-size: 1.2rem;">
-                {% blocktrans trimmed %}Tagesmappe wurde in Deutschland entwickelt. Wir wollen kleinen Unternehmen
-                helfen, ihre Arbeitszeiterfassung digital einfach, sicher und günstig zu gestalten. Ohne Excel-Listen,
+                {% blocktrans trimmed %}Tagesmappe wurde in Deutschland entwickelt, damit kleine Unternehmen ihre
+                Arbeitszeiterfassung digital einfach, sicher und günstig gestalten können. Ohne Excel-Listen,
                 Papierchaos oder komplizierte HR-Software.{% endblocktrans %}
             </p>
             <p class="mb-3" style="font-size: 1.1rem;">
@@ -204,7 +204,7 @@ transparent, DSGVO-konform.{% endblock %}
 
 <!-- Features -->
 <section class="container mt-4 pt-lg-4 home-features" aria-labelledby="features-heading">
-    <div class="col-lg-10 mb-5">
+    <div class="mb-4 mx-auto" style="width: fit-content;">
         <h2 id="features-heading" style="color: var(--primary-color);">
             {% trans "Arbeitszeiterfassung und Urlaubsverwaltung in einer Anwendung" %}</h2>
         <p class="fs-5 mt-3" style="color: var(--primary-color);">
@@ -214,7 +214,7 @@ transparent, DSGVO-konform.{% endblock %}
         </p>
     </div>
 
-    <div class="row g-4 g-lg-5">
+    <div class="row g-4 g-lg-5 mt-1">
         <div class="col-12 col-md-6 col-lg-4">
             <i class="fa-solid fa-clock mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
             <h3 class="h4 mb-3">{% trans "Digitale Arbeitszeiterfassung" %}</h3>
@@ -224,7 +224,8 @@ transparent, DSGVO-konform.{% endblock %}
             <ul class="ps-3">
                 <li>{% trans "Gesetzliche Feiertage werden pro Bundesland automatisch berücksichtigt" %}</li>
                 <li>{% trans "Wochenenden werden ausgeblendet, wenn nicht am Wochenende gearbeitet wird" %}</li>
-                <li>{% trans "Vollständig erfasste Tage vergangener Monate sind vor nachträglichen Änderungen geschützt" %}</li>
+                <li>{% trans "Vollständig erfasste Tage vergangener Monate sind vor nachträglichen Änderungen geschützt" %}
+                </li>
                 <li> <a href="{{ time_tracking_url }}">{% trans "Mehr zur Arbeitszeiterfassung" %}</a></li>
             </ul>
 
@@ -326,7 +327,7 @@ transparent, DSGVO-konform.{% endblock %}
 
 <!-- FAQ -->
 <section class="container mt-5 home-faq" aria-labelledby="faq-heading">
-    <div class="col-lg-10 col-xl-9">
+    <div class="col-lg-10 col-xl-9 mx-auto">
         <h2 id="faq-heading" class="mb-4" style="color: var(--primary-color);">{% trans "Häufige Fragen" %}</h2>
 
         {% filter faq_json_ld %}

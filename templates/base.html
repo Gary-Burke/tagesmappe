@@ -122,16 +122,17 @@
                         <li>
                             <hr class="dropdown-divider">
                         </li>
-                        {% endif %}
-                        <li><a class="dropdown-item" href="{% url 'pricing' %}">{% trans "Preise" %}</a></li>
+                        {% endif %}                        
                         {% if not request.user.is_authenticated %}
                         <li><a class="dropdown-item"
                                 href="{% url 'time_tracking' %}">{% trans "Arbeitszeiterfassung" %}</a></li>
                         <li><a class="dropdown-item"
                                 href="{% url 'leave_management' %}">{% trans "Urlaubsverwaltung" %}</a></li>
                         {% endif %}
-                        <li><a class="dropdown-item" href="{% url 'help' %}">{% trans "Hilfe" %}</a></li>
                         <li><a class="dropdown-item" href="{% url 'about' %}">{% trans "Über uns" %}</a></li>
+                        <li><a class="dropdown-item" href="{% url 'pricing' %}">{% trans "Preise" %}</a></li>
+                        <li><a class="dropdown-item" href="{% url 'help' %}">{% trans "Hilfe" %}</a></li>
+                        
                     </ul>
                 </div>
 

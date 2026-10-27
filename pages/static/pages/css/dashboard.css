@@ -80,6 +80,13 @@
     font-size: 1.1rem;
 }
 
+/* About Page */
+
+.about p,
+.about li {
+    font-size: 1.1rem;
+}
+
 /* Help Page */
 
 .help-page i {
