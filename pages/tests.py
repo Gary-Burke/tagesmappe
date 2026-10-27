@@ -413,7 +413,7 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
     def test_service_description_shows_version_and_terms(self):
         response = self.client.get(reverse("service_description"))
         self.assertContains(response, "Leistungsbeschreibung")
-        self.assertContains(response, "Version 1.3 - Stand 26.10.2026")
+        self.assertContains(response, "Version 1.4 - Stand 27.10.2026")
         self.assertContains(response, "zuzüglich der gesetzlichen")
         self.assertContains(response, "ausschließlich an Unternehmer")
         self.assertNotContains(response, "/privacy-supplement/")

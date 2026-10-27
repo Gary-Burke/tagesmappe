@@ -385,7 +385,7 @@ STRIPE_WH_SECRET = os.environ.get('STRIPE_WH_SECRET', '')
 # Trial Period (also written into legal/templates/legal/
 # service_description_text.html: update it on any change)
 TRIAL_DAYS = 30
-TRIAL_MAX_SEATS = 3
+TRIAL_MAX_SEATS = 5
 
 # Day of the trial on which the owner gets the personal onboarding email
 # (send_trial_onboarding_emails, run daily). Missed runs are caught up for
