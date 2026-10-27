@@ -408,20 +408,28 @@ thead>tr>th.calendar-today {
     display: none;
 }
 
-/* Cards side by side as far as they fit (one on phones, two on bigger
-   screens), centred */
+/* Card width and the gap between the cards. The save bar uses them too,
+   to line up with the cards. */
+.wh-table,
+.wh-actions {
+    --wh-card-width: 22rem;
+    --wh-card-gap: 2rem;
+}
+
+/* Cards side by side as far as they fit (one on phones, up to three on
+   big screens), centred */
 .wh-table>tbody {
     display: flex;
     flex-flow: row wrap;
-    gap: 2rem;
+    gap: var(--wh-card-gap);
     align-items: start;
     border-top: 0;
     justify-content: center;
 }
 
 /* One card per day, all the same width and minimum height. The card
-   carries the colour: today (.table-info), the leave colour schema below
-   (css_class from the view) or else Bootstrap's table background. */
+   carries the colour: the leave colour schema below (css_class from the
+   view) or else Bootstrap's table background. */
 .wh-table>tbody>tr {
     display: flex;
     flex-wrap: wrap;
@@ -431,7 +439,7 @@ thead>tr>th.calendar-today {
     border: 1px solid #afb5bda8;
     border-radius: 0.5rem;
     box-shadow: 0 0 8px 2px rgba(0, 0, 0, 0.05);
-    flex-basis: 22rem;
+    flex-basis: var(--wh-card-width);
     min-height: 11.785rem;
     background-color: var(--bs-table-bg);
 }
@@ -593,11 +601,22 @@ thead>tr>th.calendar-today {
     position: sticky;
     bottom: 0;
     z-index: 10;
-    padding-inline: 5vw;
     background-color: var(--light-color);
     box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.08);
     padding-top: 0.8rem;
     padding-bottom: 0.8rem;
+}
+
+/* Content of the save bar, in the same container as the cards: as wide
+   as a full row of cards and centred like them, so the week total starts
+   with the first card and "Speichern" ends with the last one.
+   round(down, ...) is the room each card that fits in a row takes (card
+   plus gap, 24rem), minus the gap after the last card. min() is for
+   phones narrower than one card, where the card shrinks to fit. */
+.wh-actions-content {
+    width: max(min(100%, var(--wh-card-width)),
+            round(down, 100% + var(--wh-card-gap), var(--wh-card-width) + var(--wh-card-gap)) - var(--wh-card-gap));
+    margin-inline: auto;
 }
 
 /* ----- Team Calendar ----- */

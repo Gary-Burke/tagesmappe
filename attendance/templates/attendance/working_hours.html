@@ -180,22 +180,28 @@
     </section>
 
     <!-- Save bar: stays at the bottom of the screen while scrolling through the
-         days, with the week total -->
-    <div
-        class="wh-actions d-flex flex-row flex-wrap justify-content-end align-items-center gap-2 gap-sm-3 mt-4">
-        <p class="m-0 me-auto lh-sm">
-            <span class="small">{% trans "Woche" %}</span><br>
-            <span class="fw-semibold" data-week-total>{{ total_hours }}H
-                {{ total_minutes|stringformat:"02d" }}M</span>
-        </p>
-        {% if request.user.userprofile.is_team_admin %}
-        <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
-        {% else %}
-        <a href="{% url 'dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
-        {% endif %}
-        {% if not request.account_read_only %}
-        <button type="submit" class="button button-save">{% trans "Speichern" %}</button>
-        {% endif %}
+         days, with the week total. Its content lines up with the cards: same
+         container as the page content, and wh-actions-content is as wide as a
+         row of cards. -->
+    <div class="wh-actions mt-4">
+        <div class="container-lg">
+            <div
+                class="wh-actions-content d-flex flex-row flex-wrap justify-content-end align-items-center gap-2 gap-sm-3">
+                <p class="m-0 me-auto lh-sm">
+                    <span class="small">{% trans "Woche" %}</span><br>
+                    <span class="fw-semibold" data-week-total>{{ total_hours }}H
+                        {{ total_minutes|stringformat:"02d" }}M</span>
+                </p>
+                {% if request.user.userprofile.is_team_admin %}
+                <a href="{% url 'owner_hours_dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
+                {% else %}
+                <a href="{% url 'dashboard' %}" class="button button-cancel">{% trans "Zurück" %}</a>
+                {% endif %}
+                {% if not request.account_read_only %}
+                <button type="submit" class="button button-save">{% trans "Speichern" %}</button>
+                {% endif %}
+            </div>
+        </div>
     </div>
 </form>
 {% endblock %}
