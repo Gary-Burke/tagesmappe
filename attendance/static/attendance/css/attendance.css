@@ -585,13 +585,13 @@ thead>tr>th.calendar-today {
 
 .wh-table .week-total-label {
     font-weight: 700;
-    font-size: 1.3rem;    
+    font-size: 1.3rem;
     margin-bottom: 1.5rem;
 }
 
 .wh-table .week-total-value {
     font-weight: 700;
-    font-size: 1.5rem;
+    font-size: 2rem;
 }
 
 /* Save bar with the week total stays at the bottom of the screen, so
@@ -603,8 +603,9 @@ thead>tr>th.calendar-today {
     z-index: 10;
     background-color: var(--light-color);
     box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.08);
-    padding-top: 0.8rem;
-    padding-bottom: 0.8rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    margin-top: 3.5rem;
 }
 
 /* Content of the save bar, in the same container as the cards: as wide
@@ -706,9 +707,9 @@ thead>tr>th.calendar-today {
     }
 
     .wh-table>tbody>tr {
-    padding: 0.9rem 0.9rem;
-    column-gap: 0.75rem;
-}
+        padding: 0.9rem 0.9rem;
+        column-gap: 0.75rem;
+    }
 }
 
 /* Small screen sizes - 576px down*/
@@ -772,5 +773,14 @@ thead>tr>th.calendar-today {
     .leave-requests,
     .leave-dashboard {
         padding-right: 9rem;
+    }
+}
+
+
+/* XX-Large screen sizes - 1400px up*/
+@media screen and (min-width: 1400px) {
+
+    .wh-actions {
+        margin-top: 6rem;
     }
 }
