@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 08:46+0200\n"
+"POT-Creation-Date: 2026-10-27 13:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -71,12 +71,6 @@ msgid "Jahresurlaub"
 msgstr "Annual leave"
 
 #: .\attendance\models.py:38
-#: .\attendance\templates\attendance\leave_summary.html:119
-#: .\attendance\templates\attendance\team_leave_overview.html:57
-msgid "Sonderurlaub"
-msgstr "Special leave"
-
-#: .\attendance\models.py:39
 msgid "Krankmeldung"
 msgstr "Sick leave"
 
@@ -88,27 +82,31 @@ msgstr "Child sick leave"
 msgid "Elternzeit"
 msgstr "Parental leave"
 
-#: .\attendance\models.py:42
+#: .\attendance\models.py:41
+msgid "Sonderurlaub"
+msgstr "Special leave"
+
+#: .\attendance\models.py:44
 msgid "Ganztägig"
 msgstr "Full day"
 
-#: .\attendance\models.py:43
+#: .\attendance\models.py:45
 msgid "Halbtägig"
 msgstr "Half day"
 
-#: .\attendance\models.py:63
+#: .\attendance\models.py:65
 msgid "Leave"
 msgstr "Leave"
 
-#: .\attendance\models.py:120
+#: .\attendance\models.py:122
 msgid "Employee leave year"
 msgstr "Employee leave year"
 
-#: .\attendance\models.py:121
+#: .\attendance\models.py:123
 msgid "Employee leave years"
 msgstr "Employee leave years"
 
-#: .\attendance\models.py:185
+#: .\attendance\models.py:221
 msgid "Working hours"
 msgstr "Working hours"
 
@@ -159,7 +157,7 @@ msgstr "Employee"
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:6
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:109
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:5
-#: .\attendance\templates\attendance\working_hours.html:83
+#: .\attendance\templates\attendance\working_hours.html:85
 #: .\attendance\templates\attendance\working_hours_detail.html:71
 msgid "Datum"
 msgstr "Date"
@@ -283,13 +281,13 @@ msgstr "Absence request from %(profile_name)s %(profile_surname)s"
 
 #: .\attendance\templates\attendance\employee_leave_request.html:42
 #: .\attendance\templates\attendance\leave_request.html:53
-#: .\attendance\templates\attendance\leave_summary.html:156
-#: .\attendance\templates\attendance\team_calendar.html:110
+#: .\attendance\templates\attendance\leave_summary.html:151
+#: .\attendance\templates\attendance\team_calendar.html:143
 #: .\attendance\templates\attendance\team_hours_overview.html:121
-#: .\attendance\templates\attendance\team_leave_overview.html:96
+#: .\attendance\templates\attendance\team_leave_overview.html:92
 #: .\attendance\templates\attendance\team_leave_requests.html:46
-#: .\attendance\templates\attendance\working_hours.html:187
-#: .\attendance\templates\attendance\working_hours.html:189
+#: .\attendance\templates\attendance\working_hours.html:196
+#: .\attendance\templates\attendance\working_hours.html:198
 #: .\attendance\templates\attendance\working_hours_detail.html:151
 #: .\business\templates\business\business_details.html:39
 #: .\business\templates\business\employee_leave_agreement.html:35
@@ -302,7 +300,7 @@ msgid "Zurück"
 msgstr "Back"
 
 #: .\attendance\templates\attendance\employee_leave_request.html:44
-#: .\attendance\templates\attendance\working_hours.html:192
+#: .\attendance\templates\attendance\working_hours.html:201
 #: .\business\templates\business\business_details.html:41
 #: .\business\templates\business\employee_leave_agreement.html:37
 #: .\profiles\templates\profiles\userprofile.html:37
@@ -310,10 +308,10 @@ msgid "Speichern"
 msgstr "Save"
 
 #: .\attendance\templates\attendance\leave_dashboard.html:29
-#: .\attendance\templates\attendance\working_hours.html:88
+#: .\attendance\templates\attendance\working_hours.html:90
 #: .\attendance\templates\attendance\working_hours_detail.html:76
 #: .\pages\templates\pages\dashboard.html:56 .\templates\base.html:106
-#: .\templates\base.html:110 .\templates\base.html:278
+#: .\templates\base.html:110 .\templates\base.html:279
 msgid "Abwesenheit"
 msgstr "Absence"
 
@@ -345,18 +343,18 @@ msgid "Urlaubsvereinbarungen"
 msgstr "Leave agreements"
 
 #: .\attendance\templates\attendance\leave_dashboard.html:91
-#: .\attendance\templates\attendance\leave_summary.html:157
+#: .\attendance\templates\attendance\leave_summary.html:152
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:48
-#: .\attendance\templates\attendance\team_calendar.html:111
+#: .\attendance\templates\attendance\team_calendar.html:144
 #: .\attendance\templates\attendance\team_hours_overview.html:122
-#: .\attendance\templates\attendance\team_leave_overview.html:97
+#: .\attendance\templates\attendance\team_leave_overview.html:93
 #: .\attendance\templates\attendance\team_leave_requests.html:47
 #: .\attendance\templates\attendance\working_hours_detail.html:153
 #: .\billing\templates\billing\complete.html:13
 #: .\business\templates\business\business_dashboard.html:52
 #: .\business\templates\business\leave_agreements.html:63
 #: .\business\templates\business\seat_management.html:242
-#: .\templates\base.html:94 .\templates\base.html:261
+#: .\templates\base.html:94 .\templates\base.html:262
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -401,61 +399,61 @@ msgstr "From"
 msgid "Bis"
 msgstr "To"
 
-#: .\attendance\templates\attendance\leave_summary.html:102
+#: .\attendance\templates\attendance\leave_summary.html:101
+msgid "Es gibt keine Suchergebnisse, die diesem Filter entsprechen."
+msgstr "There are no search results matching this filter."
+
+#: .\attendance\templates\attendance\leave_summary.html:107
 #, python-format
 msgid "Mehr anzeigen (%(shown)s vom %(total)s)"
 msgstr "Show more (%(shown)s of %(total)s)"
 
-#: .\attendance\templates\attendance\leave_summary.html:110
-msgid "Es gibt keine Suchergebnisse, die diesem Filter entsprechen."
-msgstr "There are no search results matching this filter."
-
-#: .\attendance\templates\attendance\leave_summary.html:118
+#: .\attendance\templates\attendance\leave_summary.html:117
 msgid "Zeitraum"
 msgstr "Period"
 
-#: .\attendance\templates\attendance\leave_summary.html:121
-#: .\attendance\templates\attendance\team_leave_overview.html:59
+#: .\attendance\templates\attendance\leave_summary.html:118
+#: .\attendance\templates\attendance\team_leave_overview.html:57
 #: .\business\forms.py:67
 #: .\business\templates\business\leave_agreements.html:39
 msgid "Jahresurlaub Anspruch"
 msgstr "Annual leave entitlement"
 
-#: .\attendance\templates\attendance\leave_summary.html:122
-#: .\attendance\templates\attendance\team_leave_overview.html:60
+#: .\attendance\templates\attendance\leave_summary.html:119
+#: .\attendance\templates\attendance\team_leave_overview.html:58
 msgid "Resturlaub Anfang"
 msgstr "Carryover leave at start"
 
-#: .\attendance\templates\attendance\leave_summary.html:123
-#: .\attendance\templates\attendance\team_leave_overview.html:61
+#: .\attendance\templates\attendance\leave_summary.html:120
+#: .\attendance\templates\attendance\team_leave_overview.html:59
 msgid "Resturlaub Genommen"
 msgstr "Carryover leave taken"
 
-#: .\attendance\templates\attendance\leave_summary.html:126
-#: .\attendance\templates\attendance\team_leave_overview.html:64
+#: .\attendance\templates\attendance\leave_summary.html:123
+#: .\attendance\templates\attendance\team_leave_overview.html:62
 #, python-format
 msgid "Resturlaub Abgelaufen (nach dem %(deadline_date)s)"
 msgstr "Carryover leave expired (after %(deadline_date)s)"
 
-#: .\attendance\templates\attendance\leave_summary.html:130
-#: .\attendance\templates\attendance\team_leave_overview.html:67
+#: .\attendance\templates\attendance\leave_summary.html:127
+#: .\attendance\templates\attendance\team_leave_overview.html:65
 msgid "Jahresurlaub Genommen"
 msgstr "Annual leave taken"
 
-#: .\attendance\templates\attendance\leave_summary.html:131
-#: .\attendance\templates\attendance\team_leave_overview.html:68
+#: .\attendance\templates\attendance\leave_summary.html:128
+#: .\attendance\templates\attendance\team_leave_overview.html:66
 msgid "Jahresurlaub Übrig"
 msgstr "Annual leave remaining"
 
-#: .\attendance\templates\attendance\leave_summary.html:167
+#: .\attendance\templates\attendance\leave_summary.html:162
 msgid "Antrag Absagen"
 msgstr "Cancel Leave Request"
 
-#: .\attendance\templates\attendance\leave_summary.html:171
+#: .\attendance\templates\attendance\leave_summary.html:166
 msgid "Möchten Sie Ihren Antrag wirklich absagen?"
 msgstr "Do you really want to cancel your leave request?"
 
-#: .\attendance\templates\attendance\leave_summary.html:175
+#: .\attendance\templates\attendance\leave_summary.html:170
 #: .\billing\templates\billing\checkout.html:16
 #: .\business\templates\business\seat_management.html:276
 #: .\business\templates\business\seat_management.html:299
@@ -469,27 +467,27 @@ msgstr "Do you really want to cancel your leave request?"
 msgid "Abbrechen"
 msgstr "Cancel"
 
-#: .\attendance\templates\attendance\leave_summary.html:178
+#: .\attendance\templates\attendance\leave_summary.html:173
 msgid "Absagen"
 msgstr "Cancel leave"
 
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:27
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:35
-#: .\attendance\templates\attendance\working_hours.html:87
+#: .\attendance\templates\attendance\working_hours.html:89
 #: .\attendance\templates\attendance\working_hours_detail.html:75
 #: .\pages\templates\pages\dashboard.html:41
 #: .\pages\templates\pages\dashboard.html:48 .\templates\base.html:98
-#: .\templates\base.html:100 .\templates\base.html:267
-#: .\templates\base.html:272
+#: .\templates\base.html:100 .\templates\base.html:268
+#: .\templates\base.html:273
 msgid "Arbeitszeit"
 msgstr "Working hours"
 
 #: .\attendance\templates\attendance\team_calendar.html:53
 #: .\attendance\templates\attendance\team_hours_overview.html:48
-#: .\attendance\templates\attendance\working_hours.html:63
+#: .\attendance\templates\attendance\working_hours.html:65
 #: .\attendance\templates\attendance\working_hours.html:112
 #: .\attendance\templates\attendance\working_hours_detail.html:57
-#: .\attendance\templates\attendance\working_hours_detail.html:99
+#: .\attendance\templates\attendance\working_hours_detail.html:97
 msgid "Heute"
 msgstr "Today"
 
@@ -504,36 +502,26 @@ msgstr "Employees"
 msgid "Keine aktiven Mitarbeiter gefunden."
 msgstr "No active employees found."
 
-#: .\attendance\templates\attendance\team_calendar.html:99
-#: .\attendance\views.py:866
+#: .\attendance\templates\attendance\team_calendar.html:101
+#: .\attendance\views.py:841
 msgid "U"
 msgstr "L"
 
-#: .\attendance\templates\attendance\team_calendar.html:99
+#: .\attendance\templates\attendance\team_calendar.html:101
 msgid "Urlaub ganztägig"
 msgstr "Full-day leave"
 
-#: .\attendance\templates\attendance\team_calendar.html:100
-#: .\attendance\views.py:863
+#: .\attendance\templates\attendance\team_calendar.html:104
+#: .\attendance\views.py:841
 msgid "U½"
 msgstr "L½"
 
-#: .\attendance\templates\attendance\team_calendar.html:100
+#: .\attendance\templates\attendance\team_calendar.html:104
 msgid "Urlaub halbtägig"
 msgstr "Half-day leave"
 
-#: .\attendance\templates\attendance\team_calendar.html:101
-#: .\attendance\views.py:845
-msgid "F"
-msgstr "P"
-
-#: .\attendance\templates\attendance\team_calendar.html:101
-#: .\attendance\views.py:846
-msgid "Feiertag"
-msgstr "Public holiday"
-
-#: .\attendance\templates\attendance\team_calendar.html:102
-#: .\attendance\views.py:854
+#: .\attendance\templates\attendance\team_calendar.html:107
+#: .\attendance\views.py:842
 msgid "K"
 msgstr "S"
 
@@ -541,8 +529,8 @@ msgstr "S"
 msgid "Krank ganztägig"
 msgstr "Full-day sick leave"
 
-#: .\attendance\templates\attendance\team_calendar.html:103
-#: .\attendance\views.py:851
+#: .\attendance\templates\attendance\team_calendar.html:110
+#: .\attendance\views.py:842
 msgid "K½"
 msgstr "S½"
 
@@ -551,7 +539,7 @@ msgid "Krank halbtägig"
 msgstr "Half-day sick leave"
 
 #: .\attendance\templates\attendance\team_calendar.html:113
-#: .\attendance\views.py:884
+#: .\attendance\views.py:843
 msgid "C"
 msgstr "C"
 
@@ -560,7 +548,7 @@ msgid "Kindkrank ganztägig"
 msgstr "Full-day child sick leave"
 
 #: .\attendance\templates\attendance\team_calendar.html:116
-#: .\attendance\views.py:884
+#: .\attendance\views.py:843
 msgid "C½"
 msgstr "C½"
 
@@ -568,8 +556,18 @@ msgstr "C½"
 msgid "Kindkrank halbtägig"
 msgstr "Half-day child sick leave"
 
+#: .\attendance\templates\attendance\team_calendar.html:122
+#: .\attendance\views.py:870
+msgid "F"
+msgstr "P"
+
+#: .\attendance\templates\attendance\team_calendar.html:122
+#: .\attendance\views.py:871
+msgid "Feiertag"
+msgstr "Public holiday"
+
 #: .\attendance\templates\attendance\team_calendar.html:125
-#: .\attendance\views.py:885
+#: .\attendance\views.py:844
 msgid "E"
 msgstr "E"
 
@@ -578,7 +576,7 @@ msgid "Elternzeit ganztägig"
 msgstr "Full-day parental leave"
 
 #: .\attendance\templates\attendance\team_calendar.html:128
-#: .\attendance\views.py:885
+#: .\attendance\views.py:844
 msgid "E½"
 msgstr "E½"
 
@@ -586,30 +584,30 @@ msgstr "E½"
 msgid "Elternzeit halbtägig"
 msgstr "Half-day parental leave"
 
-#: .\attendance\templates\attendance\team_calendar.html:104
-#: .\attendance\views.py:860
+#: .\attendance\templates\attendance\team_calendar.html:131
+#: .\attendance\views.py:845
 msgid "S"
 msgstr "Z"
 
-#: .\attendance\templates\attendance\team_calendar.html:104
+#: .\attendance\templates\attendance\team_calendar.html:131
 msgid "Sonderurlaub ganztägig"
 msgstr "Full-day special leave"
 
-#: .\attendance\templates\attendance\team_calendar.html:105
-#: .\attendance\views.py:857
+#: .\attendance\templates\attendance\team_calendar.html:134
+#: .\attendance\views.py:845
 msgid "S½"
 msgstr "Z½"
 
-#: .\attendance\templates\attendance\team_calendar.html:105
+#: .\attendance\templates\attendance\team_calendar.html:134
 msgid "Sonderurlaub halbtägig"
 msgstr "Half-day special leave"
 
-#: .\attendance\templates\attendance\team_calendar.html:106
-#: .\attendance\views.py:873
+#: .\attendance\templates\attendance\team_calendar.html:137
+#: .\attendance\views.py:888
 msgid "W"
 msgstr "W"
 
-#: .\attendance\templates\attendance\team_calendar.html:106
+#: .\attendance\templates\attendance\team_calendar.html:137
 msgid "Wochenende (nicht arbeitend)"
 msgstr "Weekend (not working)"
 
@@ -629,7 +627,7 @@ msgid "Name"
 msgstr "Name"
 
 #: .\attendance\templates\attendance\team_leave_requests.html:25
-#: .\pages\templates\pages\index.html:144
+#: .\pages\templates\pages\index.html:155
 msgid "Abwesenheitsanträge"
 msgstr "Absence requests"
 
@@ -637,19 +635,19 @@ msgstr "Absence requests"
 msgid "Es liegt aktuell keine Abwesenheitsanträge vor"
 msgstr "There are currently no absence requests"
 
-#: .\attendance\templates\attendance\working_hours.html:38
+#: .\attendance\templates\attendance\working_hours.html:37
 msgid "Jetzt"
 msgstr "Now"
 
-#: .\attendance\templates\attendance\working_hours.html:38
+#: .\attendance\templates\attendance\working_hours.html:37
 msgid "Löschen"
 msgstr "Clear"
 
-#: .\attendance\templates\attendance\working_hours.html:39
+#: .\attendance\templates\attendance\working_hours.html:38
 msgid "Beginnt vor dem Ende der Nachtschicht des Vortags"
 msgstr "Starts before the end of the previous day's night shift"
 
-#: .\attendance\templates\attendance\working_hours.html:70
+#: .\attendance\templates\attendance\working_hours.html:72
 msgid ""
 "<strong>Wichtig:</strong> Sie können Ihre Arbeitszeiten bis zum Ende des "
 "Monats ändern. Danach wird jeder Tag gesperrt, an dem "
@@ -660,63 +658,63 @@ msgstr ""
 "of the month. After that, every day with a <strong>start of work</strong> "
 "and an <strong>end of work</strong> is locked."
 
-#: .\attendance\templates\attendance\working_hours.html:82
+#: .\attendance\templates\attendance\working_hours.html:84
 #: .\attendance\templates\attendance\working_hours_detail.html:70
 msgid "Tag"
 msgstr "Day"
 
-#: .\attendance\templates\attendance\working_hours.html:84
+#: .\attendance\templates\attendance\working_hours.html:86
 #: .\attendance\templates\attendance\working_hours_detail.html:72
 msgid "Arbeitsbeginn"
 msgstr "Start of work"
 
-#: .\attendance\templates\attendance\working_hours.html:85
+#: .\attendance\templates\attendance\working_hours.html:87
 #: .\attendance\templates\attendance\working_hours_detail.html:73
 msgid "Arbeitsende"
 msgstr "End of work"
 
-#: .\attendance\templates\attendance\working_hours.html:86
+#: .\attendance\templates\attendance\working_hours.html:88
 #: .\attendance\templates\attendance\working_hours_detail.html:74
 msgid "Mittagspause (Minuten)"
 msgstr "Lunch break (minutes)"
 
 #: .\attendance\templates\attendance\working_hours.html:108
 #: .\attendance\templates\attendance\working_hours.html:109
-#: .\attendance\templates\attendance\working_hours_detail.html:95
-#: .\attendance\templates\attendance\working_hours_detail.html:96
+#: .\attendance\templates\attendance\working_hours_detail.html:93
+#: .\attendance\templates\attendance\working_hours_detail.html:94
 msgid "Gespeichert, nicht mehr änderbar"
 msgstr "Saved, can no longer be changed"
 
-#: .\attendance\templates\attendance\working_hours.html:119
-#: .\attendance\templates\attendance\working_hours_detail.html:104
+#: .\attendance\templates\attendance\working_hours.html:120
+#: .\attendance\templates\attendance\working_hours_detail.html:102
 msgid "Beginn"
 msgstr "Start"
 
-#: .\attendance\templates\attendance\working_hours.html:125
-#: .\attendance\templates\attendance\working_hours_detail.html:108
+#: .\attendance\templates\attendance\working_hours.html:129
+#: .\attendance\templates\attendance\working_hours_detail.html:106
 msgid "Ende"
 msgstr "End"
 
-#: .\attendance\templates\attendance\working_hours.html:132
-#: .\attendance\templates\attendance\working_hours_detail.html:112
+#: .\attendance\templates\attendance\working_hours.html:136
+#: .\attendance\templates\attendance\working_hours_detail.html:110
 msgid "Pause (Min.)"
 msgstr "Break (Min.)"
 
-#: .\attendance\templates\attendance\working_hours.html:151
+#: .\attendance\templates\attendance\working_hours.html:155
 #, python-format
 msgid "Feiertag: %(holiday_name)s (8H)"
 msgstr "Public holiday: %(holiday_name)s (8H)"
 
-#: .\attendance\templates\attendance\working_hours.html:166
-#: .\attendance\templates\attendance\working_hours_detail.html:141
+#: .\attendance\templates\attendance\working_hours.html:170
+#: .\attendance\templates\attendance\working_hours_detail.html:139
 msgid "Wochenstunden"
 msgstr "Week Total"
 
-#: .\attendance\templates\attendance\working_hours.html:182
+#: .\attendance\templates\attendance\working_hours.html:191
 msgid "Woche"
 msgstr "Week"
 
-#: .\attendance\templates\attendance\working_hours_detail.html:128
+#: .\attendance\templates\attendance\working_hours_detail.html:126
 #, python-format
 msgid "Feiertag: %(holiday_name)s"
 msgstr "Public holiday: %(holiday_name)s"
@@ -730,7 +728,7 @@ msgstr "This week"
 msgid "KW %(week_number)s"
 msgstr "Week %(week_number)s"
 
-#: .\attendance\views.py:190
+#: .\attendance\views.py:230
 #, python-format
 msgid ""
 "Für folgende Tage wurden ungültige Werte übermittelt und nicht gespeichert: "
@@ -739,7 +737,7 @@ msgstr ""
 "Invalid values were submitted for the following days and were not saved: "
 "%(days)s"
 
-#: .\attendance\views.py:212
+#: .\attendance\views.py:238
 #, python-format
 msgid ""
 "Folgende Tage wurden nicht gespeichert, weil sich eine Nachtschicht mit der "
@@ -750,15 +748,15 @@ msgstr ""
 "day's shift. The next shift can start no earlier than the end of the night "
 "shift: %(days)s"
 
-#: .\attendance\views.py:196
+#: .\attendance\views.py:247
 msgid "Ihre Arbeitszeit wurde gespeichert."
 msgstr "Your working hours have been saved."
 
-#: .\attendance\views.py:476 .\attendance\views.py:1066
+#: .\attendance\views.py:531 .\attendance\views.py:1081
 msgid "Das Enddatum muss nach dem Startdatum liegen"
 msgstr "The end date must be after the start date"
 
-#: .\attendance\views.py:487 .\attendance\views.py:1078
+#: .\attendance\views.py:542 .\attendance\views.py:1093
 msgid ""
 "Ihr Antrag überschneidet sich mit einem bestehenden Urlaubsantrag. Bitte "
 "wählen Sie einen anderen Zeitraum."
@@ -766,35 +764,35 @@ msgstr ""
 "Your request overlaps with an existing leave request. Please choose a "
 "different period."
 
-#: .\attendance\views.py:500
+#: .\attendance\views.py:555
 msgid "Ihr Urlaubsantrag wurde abgesendet."
 msgstr "Your leave request has been submitted."
 
-#: .\attendance\views.py:967
+#: .\attendance\views.py:982
 msgid "Dieser Antrag wurde bereits bearbeitet."
 msgstr "This request has already been decided."
 
-#: .\attendance\views.py:976
+#: .\attendance\views.py:991
 msgid "Der Antrag wurde inzwischen geändert. Bitte prüfen Sie ihn erneut."
 msgstr "This request has been changed in the meantime. Please review it again."
 
-#: .\attendance\views.py:984
+#: .\attendance\views.py:999
 msgid "Der Antrag wurde aktualisiert."
 msgstr "The request has been updated."
 
-#: .\attendance\views.py:1022
+#: .\attendance\views.py:1037
 msgid "Dieser Antrag kann nicht mehr abgesagt werden."
 msgstr "This request can no longer be cancelled."
 
-#: .\attendance\views.py:1028
+#: .\attendance\views.py:1043
 msgid "Ihr Antrag wurde abgesagt."
 msgstr "Your request has been cancelled."
 
-#: .\attendance\views.py:1052
+#: .\attendance\views.py:1067
 msgid "Dieser Antrag kann nicht mehr geändert werden."
 msgstr "This request can no longer be changed."
 
-#: .\attendance\views.py:1095
+#: .\attendance\views.py:1110
 msgid "Ihr Antrag wurde aktualisiert."
 msgstr "Your request has been updated."
 
@@ -1223,7 +1221,7 @@ msgstr "Language setting (de or en)"
 msgid "Arbeitsort (Bundesland-Kürzel)"
 msgstr "Place of work (federal state code)"
 
-#: .\business\export.py:78 .\business\export.py:228
+#: .\business\export.py:78 .\business\export.py:232
 msgid "Arbeitet am Wochenende"
 msgstr "Works on weekends"
 
@@ -1239,8 +1237,8 @@ msgstr "Initial leave allowance in the year of joining (days)"
 msgid "Jährlicher Urlaubsanspruch (Tage)"
 msgstr "Annual leave entitlement (days)"
 
-#: .\business\export.py:85 .\business\export.py:103 .\business\export.py:128
-#: .\business\export.py:186 .\business\export.py:202
+#: .\business\export.py:85 .\business\export.py:104 .\business\export.py:132
+#: .\business\export.py:190 .\business\export.py:206
 msgid "Zeitpunkt der Erstellung"
 msgstr "Time of creation"
 
@@ -1248,8 +1246,8 @@ msgstr "Time of creation"
 msgid "Erfasste Arbeitszeiten."
 msgstr "Recorded working hours."
 
-#: .\business\export.py:94 .\business\export.py:114 .\business\export.py:137
-#: .\business\export.py:211 .\business\export.py:225 .\business\export.py:239
+#: .\business\export.py:94 .\business\export.py:118 .\business\export.py:141
+#: .\business\export.py:215 .\business\export.py:229 .\business\export.py:243
 msgid "Kennung des Profils (siehe profiles)"
 msgstr "Profile ID (see profiles)"
 
@@ -1273,7 +1271,7 @@ msgstr "Break duration in minutes"
 msgid "Eintrag gesperrt: Monat vorbei, Beginn und Ende erfasst"
 msgstr "Entry locked: month over, start and end recorded"
 
-#: .\business\export.py:108
+#: .\business\export.py:109
 msgid ""
 "Abwesenheiten: Jahresurlaub, Krankmeldung, Kindkrankmeldung, Elternzeit und "
 "Sonderurlaub. Summen je Kategorie werden nicht berechnet; Salden gibt es nur "
@@ -1283,177 +1281,177 @@ msgstr ""
 "special leave. No totals are calculated per category; balances exist for "
 "annual leave only (see leave_year_balances)."
 
-#: .\business\export.py:113
+#: .\business\export.py:117
 msgid "Kennung der Abwesenheit"
 msgstr "Absence ID"
 
-#: .\business\export.py:117
+#: .\business\export.py:121
 msgid "Kategorie: annual, sick, child, parental oder special"
 msgstr "Category: annual, sick, child, parental or special"
 
-#: .\business\export.py:119
+#: .\business\export.py:123
 msgid "Erster Tag"
 msgstr "First day"
 
-#: .\business\export.py:120 .\templates\base.html:176
+#: .\business\export.py:124 .\templates\base.html:177
 msgid "Letzter Tag"
 msgstr "Last day"
 
-#: .\business\export.py:121
+#: .\business\export.py:125
 msgid "full_day (ganztägig) oder half_day (halbtägig)"
 msgstr "full_day (full day) or half_day (half day)"
 
-#: .\business\export.py:123
+#: .\business\export.py:127
 msgid "Status: pending, approved, denied, completed oder withdrawn"
 msgstr "Status: pending, approved, denied, completed or withdrawn"
 
-#: .\business\export.py:126
+#: .\business\export.py:130
 msgid "Kennung des entscheidenden Profils"
 msgstr "ID of the deciding profile"
 
-#: .\business\export.py:127
+#: .\business\export.py:131
 msgid "Zeitpunkt der Entscheidung"
 msgstr "Time of decision"
 
-#: .\business\export.py:133
+#: .\business\export.py:137
 msgid "Berechnete Urlaubssalden pro Profil und Jahr (Tage)."
 msgstr "Calculated leave balances per profile and year (days)."
 
-#: .\business\export.py:140
+#: .\business\export.py:144
 msgid "Jahr"
 msgstr "Year"
 
-#: .\business\export.py:141
+#: .\business\export.py:145
 msgid "Urlaubsanspruch"
 msgstr "Leave entitlement"
 
-#: .\business\export.py:142
+#: .\business\export.py:146
 msgid "Übertrag aus dem Vorjahr"
 msgstr "Carried over from the previous year"
 
-#: .\business\export.py:144
+#: .\business\export.py:148
 msgid "Genommener Resturlaub"
 msgstr "Carryover leave taken"
 
-#: .\business\export.py:146
+#: .\business\export.py:150
 msgid "Verfallener Resturlaub"
 msgstr "Expired carryover leave"
 
-#: .\business\export.py:149
+#: .\business\export.py:153
 msgid "Genommener Jahresurlaub gesamt"
 msgstr "Total annual leave taken"
 
-#: .\business\export.py:151
+#: .\business\export.py:155
 msgid "Genommener Urlaub aus dem laufenden Jahr"
 msgstr "Leave taken from the current year"
 
-#: .\business\export.py:152
+#: .\business\export.py:156
 msgid "Verbleibender Urlaub"
 msgstr "Remaining leave"
 
-#: .\business\export.py:153
+#: .\business\export.py:157
 msgid "Zeitpunkt der Berechnung"
 msgstr "Time of calculation"
 
-#: .\business\export.py:159
+#: .\business\export.py:163
 msgid "Unternehmensdaten."
 msgstr "Business data."
 
-#: .\business\export.py:163 .\business\forms.py:45
+#: .\business\export.py:167 .\business\forms.py:45
 msgid "Name des Unternehmens"
 msgstr "Company name"
 
-#: .\business\export.py:164
+#: .\business\export.py:168
 msgid "Steuernummer / USt-IdNr."
 msgstr "Tax number / VAT ID"
 
-#: .\business\export.py:165
+#: .\business\export.py:169
 msgid "Land (ISO-Code)"
 msgstr "Country (ISO code)"
 
-#: .\business\export.py:170
+#: .\business\export.py:174
 msgid "Kontostatus und Abonnement (ohne Zahlungsdaten und Rechnungen)."
 msgstr ""
 "Account status and subscription (excluding payment details and invoices)."
 
-#: .\business\export.py:175
+#: .\business\export.py:179
 msgid "Status: trial, active, grace, cancelled oder locked"
 msgstr "Status: trial, active, grace, cancelled or locked"
 
-#: .\business\export.py:177
+#: .\business\export.py:181
 msgid "Plan-Schlüssel"
 msgstr "Plan key"
 
-#: .\business\export.py:179
+#: .\business\export.py:183
 msgid "Beginn der Testphase"
 msgstr "Start of trial period"
 
-#: .\business\export.py:180
+#: .\business\export.py:184
 msgid "Ende der Testphase"
 msgstr "End of trial period"
 
-#: .\business\export.py:182
+#: .\business\export.py:186
 msgid "Beginn des Abonnements"
 msgstr "Start of subscription"
 
-#: .\business\export.py:184
+#: .\business\export.py:188
 msgid "Ende des aktuellen Abrechnungszeitraums"
 msgstr "End of the current billing period"
 
-#: .\business\export.py:185
+#: .\business\export.py:189
 msgid "Zeitpunkt der Sperrung"
 msgstr "Time of locking"
 
-#: .\business\export.py:191
+#: .\business\export.py:195
 msgid "Einladungen an Mitarbeiter (ohne Einladungslink)."
 msgstr "Invitations to employees (excluding the invitation link)."
 
-#: .\business\export.py:195
+#: .\business\export.py:199
 msgid "E-Mail-Adresse der eingeladenen Person"
 msgstr "Email address of the invited person"
 
-#: .\business\export.py:197
+#: .\business\export.py:201
 msgid "Status: pending, accepted, expired oder revoked"
 msgstr "Status: pending, accepted, expired or revoked"
 
-#: .\business\export.py:200
+#: .\business\export.py:204
 msgid "Kennung des einladenden Profils"
 msgstr "ID of the inviting profile"
 
-#: .\business\export.py:201
+#: .\business\export.py:205
 msgid "Gültig bis"
 msgstr "Valid until"
 
-#: .\business\export.py:207
+#: .\business\export.py:211
 msgid "Verlauf des Arbeitsorts (Bundesland) pro Profil."
 msgstr "History of the place of work (federal state) per profile."
 
-#: .\business\export.py:214
+#: .\business\export.py:218
 msgid "Bundesland-Kürzel"
 msgstr "Federal state code"
 
-#: .\business\export.py:215 .\business\export.py:229
+#: .\business\export.py:219 .\business\export.py:233
 msgid "Gültig ab"
 msgstr "Valid from"
 
-#: .\business\export.py:220
+#: .\business\export.py:224
 msgid "Verlauf der Einstellung zur Wochenendarbeit pro Profil."
 msgstr "History of the weekend work setting per profile."
 
-#: .\business\export.py:234
+#: .\business\export.py:238
 msgid "Nachweise erteilter Zustimmungen (ohne IP-Adresse und Browserkennung)."
 msgstr ""
 "Records of consents given (excluding IP address and browser identifier)."
 
-#: .\business\export.py:242
+#: .\business\export.py:246
 msgid "Dokumentart"
 msgstr "Document type"
 
-#: .\business\export.py:243
+#: .\business\export.py:247
 msgid "Prüfsumme (SHA-256) des akzeptierten Textes"
 msgstr "Checksum (SHA-256) of the accepted text"
 
-#: .\business\export.py:245
+#: .\business\export.py:249
 msgid "Zeitpunkt der Zustimmung"
 msgstr "Time of consent"
 
@@ -1479,7 +1477,7 @@ msgstr "Business details"
 
 #: .\business\templates\business\business_dashboard.html:24
 #: .\pages\templates\pages\dashboard.html:71 .\templates\base.html:117
-#: .\templates\base.html:289
+#: .\templates\base.html:290
 msgid "Unternehmen"
 msgstr "Company"
 
@@ -1752,7 +1750,7 @@ msgid "Startseite"
 msgstr "Home"
 
 #: .\pages\templates\pages\agb.html:5 .\pages\templates\pages\agb.html:7
-#: .\templates\base.html:337
+#: .\templates\base.html:338
 msgid "AGB"
 msgstr "Terms and Conditions"
 
@@ -1762,7 +1760,7 @@ msgstr "General Terms and Conditions for the use of Tagesmappe."
 
 #: .\pages\templates\pages\agb.html:19
 #: .\pages\templates\pages\service_description.html:5
-#: .\pages\templates\pages\service_description.html:7 .\templates\base.html:342
+#: .\pages\templates\pages\service_description.html:7 .\templates\base.html:343
 msgid "Leistungsbeschreibung"
 msgstr "Service Description"
 
@@ -1796,14 +1794,14 @@ msgstr ""
 "EU. Try it for free."
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:10
-#: .\pages\templates\pages\index.html:117
-#: .\profiles\templates\profiles\pricing.html:83 .\templates\base.html:129
-#: .\templates\base.html:348
+#: .\pages\templates\pages\index.html:119
+#: .\profiles\templates\profiles\pricing.html:83 .\templates\base.html:128
+#: .\templates\base.html:349
 msgid "Arbeitszeiterfassung"
 msgstr "Time tracking"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:29
-#: .\pages\templates\pages\index.html:211
+#: .\pages\templates\pages\index.html:222
 msgid ""
 "Mitarbeiter erfassen Arbeitsbeginn, Arbeitsende und Mittagspause direkt im "
 "Browser. Tagesmappe berechnet die tägliche Arbeitszeit und die Wochenstunden "
@@ -1823,15 +1821,15 @@ msgstr ""
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:35
 #: .\pages\templates\pages\arbeitszeiterfassung.html:201
-#: .\pages\templates\pages\index.html:71 .\pages\templates\pages\index.html:459
-#: .\pages\templates\pages\ueber_uns.html:67
+#: .\pages\templates\pages\index.html:71 .\pages\templates\pages\index.html:471
+#: .\pages\templates\pages\ueber_uns.html:76
 #: .\pages\templates\pages\urlaubsverwaltung.html:34
 #: .\pages\templates\pages\urlaubsverwaltung.html:227
 msgid "Kostenlos testen"
 msgstr "Try for free"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:42
-#: .\pages\templates\pages\index.html:115
+#: .\pages\templates\pages\index.html:117
 msgid ""
 "Wochenansicht der Arbeitszeiterfassung mit Arbeitsbeginn, Arbeitsende, "
 "Mittagspause und berechneter Arbeitszeit"
@@ -1889,18 +1887,18 @@ msgid "Tägliche Arbeitszeit und Wochenstunden werden automatisch berechnet"
 msgstr "Daily working hours and weekly hours are calculated automatically"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:80
-#: .\pages\templates\pages\index.html:214
+#: .\pages\templates\pages\index.html:225
 msgid "Gesetzliche Feiertage werden pro Bundesland automatisch berücksichtigt"
 msgstr "Public holidays are applied automatically for each federal state"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:81
-#: .\pages\templates\pages\index.html:215
+#: .\pages\templates\pages\index.html:226
 msgid ""
 "Wochenenden werden ausgeblendet, wenn nicht am Wochenende gearbeitet wird"
 msgstr "Weekends are hidden for employees who do not work on weekends"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:82
-#: .\pages\templates\pages\index.html:216
+#: .\pages\templates\pages\index.html:227
 msgid ""
 "Vollständig erfasste Tage vergangener Monate sind vor nachträglichen "
 "Änderungen geschützt"
@@ -1930,7 +1928,7 @@ msgstr ""
 "EU."
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:94
-#: .\pages\templates\pages\index.html:151
+#: .\pages\templates\pages\index.html:162
 msgid "Übersicht der Wochenarbeitsstunden aller Mitarbeiter nach Kalenderwoche"
 msgstr "Overview of weekly working hours for all employees by calendar week"
 
@@ -2008,7 +2006,7 @@ msgid "Kann ich Tagesmappe kostenlos testen?"
 msgstr "Can I try Tagesmappe for free?"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:183
-#: .\pages\templates\pages\index.html:363
+#: .\pages\templates\pages\index.html:375
 #, python-format
 msgid ""
 "Sie können Tagesmappe kostenlos testen, ohne Zahlungsangaben zu hinterlegen. "
@@ -2020,13 +2018,13 @@ msgstr ""
 "href=\"%(pricing_url)s\">Pricing</a> page."
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:198
-#: .\pages\templates\pages\index.html:456
+#: .\pages\templates\pages\index.html:468
 msgid "Bereit für eine einfache Arbeitszeiterfassung?"
 msgstr "Ready for simple time tracking?"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:199
-#: .\pages\templates\pages\index.html:457
-#: .\pages\templates\pages\ueber_uns.html:65
+#: .\pages\templates\pages\index.html:469
+#: .\pages\templates\pages\ueber_uns.html:74
 #: .\pages\templates\pages\urlaubsverwaltung.html:225
 msgid "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben."
 msgstr "Try Tagesmappe for free, with no payment details required."
@@ -2067,12 +2065,12 @@ msgstr "Hello %(user)s"
 
 #: .\pages\templates\pages\dashboard.html:63
 #: .\profiles\templates\profiles\userprofile.html:28 .\templates\base.html:114
-#: .\templates\base.html:283
+#: .\templates\base.html:284
 msgid "Mein Profil"
 msgstr "My Profile"
 
-#: .\pages\templates\pages\dashboard.html:78 .\templates\base.html:147
-#: .\templates\base.html:293
+#: .\pages\templates\pages\dashboard.html:78 .\templates\base.html:148
+#: .\templates\base.html:294
 msgid "Konto"
 msgstr "Account"
 
@@ -2168,8 +2166,8 @@ msgstr ""
 "management."
 
 #: .\pages\templates\pages\help.html:10 .\pages\templates\pages\help.html:55
-#: .\templates\account\account_inactive.html:18 .\templates\base.html:133
-#: .\templates\base.html:302
+#: .\templates\account\account_inactive.html:18 .\templates\base.html:134
+#: .\templates\base.html:303
 msgid "Hilfe"
 msgstr "Help"
 
@@ -2294,15 +2292,15 @@ msgstr ""
 "child sickness benefit (Kinderkrankengeld) with the health insurance fund or "
 "for parental allowance (Elterngeld) with the parental allowance office."
 
-#: .\pages\templates\pages\help.html:139
+#: .\pages\templates\pages\help.html:157
 msgid "Arbeitszeit und Urlaub"
 msgstr "Working time and leave"
 
-#: .\pages\templates\pages\help.html:146
+#: .\pages\templates\pages\help.html:164
 msgid "In meiner Arbeitszeiterfassung werden die Wochenenden nicht angezeigt."
 msgstr "Weekends are not shown in my time tracking."
 
-#: .\pages\templates\pages\help.html:150
+#: .\pages\templates\pages\help.html:168
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"%(profile_url)s\">Mein Profil</a> können Sie "
@@ -2313,11 +2311,11 @@ msgstr ""
 "whether you work on weekends. If you do not, the time tracker automatically "
 "hides weekends."
 
-#: .\pages\templates\pages\help.html:161
+#: .\pages\templates\pages\help.html:179
 msgid "Feiertage fehlen oder werden falsch angezeigt."
 msgstr "Public holidays are missing or displayed incorrectly."
 
-#: .\pages\templates\pages\help.html:165
+#: .\pages\templates\pages\help.html:183
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"%(profile_url)s\">Mein Profil</a> können Sie "
@@ -2328,12 +2326,12 @@ msgstr ""
 "federal state you work in. Public holidays are assigned automatically per "
 "federal state."
 
-#: .\pages\templates\pages\help.html:176
+#: .\pages\templates\pages\help.html:194
 msgid ""
 "Ich habe mich bei meiner Arbeitszeit vertippt. Kann ich einen Eintrag ändern?"
 msgstr "I made a typo in my working hours. Can I change an entry?"
 
-#: .\pages\templates\pages\help.html:180
+#: .\pages\templates\pages\help.html:198
 msgid ""
 "Ja, bis zum Ende des Monats können Sie Ihre Einträge jederzeit ändern, auch "
 "für kommende Tage. Danach wird jeder Tag gesperrt, an dem Ankunfts- und "
@@ -2346,16 +2344,16 @@ msgstr ""
 "departure time is locked. Please therefore check your entries before the end "
 "of the month. To delete an entry, clear the arrival time and save."
 
-#: .\pages\templates\pages\help.html:183
+#: .\pages\templates\pages\help.html:201
 msgid ""
 "Wenn sich trotzdem ein Fehler eingeschlichen hat, wenden Sie sich bitte an"
 msgstr "If an error has crept in anyway, please contact"
 
-#: .\pages\templates\pages\help.html:193
+#: .\pages\templates\pages\help.html:211
 msgid "Wie beantrage ich Urlaub oder melde mich krank?"
 msgstr "How do I request leave or report sick?"
 
-#: .\pages\templates\pages\help.html:197
+#: .\pages\templates\pages\help.html:215
 msgid ""
 "Öffnen Sie den Bereich „Abwesenheit“ und stellen Sie einen Antrag. Wählen "
 "Sie dabei die Kategorie (Jahresurlaub, Sonderurlaub oder Krankmeldung), den "
@@ -2368,11 +2366,11 @@ msgstr ""
 "full or half day. The owner approves or rejects the request, and you will be "
 "notified of the decision by email."
 
-#: .\pages\templates\pages\help.html:206
+#: .\pages\templates\pages\help.html:224
 msgid "Kann ich einen Antrag ändern oder zurückziehen?"
 msgstr "Can I change or withdraw a request?"
 
-#: .\pages\templates\pages\help.html:210
+#: .\pages\templates\pages\help.html:228
 msgid ""
 "Ja, solange der Antrag ausstehend oder genehmigt ist. Sie finden Ihre "
 "Anträge im Bereich „Abwesenheit“."
@@ -2380,7 +2378,7 @@ msgstr ""
 "Yes, as long as the request is pending or approved. You can find your "
 "requests in the “Absence” section."
 
-#: .\pages\templates\pages\help.html:213
+#: .\pages\templates\pages\help.html:231
 msgid ""
 "Wenn Sie einen bereits genehmigten Antrag ändern, muss der Inhaber ihn "
 "erneut genehmigen. Abgeschlossene Anträge (deren Enddatum in der "
@@ -2389,11 +2387,11 @@ msgstr ""
 "If you change an already approved request, the owner must approve it again. "
 "Completed requests (whose end date is in the past) can no longer be changed."
 
-#: .\pages\templates\pages\help.html:223
+#: .\pages\templates\pages\help.html:241
 msgid "Wie werden meine Urlaubstage gezählt?"
 msgstr "How are my leave days counted?"
 
-#: .\pages\templates\pages\help.html:227
+#: .\pages\templates\pages\help.html:245
 msgid ""
 "Feiertage in Ihrem Bundesland werden nicht als Urlaubstage abgezogen. Das "
 "Gleiche gilt für Wochenenden, sofern Sie in Ihrem Profil angegeben haben, "
@@ -2403,15 +2401,15 @@ msgstr ""
 "same applies to weekends, provided you have indicated in your profile that "
 "you do not work on weekends."
 
-#: .\pages\templates\pages\help.html:229
+#: .\pages\templates\pages\help.html:247
 msgid "Ein halber Tag zählt als 0,5 Urlaubstage."
 msgstr "A half day counts as 0.5 leave days."
 
-#: .\pages\templates\pages\help.html:238
+#: .\pages\templates\pages\help.html:256
 msgid "Was passiert mit meinem Resturlaub am Jahresende?"
 msgstr "What happens to my remaining leave at the end of the year?"
 
-#: .\pages\templates\pages\help.html:242
+#: .\pages\templates\pages\help.html:260
 msgid ""
 "Nicht genommener Jahresurlaub wird ins nächste Jahr übertragen. Übertragenen "
 "Urlaub, der bis zum 31. März nicht genommen wurde, zeigt Tagesmappe als "
@@ -2424,7 +2422,7 @@ msgstr ""
 "longer counts it towards your remaining days. Your overview in the “Absence” "
 "section shows your entitlement, carried-over days and remaining days."
 
-#: .\pages\templates\pages\help.html:244
+#: .\pages\templates\pages\help.html:262
 #, python-format
 msgid ""
 "Wichtig: Nach der Rechtsprechung verfällt der gesetzliche Urlaub nur, wenn "
@@ -2439,15 +2437,15 @@ msgstr ""
 "notice. More in our guide (in German): <a "
 "href=\"%(guide_carryover_url)s\">Wann verfällt Resturlaub?</a>"
 
-#: .\pages\templates\pages\help.html:257
+#: .\pages\templates\pages\help.html:275
 msgid "Für Admins"
 msgstr "For admins"
 
-#: .\pages\templates\pages\help.html:264
+#: .\pages\templates\pages\help.html:282
 msgid "Was kann ich als Admin tun?"
 msgstr "What can I do as an admin?"
 
-#: .\pages\templates\pages\help.html:268
+#: .\pages\templates\pages\help.html:286
 #, python-format
 msgid ""
 "Als Admin sehen Sie die Arbeitszeiten und Abwesenheiten aller Mitarbeiter, "
@@ -2463,7 +2461,7 @@ msgstr ""
 "and <a href=\"%(team_calendar_url)s\">Team Calendar</a>. You also maintain "
 "the employees' <a href=\"%(leave_agreements_url)s\">Leave agreements</a>."
 
-#: .\pages\templates\pages\help.html:275
+#: .\pages\templates\pages\help.html:293
 msgid ""
 "Unternehmensdaten, Abo, Mitarbeiterplätze und Datenexport bleiben dem "
 "Inhaber vorbehalten. Ihren eigenen Urlaubsanspruch und den anderer Admins "
@@ -2473,11 +2471,11 @@ msgstr ""
 "owner. The owner also sets your own leave entitlement and that of other "
 "admins."
 
-#: .\pages\templates\pages\help.html:286
+#: .\pages\templates\pages\help.html:304
 msgid "Welche Urlaubsanträge kann ich genehmigen?"
 msgstr "Which leave requests can I approve?"
 
-#: .\pages\templates\pages\help.html:290
+#: .\pages\templates\pages\help.html:308
 #, python-format
 msgid ""
 "Unter <a href=\"%(team_leave_requests_url)s\">Urlaubsanträge</a> entscheiden "
@@ -2490,15 +2488,15 @@ msgstr ""
 "on your own requests and on the owner's. You receive an email for each new "
 "request you can decide on."
 
-#: .\pages\templates\pages\help.html:303
+#: .\pages\templates\pages\help.html:321
 msgid "Für Inhaber"
 msgstr "For owners"
 
-#: .\pages\templates\pages\help.html:310
+#: .\pages\templates\pages\help.html:328
 msgid "Wie füge ich meine Mitarbeiter hinzu?"
 msgstr "How do I add my employees?"
 
-#: .\pages\templates\pages\help.html:314
+#: .\pages\templates\pages\help.html:332
 #, python-format
 msgid ""
 "Gehen Sie zu <a href=\"%(seat_management_url)s\">Mitarbeiterverwaltung</a> "
@@ -2509,11 +2507,11 @@ msgstr ""
 "employee an invitation to their email address. The invitation is valid for 7 "
 "days."
 
-#: .\pages\templates\pages\help.html:325
+#: .\pages\templates\pages\help.html:343
 msgid "Kann ich einen Mitarbeiter aus Tagesmappe entfernen?"
 msgstr "Can I remove an employee from Tagesmappe?"
 
-#: .\pages\templates\pages\help.html:329
+#: .\pages\templates\pages\help.html:347
 #, python-format
 msgid ""
 "Ja. Über die Seite <a "
@@ -2524,7 +2522,7 @@ msgstr ""
 "Yes. On the <a href=\"%(seat_management_url)s\">Seat management</a> page you "
 "can remove an active employee or revoke a pending invitation at any time."
 
-#: .\pages\templates\pages\help.html:333
+#: .\pages\templates\pages\help.html:351
 msgid ""
 "Ein entfernter Mitarbeiter kann sich nicht mehr anmelden und sein Platz wird "
 "frei. Seine Arbeitszeit- und Urlaubsdaten bleiben für Berichte erhalten. "
@@ -2534,7 +2532,7 @@ msgstr ""
 "again. Their working time and leave data is retained for reports. Any "
 "pending leave requests are rejected."
 
-#: .\pages\templates\pages\help.html:336
+#: .\pages\templates\pages\help.html:354
 msgid ""
 "Um einen entfernten Mitarbeiter wieder zu aktivieren, laden Sie dieselbe E-"
 "Mail-Adresse erneut ein. Alle bisherigen Daten sind dann wieder verfügbar, "
@@ -2544,11 +2542,11 @@ msgstr ""
 "previous data will then be available again, and the person will receive an "
 "email to set a new password."
 
-#: .\pages\templates\pages\help.html:346
+#: .\pages\templates\pages\help.html:364
 msgid "Wo kann ich die Angaben zu meinem Unternehmen vervollständigen?"
 msgstr "Where can I complete my company details?"
 
-#: .\pages\templates\pages\help.html:350
+#: .\pages\templates\pages\help.html:368
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"%(business_details_url)s\">Unternehmensdetails</a> "
@@ -2557,11 +2555,11 @@ msgstr ""
 "On the <a href=\"%(business_details_url)s\">Business details</a> page you "
 "can complete your company information."
 
-#: .\pages\templates\pages\help.html:361
+#: .\pages\templates\pages\help.html:379
 msgid "Wie lege ich den Urlaubsanspruch meiner Mitarbeiter fest?"
 msgstr "How do I set my employees' leave entitlement?"
 
-#: .\pages\templates\pages\help.html:365
+#: .\pages\templates\pages\help.html:383
 #, python-format
 msgid ""
 "Auf der Seite <a href=\"%(leave_agreements_url)s\">Urlaubsvereinbarungen</a> "
@@ -2572,11 +2570,11 @@ msgstr ""
 "can set the initial leave allowance (leave in the year of joining, pro rata) "
 "and the annual leave entitlement for each employee."
 
-#: .\pages\templates\pages\help.html:377
+#: .\pages\templates\pages\help.html:395
 msgid "Wo genehmige ich Urlaubsanträge?"
 msgstr "Where do I approve leave requests?"
 
-#: .\pages\templates\pages\help.html:381
+#: .\pages\templates\pages\help.html:399
 #, python-format
 msgid ""
 "Offene Anträge finden Sie unter <a "
@@ -2589,11 +2587,11 @@ msgstr ""
 "awaiting your decision, the menu shows a notification dot next to “Absence”. "
 "You also receive an email for each new request."
 
-#: .\pages\templates\pages\help.html:393
+#: .\pages\templates\pages\help.html:411
 msgid "Wie ernenne ich einen Admin?"
 msgstr "How do I make someone an admin?"
 
-#: .\pages\templates\pages\help.html:397
+#: .\pages\templates\pages\help.html:415
 #, python-format
 msgid ""
 "In den Plänen mit Admin-Plätzen (siehe <a href=\"%(pricing_url)s\">Preise</"
@@ -2606,7 +2604,7 @@ msgstr ""
 "href=\"%(seat_management_url)s\">Seat management</a> page. An admin still "
 "takes an employee seat."
 
-#: .\pages\templates\pages\help.html:401
+#: .\pages\templates\pages\help.html:419
 msgid ""
 "Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter "
 "einschließlich Krankmeldungen, entscheiden über Urlaubsanträge (nicht über "
@@ -2619,7 +2617,7 @@ msgstr ""
 "employees' leave agreements. Company details, subscription, seats and data "
 "export remain reserved for you."
 
-#: .\pages\templates\pages\help.html:405
+#: .\pages\templates\pages\help.html:423
 msgid ""
 "Wechseln Sie in einen Plan mit weniger Admin-Plätzen, werden alle Admins "
 "wieder zu Mitarbeitern. Sie können sie danach im Rahmen des neuen Plans "
@@ -2628,11 +2626,11 @@ msgstr ""
 "If you switch to a plan with fewer admin seats, all admins become employees "
 "again. You can then appoint them again within the new plan's limit."
 
-#: .\pages\templates\pages\help.html:416
+#: .\pages\templates\pages\help.html:434
 msgid "Wie funktioniert die Testphase?"
 msgstr "How does the trial period work?"
 
-#: .\pages\templates\pages\help.html:420
+#: .\pages\templates\pages\help.html:438
 #, python-format
 msgid ""
 "Sie können Tagesmappe %(days)s Tage lang testen, mit bis zu %(seats)s "
@@ -2641,7 +2639,7 @@ msgstr ""
 "You can try Tagesmappe for %(days)s days, with up to %(seats)s employee "
 "seats."
 
-#: .\pages\templates\pages\help.html:423
+#: .\pages\templates\pages\help.html:441
 #, python-format
 msgid ""
 "Nach Ablauf der Testphase wird Ihr Konto schreibgeschützt: Sie können Ihre "
@@ -2654,11 +2652,11 @@ msgstr ""
 "entries until you choose a plan on the <a href=\"%(pricing_url)s\">Pricing</"
 "a> page."
 
-#: .\pages\templates\pages\help.html:435
+#: .\pages\templates\pages\help.html:453
 msgid "Wie ändere ich meinen Plan oder meine Zahlungsdaten?"
 msgstr "How do I change my plan or payment details?"
 
-#: .\pages\templates\pages\help.html:439
+#: .\pages\templates\pages\help.html:457
 #, python-format
 msgid ""
 "Unter <a href=\"%(account_settings_url)s\">Mein Konto</a> können Sie Ihren "
@@ -2670,7 +2668,7 @@ msgstr ""
 "your plan and manage your payment details in the customer portal. Any "
 "credits or additional charges will be reflected on your next invoice."
 
-#: .\pages\templates\pages\help.html:444
+#: .\pages\templates\pages\help.html:462
 msgid ""
 "Beim Wechsel auf einen kleineren Plan darf die Zahl Ihrer aktiven "
 "Mitarbeiter die Grenze des neuen Plans nicht überschreiten. Entfernen Sie in "
@@ -2679,11 +2677,11 @@ msgstr ""
 "When switching to a smaller plan, the number of your active employees must "
 "not exceed the limit of the new plan. In that case, remove employees first."
 
-#: .\pages\templates\pages\help.html:454
+#: .\pages\templates\pages\help.html:472
 msgid "Wie kündige ich mein Abonnement?"
 msgstr "How do I cancel my subscription?"
 
-#: .\pages\templates\pages\help.html:458
+#: .\pages\templates\pages\help.html:476
 #, python-format
 msgid ""
 "Sie können unter <a href=\"%(account_settings_url)s\">Mein Konto</a> "
@@ -2695,11 +2693,11 @@ msgstr ""
 "You keep access until the end of the period already paid for. Until then, "
 "you can undo the cancellation by choosing a plan."
 
-#: .\pages\templates\pages\help.html:469
+#: .\pages\templates\pages\help.html:487
 msgid "Was passiert mit meinen Daten, wenn mein Konto gesperrt ist?"
 msgstr "What happens to my data if my account is locked?"
 
-#: .\pages\templates\pages\help.html:473
+#: .\pages\templates\pages\help.html:491
 #, python-format
 msgid ""
 "Ein gesperrtes Konto ist schreibgeschützt: Alle Personen im Konto können "
@@ -2712,7 +2710,7 @@ msgstr ""
 "data as a ZIP file (CSV and JSON) under <a "
 "href=\"%(account_settings_url)s\">My Account</a>."
 
-#: .\pages\templates\pages\help.html:477
+#: .\pages\templates\pages\help.html:495
 #, python-format
 msgid ""
 "Innerhalb von %(days)s Tagen können Sie das Konto jederzeit durch die Wahl "
@@ -2725,30 +2723,30 @@ msgstr ""
 "working time and leave data as well as the personal data, will be "
 "permanently deleted."
 
-#: .\pages\templates\pages\help.html:492
-#: .\pages\templates\pages\ueber_uns.html:51 .\templates\base.html:355
-#: .\templates\base.html:356
+#: .\pages\templates\pages\help.html:510
+#: .\pages\templates\pages\ueber_uns.html:60 .\templates\base.html:356
+#: .\templates\base.html:357
 msgid "Kontakt"
 msgstr "Contact"
 
-#: .\pages\templates\pages\help.html:493
+#: .\pages\templates\pages\help.html:511
 msgid "Wenn Ihre Frage nicht hier beantwortet wurde, wenden Sie sich bitte an "
 msgstr "If your question has not been answered here, please contact "
 
-#: .\pages\templates\pages\help.html:495
+#: .\pages\templates\pages\help.html:513
 msgid "Bei allgemeinen Anfragen wenden Sie sich bitte an "
 msgstr "For general enquiries, please contact "
 
-#: .\pages\templates\pages\help.html:498
+#: .\pages\templates\pages\help.html:516
 msgid "Feedback"
 msgstr "Feedback"
 
-#: .\pages\templates\pages\help.html:499
-msgid "Gern können Sie uns Ihr Feedback zukommen lassen an "
-msgstr "Please feel free to send us your feedback at "
+#: .\pages\templates\pages\help.html:517
+msgid "Gern können Sie mir Ihr Feedback zukommen lassen an "
+msgstr "Please feel free to send me your feedback at "
 
 #: .\pages\templates\pages\impressum.html:5
-#: .\pages\templates\pages\impressum.html:7 .\templates\base.html:359
+#: .\pages\templates\pages\impressum.html:7 .\templates\base.html:360
 msgid "Impressum"
 msgstr "Legal Notice"
 
@@ -2788,11 +2786,11 @@ msgstr ""
 
 #: .\pages\templates\pages\index.html:50
 msgid ""
-"Tagesmappe wurde in Deutschland entwickelt. Wir wollen kleinen Unternehmen "
-"helfen, ihre Arbeitszeiterfassung digital einfach, sicher und günstig zu "
-"gestalten. Ohne Excel-Listen, Papierchaos oder komplizierte HR-Software."
+"Tagesmappe wurde in Deutschland entwickelt, damit kleine Unternehmen ihre "
+"Arbeitszeiterfassung digital einfach, sicher und günstig gestalten können. "
+"Ohne Excel-Listen, Papierchaos oder komplizierte HR-Software."
 msgstr ""
-"Tagesmappe was developed in Germany. We want to help small businesses manage "
+"Tagesmappe was developed in Germany so that small businesses can manage "
 "their time tracking digitally in a simple, secure, and affordable way. "
 "Without Excel spreadsheets, paper clutter, or complicated HR software."
 
@@ -2820,7 +2818,7 @@ msgstr "Time tracking and an absence request on a smartphone"
 msgid "Auch auf dem Smartphone"
 msgstr "Also on your smartphone"
 
-#: .\pages\templates\pages\index.html:124
+#: .\pages\templates\pages\index.html:135
 #: .\pages\templates\pages\urlaubsverwaltung.html:119
 msgid ""
 "Abwesenheitsverlauf eines Mitarbeiters mit Urlaub, Krankmeldungen und "
@@ -2828,11 +2826,11 @@ msgid ""
 msgstr ""
 "An employee's absence history with leave, sick leave and remaining leave days"
 
-#: .\pages\templates\pages\index.html:126
+#: .\pages\templates\pages\index.html:137
 msgid "Abwesenheitsverlauf"
 msgstr "Absence history"
 
-#: .\pages\templates\pages\index.html:133
+#: .\pages\templates\pages\index.html:144
 #: .\pages\templates\pages\urlaubsverwaltung.html:93
 msgid ""
 "Urlaubsübersicht des Teams mit Urlaubsanspruch, Resturlaub und verbleibenden "
@@ -2841,34 +2839,34 @@ msgstr ""
 "Team leave overview with leave entitlement, carryover leave and remaining "
 "leave days per employee"
 
-#: .\pages\templates\pages\index.html:135
+#: .\pages\templates\pages\index.html:146
 msgid "Abwesenheit Team-Überblick"
 msgstr "Absence Team Overview"
 
-#: .\pages\templates\pages\index.html:142
+#: .\pages\templates\pages\index.html:153
 #: .\pages\templates\pages\urlaubsverwaltung.html:72
 msgid ""
 "Offene Urlaubsanträge von Mitarbeitern, die auf eine Entscheidung warten"
 msgstr "Open leave requests from employees waiting for a decision"
 
-#: .\pages\templates\pages\index.html:153
+#: .\pages\templates\pages\index.html:164
 msgid "Arbeitszeiterfassung Überblick"
 msgstr "Time Tracking Overview"
 
-#: .\pages\templates\pages\index.html:160
+#: .\pages\templates\pages\index.html:171
 #: .\pages\templates\pages\urlaubsverwaltung.html:41
 msgid "Teamkalender mit den Abwesenheiten aller Mitarbeiter"
 msgstr "Team calendar with the absences of all employees"
 
-#: .\pages\templates\pages\index.html:162
+#: .\pages\templates\pages\index.html:173
 msgid "Teamkalender"
 msgstr "Team Calendar"
 
-#: .\pages\templates\pages\index.html:198
+#: .\pages\templates\pages\index.html:209
 msgid "Arbeitszeiterfassung und Urlaubsverwaltung in einer Anwendung"
 msgstr "Time tracking and leave management in one application"
 
-#: .\pages\templates\pages\index.html:200
+#: .\pages\templates\pages\index.html:211
 msgid ""
 "Tagesmappe bündelt die tägliche Zeiterfassung Ihrer Mitarbeiter und die "
 "gesamte Urlaubsplanung an einem Ort. <br> Ohne Excel-Listen, ohne "
@@ -2879,19 +2877,19 @@ msgstr ""
 "planning in one place. <br>No Excel spreadsheets, no paper timesheets. It's "
 "not complicated HR software or a payroll system."
 
-#: .\pages\templates\pages\index.html:209
+#: .\pages\templates\pages\index.html:220
 msgid "Digitale Arbeitszeiterfassung"
 msgstr "Digital time tracking"
 
-#: .\pages\templates\pages\index.html:217
+#: .\pages\templates\pages\index.html:229
 msgid "Mehr zur Arbeitszeiterfassung"
 msgstr "More about time tracking"
 
-#: .\pages\templates\pages\index.html:223
+#: .\pages\templates\pages\index.html:235
 msgid "Einfache Urlaubsverwaltung"
 msgstr "Simple leave management"
 
-#: .\pages\templates\pages\index.html:225
+#: .\pages\templates\pages\index.html:237
 #: .\pages\templates\pages\urlaubsverwaltung.html:28
 msgid ""
 "Mitarbeiter beantragen Jahresurlaub, Sonderurlaub oder Elternzeit und melden "
@@ -2903,30 +2901,30 @@ msgstr ""
 "their own or their child's sickness, for a full or half day. The owner "
 "approves or rejects the request, and both sides are notified by email."
 
-#: .\pages\templates\pages\index.html:228
+#: .\pages\templates\pages\index.html:240
 #: .\pages\templates\pages\urlaubsverwaltung.html:108
 msgid "Feiertage und arbeitsfreie Wochenenden zählen nicht als Urlaubstage"
 msgstr "Public holidays and non-working weekends do not count as leave days"
 
-#: .\pages\templates\pages\index.html:229
+#: .\pages\templates\pages\index.html:241
 #: .\pages\templates\pages\urlaubsverwaltung.html:109
 msgid "Anteiliger Urlaubsanspruch im Eintrittsjahr"
 msgstr "Pro-rata leave entitlement in the year of joining"
 
-#: .\pages\templates\pages\index.html:230
+#: .\pages\templates\pages\index.html:242
 #: .\pages\templates\pages\urlaubsverwaltung.html:110
 msgid "Resturlaub wird automatisch ins Folgejahr übertragen"
 msgstr "Remaining leave is automatically carried over to the following year"
 
-#: .\pages\templates\pages\index.html:231
+#: .\pages\templates\pages\index.html:243
 msgid "Mehr zur Urlaubsverwaltung"
 msgstr "More about leave management"
 
-#: .\pages\templates\pages\index.html:238
+#: .\pages\templates\pages\index.html:250
 msgid "Überblick für Inhaber"
 msgstr "Overview for owners"
 
-#: .\pages\templates\pages\index.html:240
+#: .\pages\templates\pages\index.html:252
 msgid ""
 "Als Inhaber sehen Sie die Arbeitszeiten und Abwesenheiten Ihres gesamten "
 "Teams auf einen Blick und treffen Entscheidungen ohne Rückfragen."
@@ -2934,24 +2932,24 @@ msgstr ""
 "As the owner, you see the working hours and absences of your entire team at "
 "a glance and can make decisions without follow-up questions."
 
-#: .\pages\templates\pages\index.html:243
+#: .\pages\templates\pages\index.html:255
 #: .\pages\templates\pages\urlaubsverwaltung.html:111
 msgid "Teamkalender mit allen Abwesenheiten"
 msgstr "Team calendar with all absences"
 
-#: .\pages\templates\pages\index.html:244
+#: .\pages\templates\pages\index.html:256
 msgid "Arbeitszeitübersicht für jeden Mitarbeiter"
 msgstr "Working hours overview for every employee"
 
-#: .\pages\templates\pages\index.html:245
+#: .\pages\templates\pages\index.html:257
 msgid "Mitarbeiter per E-Mail einladen und verwalten"
 msgstr "Invite and manage employees by email"
 
-#: .\pages\templates\pages\index.html:257
+#: .\pages\templates\pages\index.html:269
 msgid "Ist Arbeitszeiterfassung in Deutschland Pflicht?"
 msgstr "Is time tracking mandatory in Germany?"
 
-#: .\pages\templates\pages\index.html:259
+#: .\pages\templates\pages\index.html:271
 #, python-format
 msgid ""
 "Ja. Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden (Rs. "
@@ -2968,7 +2966,7 @@ msgstr ""
 "ABR 22/21</a>), the German Federal Labour Court clarified that this "
 "obligation already applies in Germany today."
 
-#: .\pages\templates\pages\index.html:267
+#: .\pages\templates\pages\index.html:279
 msgid ""
 "Die Pflicht betrifft <strong>alle Arbeitgeber, unabhängig von der "
 "Betriebsgröße</strong>. Zu dokumentieren sind Beginn und Ende und damit die "
@@ -2982,7 +2980,7 @@ msgstr ""
 "regulate the form of recording in more detail, is in preparation but not yet "
 "in force."
 
-#: .\pages\templates\pages\index.html:273
+#: .\pages\templates\pages\index.html:285
 msgid ""
 "Tagesmappe ist genau dafür gebaut: Jeder Mitarbeiter erfasst seine Zeiten "
 "selbst, vollständig erfasste Tage vergangener Monate sind vor nachträglichen "
@@ -2992,11 +2990,11 @@ msgstr ""
 "hours, fully recorded days of past months are protected against later "
 "changes, and as the owner you can see all entries at any time."
 
-#: .\pages\templates\pages\index.html:277
+#: .\pages\templates\pages\index.html:289
 msgid "Mehr dazu im Ratgeber: Ist Arbeitszeiterfassung Pflicht?"
 msgstr "More in our guide (in German): Is time tracking mandatory?"
 
-#: .\pages\templates\pages\index.html:280
+#: .\pages\templates\pages\index.html:292
 msgid ""
 "Hinweis: Diese Informationen geben den Stand der Rechtsprechung wieder "
 "(Oktober 2026) und ersetzen keine Rechtsberatung."
@@ -3004,26 +3002,26 @@ msgstr ""
 "Note: This information reflects the current state of case law (October 2026) "
 "and does not constitute legal advice."
 
-#: .\pages\templates\pages\index.html:288
+#: .\pages\templates\pages\index.html:300
 msgid "In drei Schritten startklar"
 msgstr "Ready to go in three steps"
 
-#: .\pages\templates\pages\index.html:295
+#: .\pages\templates\pages\index.html:307
 #: .\profiles\templates\profiles\emails\invite_email_body.html:112
 msgid "Konto erstellen"
 msgstr "Create account"
 
-#: .\pages\templates\pages\index.html:296
+#: .\pages\templates\pages\index.html:308
 msgid ""
 "Registrieren Sie sich und testen Sie Tagesmappe kostenlos. Zahlungsangaben "
 "sind dafür nicht erforderlich."
 msgstr "Sign up and try Tagesmappe for free. No payment details are required."
 
-#: .\pages\templates\pages\index.html:302
+#: .\pages\templates\pages\index.html:314
 msgid "Team einladen"
 msgstr "Invite your team"
 
-#: .\pages\templates\pages\index.html:303
+#: .\pages\templates\pages\index.html:315
 msgid ""
 "Laden Sie Ihre Mitarbeiter per E-Mail ein und legen Sie für jeden "
 "Mitarbeiter den Urlaubsanspruch fest."
@@ -3031,11 +3029,11 @@ msgstr ""
 "Invite your employees by email and set the leave entitlement for each "
 "employee."
 
-#: .\pages\templates\pages\index.html:309
+#: .\pages\templates\pages\index.html:321
 msgid "Loslegen"
 msgstr "Get started"
 
-#: .\pages\templates\pages\index.html:310
+#: .\pages\templates\pages\index.html:322
 msgid ""
 "Ihre Mitarbeiter erfassen ihre Arbeitszeit und beantragen Urlaub. Sie "
 "behalten den Überblick über Ihr ganzes Team."
@@ -3043,15 +3041,15 @@ msgstr ""
 "Your employees record their working hours and request leave. You keep track "
 "of your whole team."
 
-#: .\pages\templates\pages\index.html:319
+#: .\pages\templates\pages\index.html:331
 msgid "Häufige Fragen"
 msgstr "Frequently asked questions"
 
-#: .\pages\templates\pages\index.html:328
+#: .\pages\templates\pages\index.html:340
 msgid "Für welche Unternehmen eignet sich Tagesmappe?"
 msgstr "Which businesses is Tagesmappe suitable for?"
 
-#: .\pages\templates\pages\index.html:333
+#: .\pages\templates\pages\index.html:345
 msgid ""
 "Tagesmappe richtet sich an kleine Unternehmen, die die Arbeitszeit ihrer "
 "Mitarbeiter einfach dokumentieren und Urlaub ohne Papierkram verwalten "
@@ -3065,11 +3063,11 @@ msgstr ""
 "businesses throughout the EU. Tagesmappe is intended exclusively for "
 "businesses, not for consumers."
 
-#: .\pages\templates\pages\index.html:343
+#: .\pages\templates\pages\index.html:355
 msgid "Muss ich die Arbeitszeit auch in einem kleinen Betrieb erfassen?"
 msgstr "Do I have to record working hours in a small business too?"
 
-#: .\pages\templates\pages\index.html:348
+#: .\pages\templates\pages\index.html:360
 msgid ""
 "Ja. Nach der Rechtsprechung des Bundesarbeitsgerichts gilt die Pflicht zur "
 "Arbeitszeiterfassung unabhängig von der Anzahl der Mitarbeiter. In welcher "
@@ -3081,15 +3079,15 @@ msgstr ""
 "employees. The form that recording must take in future is to be set out in "
 "the planned reform of the German Working Hours Act."
 
-#: .\pages\templates\pages\index.html:358
+#: .\pages\templates\pages\index.html:370
 msgid "Wie kann ich Tagesmappe testen?"
 msgstr "How can I try Tagesmappe?"
 
-#: .\pages\templates\pages\index.html:375
+#: .\pages\templates\pages\index.html:387
 msgid "Wie lange bin ich an ein Abonnement gebunden?"
 msgstr "How long is the subscription commitment?"
 
-#: .\pages\templates\pages\index.html:380
+#: .\pages\templates\pages\index.html:392
 msgid ""
 "Das Abonnement ist monatlich kündbar. Sie kündigen direkt in Ihrem Konto und "
 "behalten den Zugang bis zum Ende des bereits bezahlten Zeitraums."
@@ -3098,11 +3096,11 @@ msgstr ""
 "account and keep access until the end of the period you have already paid "
 "for."
 
-#: .\pages\templates\pages\index.html:390
+#: .\pages\templates\pages\index.html:402
 msgid "Wie berechnet Tagesmappe die Urlaubstage?"
 msgstr "How does Tagesmappe calculate leave days?"
 
-#: .\pages\templates\pages\index.html:395
+#: .\pages\templates\pages\index.html:407
 #: .\pages\templates\pages\urlaubsverwaltung.html:82
 msgid ""
 "Gesetzliche Feiertage im jeweiligen Bundesland werden nicht als Urlaubstage "
@@ -3115,11 +3113,11 @@ msgstr ""
 "days. In the year of joining, the leave entitlement can be set on a pro-rata "
 "basis, and untaken leave is carried over to the following year."
 
-#: .\pages\templates\pages\index.html:405
+#: .\pages\templates\pages\index.html:417
 msgid "Wo werden meine Daten gespeichert?"
 msgstr "Where is my data stored?"
 
-#: .\pages\templates\pages\index.html:410
+#: .\pages\templates\pages\index.html:422
 #, python-format
 msgid ""
 "Alle Daten werden auf Servern innerhalb der EU gespeichert. Den <a "
@@ -3131,11 +3129,11 @@ msgstr ""
 "href=\"%(avv_url)s\">Data Processing Agreement (DPA)</a> under Art. 28 GDPR "
 "and our <a href=\"%(privacy_url)s\">Privacy Policy</a> at any time."
 
-#: .\pages\templates\pages\index.html:423
+#: .\pages\templates\pages\index.html:435
 msgid "Ersetzt Tagesmappe meine Lohnabrechnung?"
 msgstr "Does Tagesmappe replace my payroll?"
 
-#: .\pages\templates\pages\index.html:428
+#: .\pages\templates\pages\index.html:440
 msgid ""
 "Nein. Tagesmappe ist keine Lohnabrechnungs- oder HR-Software und dient nicht "
 "der Leistungskontrolle von Mitarbeitern. Der Schwerpunkt liegt auf der "
@@ -3144,11 +3142,11 @@ msgstr ""
 "No. Tagesmappe is not payroll or HR software and is not used to monitor "
 "employee performance. Its focus is on time tracking and leave management."
 
-#: .\pages\templates\pages\index.html:438
+#: .\pages\templates\pages\index.html:450
 msgid "In welchen Sprachen ist Tagesmappe verfügbar?"
 msgstr "Which languages is Tagesmappe available in?"
 
-#: .\pages\templates\pages\index.html:443
+#: .\pages\templates\pages\index.html:455
 msgid ""
 "Tagesmappe ist auf Deutsch und Englisch verfügbar. Jeder Nutzer wählt seine "
 "Sprache selbst, und E-Mails von Tagesmappe werden in der gewählten Sprache "
@@ -3158,7 +3156,7 @@ msgstr ""
 "language, and emails from Tagesmappe are sent in the chosen language."
 
 #: .\pages\templates\pages\privacy_policy.html:5
-#: .\pages\templates\pages\privacy_policy.html:7 .\templates\base.html:339
+#: .\pages\templates\pages\privacy_policy.html:7 .\templates\base.html:340
 msgid "Datenschutzerklärung"
 msgstr "Privacy Policy"
 
@@ -3178,8 +3176,8 @@ msgstr ""
 
 #: .\pages\templates\pages\ueber_uns.html:6
 #: .\pages\templates\pages\ueber_uns.html:8
-#: .\pages\templates\pages\ueber_uns.html:10 .\templates\base.html:134
-#: .\templates\base.html:357
+#: .\pages\templates\pages\ueber_uns.html:10 .\templates\base.html:132
+#: .\templates\base.html:358
 msgid "Über uns"
 msgstr "About us"
 
@@ -3200,18 +3198,33 @@ msgstr "About Tagesmappe"
 #: .\pages\templates\pages\ueber_uns.html:26
 msgid ""
 "Tagesmappe ist eine Anwendung für Arbeitszeiterfassung und "
-"Urlaubsverwaltung. Sie wurde für kleine Unternehmen in Deutschland "
-"entwickelt und steht Unternehmen in der gesamten EU zur Verfügung."
+"Urlaubsverwaltung. Als Anwender arbeite ich selbst seit 16 Jahren in der 3D/"
+"CAD-Branche und war immer wieder frustriert darüber, wie bestimmte Programme "
+"und Software funktionieren. Sie sind entweder zu kompliziert, zu teuer oder "
+"einfach nicht benutzerfreundlich."
 msgstr ""
-"Tagesmappe is an application for time tracking and leave management. It was "
-"built for small businesses in Germany and is available to businesses "
-"throughout the EU."
+"Tagesmappe is an application for time tracking and leave management. As a "
+"user myself, I have worked in the 3D/CAD industry for 16 years and have "
+"repeatedly been frustrated by how certain programs and software work. They "
+"are either too complicated, too expensive or simply not user-friendly."
 
-#: .\pages\templates\pages\ueber_uns.html:29
+#: .\pages\templates\pages\ueber_uns.html:33
+msgid ""
+"Deshalb habe ich mich entschlossen, eine Softwarelösung genau für dieses "
+"Problem zu entwickeln. <span class=\"fw-semibold\" style=\"color: var(--"
+"primary-color);\">Tagesmappe</span> ist speziell für kleine Unternehmen "
+"(1-50 Mitarbeiter) geeignet."
+msgstr ""
+"That is why I decided to develop a software solution for exactly this "
+"problem. <span class=\"fw-semibold\" style=\"color: var(--primary-color);"
+"\">Tagesmappe</span> is specifically designed for small businesses (1-50 "
+"employees)."
+
+#: .\pages\templates\pages\ueber_uns.html:38
 msgid "Warum gibt es Tagesmappe?"
 msgstr "Why does Tagesmappe exist?"
 
-#: .\pages\templates\pages\ueber_uns.html:31
+#: .\pages\templates\pages\ueber_uns.html:40
 msgid ""
 "Seit dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022 steht "
 "fest: Arbeitgeber müssen die Arbeitszeit ihrer Mitarbeiter erfassen, auch in "
@@ -3221,7 +3234,7 @@ msgstr ""
 "clear that employers must record their employees' working hours, including "
 "in small businesses."
 
-#: .\pages\templates\pages\ueber_uns.html:34
+#: .\pages\templates\pages\ueber_uns.html:43
 msgid ""
 "Tagesmappe ist für Betriebe gemacht, die dafür keine große HR-Software "
 "brauchen, sondern eine einfache Lösung: Arbeitszeiten einfach, günstig und "
@@ -3231,26 +3244,26 @@ msgstr ""
 "this, but a simple solution: record working hours simply, affordably and "
 "securely, and manage leave without paperwork."
 
-#: .\pages\templates\pages\ueber_uns.html:37
+#: .\pages\templates\pages\ueber_uns.html:46
 msgid "Wofür Tagesmappe steht"
 msgstr "What Tagesmappe stands for"
 
-#: .\pages\templates\pages\ueber_uns.html:39
+#: .\pages\templates\pages\ueber_uns.html:48
 msgid ""
-"Einfach: Ihre Mitarbeiter tragen ihre Zeiten im Browser ein, ohne etwas zu "
-"installieren."
+"Einfach: Ihre Mitarbeiter tragen ihre Zeiten im Browser ein (auf Handy oder "
+"Rechner), ohne etwas zu installieren."
 msgstr ""
-"Simple: your employees enter their hours in the browser without installing "
-"anything."
+"Simple: your employees enter their hours in the browser (on a phone or "
+"computer) without installing anything."
 
-#: .\pages\templates\pages\ueber_uns.html:41
+#: .\pages\templates\pages\ueber_uns.html:50
 msgid ""
 "Transparent: keine versteckten Kosten, und das Abonnement ist monatlich "
 "kündbar."
 msgstr ""
 "Transparent: no hidden costs, and the subscription can be cancelled monthly."
 
-#: .\pages\templates\pages\ueber_uns.html:42
+#: .\pages\templates\pages\ueber_uns.html:51
 #, python-format
 msgid ""
 "Sicher: Alle Daten werden auf Servern innerhalb der EU gespeichert. Den <a "
@@ -3261,7 +3274,7 @@ msgstr ""
 "href=\"%(avv_url)s\" target=\"_blank\">Data Processing Agreement (DPA)</a> "
 "at any time."
 
-#: .\pages\templates\pages\ueber_uns.html:45
+#: .\pages\templates\pages\ueber_uns.html:54
 msgid ""
 "Fair: Tagesmappe dient der Arbeitszeiterfassung, nicht der "
 "Leistungskontrolle von Mitarbeitern."
@@ -3269,7 +3282,7 @@ msgstr ""
 "Fair: Tagesmappe is for recording working hours, not for monitoring employee "
 "performance."
 
-#: .\pages\templates\pages\ueber_uns.html:47
+#: .\pages\templates\pages\ueber_uns.html:56
 msgid ""
 "Für Unternehmen: Tagesmappe richtet sich ausschließlich an Unternehmen, "
 "nicht an Verbraucher."
@@ -3277,15 +3290,15 @@ msgstr ""
 "For businesses: Tagesmappe is aimed exclusively at businesses, not at "
 "consumers."
 
-#: .\pages\templates\pages\ueber_uns.html:53
+#: .\pages\templates\pages\ueber_uns.html:62
 msgid "Fragen zur Nutzung"
 msgstr "Questions About Usage"
 
-#: .\pages\templates\pages\ueber_uns.html:54
+#: .\pages\templates\pages\ueber_uns.html:63
 msgid "Allgemeine Anfragen"
 msgstr "General Inquiries"
 
-#: .\pages\templates\pages\ueber_uns.html:55
+#: .\pages\templates\pages\ueber_uns.html:64
 #, python-format
 msgid ""
 "Antworten auf häufige Fragen finden Sie in der <a "
@@ -3294,7 +3307,7 @@ msgstr ""
 "You can find answers to frequently asked questions in the <a "
 "href=\"%(help_url)s\">Help</a> section."
 
-#: .\pages\templates\pages\ueber_uns.html:64
+#: .\pages\templates\pages\ueber_uns.html:73
 msgid "Tagesmappe ausprobieren"
 msgstr "Try Tagesmappe"
 
@@ -3316,8 +3329,8 @@ msgstr ""
 "Try it for free."
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:10
-#: .\profiles\templates\profiles\pricing.html:84 .\templates\base.html:131
-#: .\templates\base.html:349
+#: .\profiles\templates\profiles\pricing.html:84 .\templates\base.html:130
+#: .\templates\base.html:350
 msgid "Urlaubsverwaltung"
 msgstr "Leave management"
 
@@ -3653,7 +3666,7 @@ msgid "Kostenlose Testversion"
 msgstr "Free trial"
 
 #: .\profiles\templates\profiles\account_settings.html:107
-#: .\profiles\templates\profiles\pricing.html:63 .\templates\base.html:187
+#: .\profiles\templates\profiles\pricing.html:63 .\templates\base.html:188
 msgid "Jetzt abonnieren"
 msgstr "Subscribe now"
 
@@ -3932,8 +3945,8 @@ msgstr ""
 "Transparent pricing for Tagesmappe: time tracking and leave management for "
 "small teams. Try it for free now."
 
-#: .\profiles\templates\profiles\pricing.html:10 .\templates\base.html:126
-#: .\templates\base.html:298
+#: .\profiles\templates\profiles\pricing.html:10 .\templates\base.html:133
+#: .\templates\base.html:299
 msgid "Preise"
 msgstr "Pricing"
 
@@ -4462,7 +4475,7 @@ msgstr "Sign Up"
 
 #: .\templates\account\login.html:14 .\templates\account\login.html:39
 #: .\templates\account\password_reset_from_key_done.html:22
-#: .\templates\base.html:156
+#: .\templates\base.html:157
 msgid "Anmelden"
 msgstr "Sign In"
 
@@ -4476,7 +4489,7 @@ msgstr ""
 "up%(end_link)s first."
 
 #: .\templates\account\logout.html:5 .\templates\account\logout.html:11
-#: .\templates\account\logout.html:20 .\templates\base.html:154
+#: .\templates\account\logout.html:20 .\templates\base.html:155
 msgid "Abmelden"
 msgstr "Sign Out"
 
@@ -4620,7 +4633,7 @@ msgid "Passwort festlegen"
 msgstr "Set Password"
 
 #: .\templates\account\signup.html:6 .\templates\account\signup.html:13
-#: .\templates\account\signup.html:41 .\templates\base.html:157
+#: .\templates\account\signup.html:41 .\templates\base.html:158
 msgid "Registrieren"
 msgstr "Sign Up"
 
@@ -4726,40 +4739,40 @@ msgstr "Menu (pending absence requests)"
 msgid "Menü"
 msgstr "Menu"
 
-#: .\templates\base.html:178
+#: .\templates\base.html:179
 #, python-format
 msgid "Noch %(counter)s Tag"
 msgid_plural "Noch %(counter)s Tage"
 msgstr[0] "%(counter)s day left"
 msgstr[1] "%(counter)s days left"
 
-#: .\templates\base.html:311
+#: .\templates\base.html:312
 msgid ""
 "Ihr Konto ist schreibgeschützt. Sie können Ihre Daten ansehen und "
 "exportieren."
 msgstr "Your account is read-only. You can view and export your data."
 
-#: .\templates\base.html:313
+#: .\templates\base.html:314
 msgid "Jetzt Plan wählen"
 msgstr "Choose a plan now"
 
-#: .\templates\base.html:323
+#: .\templates\base.html:324
 msgid "Nach oben"
 msgstr "Back to top"
 
-#: .\templates\base.html:335
+#: .\templates\base.html:336
 msgid "Rechtliches"
 msgstr "Legal"
 
-#: .\templates\base.html:347
+#: .\templates\base.html:348
 msgid "Entdecken"
 msgstr "Discover"
 
-#: .\templates\base.html:350
+#: .\templates\base.html:351
 msgid "Ratgeber"
 msgstr "Guides (in German)"
 
-#: .\templates\base.html:366
+#: .\templates\base.html:367
 msgid ""
 "<strong>Datenschutz als Erstes:</strong> Wir verwenden ausschließlich "
 "notwendige Cookies, die für den sicheren Betrieb dieser Website erforderlich "
@@ -4769,7 +4782,7 @@ msgstr ""
 "absolutely necessary for the secure operation of this website. No tracking. "
 "No advertising."
 
-#: .\templates\base.html:377
+#: .\templates\base.html:378
 msgid "Einfach. Günstig. Sicher"
 msgstr "Simple. Affordable. Secure"
 
