@@ -145,7 +145,9 @@
                 </tbody>
             </table>
 
-            <div class="d-flex flex-row flex-wrap justify-content-end mt-4 me-3">
+            <!-- wh-actions-content: as wide as a row of cards, so "Dashboard" ends
+                 with the last card -->
+            <div class="wh-actions-content d-flex flex-row flex-wrap justify-content-end mt-4">
                 <a href="{% url 'team_hours_overview' %}" class="button button-cancel mt-3">{% trans "Zurück" %}</a>
                 <a href="{% url 'dashboard' %}"
                     class="button button-primary ms-2 ms-sm-3 mt-3">{% trans "Dashboard" %}</a>
