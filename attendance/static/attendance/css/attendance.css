@@ -408,10 +408,10 @@ thead>tr>th.calendar-today {
     display: none;
 }
 
-/* Card width and the gap between the cards. The save bar uses them too,
-   to line up with the cards. */
+/* Card width and the gap between the cards. The buttons below the cards
+   (.wh-actions-content) use them too, to line up with the cards. */
 .wh-table,
-.wh-actions {
+.wh-actions-content {
     --wh-card-width: 22rem;
     --wh-card-gap: 2rem;
 }
@@ -608,9 +608,11 @@ thead>tr>th.calendar-today {
     margin-top: 3.5rem;
 }
 
-/* Content of the save bar, in the same container as the cards: as wide
-   as a full row of cards and centred like them, so the week total starts
-   with the first card and "Speichern" ends with the last one.
+/* Buttons below the cards: the content of the save bar (employee page)
+   and "Zurück"/"Dashboard" (team admin's detail page). In the same
+   container as the cards: as wide as a full row of cards and centred like
+   them, so the last button ends with the last card (and the week total in
+   the save bar starts with the first one).
    round(down, ...) is the room each card that fits in a row takes (card
    plus gap, 24rem), minus the gap after the last card. min() is for
    phones narrower than one card, where the card shrinks to fit. */
