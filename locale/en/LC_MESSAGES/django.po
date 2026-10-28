@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-27 13:11+0000\n"
+"POT-Creation-Date: 2026-10-28 20:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -650,9 +650,8 @@ msgstr "Starts before the end of the previous day's night shift"
 #: .\attendance\templates\attendance\working_hours.html:72
 msgid ""
 "<strong>Wichtig:</strong> Sie können Ihre Arbeitszeiten bis zum Ende des "
-"Monats ändern. Danach wird jeder Tag gesperrt, an dem "
-"<strong>Arbeitsbeginn</strong> und <strong>Arbeitsende</strong> eingetragen "
-"sind."
+"Monats ändern. Danach wird jeder Tag gesperrt, an dem <strong>Arbeitsbeginn</"
+"strong> und <strong>Arbeitsende</strong> eingetragen sind."
 msgstr ""
 "<strong>Important:</strong> You can change your working hours until the end "
 "of the month. After that, every day with a <strong>start of work</strong> "
@@ -1822,7 +1821,7 @@ msgstr ""
 #: .\pages\templates\pages\arbeitszeiterfassung.html:35
 #: .\pages\templates\pages\arbeitszeiterfassung.html:201
 #: .\pages\templates\pages\index.html:71 .\pages\templates\pages\index.html:471
-#: .\pages\templates\pages\ueber_uns.html:76
+#: .\pages\templates\pages\ueber_uns.html:82
 #: .\pages\templates\pages\urlaubsverwaltung.html:34
 #: .\pages\templates\pages\urlaubsverwaltung.html:227
 msgid "Kostenlos testen"
@@ -2024,7 +2023,7 @@ msgstr "Ready for simple time tracking?"
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:199
 #: .\pages\templates\pages\index.html:469
-#: .\pages\templates\pages\ueber_uns.html:74
+#: .\pages\templates\pages\ueber_uns.html:80
 #: .\pages\templates\pages\urlaubsverwaltung.html:225
 msgid "Testen Sie Tagesmappe kostenlos und ohne Zahlungsangaben."
 msgstr "Try Tagesmappe for free, with no payment details required."
@@ -2263,9 +2262,9 @@ msgstr "How are parental leave or child sick days recorded?"
 #: .\pages\templates\pages\help.html:141
 msgid ""
 "Genau wie Urlaub: Öffnen Sie den Bereich „Abwesenheit“ und stellen Sie einen "
-"Antrag mit der Kategorie „Elternzeit“ oder „Kindkrankmeldung“. Wählen Sie den "
-"Zeitraum und ob der Tag ganz- oder halbtägig ist. Der Inhaber oder ein Admin "
-"genehmigt oder lehnt den Antrag ab, und Sie werden per E-Mail über die "
+"Antrag mit der Kategorie „Elternzeit“ oder „Kindkrankmeldung“. Wählen Sie "
+"den Zeitraum und ob der Tag ganz- oder halbtägig ist. Der Inhaber oder ein "
+"Admin genehmigt oder lehnt den Antrag ab, und Sie werden per E-Mail über die "
 "Entscheidung informiert."
 msgstr ""
 "The same way as leave: open the “Absence” section and submit a request with "
@@ -2279,8 +2278,8 @@ msgid ""
 "zählt ein ganzer Tag als 8 Stunden und ein halber Tag als 4 Stunden, wie bei "
 "Urlaub."
 msgstr ""
-"These days are not deducted from your annual leave. In the week total, a full "
-"day counts as 8 hours and a half day as 4 hours, the same as leave."
+"These days are not deducted from your annual leave. In the week total, a "
+"full day counts as 8 hours and a half day as 4 hours, the same as leave."
 
 #: .\pages\templates\pages\help.html:145
 msgid ""
@@ -2724,7 +2723,7 @@ msgstr ""
 "permanently deleted."
 
 #: .\pages\templates\pages\help.html:510
-#: .\pages\templates\pages\ueber_uns.html:60 .\templates\base.html:356
+#: .\pages\templates\pages\ueber_uns.html:66 .\templates\base.html:356
 #: .\templates\base.html:357
 msgid "Kontakt"
 msgstr "Contact"
@@ -3220,11 +3219,16 @@ msgstr ""
 "\">Tagesmappe</span> is specifically designed for small businesses (1-50 "
 "employees)."
 
-#: .\pages\templates\pages\ueber_uns.html:38
+#: .\pages\templates\pages\ueber_uns.html:39
+msgid ""
+"Wie eine Mappe für Ihre Stundenzettel und Urlaubsnachweise, nur digital."
+msgstr "It's like a folder for your timesheets and vacation records, only digital."
+
+#: .\pages\templates\pages\ueber_uns.html:44
 msgid "Warum gibt es Tagesmappe?"
 msgstr "Why does Tagesmappe exist?"
 
-#: .\pages\templates\pages\ueber_uns.html:40
+#: .\pages\templates\pages\ueber_uns.html:46
 msgid ""
 "Seit dem Beschluss des Bundesarbeitsgerichts vom 13. September 2022 steht "
 "fest: Arbeitgeber müssen die Arbeitszeit ihrer Mitarbeiter erfassen, auch in "
@@ -3234,21 +3238,21 @@ msgstr ""
 "clear that employers must record their employees' working hours, including "
 "in small businesses."
 
-#: .\pages\templates\pages\ueber_uns.html:43
+#: .\pages\templates\pages\ueber_uns.html:49
 msgid ""
 "Tagesmappe ist für Betriebe gemacht, die dafür keine große HR-Software "
-"brauchen, sondern eine einfache Lösung: Arbeitszeiten einfach, günstig und "
-"sicher erfassen und Urlaub ohne Papierkram verwalten."
+"brauchen, sondern eine unkomplizierte Lösung. Arbeitszeiten einfach, sicher "
+"und günstig erfassen und Urlaub ohne Papierkram verwalten."
 msgstr ""
 "Tagesmappe is made for businesses that don't need large HR software for "
-"this, but a simple solution: record working hours simply, affordably and "
-"securely, and manage leave without paperwork."
+"this, but an easy solution. Record working hours simply, securely and "
+"affordably, and manage leave without paperwork."
 
-#: .\pages\templates\pages\ueber_uns.html:46
+#: .\pages\templates\pages\ueber_uns.html:52
 msgid "Wofür Tagesmappe steht"
 msgstr "What Tagesmappe stands for"
 
-#: .\pages\templates\pages\ueber_uns.html:48
+#: .\pages\templates\pages\ueber_uns.html:54
 msgid ""
 "Einfach: Ihre Mitarbeiter tragen ihre Zeiten im Browser ein (auf Handy oder "
 "Rechner), ohne etwas zu installieren."
@@ -3256,14 +3260,14 @@ msgstr ""
 "Simple: your employees enter their hours in the browser (on a phone or "
 "computer) without installing anything."
 
-#: .\pages\templates\pages\ueber_uns.html:50
+#: .\pages\templates\pages\ueber_uns.html:56
 msgid ""
 "Transparent: keine versteckten Kosten, und das Abonnement ist monatlich "
 "kündbar."
 msgstr ""
 "Transparent: no hidden costs, and the subscription can be cancelled monthly."
 
-#: .\pages\templates\pages\ueber_uns.html:51
+#: .\pages\templates\pages\ueber_uns.html:57
 #, python-format
 msgid ""
 "Sicher: Alle Daten werden auf Servern innerhalb der EU gespeichert. Den <a "
@@ -3274,7 +3278,7 @@ msgstr ""
 "href=\"%(avv_url)s\" target=\"_blank\">Data Processing Agreement (DPA)</a> "
 "at any time."
 
-#: .\pages\templates\pages\ueber_uns.html:54
+#: .\pages\templates\pages\ueber_uns.html:60
 msgid ""
 "Fair: Tagesmappe dient der Arbeitszeiterfassung, nicht der "
 "Leistungskontrolle von Mitarbeitern."
@@ -3282,7 +3286,7 @@ msgstr ""
 "Fair: Tagesmappe is for recording working hours, not for monitoring employee "
 "performance."
 
-#: .\pages\templates\pages\ueber_uns.html:56
+#: .\pages\templates\pages\ueber_uns.html:62
 msgid ""
 "Für Unternehmen: Tagesmappe richtet sich ausschließlich an Unternehmen, "
 "nicht an Verbraucher."
@@ -3290,15 +3294,15 @@ msgstr ""
 "For businesses: Tagesmappe is aimed exclusively at businesses, not at "
 "consumers."
 
-#: .\pages\templates\pages\ueber_uns.html:62
+#: .\pages\templates\pages\ueber_uns.html:68
 msgid "Fragen zur Nutzung"
 msgstr "Questions About Usage"
 
-#: .\pages\templates\pages\ueber_uns.html:63
+#: .\pages\templates\pages\ueber_uns.html:69
 msgid "Allgemeine Anfragen"
 msgstr "General Inquiries"
 
-#: .\pages\templates\pages\ueber_uns.html:64
+#: .\pages\templates\pages\ueber_uns.html:70
 #, python-format
 msgid ""
 "Antworten auf häufige Fragen finden Sie in der <a "
@@ -3307,7 +3311,7 @@ msgstr ""
 "You can find answers to frequently asked questions in the <a "
 "href=\"%(help_url)s\">Help</a> section."
 
-#: .\pages\templates\pages\ueber_uns.html:73
+#: .\pages\templates\pages\ueber_uns.html:79
 msgid "Tagesmappe ausprobieren"
 msgstr "Try Tagesmappe"
 
@@ -3406,8 +3410,8 @@ msgid ""
 "Jahresurlaub, Krankmeldungen, Kindkrankmeldungen, Elternzeit und "
 "Sonderurlaub, ganztägig oder halbtägig"
 msgstr ""
-"Annual leave, sick leave, child sick leave, parental leave and special leave, "
-"for a full or half day"
+"Annual leave, sick leave, child sick leave, parental leave and special "
+"leave, for a full or half day"
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:106
 msgid ""
