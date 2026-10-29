@@ -443,10 +443,11 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
                 self.assertNotContains(response, ".avv {")
 
     def test_it_recht_texts_are_self_hosted(self):
+        # The Impressum is maintained here and translated, so it has no
+        # IT-Recht "Stand:" line.
         stand = {
             "agb": "Stand: 18.10.2026, 07:52:22",
             "privacy_policy": "Stand: 25.10.2026, 14:02:52",
-            "impressum": "Stand: 18.10.2026, 11:06:14",
         }
         for url_name, stand_line in stand.items():
             with self.subTest(page=url_name):
