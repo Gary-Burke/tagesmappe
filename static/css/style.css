@@ -172,10 +172,15 @@ nav .burger-icon {
     font-size: 1.5rem;
 }
 
-/* As tall as Bootstrap's own toggler, so the navbar stays 3.5rem high
-   (the side nav starts below it) */
-nav .navbar-toggler {
-    height: 2.5rem;
+/* Same padding as the nav rule above (Bootstrap's .navbar overrides it),
+   keeps the navbar 3.5rem high: the side nav starts below it */
+.navbar {
+    --bs-navbar-padding-y: 0.75rem;
+}
+
+/* Focus ring on the burger only for keyboard users, not after a click */
+.navbar-toggler:focus:not(:focus-visible) {
+    box-shadow: none;
 }
 
 nav a {

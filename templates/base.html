@@ -75,13 +75,14 @@
             <div class="container">
                 <!-- Logo -->
                 <a class="navbar-brand py-0 me-auto" href="{% url 'index' %}"><img
-                        src="{% static 'images/logo.webp' %}" alt="Tagesmappe" id="logo" width="511" height="386"></a>
+                        src="{% static 'images/logo.webp' %}" alt="Tagesmappe" id="logo" class="d-block" width="511"
+                        height="386"></a>
 
                 <!-- Burger Icon -->
-                <button class="navbar-toggler position-relative" type="button" data-bs-toggle="collapse"
+                <button class="navbar-toggler border-0 px-0 position-relative" type="button" data-bs-toggle="collapse"
                     data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false"
                     aria-label="{% if request.user.userprofile.is_team_admin and leave_to_approve %}{% trans 'Menü (offene Abwesenheitsanträge)' %}{% else %}{% trans 'Menü' %}{% endif %}">
-                    <i class="fa-solid fa-bars burger-icon" aria-hidden="true"></i>
+                    <i class="fa-solid fa-bars burger-icon text-white" aria-hidden="true"></i>
                     {% if request.user.userprofile.is_team_admin and leave_to_approve %}
                     <span class="leave-notify position-absolute top-0 start-100 translate-middle"></span>
                     {% endif %}
