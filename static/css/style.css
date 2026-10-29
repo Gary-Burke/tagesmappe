@@ -189,7 +189,8 @@ nav a {
 }
 
 /* Burger menu only as wide as its longest link, so the divider is too.
-   Opened, it reaches the bottom of the screen (3.5rem = closed navbar). */
+   Opened below md, it reaches the bottom of the screen
+   (3.5rem = closed navbar). */
 nav .navbar-nav {
     width: fit-content;
     min-height: calc(100dvh - 3.5rem);
@@ -395,6 +396,11 @@ footer .container {
 
 /* Medium screen sizes - 768px up*/
 @media screen and (min-width: 768px) {
+    /* Opened burger menu only as tall as its links */
+    nav .navbar-nav {
+        min-height: auto;
+    }
+
     #messages {
         font-size: 1.2rem;
     }
