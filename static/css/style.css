@@ -183,6 +183,11 @@ nav a {
     color: white;
 }
 
+/* Burger menu only as wide as its longest link, so the divider is too */
+nav .navbar-nav {
+    width: fit-content;
+}
+
 #logo {
     height: 2rem;
     width: auto;

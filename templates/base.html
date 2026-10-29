@@ -114,9 +114,9 @@
 
                 <!-- Burger Menu: opens below the logo row -->
                 <div class="collapse navbar-collapse" id="navbar-menu">
-                    <ul class="navbar-nav navbar-nav-scroll mb-2">
+                    <ul class="navbar-nav navbar-nav-scroll mb-2 ms-sm-auto">
                         {% if request.user.is_authenticated %}
-                        <li class="nav-item">
+                        <li class="nav-item mt-4">
                             <a class="nav-link{% if request.path == dashboard_url %} active{% endif %}"
                                 href="{{ dashboard_url }}" {% if request.path == dashboard_url %}aria-current="page"
                                 {% endif %}>{% trans "Dashboard" %}</a>
@@ -171,7 +171,7 @@
                             <hr class="my-2">
                         </li>
                         {% else %}
-                        <li class="nav-item">
+                        <li class="nav-item mt-4">
                             <a class="nav-link{% if request.path == time_tracking_url %} active{% endif %}"
                                 href="{{ time_tracking_url }}" {% if request.path == time_tracking_url %}aria-current="page"
                                 {% endif %}>{% trans "Arbeitszeiterfassung" %}</a>
