@@ -4709,6 +4709,10 @@ msgstr "Menu (pending absence requests)"
 msgid "Menü"
 msgstr "Menu"
 
+#: .\templates\base.html:124
+msgid "Schließen"
+msgstr "Close"
+
 #: .\templates\base.html:179
 #, python-format
 msgid "Noch %(counter)s Tag"

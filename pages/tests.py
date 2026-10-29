@@ -170,6 +170,7 @@ class BaseTemplateAccessibilityTests(PagesTestBase):
     def test_icon_controls_have_labels(self):
         response = self.client.get(reverse("index"))
         self.assertContains(response, 'aria-label="Menü"')
+        self.assertContains(response, 'aria-label="Schließen"')
         self.assertContains(
             response, '<button type="button" id="scroll-top" '
             'aria-label="Nach oben">')
@@ -178,6 +179,7 @@ class BaseTemplateAccessibilityTests(PagesTestBase):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         response = self.client.get(reverse("index"))
         self.assertContains(response, 'aria-label="Menu"')
+        self.assertContains(response, 'aria-label="Close"')
         self.assertContains(response, 'aria-label="Back to top"')
 
     def test_apostrophe_in_english_alt_text_keeps_the_markup_intact(self):
