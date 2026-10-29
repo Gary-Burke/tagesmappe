@@ -1,9 +1,11 @@
 # profiles/signals.py
 import logging
 
+from django.conf import settings
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.contrib.auth.models import User
+from django.utils import translation
 
 from allauth.account.signals import user_signed_up
 
@@ -22,6 +24,24 @@ def create_user_profile(sender, instance, created, **kwargs):
     # profile in the meantime. Code that changes a profile saves it.
     if created:
         UserProfile.objects.create(user=instance)
+
+
+@receiver(user_signed_up)
+def save_signup_language(sender, request, user, **kwargs):
+    """
+    Saves the language the user signed up in as their preferred
+    language. Emails sent outside a request (leave requests, trial
+    onboarding, billing webhooks) and the Stripe customer's locale
+    use it, so without this they stay German, the model default,
+    until the user switches language while logged in.
+    """
+    language = translation.get_language()
+    if language not in dict(settings.LANGUAGES):
+        return
+    profile = user.userprofile
+    if profile.preferred_language != language:
+        profile.preferred_language = language
+        profile.save(update_fields=['preferred_language'])
 
 
 @receiver(user_signed_up)
