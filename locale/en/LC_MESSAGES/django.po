@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-28 20:01+0100\n"
+"POT-Creation-Date: 2026-10-29 08:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -79,10 +79,12 @@ msgid "Kindkrankmeldung"
 msgstr "Child sick leave"
 
 #: .\attendance\models.py:40
+#: .\attendance\templates\attendance\team_calendar.html:107
 msgid "Elternzeit"
 msgstr "Parental leave"
 
 #: .\attendance\models.py:41
+#: .\attendance\templates\attendance\team_calendar.html:110
 msgid "Sonderurlaub"
 msgstr "Special leave"
 
@@ -91,6 +93,7 @@ msgid "Ganztägig"
 msgstr "Full day"
 
 #: .\attendance\models.py:45
+#: .\attendance\templates\attendance\team_calendar.html:101
 msgid "Halbtägig"
 msgstr "Half day"
 
@@ -282,7 +285,7 @@ msgstr "Absence request from %(profile_name)s %(profile_surname)s"
 #: .\attendance\templates\attendance\employee_leave_request.html:42
 #: .\attendance\templates\attendance\leave_request.html:53
 #: .\attendance\templates\attendance\leave_summary.html:151
-#: .\attendance\templates\attendance\team_calendar.html:143
+#: .\attendance\templates\attendance\team_calendar.html:128
 #: .\attendance\templates\attendance\team_hours_overview.html:121
 #: .\attendance\templates\attendance\team_leave_overview.html:92
 #: .\attendance\templates\attendance\team_leave_requests.html:46
@@ -345,7 +348,7 @@ msgstr "Leave agreements"
 #: .\attendance\templates\attendance\leave_dashboard.html:91
 #: .\attendance\templates\attendance\leave_summary.html:152
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:48
-#: .\attendance\templates\attendance\team_calendar.html:144
+#: .\attendance\templates\attendance\team_calendar.html:129
 #: .\attendance\templates\attendance\team_hours_overview.html:122
 #: .\attendance\templates\attendance\team_leave_overview.html:93
 #: .\attendance\templates\attendance\team_leave_requests.html:47
@@ -502,112 +505,50 @@ msgstr "Employees"
 msgid "Keine aktiven Mitarbeiter gefunden."
 msgstr "No active employees found."
 
-#: .\attendance\templates\attendance\team_calendar.html:101
-#: .\attendance\views.py:841
-msgid "U"
-msgstr "L"
-
-#: .\attendance\templates\attendance\team_calendar.html:101
-msgid "Urlaub ganztägig"
-msgstr "Full-day leave"
-
 #: .\attendance\templates\attendance\team_calendar.html:104
-#: .\attendance\views.py:841
-msgid "U½"
-msgstr "L½"
-
-#: .\attendance\templates\attendance\team_calendar.html:104
-msgid "Urlaub halbtägig"
-msgstr "Half-day leave"
-
-#: .\attendance\templates\attendance\team_calendar.html:107
-#: .\attendance\views.py:842
-msgid "K"
-msgstr "S"
-
-#: .\attendance\templates\attendance\team_calendar.html:107
-msgid "Krank ganztägig"
-msgstr "Full-day sick leave"
-
-#: .\attendance\templates\attendance\team_calendar.html:110
-#: .\attendance\views.py:842
-msgid "K½"
-msgstr "S½"
-
-#: .\attendance\templates\attendance\team_calendar.html:110
-msgid "Krank halbtägig"
-msgstr "Half-day sick leave"
-
-#: .\attendance\templates\attendance\team_calendar.html:113
-#: .\attendance\views.py:843
-msgid "C"
-msgstr "C"
-
-#: .\attendance\templates\attendance\team_calendar.html:113
-msgid "Kindkrank ganztägig"
-msgstr "Full-day child sick leave"
-
-#: .\attendance\templates\attendance\team_calendar.html:116
-#: .\attendance\views.py:843
-msgid "C½"
-msgstr "C½"
-
-#: .\attendance\templates\attendance\team_calendar.html:116
-msgid "Kindkrank halbtägig"
-msgstr "Half-day child sick leave"
-
-#: .\attendance\templates\attendance\team_calendar.html:122
 #: .\attendance\views.py:870
 msgid "F"
 msgstr "P"
 
-#: .\attendance\templates\attendance\team_calendar.html:122
+#: .\attendance\templates\attendance\team_calendar.html:104
 #: .\attendance\views.py:871
 msgid "Feiertag"
 msgstr "Public holiday"
 
-#: .\attendance\templates\attendance\team_calendar.html:125
+#: .\attendance\templates\attendance\team_calendar.html:107
 #: .\attendance\views.py:844
 msgid "E"
 msgstr "E"
 
-#: .\attendance\templates\attendance\team_calendar.html:125
-msgid "Elternzeit ganztägig"
-msgstr "Full-day parental leave"
-
-#: .\attendance\templates\attendance\team_calendar.html:128
-#: .\attendance\views.py:844
-msgid "E½"
-msgstr "E½"
-
-#: .\attendance\templates\attendance\team_calendar.html:128
-msgid "Elternzeit halbtägig"
-msgstr "Half-day parental leave"
-
-#: .\attendance\templates\attendance\team_calendar.html:131
+#: .\attendance\templates\attendance\team_calendar.html:110
 #: .\attendance\views.py:845
 msgid "S"
 msgstr "Z"
 
-#: .\attendance\templates\attendance\team_calendar.html:131
-msgid "Sonderurlaub ganztägig"
-msgstr "Full-day special leave"
+#: .\attendance\templates\attendance\team_calendar.html:116
+#: .\attendance\views.py:842
+msgid "K"
+msgstr "S"
 
-#: .\attendance\templates\attendance\team_calendar.html:134
-#: .\attendance\views.py:845
-msgid "S½"
-msgstr "Z½"
+#: .\attendance\templates\attendance\team_calendar.html:116
+msgid "Krank"
+msgstr "Sick leave"
 
-#: .\attendance\templates\attendance\team_calendar.html:134
-msgid "Sonderurlaub halbtägig"
-msgstr "Half-day special leave"
+#: .\attendance\templates\attendance\team_calendar.html:119
+#: .\attendance\views.py:843
+msgid "C"
+msgstr "C"
 
-#: .\attendance\templates\attendance\team_calendar.html:137
+#: .\attendance\templates\attendance\team_calendar.html:119
+msgid "Kindkrank"
+msgstr "Child sick leave"
+
+#: .\attendance\templates\attendance\team_calendar.html:122
 #: .\attendance\views.py:888
 msgid "W"
 msgstr "W"
 
-#: .\attendance\templates\attendance\team_calendar.html:137
+#: .\attendance\templates\attendance\team_calendar.html:122
 msgid "Wochenende (nicht arbeitend)"
 msgstr "Weekend (not working)"
 
@@ -766,6 +707,30 @@ msgstr ""
 #: .\attendance\views.py:555
 msgid "Ihr Urlaubsantrag wurde abgesendet."
 msgstr "Your leave request has been submitted."
+
+#: .\attendance\views.py:841
+msgid "U"
+msgstr "L"
+
+#: .\attendance\views.py:841
+msgid "U½"
+msgstr "L½"
+
+#: .\attendance\views.py:842
+msgid "K½"
+msgstr "S½"
+
+#: .\attendance\views.py:843
+msgid "C½"
+msgstr "C½"
+
+#: .\attendance\views.py:844
+msgid "E½"
+msgstr "E½"
+
+#: .\attendance\views.py:845
+msgid "S½"
+msgstr "Z½"
 
 #: .\attendance\views.py:982
 msgid "Dieser Antrag wurde bereits bearbeitet."
@@ -3222,7 +3187,8 @@ msgstr ""
 #: .\pages\templates\pages\ueber_uns.html:39
 msgid ""
 "Wie eine Mappe für Ihre Stundenzettel und Urlaubsnachweise, nur digital."
-msgstr "It's like a folder for your timesheets and vacation records, only digital."
+msgstr ""
+"It's like a folder for your timesheets and vacation records, just digital."
 
 #: .\pages\templates\pages\ueber_uns.html:44
 msgid "Warum gibt es Tagesmappe?"

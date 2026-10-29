@@ -675,9 +675,8 @@ thead>tr>th.calendar-today {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 1.25rem;
-    width: 1.75rem;
-    padding: 0 0.15rem;
+    height: 1.3rem;
+    width: 1.3rem;
     flex-shrink: 0;
     box-sizing: border-box;
     border-radius: 0.2rem;
