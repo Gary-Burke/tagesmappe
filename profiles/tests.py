@@ -5093,7 +5093,13 @@ class SideNavActiveLinkTests(ProfilesTestMixin, TestCase):
             '<a href="%s" class="list-group-item border-0 '
             'list-group-item-action">Preise</a>' % reverse("pricing"),
             html=True)
-        self.assertContains(response, 'aria-current="page"', count=1)
+        self.assertContains(
+            response,
+            '<a class="nav-link active" href="%s" aria-current="page">'
+            'Dashboard</a>' % reverse("dashboard"),
+            html=True)
+        # Once in the side nav and once in the burger menu
+        self.assertContains(response, 'aria-current="page"', count=2)
 
 
 @FAST_TEST_SETTINGS
