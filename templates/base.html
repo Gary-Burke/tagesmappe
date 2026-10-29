@@ -81,7 +81,7 @@
                 <button class="navbar-toggler position-relative" type="button" data-bs-toggle="collapse"
                     data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false"
                     aria-label="{% if request.user.userprofile.is_team_admin and leave_to_approve %}{% trans 'Menü (offene Abwesenheitsanträge)' %}{% else %}{% trans 'Menü' %}{% endif %}">
-                    <span class="navbar-toggler-icon"></span>
+                    <i class="fa-solid fa-bars burger-icon" aria-hidden="true"></i>
                     {% if request.user.userprofile.is_team_admin and leave_to_approve %}
                     <span class="leave-notify position-absolute top-0 start-100 translate-middle"></span>
                     {% endif %}

@@ -168,6 +168,16 @@ nav i {
     font-size: 1.25rem;
 }
 
+nav .burger-icon {
+    font-size: 1.5rem;
+}
+
+/* As tall as Bootstrap's own toggler, so the navbar stays 3.5rem high
+   (the side nav starts below it) */
+nav .navbar-toggler {
+    height: 2.5rem;
+}
+
 nav a {
     text-decoration: none;
     color: white;
