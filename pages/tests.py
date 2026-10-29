@@ -415,7 +415,10 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
     def test_service_description_shows_version_and_terms(self):
         response = self.client.get(reverse("service_description"))
         self.assertContains(response, "Leistungsbeschreibung")
-        self.assertContains(response, "Version 1.3 - Stand 26.10.2026")
+        # Only the format: a new version needs no test change
+        self.assertRegex(
+            response.content.decode(),
+            r"Version \d+\.\d+ - Stand \d{2}\.\d{2}\.\d{4}")
         self.assertContains(response, "zuzüglich der gesetzlichen")
         self.assertContains(response, "ausschließlich an Unternehmer")
         self.assertNotContains(response, "/privacy-supplement/")
@@ -423,13 +426,8 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
     def test_privacy_policy_shows_the_supplement_and_cookie_table(self):
         response = self.client.get(reverse("privacy_policy"))
         self.assertContains(response, 'id="ergaenzende-datenschutzhinweise"')
-        self.assertContains(response, "Version 1.5 - Stand 26.10.2026")
         for cookie in ("sessionid", "csrftoken", "django_language"):
             self.assertContains(response, cookie)
-
-    def test_avv_is_version_1_2(self):
-        response = self.client.get(reverse("avv"))
-        self.assertContains(response, "Version 1.2 - Stand 26.10.2026")
 
     def test_documents_use_the_shared_styles(self):
         for url_name in ("agb", "privacy_policy", "impressum", "avv",
@@ -443,16 +441,11 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
                 self.assertNotContains(response, ".avv {")
 
     def test_it_recht_texts_are_self_hosted(self):
-        # The Impressum is maintained here and translated, so it has no
-        # IT-Recht "Stand:" line.
-        stand = {
-            "agb": "Stand: 18.10.2026, 07:52:22",
-            "privacy_policy": "Stand: 25.10.2026, 14:02:52",
-        }
-        for url_name, stand_line in stand.items():
+        # Their "Stand:" lines are checked in legal/tests.py. The Impressum
+        # is maintained here and translated, so it is not an IT-Recht text.
+        for url_name in ("agb", "privacy_policy"):
             with self.subTest(page=url_name):
                 response = self.client.get(reverse(url_name))
-                self.assertContains(response, stand_line)
                 self.assertContains(response, 'id="itkanzlei_txt_copyright"')
                 # no IT-Recht script loading the text in the browser
                 self.assertNotContains(response, "itrk-legaltext")

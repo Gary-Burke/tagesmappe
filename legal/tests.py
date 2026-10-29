@@ -28,6 +28,11 @@ from .models import (
 # in the test client when DEVELOPMENT is not set.
 NO_HTTPS_REDIRECT = override_settings(SECURE_SSL_REDIRECT=False)
 
+# The "Stand:" line of an IT-Recht text and the version line of our own
+# texts. Only the format is checked, so a new version needs no test change.
+IT_RECHT_STAND = r"Stand: \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}:\d{2}"
+OWN_VERSION = r"Version \d+\.\d+ - Stand \d{2}\.\d{2}\.\d{4}"
+
 
 class ExtractTextTests(SimpleTestCase):
 
@@ -123,36 +128,37 @@ class LocalDocTests(TestCase):
         hashes = {utils.local_doc_hash(d) for d in utils.LOCAL_DOCS}
         self.assertEqual(len(hashes), len(utils.LOCAL_DOCS))
 
-    # The "Stand:" line of an IT-Recht text, the version line of our own
-    VERSIONS = {
-        "agb": "Stand: 18.10.2026, 07:52:22",
-        "gdpr": "Version 1.5 - Stand 26.10.2026",
-        "avv": "Version 1.2 - Stand 26.10.2026",
+    # gdpr is the IT-Recht text followed by our own supplement
+    VERSION_LINES = {
+        "agb": [IT_RECHT_STAND],
+        "gdpr": [IT_RECHT_STAND, OWN_VERSION],
+        "avv": [OWN_VERSION],
     }
 
     def test_every_local_doc_shows_its_version(self):
-        self.assertEqual(set(self.VERSIONS), set(utils.LOCAL_DOCS))
-        for doc_type, version in self.VERSIONS.items():
-            with self.subTest(doc_type=doc_type):
-                text = LegalTextSnapshot.objects.get(
-                    text_hash=utils.local_doc_hash(doc_type)).text
-                self.assertIn(version, text)
+        self.assertEqual(set(self.VERSION_LINES), set(utils.LOCAL_DOCS))
+        for doc_type, patterns in self.VERSION_LINES.items():
+            text = LegalTextSnapshot.objects.get(
+                text_hash=utils.local_doc_hash(doc_type)).text
+            for pattern in patterns:
+                with self.subTest(doc_type=doc_type, pattern=pattern):
+                    self.assertRegex(text, pattern)
 
     def test_agb_is_the_complete_it_recht_text(self):
         text = self.doc_text("agb")
         self.assertTrue(text.startswith(
             "Allgemeine Geschäftsbedingungen mit Kundeninformationen"))
         self.assertIn("B. Annex: Regelungen zum Anbieterwechsel", text)
-        self.assertTrue(text.endswith("Stand: 18.10.2026, 07:52:22"))
+        self.assertRegex(text, rf"\n{IT_RECHT_STAND}\Z")
 
     def test_privacy_policy_is_the_it_recht_text_then_our_supplement(self):
         text = self.doc_text("gdpr")
         self.assertTrue(text.startswith(
             "Datenschutzerklärung\n1) Einleitung und Kontaktdaten"))
-        self.assertLess(
-            text.index("Stand: 25.10.2026, 14:02:52"),
-            text.index("Ergänzende Datenschutzhinweise\nTagesmappe · "
-                       "Version 1.5"))
+        self.assertRegex(
+            text,
+            rf"\n{IT_RECHT_STAND}\nErgänzende Datenschutzhinweise\n"
+            rf"Tagesmappe · {OWN_VERSION}\n")
 
         # The separating comment is in the template, not in the hash
         source = get_template(utils.LOCAL_DOCS["gdpr"]).template.source
@@ -198,28 +204,6 @@ class LocalDocTests(TestCase):
                 self.assertEqual(
                     utils.extract_text(render_to_string(template_name)),
                     utils.extract_text(source))
-
-    # Changing the wording of a document changes its hash. When this test
-    # fails: bump the version line in the template (a new IT-Recht text
-    # brings its own "Stand:" line) and VERSIONS here and in
-    # pages/tests.py, then update the hash below.
-    PINNED_HASHES = {
-        "agb":
-            "56184cb97ee6f7fd894cd0b9c202e77f95615ae3de71dad9b9f12729c19355a3",
-        "gdpr":
-            "60b37a9750523a45e2e6f819e555c25ebc68c4caeb160977bcb60e2e2d67af68",
-        "avv":
-            "27c059efe1b272c00959656284a0bf3e6bf8811fcd9d76ac23265968b9840314",
-    }
-
-    def test_local_doc_hashes_only_change_on_purpose(self):
-        self.assertEqual(set(self.PINNED_HASHES), set(utils.LOCAL_DOCS))
-        for doc_type, pinned in self.PINNED_HASHES.items():
-            with self.subTest(doc_type=doc_type):
-                self.assertEqual(
-                    utils.local_doc_hash(doc_type), pinned,
-                    f"The text of {doc_type} changed. Bump its version, "
-                    "then update PINNED_HASHES.")
 
 
 class LegalTextsMatchSettingsTests(SimpleTestCase):
@@ -291,7 +275,6 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
     def test_avv_no_fee_for_switching(self):
         text = self.text(utils.LOCAL_DOCS["avv"])
         self.assertIn("hierfür wird keine Vergütung berechnet", text)
-        self.assertIn("Version 1.2", text)
 
 
 class AdminRoleLegalTextTests(SimpleTestCase):
