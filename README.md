@@ -50,7 +50,8 @@ belongs to exactly one Account via a **UserProfile**.
 - Onboarding flow that captures business details, subdivision/country, and
   legal consent
 - Employee working-hours tracking (weekly grid, nightshift-aware)
-- Leave management (annual, special, sick) with:
+- Leave management (annual leave, sick leave, child sick leave, parental
+  leave, special leave) with:
   - Country/subdivision-aware public holiday exclusion
   - Historical subdivision & weekend-work tracking (so past leave is
     calculated with the settings that were actually in effect at the time)
@@ -80,10 +81,10 @@ belongs to exactly one Account via a **UserProfile**.
 | Layer            | Technology |
 |-------------------|-----------|
 | Hosting              | Scalingo (app + PostgreSQL add-on) |
-| Backend framework  | Django 6.0.5 (Python) |
+| Backend framework  | Django 6.0.8 (Python) |
 | Database           | PostgreSQL (via `dj-database-url` / `psycopg2`) |
 | Auth               | `django-allauth` |
-| Brute-force protection | `django-axes` |
+| Brute-force protection | `django-axes` (logins), `django-ratelimit` (seat management, data export, checkout) |
 | Payments           | Stripe (`stripe` Python SDK) |
 | Transactional email | `django-anymail` with the Brevo backend (console backend in development) |
 | Static files        | WhiteNoise |
@@ -106,7 +107,7 @@ tagesmappe (project)
  ├── attendance   # working hours, leave requests, leave-year balances
  ├── billing      # Stripe checkout, plan changes, webhooks
  ├── business     # business details (company name, country)
- ├── legal        # consent records (AGB, privacy policy, AV contract)
+ ├── legal        # consent proof and the legal text templates (AGB, privacy policy, AVV, Impressum, Leistungsbeschreibung)
  ├── pages        # public pages (home, help, legal document pages incl. `/service-description/`) and the authenticated dashboard entry point
  └── profiles     # accounts, user profiles, onboarding, invitations, middleware
 ```
@@ -120,6 +121,7 @@ tagesmappe (project)
 | `LOGIN_LOG_RETENTION_DAYS` | `avv_text.html`, `gdpr_text.html` |
 | `CONSENT_ARCHIVE_RETENTION_DAYS` | `avv_text.html`, `gdpr_text.html` |
 | `INCOMPLETE_SIGNUP_RETENTION_DAYS` | `gdpr_text.html` |
+| `SENTRY_TRACES_SAMPLE_RATE` | `gdpr_text.html` (as a percentage) |
 
 ### App responsibilities
 
@@ -128,7 +130,7 @@ tagesmappe (project)
 | `profiles` | Core tenancy model (`Account`, `UserProfile`, `Invitation`), onboarding, staff consent, invite acceptance/signup linking, seat management, custom middleware |
 | `billing` | `SubscriptionPlan` model, Stripe Checkout session creation, plan upgrades/downgrades, cancellation, and all Stripe webhook handling |
 | `business` | `BusinessDetails` (company name, country) linked 1:1 to an `Account` |
-| `legal` | `ConsentRecord` — immutable proof that a user consented to a specific legal document version at a point in time |
+| `legal` | `ConsentRecord` — immutable proof that a user consented to a specific legal document version at a point in time; `LegalTextSnapshot` (the hashed texts) and `ConsentArchive` (proof kept after the purge); the legal text templates |
 | `attendance` | `Leave`, `WorkingHours`, `EmployeeLeaveYear` — daily time tracking and leave/vacation accounting |
 | `pages` | Public pages (home, help, legal document pages) and the authenticated dashboard entry point |
 
@@ -172,7 +174,8 @@ tagesmappe (project)
   15 minutes from the first code, which a new code does not extend; email
   and code page show the minutes left; after that, logging in sends a new
   code, see `profiles.views.confirm_email_code`) → `onboarding` view collects business details,
-  personal details, and legal consent (AGB, privacy policy, AV contract) →
+  personal details, and legal consent (AGB, privacy policy, AV contract,
+  B2B confirmation) →
   an `Account` is created in `TRIAL` status → owner lands on the dashboard.
 - **Staff path:** an owner sends an `Invitation` (email + expiring UUID
   token, valid 7 days) from **Seat Management** → the invitee visits
@@ -204,30 +207,39 @@ tagesmappe (project)
   out and then log in (e.g. after entering a new code), the owner
   onboarding hands over to the invitation once, using the token the link
   stored in the session.
-- Removed staff can be **reactivated** by re-inviting the same email; their
-  original `UserProfile` (and all historical attendance data) is
-  reactivated in place rather than recreated, and they're routed through
-  consent again since legal documents may have changed since they left.
+- Removed staff can be **reactivated** by inviting the same email again:
+  no invitation is sent, their original `UserProfile` (and all historical
+  attendance data) is reactivated in place at once and they get a
+  password reset email (`profiles.views._reactivate_employee`). Staff give
+  no legal consent and keep their details, so they skip
+  `employee_onboard`.
 
 ### Middleware Pipeline
 
-Custom middleware (in `profiles/middleware.py`) runs in this order, after
-Django's/AllAuth's/Axes' own middleware:
+Custom middleware runs in this order (`MIDDLEWARE` in `settings.py`;
+Django's, allauth's and Axes' own middleware run in between). All but the
+first are in `profiles/middleware.py`:
 
-1. **`LanguagePreferenceMiddleware`** — restores a returning user's saved
+1. **`pages.middleware.CanonicalHostMiddleware`** — first, so the bare
+   domain goes to `SITE_URL` in one redirect (see [SEO](#seo)).
+2. **`DefaultLanguageMiddleware`** — runs before Django's
+   `LocaleMiddleware` and drops the browser's `Accept-Language` header, so
+   visitors without a language cookie get German.
+3. **`MaintenanceModeMiddleware`** — when `MAINTENANCE_MODE` is enabled,
+   serves a 503 maintenance page for every route except `/admin`.
+4. **`LanguagePreferenceMiddleware`** — restores a returning user's saved
    `preferred_language` when no language cookie is present yet (e.g. new
    device/browser).
-2. **`OnboardingMiddleware`** — forces authenticated users without an
-   `Account` into `/profiles/onboarding/`, and users with an `Account` who
-   haven't consented into `/profiles/employee-consent/` (both subject to an
-   allow-list of always-reachable paths: billing, auth, legal pages, help).
-3. **`AccountAccessMiddleware`** — enforces `account_status`-based access.
-   Runs *after* onboarding, so it can assume the user already has an
-   `Account`. Locks `TRIAL` accounts whose `trial_end_date` has passed
-   (re-checked under a row lock to avoid a race with an in-flight checkout),
-   and redirects any `LOCKED` account to `/profiles/pricing/`.
-4. **`MaintenanceModeMiddleware`** — when `MAINTENANCE_MODE` is enabled,
-   serves a 503 maintenance page for every route except `/admin`.
+5. **`OnboardingMiddleware`** — sends an owner without an `Account` (except
+   superusers) to `/profiles/onboarding/`, and staff or admins who have not
+   entered their name yet to `/profiles/employee-onboard/`. An allow-list
+   of paths (auth, billing, pricing, legal and public pages, help) stays
+   reachable.
+6. **`AccountAccessMiddleware`** — runs *after* onboarding, so it can
+   assume the user already has an `Account`. Makes `LOCKED` accounts, and
+   `TRIAL` accounts whose `trial_end_date` has passed, read-only (see
+   [Read-only phase](#read-only-phase-locked)). It does not change the
+   status: `lock_expired_trials` does that.
 
 ### Account Status Lifecycle
 
@@ -237,7 +249,7 @@ Django's/AllAuth's/Axes' own middleware:
 | `ACTIVE` | Paid, subscription in good standing | Successful Stripe checkout / payment recovery |
 | `GRACE` | Renewal payment failed, access still allowed | `invoice.payment_failed` webhook |
 | `CANCELLED` | User cancelled; access continues until the current billing period ends | `cancel_subscription` view, or `cancel_at_period_end` toggled via Stripe Dashboard |
-| `LOCKED` | Terminal, no-access state | Trial expiry (via middleware), or `customer.subscription.deleted` webhook once a cancelled/failed subscription actually ends |
+| `LOCKED` | Read-only (view and export) until the purge after `LOCKED_PERIOD_DAYS`; subscribing again reactivates it | Trial expiry (`lock_expired_trials`, nightly; read-only at once via middleware), or `customer.subscription.deleted` webhook once a cancelled/failed subscription actually ends |
 
 Key billing safety patterns used throughout `billing/views.py` and
 `billing/webhooks.py`:
@@ -276,8 +288,10 @@ Handled events (`billing/webhooks.py`):
 
 - `WorkingHours` stores one row per employee per day, with nightshift
   handling (departure time earlier than arrival = next-day departure).
-- `Leave` supports `ANNUAL`, `SPECIAL`, and `SICK` categories, full- or
-  half-day, with a request → approve/deny workflow and withdrawal.
+- `Leave` supports the categories `ANNUAL`, `SICK`, `CHILD` (child sick
+  leave), `PARENTAL` and `SPECIAL`, full- or half-day, with a request →
+  approve/deny workflow and withdrawal. Only annual leave counts against
+  the leave balance; no totals are calculated for the other absences.
 - Public holidays are excluded from leave-day counts using the `holidays`
   library, resolved per-employee via their business's country and their
   **subdivision at the time** (not necessarily their current subdivision),
@@ -311,6 +325,7 @@ picks up `cron.json` on deploy). The order of the lock and purge jobs matters:
 | 01:00 | `lock_expired_trials` | Locks `TRIAL` accounts whose `trial_end_date` has passed. |
 | 02:00 | `purge_locked_accounts` | Deletes expired locked accounts and expired consent archive rows. |
 | 02:30 | `purge_incomplete_signups` | Deletes signups that never got an account (see [Unfinished signups](#unfinished-signups)). |
+| 03:00 | `clearsessions` | Django's own command: deletes expired sessions from the database. |
 | 09:00 | `send_trial_onboarding_emails` | Sends the owner of each running trial a personal onboarding email on day `TRIAL_ONBOARDING_EMAIL_DAY` (7) of the trial: welcome, days since start, days left, link to the plans. Missed runs are caught up for `TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS` (2) more days. `Account.trial_onboarding_email_sent_at` makes sure it goes out only once. |
 
 #### Read-only phase (`LOCKED`)
@@ -410,20 +425,27 @@ tests in `legal/tests.py` fail if a setting and its legal text disagree.
   they are not part of the hashed text).
 - AGB and Datenschutzerklärung are self-hosted: the HTML from the IT-Recht
   Kanzlei portal sits between the `<!-- IT-Recht Kanzlei: start` and
-  `<!-- IT-Recht Kanzlei: end -->` comments, unchanged except for trailing
-  slashes. To update, replace that part with the content of `<body>` of
-  the new file; its "Stand:" line dates the version. Then write `<br />`
-  as `<br>` and drop the trailing slash of the `<img ... />` logo: the
-  HTML checker flags those, and `legal/tests.py` fails until they are
-  gone. In `gdpr_text.html` our own supplement follows the end comment.
-- The Impressum (`/impressum/`) is self-hosted the same way in
-  `legal/templates/legal/impressum_text.html`, with our own `<h1>` before
-  the start comment (the IT-Recht text has none). It is not a consent
-  document, so it is not in `LOCAL_DOCS` and not hashed.
+  `<!-- IT-Recht Kanzlei: end -->` comments, without trailing slashes. To
+  update, replace that part with the content of `<body>` of the new file;
+  its "Stand:" line dates the version. Then write `<br />` as `<br>` and
+  drop the trailing slash of the `<img ... />` logo: the HTML checker flags
+  those, and `legal/tests.py` fails until they are gone. In
+  `gdpr_text.html` our own supplement follows the end comment. Hand edits
+  inside the IT-Recht part must be repeated after an update: the Sentry
+  section is removed from the Datenschutzerklärung (our supplement
+  describes Sentry, and `legal/tests.py` checks this), and the phone
+  number was changed by hand.
+- The Impressum (`/impressum/`, `legal/templates/legal/impressum_text.html`)
+  started as the IT-Recht text but is maintained here and translated
+  (English in `locale/en`). It is not a consent document, so it is not in
+  `LOCAL_DOCS` and not hashed.
 - Bump the "Version x.y - Stand dd.mm.yyyy" line of our own texts
-  whenever their wording changes (AVV 1.0, Ergänzende
-  Datenschutzhinweise 1.1). `PINNED_HASHES` in `legal/tests.py` fails
-  on every text change, as a reminder.
+  (Ergänzende Datenschutzhinweise, AVV, Leistungsbeschreibung) whenever
+  their wording changes. The tests check only that each text has a
+  version line in that format (and IT-Recht texts a "Stand:" line), not
+  which version, so nothing reminds you: a changed text gets a new hash
+  either way, and the snapshot of each hash keeps the exact text that
+  was accepted.
 - The Leistungsbeschreibung (`/service-description/`) is linked from the
   AGB page and the footer but is not a separate consent. Older
   `ConsentRecord`s with `service` and `gdpr_supplement` stay as they are;
@@ -434,7 +456,7 @@ tests in `legal/tests.py` fail if a setting and its legal text disagree.
 
 #### Data Transfer
 
-- The app now offers a self-service export (ZIP with CSV and JSON, owner only) when the subscription is cancelled.
+- The app offers a self-service export (ZIP with CSV and JSON, owner only) in account settings, in every account status.
 - The account is read-only during the retention period
 - The purge deletes the account instead of anonymising it.
 
@@ -442,13 +464,24 @@ tests in `legal/tests.py` fail if a setting and its legal text disagree.
 ### Localization
 
 - Default language `de`, with `en` also supported (`LANGUAGES` in
-  `settings.py`).
+  `settings.py`). The browser's language is ignored
+  (`DefaultLanguageMiddleware`): visitors get German until they pick
+  English in the language switcher, which is shown logged out too.
 - `set_language` view switches the UI language, sets the language cookie,
   and — for authenticated users — persists the choice to
   `UserProfile.preferred_language` (so it's available outside a
-  request/response cycle, e.g. for billing emails).
+  request/response cycle, e.g. for billing emails). At signup, the
+  language the user signed up in is saved there too
+  (`profiles.signals.save_signup_language`).
 - `LanguagePreferenceMiddleware` restores that saved preference on a new
   browser/device where no language cookie exists yet.
+- Emails to someone other than the person on the page (invite accepted,
+  leave requests and decisions) and emails sent outside a request (trial
+  onboarding, billing webhooks) use the recipient's `preferred_language`;
+  the Stripe customer gets the owner's as `preferred_locales`, for
+  invoices.
+- AGB, Datenschutzerklärung, AVV and Leistungsbeschreibung are German
+  only (`lang="de"` on their `<article>`); the Impressum is translated.
 
 ### SEO
 
@@ -480,7 +513,7 @@ tests in `legal/tests.py` fail if a setting and its legal text disagree.
   Abwesenheiten). Translated like the rest of the UI.
 - **Ratgeber** (`/ratgeber/`): guides that answer one legal question each
   (e.g. "Ist Arbeitszeiterfassung Pflicht?"), German only like the legal
-  pages. `pages/guides.py` lists them and drives the URLs, the overview, the
+  texts. `pages/guides.py` lists them and drives the URLs, the overview, the
   sitemap (`lastmod`) and the `Article` JSON-LD. To add a guide, add an entry
   there and a template in `pages/templates/pages/ratgeber/`. When you change
   a guide, update its `modified` date: it is shown as "Stand" on the page.
@@ -501,14 +534,18 @@ included here** — configure these directly in your hosting environment.
 | `SECRET_KEY` | Django secret key |
 | `DEBUG` | Django debug flag |
 | `DATABASE_URL` | PostgreSQL connection string (parsed via `dj_database_url`) |
-| `DEVELOPMENT` | If set, enables dev-only behavior (console email backend, disables production security headers/Sentry) — **must not** be set on the deploy platform |
+| `DEVELOPMENT` | `true` enables dev-only behavior (console email backend, disables production security headers/Sentry) — **must not** be set on the deploy platform |
 | `SENTRY_DSN` | Sentry project DSN (production only) |
 | `STRIPE_PUBLIC_KEY` | Stripe publishable key |
 | `STRIPE_SECRET_KEY` | Stripe secret key |
 | `STRIPE_WH_SECRET` | Stripe webhook signing secret |
-| `DEFAULT_FROM_EMAIL` | From-address for outgoing email (production) |
+| `FROM_EMAIL_NAME`, `FROM_EMAIL_ADDRESS` | Sender name and address of outgoing email (`DEFAULT_FROM_EMAIL`). `FROM_EMAIL_ADDRESS` is required: `settings.py` fails to load without it |
 | `BREVO_API_KEY` | Brevo (Sendinblue) API key for `django-anymail` |
-| `MAINTENANCE_MODE` | When truthy, serves the maintenance page for all non-`/admin` routes |
+| `MAINTENANCE_MODE` | `true` serves the maintenance page for all non-`/admin` routes |
+| `SCALINGO_REDIS_URL` | Optional. Set by the Scalingo Redis add-on; switches the cache (and so the rate-limit counters) to Redis |
+
+`DEBUG`, `DEVELOPMENT` and `MAINTENANCE_MODE` are only on when set to
+`true` (any capitalisation); `1` or `yes` count as off.
 
 A local `env.py` file (imported automatically if present, and not committed)
 is a convenient place to set these for local development.
@@ -543,10 +580,18 @@ python manage.py createsuperuser
 
 # 7. Run the development server
 python manage.py runserver
+
+# 8. Run the tests
+python manage.py test
 ```
 
-Set `DEVELOPMENT=1` in your local environment to use the console email
+Set `DEVELOPMENT=true` in your local environment to use the console email
 backend and skip production-only security settings/Sentry initialization.
+
+Migrations do not create the subscription plans. Add the `SubscriptionPlan`
+rows (with their Stripe price IDs) in `/admin`, or keep them in
+`fixtures/plans.json` (`fixtures/` is gitignored) and run
+`python manage.py loaddata plans`.
 
 ---
 
@@ -564,7 +609,9 @@ provided as a Scalingo add-on:
   long time. A `{% static %}` reference to a missing file then raises an
   error, which `StaticReferenceTests` in `pages/tests.py` catches.
 - `gunicorn` is included in `requirements.txt` as the production WSGI
-  server.
+  server (`web` in the `Procfile`).
+- After each deploy, the `postdeploy` entry of the `Procfile` runs
+  `bin/post_deploy.sh`, which applies the migrations.
 - These management commands run daily via **Scalingo Scheduler**. They are
   defined in `cron.json` (read on deploy), in this order:
   - `lock_expired_trials` (01:00) — locks `TRIAL` accounts whose trial has ended
@@ -572,6 +619,7 @@ provided as a Scalingo add-on:
     for more than `LOCKED_PERIOD_DAYS`, and expired consent archive rows
   - `purge_incomplete_signups` (02:30) — deletes signups without an account
     after `INCOMPLETE_SIGNUP_RETENTION_DAYS` without a login
+  - `clearsessions` (03:00) — deletes expired sessions
   - `send_trial_onboarding_emails` (09:00) — sends the day-7 onboarding email
     to trial owners
   - Check the Scalingo dashboard after a deploy that all jobs are listed (see
@@ -721,7 +769,7 @@ erDiagram
         int id PK
         int user_profile_id FK
         int approved_by_id FK
-        string category "annual, special, sick"
+        string category "annual, sick, child, parental, special"
         date date_start
         date date_end
         string status "pending, approved, denied, completed, withdrawn"
