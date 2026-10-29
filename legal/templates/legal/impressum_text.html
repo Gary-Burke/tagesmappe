@@ -1,30 +1,28 @@
-    <article class="avv" lang="de">
-        <h1 class="avv-title">Impressum &amp; Kontakt</h1>
-        <!-- IT-Recht Kanzlei: start.
-             Everything up to "IT-Recht Kanzlei: end" is the HTML from the
-             IT-Recht Kanzlei portal, unchanged except that br and img tags
-             have no trailing slash (HTML validation). To update, replace it
-             with the content of <body> of the new file and remove those
-             slashes; its "Stand:" line dates the version. Not a consent
-             document, so it is not hashed. -->
+{% load i18n %}
+    <article class="avv">
+        <h1 class="avv-title">{% trans "Impressum & Kontakt" %}</h1>
+        <!-- Based on the Impressum from the IT-Recht Kanzlei portal, but
+             maintained here: it is translated, English in locale/en, so it
+             has no lang="de" like the other legal texts and follows the
+             page language. Not a consent document, so it is not hashed. -->
         <div>Gary Lewis Burke<br>
             c/o IP-Management #11797<br>
             Ludwig-Erhard-Stra&szlig;e 18<br>
             20459 Hamburg<br>
-            Deutschland<br>
+            {% trans "Deutschland" %}<br>
             <br>
-            Tel.: +49 177 6558018<br>
-            E-Mail: info@tagesmappe.de<br>
+            {% trans "Tel." %}: +49 177 6558018<br>
+            {% trans "E-Mail" %}: info@tagesmappe.de<br>
             <br>
-            Umsatzsteuer-Identifikationsnummer: DE465281938<br>
+            {% trans "Umsatzsteuer-Identifikationsnummer" %}: DE465281938<br>
             <br>
-            Wir sind zur Teilnahme an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle weder
-            verpflichtet noch bereit.<br>
+            {% blocktrans trimmed %}Wir sind zur Teilnahme an einem Streitbeilegungsverfahren vor einer
+            Verbraucherschlichtungsstelle weder verpflichtet noch bereit.{% endblocktrans %}<br>
             <br>
-            Bitte beachten Sie: Tagesmappe bietet keine telefonische Hotline. Diese Telefonnummer dient der
-            Angabepflicht und Anliegen, die nicht direkt den Kundenservice betreffen. K&uuml;ndigungen und sonstige
-            Supportanfragen k&ouml;nnen nicht telefonisch bearbeitet werden.<br>
+            {% blocktrans trimmed %}Bitte beachten Sie: Tagesmappe bietet keine telefonische Hotline. Diese
+            Telefonnummer dient der Angabepflicht und Anliegen, die nicht direkt den Kundenservice betreffen.
+            Kündigungen und sonstige Supportanfragen können nicht telefonisch bearbeitet werden.{% endblocktrans %}<br>
             <br>
-            Bei allgemeinen Anfragen wenden Sie sich bitte an info@tagesmappe.de</div>        
-        <!-- IT-Recht Kanzlei: end -->
+            {% blocktrans trimmed with email="info@tagesmappe.de" %}Bei allgemeinen Anfragen wenden Sie sich bitte
+            an {{ email }}{% endblocktrans %}</div>
     </article>

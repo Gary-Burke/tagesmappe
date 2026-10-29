@@ -464,6 +464,23 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
             with self.subTest(detail=detail):
                 self.assertContains(response, detail)
 
+    def test_impressum_in_english(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+
+        response = self.client.get(reverse("impressum"))
+
+        for text in ("Legal Notice & Contact", "Germany",
+                     "Phone: +49 177 6558018", "Email: info@tagesmappe.de",
+                     "VAT identification number: DE465281938",
+                     "neither obliged nor willing",
+                     "does not offer a telephone hotline",
+                     "For general enquiries, please contact "
+                     "info@tagesmappe.de"):
+            with self.subTest(text=text):
+                self.assertContains(response, text)
+        self.assertNotContains(response, "Umsatzsteuer")
+        self.assertNotContains(response, "Verbraucherschlichtungsstelle")
+
     def test_privacy_policy_shows_the_it_recht_text_first(self):
         content = self.client.get(reverse("privacy_policy")).content.decode()
         self.assertLess(

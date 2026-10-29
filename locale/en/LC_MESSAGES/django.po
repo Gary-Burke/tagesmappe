@@ -1525,6 +1525,7 @@ msgstr "Pending invitations"
 #: .\business\templates\business\seat_management.html:85
 #: .\business\templates\business\seat_management.html:136
 #: .\business\templates\business\seat_management.html:219
+#: .\legal\templates\legal\impressum_text.html:15
 msgid "E-Mail"
 msgstr "Email"
 
@@ -1704,11 +1705,52 @@ msgstr ""
 "I declare that I am acquiring this software exclusively for commercial or "
 "self-employed professional purposes (B2B).*"
 
+#: .\legal\templates\legal\impressum_text.html:3
+msgid "Impressum & Kontakt"
+msgstr "Legal Notice & Contact"
+
+#: .\legal\templates\legal\impressum_text.html:12
+msgid "Deutschland"
+msgstr "Germany"
+
+#: .\legal\templates\legal\impressum_text.html:14
+msgid "Tel."
+msgstr "Phone"
+
+#: .\legal\templates\legal\impressum_text.html:17
+msgid "Umsatzsteuer-Identifikationsnummer"
+msgstr "VAT identification number"
+
+#: .\legal\templates\legal\impressum_text.html:19
+msgid ""
+"Wir sind zur Teilnahme an einem Streitbeilegungsverfahren vor einer "
+"Verbraucherschlichtungsstelle weder verpflichtet noch bereit."
+msgstr ""
+"We are neither obliged nor willing to participate in dispute resolution "
+"proceedings before a consumer arbitration board."
+
+#: .\legal\templates\legal\impressum_text.html:22
+msgid ""
+"Bitte beachten Sie: Tagesmappe bietet keine telefonische Hotline. Diese "
+"Telefonnummer dient der Angabepflicht und Anliegen, die nicht direkt den "
+"Kundenservice betreffen. Kündigungen und sonstige Supportanfragen können "
+"nicht telefonisch bearbeitet werden."
+msgstr ""
+"Please note: Tagesmappe does not offer a telephone hotline. This phone "
+"number is provided to meet the legal disclosure requirement and for matters "
+"that do not directly concern customer service. Cancellations and other "
+"support requests cannot be handled by phone."
+
+#: .\legal\templates\legal\impressum_text.html:26
+#, python-format
+msgid "Bei allgemeinen Anfragen wenden Sie sich bitte an %(email)s"
+msgstr "For general enquiries, please contact %(email)s"
+
 #: .\pages\structured_data.py:84
 msgid "Arbeitszeiterfassung und Urlaubsverwaltung für kleine Unternehmen"
 msgstr "Time tracking and leave management for small businesses"
 
-#: .\pages\structured_data.py:129
+#: .\pages\structured_data.py:129 .\pages\templates\pages\impressum.html:18
 #: .\pages\templates\pages\ratgeber\_guide_base.html:68
 msgid "Startseite"
 msgstr "Home"
