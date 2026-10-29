@@ -194,9 +194,11 @@ nav a {
     color: white;
 }
 
-/* Burger menu in the navbar's colour */
+/* Burger menu in the navbar's colour. Narrower than Bootstrap's 400px,
+   still wide enough for its longest link (Arbeitszeiterfassung) */
 .navbar .offcanvas {
     --bs-offcanvas-bg: var(--primary-color);
+    --bs-offcanvas-width: 15rem;
 }
 
 #logo {
