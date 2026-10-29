@@ -70,7 +70,7 @@
     <!-- Navbar section -->
     <header class="fixed-top">
         <!-- Main Navbar: no navbar-expand-* class, so the burger stays visible
-             and the menu collapses on every screen size -->
+             and the menu opens as an offcanvas on every screen size -->
         <nav class="navbar" data-bs-theme="dark">
             <div class="container">
                 <!-- Logo -->
@@ -79,8 +79,8 @@
                         height="386"></a>
 
                 <!-- Burger Icon -->
-                <button class="navbar-toggler border-0 px-0" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false"
+                <button class="navbar-toggler border-0 px-0" type="button" data-bs-toggle="offcanvas"
+                    data-bs-target="#navbar-menu" aria-controls="navbar-menu"
                     aria-label="{% if request.user.userprofile.is_team_admin and leave_to_approve %}{% trans 'Menü (offene Abwesenheitsanträge)' %}{% else %}{% trans 'Menü' %}{% endif %}">
                     <i class="fa-solid fa-bars fa-width-auto burger-icon text-white position-relative"
                         aria-hidden="true">
@@ -115,93 +115,101 @@
                     </ul>
                 </div>
 
-                <!-- Burger Menu: opens below the logo row -->
-                <div class="collapse navbar-collapse" id="navbar-menu">
-                    <ul class="navbar-nav me-4">
-                        {% if request.user.is_authenticated %}
-                        <li class="nav-item mt-4">
-                            <a class="nav-link{% if request.path == dashboard_url %} active{% endif %}"
-                                href="{{ dashboard_url }}" {% if request.path == dashboard_url %}aria-current="page"
-                                {% endif %}>{% trans "Dashboard" %}</a>
-                        </li>
+                <!-- Burger Menu: slides in from the right -->
+                <div class="offcanvas offcanvas-end" tabindex="-1" id="navbar-menu"
+                    aria-labelledby="navbar-menu-label">
+                    <div class="offcanvas-header">
+                        <h5 class="offcanvas-title" id="navbar-menu-label">{% trans "Menü" %}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+                            aria-label="{% trans 'Schließen' %}"></button>
+                    </div>
+                    <div class="offcanvas-body">
+                        <ul class="navbar-nav">
+                            {% if request.user.is_authenticated %}
+                            <li class="nav-item">
+                                <a class="nav-link{% if request.path == dashboard_url %} active{% endif %}"
+                                    href="{{ dashboard_url }}" {% if request.path == dashboard_url %}aria-current="page"
+                                    {% endif %}>{% trans "Dashboard" %}</a>
+                            </li>
 
-                        {% if request.user.userprofile.is_team_admin %}
-                        <li class="nav-item">
-                            <a class="nav-link{% if request.path == owner_hours_dashboard_url %} active{% endif %}"
-                                href="{{ owner_hours_dashboard_url }}"
-                                {% if request.path == owner_hours_dashboard_url %}aria-current="page"
-                                {% endif %}>{% trans "Arbeitszeit" %}</a>
-                        </li>
-                        {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link{% if request.path == working_hours_url %} active{% endif %}"
-                                href="{{ working_hours_url }}" {% if request.path == working_hours_url %}aria-current="page"
-                                {% endif %}>{% trans "Arbeitszeit" %}</a>
-                        </li>
-                        {% endif %}
-
-                        <li class="nav-item d-flex align-items-center">
-                            <a class="nav-link{% if request.path == leave_dashboard_url %} active{% endif %}"
-                                href="{{ leave_dashboard_url }}" {% if request.path == leave_dashboard_url %}aria-current="page"
-                                {% endif %}>{% trans "Abwesenheit" %}</a>
-                            {% if request.user.userprofile.is_team_admin and leave_to_approve %}
-                            <div class="leave-notify ms-2"></div>
+                            {% if request.user.userprofile.is_team_admin %}
+                            <li class="nav-item">
+                                <a class="nav-link{% if request.path == owner_hours_dashboard_url %} active{% endif %}"
+                                    href="{{ owner_hours_dashboard_url }}"
+                                    {% if request.path == owner_hours_dashboard_url %}aria-current="page"
+                                    {% endif %}>{% trans "Arbeitszeit" %}</a>
+                            </li>
+                            {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link{% if request.path == working_hours_url %} active{% endif %}"
+                                    href="{{ working_hours_url }}" {% if request.path == working_hours_url %}aria-current="page"
+                                    {% endif %}>{% trans "Arbeitszeit" %}</a>
+                            </li>
                             {% endif %}
-                        </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link{% if request.resolver_match.url_name == 'userprofile' %} active{% endif %}"
-                                href="{{ userprofile_url }}"
-                                {% if request.resolver_match.url_name == 'userprofile' %}aria-current="page"
-                                {% endif %}>{% trans "Mein Profil" %}</a>
-                        </li>
+                            <li class="nav-item d-flex align-items-center">
+                                <a class="nav-link{% if request.path == leave_dashboard_url %} active{% endif %}"
+                                    href="{{ leave_dashboard_url }}" {% if request.path == leave_dashboard_url %}aria-current="page"
+                                    {% endif %}>{% trans "Abwesenheit" %}</a>
+                                {% if request.user.userprofile.is_team_admin and leave_to_approve %}
+                                <div class="leave-notify ms-2"></div>
+                                {% endif %}
+                            </li>
 
-                        {% if request.user.userprofile.is_owner %}
-                        <li class="nav-item">
-                            <a class="nav-link{% if request.path == business_dashboard_url %} active{% endif %}"
-                                href="{{ business_dashboard_url }}"
-                                {% if request.path == business_dashboard_url %}aria-current="page"
-                                {% endif %}>{% trans "Unternehmen" %}</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link{% if request.path == account_settings_url %} active{% endif %}"
-                                href="{{ account_settings_url }}"
-                                {% if request.path == account_settings_url %}aria-current="page"
-                                {% endif %}>{% trans "Mein Konto" %}</a>
-                        </li>
-                        {% endif %}
-                        <li>
-                            <hr class="my-2">
-                        </li>
-                        {% else %}
-                        <li class="nav-item mt-4">
-                            <a class="nav-link{% if request.path == time_tracking_url %} active{% endif %}"
-                                href="{{ time_tracking_url }}" {% if request.path == time_tracking_url %}aria-current="page"
-                                {% endif %}>{% trans "Arbeitszeiterfassung" %}</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link{% if request.path == leave_management_url %} active{% endif %}"
-                                href="{{ leave_management_url }}"
-                                {% if request.path == leave_management_url %}aria-current="page"
-                                {% endif %}>{% trans "Urlaubsverwaltung" %}</a>
-                        </li>
-                        {% endif %}
-                        <li class="nav-item">
-                            <a class="nav-link{% if request.path == about_url %} active{% endif %}"
-                                href="{{ about_url }}" {% if request.path == about_url %}aria-current="page"
-                                {% endif %}>{% trans "Über uns" %}</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link{% if request.path == pricing_url %} active{% endif %}"
-                                href="{{ pricing_url }}" {% if request.path == pricing_url %}aria-current="page"
-                                {% endif %}>{% trans "Preise" %}</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link{% if request.path == help_url %} active{% endif %}"
-                                href="{{ help_url }}" {% if request.path == help_url %}aria-current="page"
-                                {% endif %}>{% trans "Hilfe" %}</a>
-                        </li>
-                    </ul>
+                            <li class="nav-item">
+                                <a class="nav-link{% if request.resolver_match.url_name == 'userprofile' %} active{% endif %}"
+                                    href="{{ userprofile_url }}"
+                                    {% if request.resolver_match.url_name == 'userprofile' %}aria-current="page"
+                                    {% endif %}>{% trans "Mein Profil" %}</a>
+                            </li>
+
+                            {% if request.user.userprofile.is_owner %}
+                            <li class="nav-item">
+                                <a class="nav-link{% if request.path == business_dashboard_url %} active{% endif %}"
+                                    href="{{ business_dashboard_url }}"
+                                    {% if request.path == business_dashboard_url %}aria-current="page"
+                                    {% endif %}>{% trans "Unternehmen" %}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link{% if request.path == account_settings_url %} active{% endif %}"
+                                    href="{{ account_settings_url }}"
+                                    {% if request.path == account_settings_url %}aria-current="page"
+                                    {% endif %}>{% trans "Mein Konto" %}</a>
+                            </li>
+                            {% endif %}
+                            <li>
+                                <hr class="my-2">
+                            </li>
+                            {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link{% if request.path == time_tracking_url %} active{% endif %}"
+                                    href="{{ time_tracking_url }}" {% if request.path == time_tracking_url %}aria-current="page"
+                                    {% endif %}>{% trans "Arbeitszeiterfassung" %}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link{% if request.path == leave_management_url %} active{% endif %}"
+                                    href="{{ leave_management_url }}"
+                                    {% if request.path == leave_management_url %}aria-current="page"
+                                    {% endif %}>{% trans "Urlaubsverwaltung" %}</a>
+                            </li>
+                            {% endif %}
+                            <li class="nav-item">
+                                <a class="nav-link{% if request.path == about_url %} active{% endif %}"
+                                    href="{{ about_url }}" {% if request.path == about_url %}aria-current="page"
+                                    {% endif %}>{% trans "Über uns" %}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link{% if request.path == pricing_url %} active{% endif %}"
+                                    href="{{ pricing_url }}" {% if request.path == pricing_url %}aria-current="page"
+                                    {% endif %}>{% trans "Preise" %}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link{% if request.path == help_url %} active{% endif %}"
+                                    href="{{ help_url }}" {% if request.path == help_url %}aria-current="page"
+                                    {% endif %}>{% trans "Hilfe" %}</a>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </nav>

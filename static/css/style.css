@@ -194,6 +194,11 @@ nav a {
     color: white;
 }
 
+/* Burger menu in the navbar's colour */
+.navbar .offcanvas {
+    --bs-offcanvas-bg: var(--primary-color);
+}
+
 /* Burger menu only as wide as its longest link, so the divider is too.
    Opened below md, it reaches the bottom of the screen
    (3.5rem = closed navbar). */

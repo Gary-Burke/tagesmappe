@@ -5098,7 +5098,7 @@ class SideNavActiveLinkTests(ProfilesTestMixin, TestCase):
             '<a class="nav-link active" href="%s" aria-current="page">'
             'Dashboard</a>' % reverse("dashboard"),
             html=True)
-        # Once in the side nav and once in the burger menu
+        # Once in the side nav and once in the offcanvas burger menu
         self.assertContains(response, 'aria-current="page"', count=2)
 
 
