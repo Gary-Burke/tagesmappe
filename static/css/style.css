@@ -164,12 +164,21 @@ nav {
     padding-top: 0.75rem;
 }
 
+nav a {
+    text-decoration: none;
+    color: white;
+}
+
 nav i {
     font-size: 1.25rem;
 }
 
 nav .burger-icon {
     font-size: 1.5rem;
+}
+
+.navbar-collapse.collapsing {
+    transition: 0.3s ease-in-out;
 }
 
 /* Red dot centred on the bottom-right corner of the burger bars:
@@ -189,9 +198,13 @@ nav .burger-icon .leave-notify {
     box-shadow: none;
 }
 
-nav a {
-    text-decoration: none;
-    color: white;
+.nav-link {
+    color: var(--light-color);
+}
+
+.navbar-nav .nav-link.active {
+    color: var(--light-color);
+    font-weight: 700;
 }
 
 /* Burger menu in the navbar's colour. Narrower than Bootstrap's 400px,
@@ -319,7 +332,7 @@ footer a {
     color: var(--primary-color);
 }
 
-footer a:hover {    
+footer a:hover {
     color: var(--alt-color);
 }
 
@@ -384,7 +397,11 @@ footer .container {
 
 /* XX-Large screen sizes - 1600px up*/
 @media screen and (min-width: 1600px) {
-    #scroll-top {                                
-        right: 5vw;        
+    #scroll-top {
+        right: 5vw;
+    }
+
+    .navbar .offcanvas {
+        --bs-offcanvas-width: 20rem;
     }
 }

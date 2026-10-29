@@ -124,7 +124,7 @@
                             aria-label="{% trans 'Schließen' %}"></button>
                     </div>
                     <div class="offcanvas-body">
-                        <ul class="navbar-nav">
+                        <ul class="navbar-nav ps-2">
                             {% if request.user.is_authenticated %}
                             <li class="nav-item">
                                 <a class="nav-link{% if request.path == dashboard_url %} active{% endif %}"
