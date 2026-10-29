@@ -10,6 +10,9 @@
 {% url 'account_settings' as account_settings_url %}
 {% url 'help' as help_url %}
 {% url 'pricing' as pricing_url %}
+{% url 'about' as about_url %}
+{% url 'time_tracking' as time_tracking_url %}
+{% url 'leave_management' as leave_management_url %}
 {% url 'working_hours' as working_hours_url %}
 {% url 'userprofile' request.user.userprofile.id as userprofile_url %}
 
@@ -66,75 +69,23 @@
 
     <!-- Navbar section -->
     <header class="fixed-top">
-        <!-- Main Navbar -->
-        <nav>
-            <div class="container d-flex align-items-center flex-wrap">
+        <!-- Main Navbar: no navbar-expand-* class, so the burger stays visible
+             and the menu collapses on every screen size -->
+        <nav class="navbar" data-bs-theme="dark">
+            <div class="container">
                 <!-- Logo -->
-                <a class="me-auto" href="{% url 'index' %}"><img src="{% static 'images/logo.webp' %}" alt="Tagesmappe"
-                        id="logo" width="511" height="386"></a>
+                <a class="navbar-brand py-0 me-auto" href="{% url 'index' %}"><img
+                        src="{% static 'images/logo.webp' %}" alt="Tagesmappe" id="logo" width="511" height="386"></a>
 
                 <!-- Burger Icon -->
-                <div class="btn-group">
+                <button class="navbar-toggler position-relative" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false"
+                    aria-label="{% if request.user.userprofile.is_team_admin and leave_to_approve %}{% trans 'Menü (offene Abwesenheitsanträge)' %}{% else %}{% trans 'Menü' %}{% endif %}">
+                    <span class="navbar-toggler-icon"></span>
                     {% if request.user.userprofile.is_team_admin and leave_to_approve %}
-                    <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
-                        aria-label="{% trans 'Menü (offene Abwesenheitsanträge)' %}"
-                        class="d-flex align-items-baseline position-relative" style="left: 0.9rem;">
-                        <i class="fa-solid fa-bars burger-icon" aria-hidden="true"></i>
-                        <div class="leave-notify position-relative" style="top: 0.35rem; right: 0.6rem;"></div>
-                    </a>
-                    {% else %}
-                    <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
-                        aria-label="{% trans 'Menü' %}" class="d-flex align-items-baseline">
-                        <i class="fa-solid fa-bars burger-icon" aria-hidden="true"></i>
-                    </a>
+                    <span class="leave-notify position-absolute top-0 start-100 translate-middle"></span>
                     {% endif %}
-                    <!-- Dropdown Menu -->
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        {% if request.user.is_authenticated %}
-                        <li><a class="dropdown-item" href="{% url 'dashboard' %}">{% trans "Dashboard" %}</a></li>
-
-                        {% if request.user.userprofile.is_team_admin %}
-                        <li><a class="dropdown-item"
-                                href="{% url 'owner_hours_dashboard' %}">{% trans "Arbeitszeit" %}</a></li>
-                        {% else %}
-                        <li><a class="dropdown-item" href="{% url 'working_hours' %}">{% trans "Arbeitszeit" %}</a></li>
-                        {% endif %}
-
-                        {% if request.user.userprofile.is_team_admin and leave_to_approve %}
-                        <li class="d-flex align-items-center">
-                            <a class="dropdown-item" href="{% url 'leave_dashboard' %}"
-                                style="width: fit-content;">{% trans "Abwesenheit" %}</a>
-                            <div class="leave-notify"></div>
-                        </li>
-                        {% else %}
-                        <li><a class="dropdown-item" href="{% url 'leave_dashboard' %}">{% trans "Abwesenheit" %}</a>
-                        </li>
-                        {% endif %}
-
-                        <li><a class="dropdown-item" href="{{ userprofile_url }}">{% trans "Mein Profil" %}</a></li>
-
-                        {% if request.user.userprofile.is_owner %}
-                        <li><a class="dropdown-item" href="{% url 'business_dashboard' %}">{% trans "Unternehmen" %}</a>
-                        </li>
-                        <li><a class="dropdown-item" href="{% url 'account_settings' %}">{% trans "Mein Konto" %}</a>
-                        </li>
-                        {% endif %}
-                        <li>
-                            <hr class="dropdown-divider">
-                        </li>
-                        {% endif %}                        
-                        {% if not request.user.is_authenticated %}
-                        <li><a class="dropdown-item"
-                                href="{% url 'time_tracking' %}">{% trans "Arbeitszeiterfassung" %}</a></li>
-                        <li><a class="dropdown-item"
-                                href="{% url 'leave_management' %}">{% trans "Urlaubsverwaltung" %}</a></li>
-                        {% endif %}
-                        <li><a class="dropdown-item" href="{% url 'about' %}">{% trans "Über uns" %}</a></li>
-                        <li><a class="dropdown-item" href="{% url 'pricing' %}">{% trans "Preise" %}</a></li>
-                        <li><a class="dropdown-item" href="{% url 'help' %}">{% trans "Hilfe" %}</a></li>
-                        
-                    </ul>
-                </div>
+                </button>
 
                 <!-- Account Icon -->
                 <div class="btn-group ms-3">
@@ -149,8 +100,8 @@
                         {% endif %}
 
                     </a>
-                    <!-- Dropdown Menu -->
-                    <ul class="dropdown-menu dropdown-menu-end">
+                    <!-- Dropdown Menu (light, not part of the dark navbar) -->
+                    <ul class="dropdown-menu dropdown-menu-end" data-bs-theme="light">
                         {% if request.user.is_authenticated  %}
                         <li><a class="dropdown-item" href="{% url 'account_logout' %}">{% trans "Abmelden" %}</a></li>
                         {% else %}
@@ -158,6 +109,95 @@
                         <li><a class="dropdown-item" href="{% url 'account_signup' %}">{% trans "Registrieren" %}</a>
                         </li>
                         {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Burger Menu: opens below the logo row -->
+                <div class="collapse navbar-collapse" id="navbar-menu">
+                    <ul class="navbar-nav navbar-nav-scroll mb-2">
+                        {% if request.user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == dashboard_url %} active{% endif %}"
+                                href="{{ dashboard_url }}" {% if request.path == dashboard_url %}aria-current="page"
+                                {% endif %}>{% trans "Dashboard" %}</a>
+                        </li>
+
+                        {% if request.user.userprofile.is_team_admin %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == owner_hours_dashboard_url %} active{% endif %}"
+                                href="{{ owner_hours_dashboard_url }}"
+                                {% if request.path == owner_hours_dashboard_url %}aria-current="page"
+                                {% endif %}>{% trans "Arbeitszeit" %}</a>
+                        </li>
+                        {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == working_hours_url %} active{% endif %}"
+                                href="{{ working_hours_url }}" {% if request.path == working_hours_url %}aria-current="page"
+                                {% endif %}>{% trans "Arbeitszeit" %}</a>
+                        </li>
+                        {% endif %}
+
+                        <li class="nav-item d-flex align-items-center">
+                            <a class="nav-link{% if request.path == leave_dashboard_url %} active{% endif %}"
+                                href="{{ leave_dashboard_url }}" {% if request.path == leave_dashboard_url %}aria-current="page"
+                                {% endif %}>{% trans "Abwesenheit" %}</a>
+                            {% if request.user.userprofile.is_team_admin and leave_to_approve %}
+                            <div class="leave-notify ms-2"></div>
+                            {% endif %}
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.resolver_match.url_name == 'userprofile' %} active{% endif %}"
+                                href="{{ userprofile_url }}"
+                                {% if request.resolver_match.url_name == 'userprofile' %}aria-current="page"
+                                {% endif %}>{% trans "Mein Profil" %}</a>
+                        </li>
+
+                        {% if request.user.userprofile.is_owner %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == business_dashboard_url %} active{% endif %}"
+                                href="{{ business_dashboard_url }}"
+                                {% if request.path == business_dashboard_url %}aria-current="page"
+                                {% endif %}>{% trans "Unternehmen" %}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == account_settings_url %} active{% endif %}"
+                                href="{{ account_settings_url }}"
+                                {% if request.path == account_settings_url %}aria-current="page"
+                                {% endif %}>{% trans "Mein Konto" %}</a>
+                        </li>
+                        {% endif %}
+                        <li>
+                            <hr class="my-2">
+                        </li>
+                        {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == time_tracking_url %} active{% endif %}"
+                                href="{{ time_tracking_url }}" {% if request.path == time_tracking_url %}aria-current="page"
+                                {% endif %}>{% trans "Arbeitszeiterfassung" %}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == leave_management_url %} active{% endif %}"
+                                href="{{ leave_management_url }}"
+                                {% if request.path == leave_management_url %}aria-current="page"
+                                {% endif %}>{% trans "Urlaubsverwaltung" %}</a>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == about_url %} active{% endif %}"
+                                href="{{ about_url }}" {% if request.path == about_url %}aria-current="page"
+                                {% endif %}>{% trans "Über uns" %}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == pricing_url %} active{% endif %}"
+                                href="{{ pricing_url }}" {% if request.path == pricing_url %}aria-current="page"
+                                {% endif %}>{% trans "Preise" %}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == help_url %} active{% endif %}"
+                                href="{{ help_url }}" {% if request.path == help_url %}aria-current="page"
+                                {% endif %}>{% trans "Hilfe" %}</a>
+                        </li>
                     </ul>
                 </div>
             </div>
