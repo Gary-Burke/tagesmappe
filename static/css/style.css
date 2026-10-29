@@ -188,9 +188,20 @@ nav a {
     color: white;
 }
 
-/* Burger menu only as wide as its longest link, so the divider is too */
+/* Burger menu only as wide as its longest link, so the divider is too.
+   Opened, it reaches the bottom of the screen (3.5rem = closed navbar). */
 nav .navbar-nav {
     width: fit-content;
+    min-height: calc(100dvh - 3.5rem);
+}
+
+/* A menu longer than the screen scrolls */
+.navbar-collapse {
+    max-height: calc(100dvh - 3.5rem);
+}
+
+.navbar-collapse.show {
+    overflow-y: auto;
 }
 
 #logo {
@@ -360,6 +371,25 @@ footer .container {
 @media screen and (min-width: 420px) {
     footer ul {
         display: inline-flex;
+    }
+}
+
+/* Small screen sizes - 576px up*/
+@media screen and (min-width: 576px) {
+    /* Grid instead of flex: the opened burger menu sits under the logo
+       column, so its longest link ends where the burger icon starts */
+    .navbar>.container {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+    }
+
+    .navbar-brand {
+        justify-self: start;
+    }
+
+    .navbar-collapse {
+        grid-column: 1;
+        justify-self: end;
     }
 }
 
