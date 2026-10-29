@@ -172,6 +172,12 @@ nav .burger-icon {
     font-size: 1.5rem;
 }
 
+/* Red dot centred on the bottom-right corner of the burger bars:
+   the bars end 0.125em above the bottom of the icon's box */
+nav .burger-icon .leave-notify {
+    margin-top: -0.125em;
+}
+
 /* Same padding as the nav rule above (Bootstrap's .navbar overrides it),
    keeps the navbar 3.5rem high: the side nav starts below it */
 .navbar {
