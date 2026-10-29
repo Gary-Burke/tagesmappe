@@ -2666,6 +2666,14 @@ class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
             "A new verification code has been sent to "
             "new.owner@example.com."])
 
+    def test_signup_saves_the_signup_language(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+
+        self.sign_up()
+
+        user = User.objects.get(email="new.owner@example.com")
+        self.assertEqual(user.userprofile.preferred_language, "en")
+
     def test_signup_shows_no_code_sent_message(self):
         # The code page itself says where the code was sent.
         response = self.sign_up()
@@ -2768,6 +2776,16 @@ class SignupEmailVerificationTests(SignupFlowMixin, TestCase):
             response, reverse("index"), fetch_redirect_response=False)
         self.assertRedirects(
             self.client.get(reverse("index")), reverse("employee_onboard"))
+
+    def test_invited_employee_signup_saves_the_signup_language(self):
+        self.accept_invite()
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+
+        self.sign_up("new.staff@example.com")
+
+        profile = User.objects.get(email="new.staff@example.com").userprofile
+        self.assertEqual(profile.preferred_language, "en")
+        self.assertEqual(profile.account, self.account)
 
     # --- invitee's email field is fixed to the invited address ---------
     def email_input(self, response):
