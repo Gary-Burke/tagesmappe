@@ -115,7 +115,7 @@
 
                 <!-- Burger Menu: opens below the logo row -->
                 <div class="collapse navbar-collapse" id="navbar-menu">
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav me-4">
                         {% if request.user.is_authenticated %}
                         <li class="nav-item mt-4">
                             <a class="nav-link{% if request.path == dashboard_url %} active{% endif %}"
