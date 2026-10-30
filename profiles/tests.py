@@ -5526,10 +5526,15 @@ class SendTrialOnboardingEmailsCommandTests(ProfilesTestMixin, TestCase):
             "profiles.management.commands.send_trial_onboarding_emails",
             level="ERROR",
         ):
-            output = self.run_command()
+            output, error = call_failing_command(
+                "send_trial_onboarding_emails")
 
         account.refresh_from_db()
         self.assertIn("Sent 0 trial onboarding email(s).", output)
+        self.assertEqual(
+            error,
+            "Failed to send 1 trial onboarding email(s): "
+            f"account IDs [{account.pk}].")
         self.assertIsNone(account.trial_onboarding_email_sent_at)
 
         self.run_command()
@@ -5555,10 +5560,16 @@ class SendTrialOnboardingEmailsCommandTests(ProfilesTestMixin, TestCase):
             "profiles.management.commands.send_trial_onboarding_emails",
             level="ERROR",
         ):
-            output = self.run_command()
+            output, error = call_failing_command(
+                "send_trial_onboarding_emails")
 
         other.refresh_from_db()
         self.assertIn("Sent 1 trial onboarding email(s).", output)
+        # Exits with an error, so the scheduler shows the run as failed
+        self.assertEqual(
+            error,
+            "Failed to send 1 trial onboarding email(s): "
+            f"account IDs [{failing.pk}].")
         self.assertEqual(mail.outbox[0].to, ["other@example.com"])
         self.assertIsNotNone(other.trial_onboarding_email_sent_at)
 
