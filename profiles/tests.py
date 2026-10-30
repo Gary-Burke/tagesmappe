@@ -23,7 +23,7 @@ from django.contrib.messages.storage.fallback import FallbackStorage
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.core import mail
 from django.core.cache import cache
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -87,6 +87,19 @@ FAST_TEST_SETTINGS = override_settings(
 
 def ok_response(request):
     return Mock(status_code=200)
+
+
+def call_failing_command(name):
+    """
+    Runs a management command that should finish its run and then exit
+    with an error. Returns its output and the error message.
+    """
+    out = StringIO()
+    try:
+        call_command(name, stdout=out)
+    except CommandError as e:
+        return out.getvalue(), str(e)
+    raise AssertionError(f"{name} did not exit with an error")
 
 
 class ProfilesTestMixin:
@@ -4966,13 +4979,18 @@ class PurgeIncompleteSignupsCommandTests(SignupFlowMixin, TestCase):
                                  joined_days_ago=self.old())
 
         with self.assertLogs(INCOMPLETE_SIGNUP_LOGGER, level="ERROR"):
-            output = self.run_command()
+            output, error = call_failing_command("purge_incomplete_signups")
 
         self.assertKept(blocked)
         self.assertTrue(EmailAddress.objects.filter(
             user_id=blocked.pk).exists())
         self.assertDeleted(other)
         self.assertIn("Deleted 1 incomplete signup(s).", output)
+        # Exits with an error, so the scheduler shows the run as failed
+        self.assertEqual(
+            error,
+            "Failed to delete 1 incomplete signup(s): "
+            f"profile IDs [{blocked.userprofile.pk}].")
 
     def test_second_run_changes_nothing(self):
         self.make_signup("gone@example.com", joined_days_ago=self.old())

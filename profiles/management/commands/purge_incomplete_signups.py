@@ -3,7 +3,7 @@ import logging
 import datetime
 
 from django.conf import settings
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -54,11 +54,13 @@ class Command(BaseCommand):
             incomplete_signups(cutoff).values_list("pk", flat=True))
 
         deleted_count = 0
+        failed_ids = []
         for profile_id in profile_ids:
             try:
                 if self._delete_signup(profile_id, cutoff):
                     deleted_count += 1
             except Exception as e:
+                failed_ids.append(profile_id)
                 logger.error(
                     f"Failed to delete incomplete signup {profile_id}: {e}",
                     exc_info=True,
@@ -66,6 +68,13 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(
             f"Deleted {deleted_count} incomplete signup(s)."))
+
+        # Exit with an error, so the scheduler shows the run as failed,
+        # not only the log. The other signups were still deleted.
+        if failed_ids:
+            raise CommandError(
+                f"Failed to delete {len(failed_ids)} incomplete signup(s): "
+                f"profile IDs {failed_ids}.")
 
     def _delete_signup(self, profile_id, cutoff):
         with transaction.atomic():
