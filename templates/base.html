@@ -115,8 +115,10 @@
                     </ul>
                 </div>
 
-                <!-- Burger Menu: slides in from the right -->
-                <div class="offcanvas offcanvas-end" tabindex="-1" id="navbar-menu"
+                <!-- Burger Menu: slides in from the right. role="dialog" is set
+                     here because aria-labelledby is not allowed on a plain div;
+                     Bootstrap only adds the role while the menu is open -->
+                <div class="offcanvas offcanvas-end" tabindex="-1" id="navbar-menu" role="dialog"
                     aria-labelledby="navbar-menu-label">
                     <div class="offcanvas-header">
                         <h5 class="offcanvas-title" id="navbar-menu-label">{% trans "Menü" %}</h5>
