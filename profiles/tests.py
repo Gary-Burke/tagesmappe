@@ -3363,6 +3363,29 @@ class AccountPageTitleTests(SignupFlowMixin, TestCase):
                     self.title(response), f"{expected} - Tagesmappe")
 
 
+@FAST_TEST_SETTINGS
+class AllauthLayoutTests(ProfilesTestMixin, TestCase):
+    """
+    templates/allauth/layouts/base.html, the page shell of allauth's own
+    pages that the site does not override (e.g. /accounts/email/).
+    """
+
+    def test_declares_the_page_language(self):
+        user, _ = self.make_user_profile(
+            "layout-owner", account=self.make_account())
+
+        for language in ("de", "en"):
+            # logout() also clears the language cookie
+            self.client.logout()
+            self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+            self.login(user)
+            with self.subTest(language=language):
+                response = self.client.get(reverse("account_email"))
+                self.assertTemplateUsed(
+                    response, "allauth/layouts/base.html")
+                self.assertContains(response, f'<html lang="{language}">')
+
+
 # ======================================================================
 # Invitations + seat management
 # ======================================================================

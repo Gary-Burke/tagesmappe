@@ -4494,7 +4494,7 @@ msgstr "If it was you, you can sign up for an account using the link below."
 msgid "Unknown Account"
 msgstr "Unknown Account"
 
-#: .\templates\allauth\layouts\base.html:74
+#: .\templates\allauth\layouts\base.html:75
 #: .\templates\socialaccount\signup.html:9
 #: .\templates\socialaccount\signup.html:25
 msgid "Sign Up"
@@ -4700,47 +4700,47 @@ msgstr ""
 "You currently do not have any email address set up. You should really add an "
 "email address so you can receive notifications, reset your password, etc."
 
-#: .\templates\allauth\layouts\base.html:18
+#: .\templates\allauth\layouts\base.html:19
 msgid "Messages:"
 msgstr "Messages:"
 
-#: .\templates\allauth\layouts\base.html:25
+#: .\templates\allauth\layouts\base.html:26
 msgid "Menu:"
 msgstr "Menu:"
 
-#: .\templates\allauth\layouts\base.html:31
+#: .\templates\allauth\layouts\base.html:32
 msgid "Change Email"
 msgstr "Change Email"
 
-#: .\templates\allauth\layouts\base.html:37
+#: .\templates\allauth\layouts\base.html:38
 msgid "Change Password"
 msgstr "Change Password"
 
-#: .\templates\allauth\layouts\base.html:43
+#: .\templates\allauth\layouts\base.html:44
 #: .\templates\socialaccount\connections.html:5
 #: .\templates\socialaccount\connections.html:9
 msgid "Account Connections"
 msgstr "Account Connections"
 
-#: .\templates\allauth\layouts\base.html:49
+#: .\templates\allauth\layouts\base.html:50
 #: .\templates\mfa\authenticate.html:10 .\templates\mfa\index.html:5
 #: .\templates\mfa\index.html:9
 msgid "Two-Factor Authentication"
 msgstr "Two-Factor Authentication"
 
-#: .\templates\allauth\layouts\base.html:55
+#: .\templates\allauth\layouts\base.html:56
 #: .\templates\usersessions\usersession_list.html:6
 #: .\templates\usersessions\usersession_list.html:10
 msgid "Sessions"
 msgstr "Sessions"
 
-#: .\templates\allauth\layouts\base.html:61 .\templates\idp\oidc\logout.html:4
+#: .\templates\allauth\layouts\base.html:62 .\templates\idp\oidc\logout.html:4
 #: .\templates\idp\oidc\logout.html:8 .\templates\idp\oidc\logout.html:21
 #: .\templates\usersessions\usersession_list.html:76
 msgid "Sign Out"
 msgstr "Sign Out"
 
-#: .\templates\allauth\layouts\base.html:68 .\templates\mfa\authenticate.html:6
+#: .\templates\allauth\layouts\base.html:69 .\templates\mfa\authenticate.html:6
 #: .\templates\mfa\authenticate.html:24 .\templates\openid\login.html:5
 #: .\templates\openid\login.html:9 .\templates\openid\login.html:20
 #: .\templates\socialaccount\login.html:5
