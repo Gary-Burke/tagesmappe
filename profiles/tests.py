@@ -2422,6 +2422,29 @@ class UserProfileUpdateViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertNotEqual(owner_profile.first_name, "Hacked")
 
+    def test_profile_links_to_password_change(self):
+        # Also on a read-only account: AccountAccessMiddleware leaves
+        # /accounts/ open, so the password can still be changed there.
+        for status in (Account.Status.ACTIVE, Account.Status.LOCKED):
+            with self.subTest(status=status):
+                account = self.make_account(
+                    status=status, locked_at=timezone.now()
+                    if status == Account.Status.LOCKED else None)
+                user, profile = self.make_user_profile(
+                    f"password-link-{status}", account=account)
+                self.login(user)
+
+                response = self.client.get(
+                    reverse("userprofile", args=[profile.pk]))
+
+                self.assertContains(
+                    response,
+                    f'href="{reverse("account_change_password")}"')
+                self.assertEqual(
+                    self.client.get(
+                        reverse("account_change_password")).status_code,
+                    200)
+
 
 # ======================================================================
 # Signup + email verification by code

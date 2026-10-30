@@ -40,6 +40,12 @@
                 {% endif %}
             </div>
         </form>
+
+        <!-- Password: allauth's page, open on a read-only account too -->
+        <p class="ms-2 mt-5 pt-3 border-top">
+            <a href="{% url 'account_change_password' %}">
+                <i class="fa-solid fa-key me-2" aria-hidden="true"></i>{% trans "Passwort ändern" %}</a>
+        </p>
     </div>
 </section>
 

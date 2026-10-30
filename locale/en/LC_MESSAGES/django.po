@@ -4631,6 +4631,7 @@ msgstr ""
 msgid "Ungültiges Token"
 msgstr "Bad Token"
 
+#: .\profiles\templates\profiles\userprofile.html:47
 #: .\templates\account\password_reset_from_key.html:6
 #: .\templates\account\password_reset_from_key.html:17
 #: .\templates\account\password_reset_from_key.html:37
