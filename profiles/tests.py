@@ -5364,13 +5364,17 @@ class LockExpiredTrialsCommandTests(ProfilesTestMixin, TestCase):
             "profiles.management.commands.lock_expired_trials",
             level="ERROR",
         ):
-            output = self.run_command()
+            output, error = call_failing_command("lock_expired_trials")
 
         failing.refresh_from_db()
         other.refresh_from_db()
         self.assertIn("Locked 1 expired trial(s).", output)
         self.assertEqual(failing.account_status, Account.Status.TRIAL)
         self.assertEqual(other.account_status, Account.Status.LOCKED)
+        # Exits with an error, so the scheduler shows the run as failed
+        self.assertEqual(
+            error,
+            f"Failed to lock 1 expired trial(s): account IDs [{failing.pk}].")
 
     def test_long_expired_trial_is_locked_but_not_purged_the_same_night(self):
         account = self.make_account(
