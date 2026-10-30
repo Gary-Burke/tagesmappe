@@ -4185,8 +4185,6 @@ msgstr "This account is inactive."
 
 #: .\templates\account\confirm_email_verification_code.html:7
 #: .\templates\account\confirm_email_verification_code.html:14
-#: .\templates\account\email_confirm.html:8
-#: .\templates\account\email_confirm.html:16
 msgid "E-Mail-Adresse bestätigen"
 msgstr "Confirm Email Address"
 
@@ -4207,7 +4205,6 @@ msgstr[0] "The code is valid for %(minutes)s more minute."
 msgstr[1] "The code is valid for %(minutes)s more minutes."
 
 #: .\templates\account\confirm_email_verification_code.html:29
-#: .\templates\account\email_confirm.html:34
 msgid "Bestätigen"
 msgstr "Confirm"
 
@@ -4216,7 +4213,6 @@ msgid "Neuen Code anfordern"
 msgstr "Request a new code"
 
 #: .\templates\account\confirm_email_verification_code.html:55
-#: .\templates\account\verification_sent.html:24
 msgid ""
 "Falls Sie die Bestätigungs-E-Mail nicht in Ihrem Posteingang finden, "
 "überprüfen Sie bitte Ihren Spam-Ordner. Bitte kontaktieren Sie uns, falls "
@@ -4452,34 +4448,6 @@ msgstr "If it was you, you can sign up for an account using the link below."
 msgid "Unknown Account"
 msgstr "Unknown Account"
 
-#: .\templates\account\email_confirm.html:23
-#, python-format
-msgid ""
-"Bitte bestätigen Sie, dass <a href=\"mailto:%(email)s\">%(email)s</a> die E-"
-"Mail-Adresse des Benutzers %(user_display)s ist."
-msgstr ""
-"Please confirm that <a href=\"mailto:%(email)s\">%(email)s</a> is an email "
-"address for user %(user_display)s."
-
-#: .\templates\account\email_confirm.html:40
-#, python-format
-msgid ""
-"Die E-mail %(email)s kann nicht bestätigt werden, da sie bereits von einem "
-"anderen Konto verwendet wirde."
-msgstr ""
-"Unable to confirm %(email)s because it is already confirmed by a different "
-"account."
-
-#: .\templates\account\email_confirm.html:47
-#, python-format
-msgid ""
-"Dieser Bestätigungslink in der E-Mail ist abgelaufen oder ungültig. Bitte "
-"senden Sie eine <a href=\"%(email_url)s\">neue Anfrage zur Bestätigung per E-"
-"Mail.</a>."
-msgstr ""
-"This email confirmation link is expired or invalid. Please <a "
-"href=\"%(email_url)s\">issue a new email confirmation request</a>."
-
 #: .\templates\account\login.html:7 .\templates\allauth\layouts\base.html:74
 #: .\templates\socialaccount\signup.html:9
 #: .\templates\socialaccount\signup.html:25
@@ -4682,19 +4650,6 @@ msgid ""
 msgstr ""
 "You currently do not have any email address set up. You should really add an "
 "email address so you can receive notifications, reset your password, etc."
-
-#: .\templates\account\verification_sent.html:7
-#: .\templates\account\verification_sent.html:15
-msgid "Bestätigen Sie Ihre E-Mail-Adresse"
-msgstr "Verify Your Email Address"
-
-#: .\templates\account\verification_sent.html:18
-msgid ""
-"Wir haben Ihnen eine E-Mail zur Bestätigung gesendet. Folgen Sie dem darin "
-"enthaltenen Link, um den Anmeldevorgang abzuschließen."
-msgstr ""
-"We have sent an email to you for verification. Follow the link provided to "
-"finalize the signup process."
 
 #: .\templates\allauth\layouts\base.html:18
 msgid "Messages:"
