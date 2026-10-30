@@ -1752,6 +1752,7 @@ msgstr "Time tracking and leave management for small businesses"
 
 #: .\pages\structured_data.py:129 .\pages\templates\pages\impressum.html:18
 #: .\pages\templates\pages\ratgeber\_guide_base.html:68
+#: .\templates\errors\404.html:16 .\templates\errors\500.html:17
 msgid "Startseite"
 msgstr "Home"
 
@@ -4814,20 +4815,28 @@ msgstr "No time for stress."
 msgid "Vielleicht nur ein Tippfehler? Gehen Sie ganz ruhig zur Startseite."
 msgstr "Maybe just a typo? Calmly head back to the home page."
 
+#: .\templates\errors\404.html:20
+msgid "Eine Hand schaltet einen goldenen Wecker aus"
+msgstr "A hand switching off a gold alarm clock"
+
 #: .\templates\errors\500.html:6 .\templates\errors\500.html:9
 msgid "Interner Serverfehler."
 msgstr "Internal server error."
 
 #: .\templates\errors\500.html:11
 msgid ""
-" Die angeforderte Seite kann aufgrund eines internen Serverproblems nicht "
+"Die angeforderte Seite kann aufgrund eines internen Serverproblems nicht "
 "angezeigt werden."
 msgstr ""
-" The requested page cannot be displayed due to an internal server problem."
+"The requested page cannot be displayed due to an internal server problem."
 
 #: .\templates\errors\500.html:13
-msgid "Bitte versuchen Sie es später erneut oder wenden Sie sich an "
-msgstr "Please try again later or contact "
+msgid "Bitte versuchen Sie es später erneut oder wenden Sie sich an"
+msgstr "Please try again later or contact"
+
+#: .\templates\errors\500.html:21
+msgid "Drei Server-Tower in blauem Licht"
+msgstr "Three tower servers in blue light"
 
 #: .\templates\idp\oidc\authorization_form.html:5
 #: .\templates\idp\oidc\authorization_form.html:9

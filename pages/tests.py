@@ -1179,3 +1179,46 @@ class AboutPageTests(PagesTestBase):
         [organization] = [n for n in graph["@graph"]
                           if n["@type"] == "Organization"]
         self.assertEqual(organization["founder"]["name"], "Gary Lewis Burke")
+
+
+class ErrorPageTests(PagesTestBase):
+
+    def get_server_error(self):
+        # A view that raises: Django answers with handler500
+        self.client.raise_request_exception = False
+        with patch("pages.views.render", side_effect=RuntimeError), \
+                self.assertLogs("django.request", level="ERROR"):
+            return self.client.get(reverse("help"))
+
+    def test_rendered_in_german(self):
+        not_found = self.client.get("/does-not-exist/")
+        server_error = self.get_server_error()
+
+        for response, status, alt in (
+            (not_found, 404, "Eine Hand schaltet einen goldenen Wecker aus"),
+            (server_error, 500, "Drei Server-Tower in blauem Licht"),
+        ):
+            with self.subTest(status=status):
+                self.assertContains(
+                    response, ">Startseite</a>", status_code=status)
+                self.assertContains(
+                    response, f'alt="{alt}"', status_code=status)
+
+    def test_rendered_in_english(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        not_found = self.client.get("/does-not-exist/")
+        server_error = self.get_server_error()
+
+        for response, status, alt in (
+            (not_found, 404, "A hand switching off a gold alarm clock"),
+            (server_error, 500, "Three tower servers in blue light"),
+        ):
+            with self.subTest(status=status):
+                self.assertContains(response, ">Home</a>", status_code=status)
+                self.assertContains(
+                    response, f'alt="{alt}"', status_code=status)
+                self.assertNotContains(
+                    response, "Startseite", status_code=status)
+        self.assertContains(
+            server_error, 'h4">The requested page cannot be displayed',
+            status_code=500)
