@@ -3321,6 +3321,77 @@ class PasswordSetViewTests(SignupFlowMixin, TestCase):
 
 
 @FAST_TEST_SETTINGS
+class PasswordChangeRedirectTests(SignupFlowMixin, TestCase):
+    """
+    After a new password, AccountAdapter.get_password_change_redirect_url
+    leads back to Mein Profil, where the password change is linked.
+    """
+
+    def test_password_change_returns_to_profile(self):
+        user, profile = self.make_user_profile(
+            "change-back", account=self.make_account())
+        self.login(user)
+
+        response = self.post(reverse("account_change_password"), {
+            "oldpassword": self.password,
+            "password1": self.signup_password,
+            "password2": self.signup_password,
+        })
+
+        self.assertRedirects(
+            response, reverse("userprofile", args=[profile.pk]))
+        self.assertIn(
+            "Das Passwort wurde geändert.", self.message_texts(response))
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(self.signup_password))
+
+    def test_password_set_returns_to_profile(self):
+        user, profile = self.make_user_profile(
+            "set-back", account=self.make_account())
+        user.set_unusable_password()
+        user.save()
+        self.login(user)
+
+        response = self.post(reverse("account_set_password"), {
+            "password1": self.signup_password,
+            "password2": self.signup_password,
+        })
+
+        self.assertRedirects(
+            response, reverse("userprofile", args=[profile.pk]))
+
+    def test_next_parameter_still_wins(self):
+        user, _ = self.make_user_profile(
+            "change-next", account=self.make_account())
+        self.login(user)
+
+        response = self.post(
+            reverse("account_change_password") + "?next=/help/", {
+                "oldpassword": self.password,
+                "password1": self.signup_password,
+                "password2": self.signup_password,
+            })
+
+        self.assertRedirects(
+            response, "/help/", fetch_redirect_response=False)
+
+    def test_without_business_keeps_allauth_default(self):
+        # Mein Profil would send this user on to the onboarding
+        user, _ = self.make_user_profile("change-no-business", account=None)
+        self.login(user)
+
+        response = self.post(reverse("account_change_password"), {
+            "oldpassword": self.password,
+            "password1": self.signup_password,
+            "password2": self.signup_password,
+        })
+
+        self.assertRedirects(
+            response, reverse("account_change_password"),
+            fetch_redirect_response=False)
+
+
+@FAST_TEST_SETTINGS
 class PasswordHelpTextTests(SignupFlowMixin, TestCase):
     """
     The forms with a new password show forms.PASSWORD_HELP_TEXT instead
