@@ -4,7 +4,7 @@ import datetime
 
 from axes.models import AccessAttempt, AccessFailureLog, AccessLog
 from django.conf import settings
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -52,11 +52,13 @@ class Command(BaseCommand):
         )
 
         purged_count = 0
+        failed_ids = []
         for account in accounts:
             try:
                 if self._purge_account(account.pk):
                     purged_count += 1
             except Exception as e:
+                failed_ids.append(account.pk)
                 logger.error(
                     f"Failed to purge account {account.pk}: {e}",
                     exc_info=True,
@@ -65,11 +67,18 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(f"Purged {purged_count} account(s)."))
 
+        failures = []
+        if failed_ids:
+            failures.append(
+                f"purge {len(failed_ids)} account(s): "
+                f"account IDs {failed_ids}")
+
         try:
             deleted = self._cleanup_consent_archive()
             self.stdout.write(self.style.SUCCESS(
                 f"Deleted {deleted} expired consent archive row(s)."))
         except Exception:
+            failures.append("clean up consent archive")
             logger.error("Failed to clean up consent archive", exc_info=True)
 
         try:
@@ -77,7 +86,13 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(
                 f"Deleted {deleted} expired login record(s)."))
         except Exception:
+            failures.append("clean up login records")
             logger.error("Failed to clean up login records", exc_info=True)
+
+        # Exit with an error, so the scheduler shows the run as failed,
+        # not only the log. The other steps still ran.
+        if failures:
+            raise CommandError(f"Failed to {'; '.join(failures)}.")
 
     def _cleanup_login_records(self):
         # django-axes stores username (= email), IP address and user agent

@@ -4602,11 +4602,50 @@ class PurgeLockedAccountsCommandTests(PurgeTestMixin, TestCase):
             PurgeLockedAccountsCommand, "_purge_account",
             autospec=True, side_effect=purge_or_fail,
         ), self.assertLogs(PURGE_LOGGER, level="ERROR"):
-            output = self.run_command()
+            output, error = call_failing_command("purge_locked_accounts")
 
         self.assertIn("Purged 1 account(s).", output)
         self.assertTrue(Account.objects.filter(pk=failing.pk).exists())
         self.assertFalse(Account.objects.filter(pk=other.pk).exists())
+        # Exits with an error, so the scheduler shows the run as failed
+        self.assertEqual(
+            error,
+            f"Failed to purge 1 account(s): account IDs [{failing.pk}].")
+
+    def test_a_failing_cleanup_does_not_stop_the_others(self):
+        _, _, profile = self.make_locked_account(days_locked=90)
+        self.add_consent_records(profile, OWNER_DOCS)
+
+        with patch.object(
+            PurgeLockedAccountsCommand, "_cleanup_consent_archive",
+            side_effect=RuntimeError("database hiccup"),
+        ), self.assertLogs(PURGE_LOGGER, level="ERROR"):
+            output, error = call_failing_command("purge_locked_accounts")
+
+        self.assertIn("Purged 1 account(s).", output)
+        self.assertIn("Deleted 0 expired login record(s).", output)
+        self.assertEqual(error, "Failed to clean up consent archive.")
+
+    def test_every_failed_step_is_named_in_the_error(self):
+        failing, _, _ = self.make_locked_account(days_locked=90)
+        hiccup = RuntimeError("database hiccup")
+
+        with patch.object(
+            PurgeLockedAccountsCommand, "_purge_account", side_effect=hiccup,
+        ), patch.object(
+            PurgeLockedAccountsCommand, "_cleanup_consent_archive",
+            side_effect=hiccup,
+        ), patch.object(
+            PurgeLockedAccountsCommand, "_cleanup_login_records",
+            side_effect=hiccup,
+        ), self.assertLogs(PURGE_LOGGER, level="ERROR"):
+            output, error = call_failing_command("purge_locked_accounts")
+
+        self.assertIn("Purged 0 account(s).", output)
+        self.assertEqual(
+            error,
+            f"Failed to purge 1 account(s): account IDs [{failing.pk}]; "
+            "clean up consent archive; clean up login records.")
 
     def test_running_twice_does_not_purge_again(self):
         _, _, profile = self.make_locked_account(days_locked=90)
