@@ -3573,39 +3573,47 @@ msgstr ""
 "href=\"%(time_tracking_url)s\" class=\"closing-link\">time tracking with "
 "Tagesmappe</a>."
 
-#: .\profiles\forms.py:21
+#: .\profiles\forms.py:24
 msgid "— Bundesland auswählen —"
 msgstr "— Select federal state —"
 
-#: .\profiles\forms.py:31
+#: .\profiles\forms.py:34
 msgid "Ja"
 msgstr "Yes"
 
-#: .\profiles\forms.py:31
+#: .\profiles\forms.py:34
 msgid "Nein"
 msgstr "No"
 
-#: .\profiles\forms.py:33
+#: .\profiles\forms.py:36
 msgid "Arbeiten Sie am Wochenende?"
 msgstr "Do you work on weekends?"
 
-#: .\profiles\forms.py:39 .\profiles\forms.py:49
+#: .\profiles\forms.py:42 .\profiles\forms.py:52
 msgid "Ihr Arbeitsort"
 msgstr "Your place of work"
 
-#: .\profiles\forms.py:47
+#: .\profiles\forms.py:50
 msgid "Ihr Vorname"
 msgstr "Your first name"
 
-#: .\profiles\forms.py:48
+#: .\profiles\forms.py:51
 msgid "Ihr Nachname"
 msgstr "Your last name"
 
-#: .\profiles\forms.py:68
+#: .\profiles\forms.py:71
 msgid "Bestätigungscode"
 msgstr "Verification code"
 
-#: .\profiles\forms.py:88
+#: .\profiles\forms.py:78
+msgid ""
+"Mindestens 8 Zeichen, nicht nur Ziffern. Bitte kein gängiges Passwort und "
+"nichts, was Ihrem Namen oder Ihrer E-Mail-Adresse ähnelt."
+msgstr ""
+"At least 8 characters, not only numbers. Please avoid common passwords and "
+"anything similar to your name or email address."
+
+#: .\profiles\forms.py:122
 msgid "Ihr Arbeitgeber hat Sie mit dieser Adresse eingeladen."
 msgstr "Your employer invited you with this address."
 

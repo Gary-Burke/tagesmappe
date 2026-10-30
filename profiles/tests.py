@@ -10,13 +10,16 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import allauth
+from allauth.account.forms import default_token_generator
 from allauth.account.internal.flows.email_verification_by_code import (
     EMAIL_VERIFICATION_CODE_SESSION_KEY,
 )
 from allauth.account.models import EmailAddress
+from allauth.account.utils import user_pk_to_url_str
 from axes.models import AccessAttempt, AccessFailureLog, AccessLog
 from django.conf import settings
 from django.contrib import messages as django_messages
+from django.contrib.auth import password_validation
 from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.messages import get_messages
 from django.contrib.messages.storage.fallback import FallbackStorage
@@ -3297,14 +3300,13 @@ class PasswordSetViewTests(SignupFlowMixin, TestCase):
         self.login(self.user)
 
     def test_form_uses_the_site_layout(self):
-        # allauth's own field markup put the help text list inside a <p>,
-        # which is invalid HTML.
+        # allauth's own field markup put the help text inside a <p>, which
+        # is invalid HTML for a list (see PasswordHelpTextTests).
         response = self.client.get(reverse("account_set_password"))
 
         self.assertContains(response, 'class="passwordinput form-control')
         self.assertContains(
-            response,
-            '<div id="id_password1_helptext" class="form-text"><ul>')
+            response, '<div id="id_password1_helptext" class="form-text">')
         self.assertNotContains(response, '<span class="helptext"')
 
     def test_sets_the_password(self):
@@ -3316,6 +3318,90 @@ class PasswordSetViewTests(SignupFlowMixin, TestCase):
         self.assertEqual(response.status_code, 302)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(self.signup_password))
+
+
+@FAST_TEST_SETTINGS
+class PasswordHelpTextTests(SignupFlowMixin, TestCase):
+    """
+    The forms with a new password show forms.PASSWORD_HELP_TEXT instead
+    of allauth's list of the help texts of every password validator.
+    """
+
+    help_texts = {
+        "de": "Mindestens 8 Zeichen, nicht nur Ziffern. Bitte kein "
+              "gängiges Passwort und nichts, was Ihrem Namen oder Ihrer "
+              "E-Mail-Adresse ähnelt.",
+        "en": "At least 8 characters, not only numbers. Please avoid "
+              "common passwords and anything similar to your name or "
+              "email address.",
+    }
+
+    def test_validators_are_the_ones_the_help_text_describes(self):
+        # A change here needs a new PASSWORD_HELP_TEXT
+        validators = password_validation.get_default_password_validators()
+
+        self.assertEqual(
+            [type(v).__name__ for v in validators],
+            ["UserAttributeSimilarityValidator", "MinimumLengthValidator",
+             "CommonPasswordValidator", "NumericPasswordValidator"])
+        self.assertEqual(validators[1].min_length, 8)
+
+    def test_each_password_form_shows_the_short_help_text(self):
+        account = self.make_account()
+        user, _ = self.make_user_profile("help-owner", account=account)
+        no_password, _ = self.make_user_profile(
+            "help-no-password", account=account)
+        no_password.set_unusable_password()
+        no_password.save()
+        # Never logged in: a login would change the token's last_login
+        forgetful, _ = self.make_user_profile(
+            "help-forgetful", account=account)
+        reset_path = reverse("account_reset_password_from_key", kwargs={
+            "uidb36": user_pk_to_url_str(forgetful),
+            "key": default_token_generator.make_token(forgetful),
+        })
+        pages = [
+            # (path, logged-in user)
+            (reverse("account_signup"), None),
+            (reset_path, None),
+            (reverse("account_change_password"), user),
+            (reverse("account_set_password"), no_password),
+        ]
+
+        for language, help_text in self.help_texts.items():
+            with translation.override(language):
+                validator_texts = (
+                    password_validation.password_validators_help_texts())
+            for path, login_as in pages:
+                # logout() also clears the language cookie
+                self.client.logout()
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+                if login_as:
+                    self.login(login_as)
+                with self.subTest(language=language, path=path):
+                    # The reset link redirects to its form
+                    response = self.client.get(path, follow=True)
+
+                    self.assertIn("password1", response.context["form"].fields)
+                    self.assertContains(response, help_text)
+                    for text in validator_texts:
+                        self.assertNotContains(response, text)
+
+    def test_validators_still_check_the_new_password(self):
+        user, _ = self.make_user_profile(
+            "help-short", account=self.make_account())
+        self.login(user)
+
+        response = self.post(reverse("account_change_password"), {
+            "oldpassword": self.password,
+            "password1": "12345678",
+            "password2": "12345678",
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors["password1"])
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(self.password))
 
 
 @FAST_TEST_SETTINGS
