@@ -3568,18 +3568,13 @@ class AllauthLayoutTests(ProfilesTestMixin, TestCase):
     def test_pages_use_the_site_layout(self):
         user, _ = self.make_user_profile(
             "layout-pages", account=self.make_account())
-        pages = [
-            (reverse("account_email"), user),
-            (reverse("account_change_password"), user),
-            (reverse("account_reauthenticate"), user),
-            (reverse("socialaccount_connections"), user),
-            (reverse("socialaccount_login_cancelled"), None),
-        ]
+        self.login(user)
 
-        for path, login_as in pages:
-            self.client.logout()
-            if login_as:
-                self.login(login_as)
+        for path in (
+            reverse("account_email"),
+            reverse("account_change_password"),
+            reverse("account_reauthenticate"),
+        ):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 # The site's navbar, a title like the other pages and

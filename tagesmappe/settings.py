@@ -133,8 +133,9 @@ INSTALLED_APPS = [
     'django.contrib.sites',
     'django.contrib.sitemaps',
     'allauth',
+    # Login with email and password. Login with other services
+    # (allauth.socialaccount, e.g. Google) is not offered.
     'allauth.account',
-    'allauth.socialaccount',
     'axes',
     'crispy_forms',
     'crispy_bootstrap5',
