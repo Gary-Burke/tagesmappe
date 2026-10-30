@@ -1,6 +1,11 @@
 {% load allauth %}
 {% comment %} djlint:off {% endcomment %}
+{% comment %}
+The site's buttons: button-primary, button-cancel for secondary actions,
+and Bootstrap's outline-danger for removing something (as on the seats page).
+{% endcomment %}
 <{% if attrs.href %}a href="{{ attrs.href }}"{% else %}button{% endif %}
+class="button {% if 'danger' in attrs.tags %}btn btn-outline-danger{% elif 'secondary' in attrs.tags or 'outline' in attrs.tags %}button-cancel{% else %}button-primary{% endif %}"
 {% if attrs.form %}form="{{ attrs.form }}"{% endif %}
 {% if attrs.id %}id="{{ attrs.id }}"{% endif %}
 {% if attrs.name %}name="{{ attrs.name }}"{% endif %}

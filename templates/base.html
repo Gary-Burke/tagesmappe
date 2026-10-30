@@ -368,8 +368,11 @@
                 {% endif %}
             </div>
             {% endif %}
+            {# Lets a layout wrap the content block of its pages, see templates/allauth/layouts/base.html #}
+            {% block content_container %}
             {% block content %}
             {% endblock content %}
+            {% endblock content_container %}
         </div>
     </main>
 

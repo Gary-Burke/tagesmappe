@@ -3385,6 +3385,65 @@ class AllauthLayoutTests(ProfilesTestMixin, TestCase):
                     response, "allauth/layouts/base.html")
                 self.assertContains(response, f'<html lang="{language}">')
 
+    def test_pages_use_the_site_layout(self):
+        user, _ = self.make_user_profile(
+            "layout-pages", account=self.make_account())
+        pages = [
+            (reverse("account_email"), user),
+            (reverse("account_change_password"), user),
+            (reverse("account_reauthenticate"), user),
+            (reverse("socialaccount_connections"), user),
+            (reverse("socialaccount_login_cancelled"), None),
+        ]
+
+        for path, login_as in pages:
+            self.client.logout()
+            if login_as:
+                self.login(login_as)
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                # The site's navbar, a title like the other pages and
+                # the content in the column of the site's account pages
+                self.assertTemplateUsed(response, "base.html")
+                self.assertContains(response, 'id="navbar-menu"')
+                # allauth's head_title blocks span lines; browsers
+                # collapse the whitespace
+                title = re.search(
+                    r"<title>(.*?)</title>", response.content.decode(), re.S,
+                ).group(1)
+                self.assertRegex(
+                    " ".join(title.split()), r"^\S.* - Tagesmappe$")
+                self.assertContains(
+                    response, '<div class="container allauth">')
+
+    def test_elements_use_the_site_styles(self):
+        # templates/allauth/elements: the email page uses most of them
+        user, _ = self.make_user_profile(
+            "layout-elements", account=self.make_account())
+        EmailAddress.objects.create(
+            user=user, email=user.email, verified=True, primary=True)
+        EmailAddress.objects.create(
+            user=user, email="second@example.com", verified=False)
+        self.login(user)
+
+        response = self.client.get(reverse("account_email"))
+
+        for html in (
+            '<h1 class="h2 mb-4">',
+            'class="form-check-input"',
+            'class="badge ms-1 text-bg-success"',
+            'class="badge ms-1 text-bg-warning"',
+            'class="button button-primary"',
+            'class="button button-cancel"',
+            'class="button btn btn-outline-danger"',
+        ):
+            with self.subTest(html=html):
+                self.assertContains(response, html)
+        # The add-address form goes through crispy forms
+        self.assertRegex(
+            response.content.decode(),
+            r'<input[^>]*class="[^"]*form-control[^"]*"[^>]*id="id_email"')
+
 
 # ======================================================================
 # Invitations + seat management

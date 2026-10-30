@@ -319,8 +319,8 @@ msgstr "Save"
 #: .\attendance\templates\attendance\leave_dashboard.html:31
 #: .\attendance\templates\attendance\working_hours.html:92
 #: .\attendance\templates\attendance\working_hours_detail.html:78
-#: .\pages\templates\pages\dashboard.html:58 .\templates\base.html:106
-#: .\templates\base.html:110 .\templates\base.html:279
+#: .\pages\templates\pages\dashboard.html:58 .\templates\base.html:155
+#: .\templates\base.html:332
 msgid "Abwesenheit"
 msgstr "Absence"
 
@@ -360,8 +360,8 @@ msgstr "Leave agreements"
 #: .\business\templates\business\business_dashboard.html:54
 #: .\business\templates\business\leave_agreements.html:65
 #: .\business\templates\business\seat_management.html:244
-#: .\pages\templates\pages\dashboard.html:5 .\templates\base.html:94
-#: .\templates\base.html:262
+#: .\pages\templates\pages\dashboard.html:5 .\templates\base.html:134
+#: .\templates\base.html:315
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -485,9 +485,9 @@ msgstr "Cancel leave"
 #: .\attendance\templates\attendance\working_hours.html:91
 #: .\attendance\templates\attendance\working_hours_detail.html:77
 #: .\pages\templates\pages\dashboard.html:43
-#: .\pages\templates\pages\dashboard.html:50 .\templates\base.html:98
-#: .\templates\base.html:100 .\templates\base.html:268
-#: .\templates\base.html:273
+#: .\pages\templates\pages\dashboard.html:50 .\templates\base.html:142
+#: .\templates\base.html:148 .\templates\base.html:321
+#: .\templates\base.html:326
 msgid "Arbeitszeit"
 msgstr "Working hours"
 
@@ -1287,7 +1287,7 @@ msgstr "Category: annual, sick, child, parental or special"
 msgid "Erster Tag"
 msgstr "First day"
 
-#: .\business\export.py:124 .\templates\base.html:177
+#: .\business\export.py:124 .\templates\base.html:230
 msgid "Letzter Tag"
 msgstr "Last day"
 
@@ -1471,8 +1471,8 @@ msgstr "Business details"
 
 #: .\business\templates\business\business_dashboard.html:5
 #: .\business\templates\business\business_dashboard.html:26
-#: .\pages\templates\pages\dashboard.html:73 .\templates\base.html:117
-#: .\templates\base.html:290
+#: .\pages\templates\pages\dashboard.html:73 .\templates\base.html:173
+#: .\templates\base.html:343
 msgid "Unternehmen"
 msgstr "Company"
 
@@ -1794,7 +1794,7 @@ msgid "Startseite"
 msgstr "Home"
 
 #: .\pages\templates\pages\agb.html:5 .\pages\templates\pages\agb.html:7
-#: .\templates\base.html:338
+#: .\templates\base.html:394
 msgid "AGB"
 msgstr "Terms and Conditions"
 
@@ -1804,7 +1804,7 @@ msgstr "General Terms and Conditions for the use of Tagesmappe."
 
 #: .\pages\templates\pages\agb.html:19
 #: .\pages\templates\pages\service_description.html:5
-#: .\pages\templates\pages\service_description.html:7 .\templates\base.html:343
+#: .\pages\templates\pages\service_description.html:7 .\templates\base.html:399
 msgid "Leistungsbeschreibung"
 msgstr "Service Description"
 
@@ -1839,8 +1839,8 @@ msgstr ""
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:10
 #: .\pages\templates\pages\index.html:119
-#: .\profiles\templates\profiles\pricing.html:83 .\templates\base.html:128
-#: .\templates\base.html:349
+#: .\profiles\templates\profiles\pricing.html:83 .\templates\base.html:189
+#: .\templates\base.html:405
 msgid "Arbeitszeiterfassung"
 msgstr "Time tracking"
 
@@ -2109,13 +2109,13 @@ msgstr "Hello %(user)s"
 
 #: .\pages\templates\pages\dashboard.html:65
 #: .\profiles\templates\profiles\userprofile.html:6
-#: .\profiles\templates\profiles\userprofile.html:30 .\templates\base.html:114
-#: .\templates\base.html:284
+#: .\profiles\templates\profiles\userprofile.html:30 .\templates\base.html:165
+#: .\templates\base.html:337
 msgid "Mein Profil"
 msgstr "My Profile"
 
-#: .\pages\templates\pages\dashboard.html:80 .\templates\base.html:148
-#: .\templates\base.html:294
+#: .\pages\templates\pages\dashboard.html:80 .\templates\base.html:102
+#: .\templates\base.html:347
 msgid "Konto"
 msgstr "Account"
 
@@ -2211,8 +2211,8 @@ msgstr ""
 "management."
 
 #: .\pages\templates\pages\help.html:10 .\pages\templates\pages\help.html:55
-#: .\templates\account\account_inactive.html:16 .\templates\base.html:134
-#: .\templates\base.html:303
+#: .\templates\account\account_inactive.html:16 .\templates\base.html:211
+#: .\templates\base.html:356
 msgid "Hilfe"
 msgstr "Help"
 
@@ -2769,8 +2769,8 @@ msgstr ""
 "permanently deleted."
 
 #: .\pages\templates\pages\help.html:510
-#: .\pages\templates\pages\ueber_uns.html:66 .\templates\base.html:356
-#: .\templates\base.html:357
+#: .\pages\templates\pages\ueber_uns.html:66 .\templates\base.html:412
+#: .\templates\base.html:413
 msgid "Kontakt"
 msgstr "Contact"
 
@@ -2791,7 +2791,7 @@ msgid "Gern können Sie mir Ihr Feedback zukommen lassen an "
 msgstr "Please feel free to send me your feedback at "
 
 #: .\pages\templates\pages\impressum.html:5
-#: .\pages\templates\pages\impressum.html:7 .\templates\base.html:360
+#: .\pages\templates\pages\impressum.html:7 .\templates\base.html:416
 msgid "Impressum"
 msgstr "Legal Notice"
 
@@ -3203,7 +3203,7 @@ msgstr ""
 "language, and emails from Tagesmappe are sent in the chosen language."
 
 #: .\pages\templates\pages\privacy_policy.html:5
-#: .\pages\templates\pages\privacy_policy.html:7 .\templates\base.html:340
+#: .\pages\templates\pages\privacy_policy.html:7 .\templates\base.html:396
 msgid "Datenschutzerklärung"
 msgstr "Privacy Policy"
 
@@ -3223,8 +3223,8 @@ msgstr ""
 
 #: .\pages\templates\pages\ueber_uns.html:6
 #: .\pages\templates\pages\ueber_uns.html:8
-#: .\pages\templates\pages\ueber_uns.html:10 .\templates\base.html:132
-#: .\templates\base.html:358
+#: .\pages\templates\pages\ueber_uns.html:10 .\templates\base.html:201
+#: .\templates\base.html:414
 msgid "Über uns"
 msgstr "About us"
 
@@ -3382,8 +3382,8 @@ msgstr ""
 "Try it for free."
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:10
-#: .\profiles\templates\profiles\pricing.html:84 .\templates\base.html:130
-#: .\templates\base.html:350
+#: .\profiles\templates\profiles\pricing.html:84 .\templates\base.html:195
+#: .\templates\base.html:406
 msgid "Urlaubsverwaltung"
 msgstr "Leave management"
 
@@ -3671,7 +3671,7 @@ msgstr ""
 
 #: .\profiles\templates\profiles\account_settings.html:5
 #: .\profiles\templates\profiles\account_settings.html:27
-#: .\templates\base.html:119
+#: .\templates\base.html:179
 msgid "Mein Konto"
 msgstr "My Account"
 
@@ -3720,7 +3720,7 @@ msgid "Kostenlose Testversion"
 msgstr "Free trial"
 
 #: .\profiles\templates\profiles\account_settings.html:109
-#: .\profiles\templates\profiles\pricing.html:63 .\templates\base.html:188
+#: .\profiles\templates\profiles\pricing.html:63 .\templates\base.html:241
 msgid "Jetzt abonnieren"
 msgstr "Subscribe now"
 
@@ -4004,8 +4004,8 @@ msgstr ""
 "Transparent pricing for Tagesmappe: time tracking and leave management for "
 "small teams. Try it for free now."
 
-#: .\profiles\templates\profiles\pricing.html:10 .\templates\base.html:133
-#: .\templates\base.html:299
+#: .\profiles\templates\profiles\pricing.html:10 .\templates\base.html:206
+#: .\templates\base.html:352
 msgid "Preise"
 msgstr "Pricing"
 
@@ -4494,7 +4494,6 @@ msgstr "If it was you, you can sign up for an account using the link below."
 msgid "Unknown Account"
 msgstr "Unknown Account"
 
-#: .\templates\allauth\layouts\base.html:75
 #: .\templates\socialaccount\signup.html:9
 #: .\templates\socialaccount\signup.html:25
 msgid "Sign Up"
@@ -4503,7 +4502,7 @@ msgstr "Sign Up"
 #: .\templates\account\login.html:7 .\templates\account\login.html:14
 #: .\templates\account\login.html:39
 #: .\templates\account\password_reset_from_key_done.html:20
-#: .\templates\base.html:157
+#: .\templates\base.html:111
 msgid "Anmelden"
 msgstr "Sign In"
 
@@ -4517,7 +4516,7 @@ msgstr ""
 "up%(end_link)s first."
 
 #: .\templates\account\logout.html:5 .\templates\account\logout.html:11
-#: .\templates\account\logout.html:20 .\templates\base.html:155
+#: .\templates\account\logout.html:20 .\templates\base.html:109
 msgid "Abmelden"
 msgstr "Sign Out"
 
@@ -4663,7 +4662,7 @@ msgid "Passwort festlegen"
 msgstr "Set Password"
 
 #: .\templates\account\signup.html:6 .\templates\account\signup.html:13
-#: .\templates\account\signup.html:41 .\templates\base.html:158
+#: .\templates\account\signup.html:41 .\templates\base.html:112
 msgid "Registrieren"
 msgstr "Sign Up"
 
@@ -4700,100 +4699,80 @@ msgstr ""
 "You currently do not have any email address set up. You should really add an "
 "email address so you can receive notifications, reset your password, etc."
 
-#: .\templates\allauth\layouts\base.html:19
-msgid "Messages:"
-msgstr "Messages:"
-
-#: .\templates\allauth\layouts\base.html:26
-msgid "Menu:"
-msgstr "Menu:"
-
-#: .\templates\allauth\layouts\base.html:32
-msgid "Change Email"
-msgstr "Change Email"
-
-#: .\templates\allauth\layouts\base.html:38
-msgid "Change Password"
-msgstr "Change Password"
-
-#: .\templates\allauth\layouts\base.html:44
 #: .\templates\socialaccount\connections.html:5
 #: .\templates\socialaccount\connections.html:9
 msgid "Account Connections"
 msgstr "Account Connections"
 
-#: .\templates\allauth\layouts\base.html:50
 #: .\templates\mfa\authenticate.html:10 .\templates\mfa\index.html:5
 #: .\templates\mfa\index.html:9
 msgid "Two-Factor Authentication"
 msgstr "Two-Factor Authentication"
 
-#: .\templates\allauth\layouts\base.html:56
 #: .\templates\usersessions\usersession_list.html:6
 #: .\templates\usersessions\usersession_list.html:10
 msgid "Sessions"
 msgstr "Sessions"
 
-#: .\templates\allauth\layouts\base.html:62 .\templates\idp\oidc\logout.html:4
-#: .\templates\idp\oidc\logout.html:8 .\templates\idp\oidc\logout.html:21
+#: .\templates\idp\oidc\logout.html:4 .\templates\idp\oidc\logout.html:8
+#: .\templates\idp\oidc\logout.html:21
 #: .\templates\usersessions\usersession_list.html:76
 msgid "Sign Out"
 msgstr "Sign Out"
 
-#: .\templates\allauth\layouts\base.html:69 .\templates\mfa\authenticate.html:6
-#: .\templates\mfa\authenticate.html:24 .\templates\openid\login.html:5
-#: .\templates\openid\login.html:9 .\templates\openid\login.html:20
-#: .\templates\socialaccount\login.html:5
+#: .\templates\mfa\authenticate.html:6 .\templates\mfa\authenticate.html:24
+#: .\templates\openid\login.html:5 .\templates\openid\login.html:9
+#: .\templates\openid\login.html:20 .\templates\socialaccount\login.html:5
 #: .\templates\socialaccount\login_redirect.html:5
 msgid "Sign In"
 msgstr "Sign In"
 
-#: .\templates\base.html:80
+#: .\templates\base.html:84
 msgid "Menü (offene Abwesenheitsanträge)"
 msgstr "Menu (pending absence requests)"
 
-#: .\templates\base.html:87
+#: .\templates\base.html:84 .\templates\base.html:124
 msgid "Menü"
 msgstr "Menu"
 
-#: .\templates\base.html:124
+#: .\templates\base.html:126
 msgid "Schließen"
 msgstr "Close"
 
-#: .\templates\base.html:179
+#: .\templates\base.html:232
 #, python-format
 msgid "Noch %(counter)s Tag"
 msgid_plural "Noch %(counter)s Tage"
 msgstr[0] "%(counter)s day left"
 msgstr[1] "%(counter)s days left"
 
-#: .\templates\base.html:312
+#: .\templates\base.html:365
 msgid ""
 "Ihr Konto ist schreibgeschützt. Sie können Ihre Daten ansehen und "
 "exportieren."
 msgstr "Your account is read-only. You can view and export your data."
 
-#: .\templates\base.html:314
+#: .\templates\base.html:367
 msgid "Jetzt Plan wählen"
 msgstr "Choose a plan now"
 
-#: .\templates\base.html:324
+#: .\templates\base.html:380
 msgid "Nach oben"
 msgstr "Back to top"
 
-#: .\templates\base.html:336
+#: .\templates\base.html:392
 msgid "Rechtliches"
 msgstr "Legal"
 
-#: .\templates\base.html:348
+#: .\templates\base.html:404
 msgid "Entdecken"
 msgstr "Discover"
 
-#: .\templates\base.html:351
+#: .\templates\base.html:407
 msgid "Ratgeber"
 msgstr "Guides (in German)"
 
-#: .\templates\base.html:367
+#: .\templates\base.html:423
 msgid ""
 "<strong>Datenschutz als Erstes:</strong> Wir verwenden ausschließlich "
 "notwendige Cookies, die für den sicheren Betrieb dieser Website erforderlich "
@@ -4803,7 +4782,7 @@ msgstr ""
 "absolutely necessary for the secure operation of this website. No tracking. "
 "No advertising."
 
-#: .\templates\base.html:378
+#: .\templates\base.html:434
 msgid "Einfach. Günstig. Sicher"
 msgstr "Simple. Affordable. Secure"
 
