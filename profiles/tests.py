@@ -3295,6 +3295,74 @@ class PasswordSetViewTests(SignupFlowMixin, TestCase):
         self.assertTrue(self.user.check_password(self.signup_password))
 
 
+@FAST_TEST_SETTINGS
+class AccountPageTitleTests(SignupFlowMixin, TestCase):
+    """
+    The pages in templates/account fill base.html's title block. They
+    used allauth's head_title block, which base.html does not have, so
+    every one of them showed the site's default title.
+    """
+
+    def title(self, response):
+        return re.search(
+            r"<title>(.*?)</title>", response.content.decode(), re.S,
+        ).group(1).strip()
+
+    def test_each_account_page_has_its_own_title(self):
+        account = self.make_account()
+        user, _ = self.make_user_profile("title-owner", account=account)
+        no_password, _ = self.make_user_profile(
+            "title-no-password", account=account)
+        no_password.set_unusable_password()
+        no_password.save()
+        pages = [
+            # (path, logged-in user, German title, English title)
+            (reverse("account_login"), None, "Anmelden", "Sign In"),
+            (reverse("account_signup"), None, "Registrieren", "Sign Up"),
+            (reverse("account_reset_password"), None,
+             "Passwort zurücksetzen", "Password Reset"),
+            (reverse("account_reset_password_done"), None,
+             "Passwort zurücksetzen", "Password Reset"),
+            (reverse("account_reset_password_from_key",
+                     kwargs={"uidb36": "1", "key": "bad-key"}), None,
+             "Ungültiges Token", "Bad Token"),
+            (reverse("account_reset_password_from_key_done"), None,
+             "Passwort ändern", "Change Password"),
+            (reverse("account_inactive"), None,
+             "Konto inaktiv", "Account inactive"),
+            (reverse("account_logout"), user, "Abmelden", "Sign Out"),
+            (reverse("account_set_password"), no_password,
+             "Passwort festlegen", "Set Password"),
+        ]
+
+        for language in ("de", "en"):
+            for path, login_as, de_title, en_title in pages:
+                # logout() also clears the language cookie
+                self.client.logout()
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+                if login_as:
+                    self.login(login_as)
+                expected = de_title if language == "de" else en_title
+                with self.subTest(language=language, path=path):
+                    response = self.client.get(path)
+                    self.assertEqual(
+                        self.title(response), f"{expected} - Tagesmappe")
+
+    def test_code_page_has_its_own_title(self):
+        for language, expected in (
+            ("de", "E-Mail-Adresse bestätigen"),
+            ("en", "Confirm Email Address"),
+        ):
+            self.client.logout()
+            self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+            self.sign_up(email=f"title-{language}@example.com")
+            with self.subTest(language=language):
+                response = self.client.get(
+                    reverse("account_email_verification_sent"))
+                self.assertEqual(
+                    self.title(response), f"{expected} - Tagesmappe")
+
+
 # ======================================================================
 # Invitations + seat management
 # ======================================================================

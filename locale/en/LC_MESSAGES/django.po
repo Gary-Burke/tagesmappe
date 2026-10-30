@@ -466,7 +466,7 @@ msgstr "Do you really want to cancel your leave request?"
 #: .\profiles\templates\profiles\userprofile.html:35
 #: .\templates\account\confirm_email_verification_code.html:37
 #: .\templates\account\confirm_email_verification_code.html:39
-#: .\templates\account\password_reset_from_key.html:37
+#: .\templates\account\password_reset_from_key.html:35
 msgid "Abbrechen"
 msgstr "Cancel"
 
@@ -2173,7 +2173,7 @@ msgstr ""
 "management."
 
 #: .\pages\templates\pages\help.html:10 .\pages\templates\pages\help.html:55
-#: .\templates\account\account_inactive.html:18 .\templates\base.html:134
+#: .\templates\account\account_inactive.html:16 .\templates\base.html:134
 #: .\templates\base.html:303
 msgid "Hilfe"
 msgstr "Help"
@@ -4174,12 +4174,12 @@ msgstr "Too many requests."
 msgid "Bitte warten Sie einen Moment und versuchen Sie es dann erneut."
 msgstr "Please wait a moment and then try again."
 
-#: .\templates\account\account_inactive.html:7
-#: .\templates\account\account_inactive.html:13
+#: .\templates\account\account_inactive.html:6
+#: .\templates\account\account_inactive.html:11
 msgid "Konto inaktiv"
 msgstr "Account inactive"
 
-#: .\templates\account\account_inactive.html:16
+#: .\templates\account\account_inactive.html:14
 msgid "Dieses Konto ist inaktiv."
 msgstr "This account is inactive."
 
@@ -4448,14 +4448,15 @@ msgstr "If it was you, you can sign up for an account using the link below."
 msgid "Unknown Account"
 msgstr "Unknown Account"
 
-#: .\templates\account\login.html:7 .\templates\allauth\layouts\base.html:74
+#: .\templates\allauth\layouts\base.html:74
 #: .\templates\socialaccount\signup.html:9
 #: .\templates\socialaccount\signup.html:25
 msgid "Sign Up"
 msgstr "Sign Up"
 
-#: .\templates\account\login.html:14 .\templates\account\login.html:39
-#: .\templates\account\password_reset_from_key_done.html:22
+#: .\templates\account\login.html:7 .\templates\account\login.html:14
+#: .\templates\account\login.html:39
+#: .\templates\account\password_reset_from_key_done.html:20
 #: .\templates\base.html:157
 msgid "Anmelden"
 msgstr "Sign In"
@@ -4550,8 +4551,8 @@ msgstr "Your primary email address must be verified."
 #: .\templates\account\password_reset.html:6
 #: .\templates\account\password_reset.html:13
 #: .\templates\account\password_reset.html:25
-#: .\templates\account\password_reset_done.html:8
-#: .\templates\account\password_reset_done.html:17
+#: .\templates\account\password_reset_done.html:7
+#: .\templates\account\password_reset_done.html:15
 msgid "Passwort zurücksetzen"
 msgstr "Password Reset"
 
@@ -4570,7 +4571,7 @@ msgid ""
 "Passworts haben sollten."
 msgstr "Please contact us if you have any trouble resetting your password."
 
-#: .\templates\account\password_reset_done.html:23
+#: .\templates\account\password_reset_done.html:21
 msgid ""
 "Wir haben Ihnen eine E-Mail geschickt. Falls Sie diese nicht erhalten haben, "
 "überprüfen Sie bitte Ihren Spam-Ordner. Andernfalls kontaktieren Sie uns "
@@ -4580,18 +4581,20 @@ msgstr ""
 "spam folder. Otherwise, please contact us if you do not receive it within a "
 "few minutes."
 
-#: .\templates\account\password_reset_from_key.html:17
+#: .\templates\account\password_reset_from_key.html:6
+#: .\templates\account\password_reset_from_key.html:15
 msgid "Ungültiges Token"
 msgstr "Bad Token"
 
-#: .\templates\account\password_reset_from_key.html:19
-#: .\templates\account\password_reset_from_key.html:39
-#: .\templates\account\password_reset_from_key_done.html:7
-#: .\templates\account\password_reset_from_key_done.html:16
+#: .\templates\account\password_reset_from_key.html:6
+#: .\templates\account\password_reset_from_key.html:17
+#: .\templates\account\password_reset_from_key.html:37
+#: .\templates\account\password_reset_from_key_done.html:6
+#: .\templates\account\password_reset_from_key_done.html:14
 msgid "Passwort ändern"
 msgstr "Change Password"
 
-#: .\templates\account\password_reset_from_key.html:26
+#: .\templates\account\password_reset_from_key.html:24
 #, python-format
 msgid ""
 "Der Link zum Zurücksetzen des Passworts war ungültig, möglicherweise weil er "
@@ -4603,13 +4606,13 @@ msgstr ""
 "used. Please request a <a href=\"%(passwd_reset_url)s\">new password reset</"
 "a>."
 
-#: .\templates\account\password_reset_from_key_done.html:19
+#: .\templates\account\password_reset_from_key_done.html:17
 msgid "Ihr Passwort wurde nun geändert."
 msgstr "Your password is now changed."
 
-#: .\templates\account\password_set.html:7
-#: .\templates\account\password_set.html:14
-#: .\templates\account\password_set.html:21
+#: .\templates\account\password_set.html:6
+#: .\templates\account\password_set.html:12
+#: .\templates\account\password_set.html:19
 msgid "Passwort festlegen"
 msgstr "Set Password"
 
