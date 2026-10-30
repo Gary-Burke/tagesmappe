@@ -3,6 +3,8 @@
 {% load static %}
 {% load i18n %}
 
+{% block title %}{% trans "Abwesenheit" %} - Tagesmappe{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
 <style>
@@ -70,7 +72,7 @@
         <div class="p-2" style="min-width: 9.4rem;">
             <a href="{% url 'team_calendar' %}">
                 <i class="fa-solid fa-calendar-days"></i>
-                <p>{% trans "Teamkalendar" %}</p>
+                <p>{% trans "Teamkalender" %}</p>
             </a>
         </div>
 

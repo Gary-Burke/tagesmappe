@@ -3,9 +3,11 @@
 {% load static %}
 {% load i18n %}
 
+{% block title %}{% trans "Zahlungsdetails" %} - Tagesmappe{% endblock %}
+
 {% block content %}
 <section class="container">
-    <h1 class="d-none">Payment Details</h1>
+    <h1 class="d-none">{% trans "Zahlungsdetails" %}</h1>
     {% csrf_token %}
     <div id="checkout" data-price-id="{{ price_id }}"
         data-error-message="{% trans 'Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.' %}"
