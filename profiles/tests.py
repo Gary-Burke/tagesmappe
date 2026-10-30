@@ -3258,6 +3258,43 @@ class AllauthGermanTests(SignupFlowMixin, TestCase):
             mail.outbox[0].body)
 
 
+@FAST_TEST_SETTINGS
+class PasswordSetViewTests(SignupFlowMixin, TestCase):
+    """
+    allauth's set-password page, for a user without a usable password
+    (templates/account/password_set.html).
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.user, _ = self.make_user_profile(
+            "no-password", account=self.make_account())
+        self.user.set_unusable_password()
+        self.user.save()
+        self.login(self.user)
+
+    def test_form_uses_the_site_layout(self):
+        # allauth's own field markup put the help text list inside a <p>,
+        # which is invalid HTML.
+        response = self.client.get(reverse("account_set_password"))
+
+        self.assertContains(response, 'class="passwordinput form-control')
+        self.assertContains(
+            response,
+            '<div id="id_password1_helptext" class="form-text"><ul>')
+        self.assertNotContains(response, '<span class="helptext"')
+
+    def test_sets_the_password(self):
+        response = self.post(reverse("account_set_password"), {
+            "password1": self.signup_password,
+            "password2": self.signup_password,
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(self.signup_password))
+
+
 # ======================================================================
 # Invitations + seat management
 # ======================================================================

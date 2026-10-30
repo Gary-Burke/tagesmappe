@@ -4641,7 +4641,7 @@ msgstr "Your password is now changed."
 
 #: .\templates\account\password_set.html:7
 #: .\templates\account\password_set.html:14
-#: .\templates\account\password_set.html:26
+#: .\templates\account\password_set.html:21
 msgid "Passwort festlegen"
 msgstr "Set Password"
 
