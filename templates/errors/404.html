@@ -13,11 +13,11 @@
 <p class="text-center col fs-5 mb-3">{% trans "Vielleicht nur ein Tippfehler? Gehen Sie ganz ruhig zur Startseite." %}</p>
 
 <div class="text-center mb-4">
-    <a class="button button-primary" href="{% url 'index' %}">Startseite</a>
+    <a class="button button-primary" href="{% url 'index' %}">{% trans "Startseite" %}</a>
 </div>
 
 <div class="col col-md-10 col-lg-6 col-xl-5 mb-5 mx-auto">
-    <img src="{% static 'images/404-pexels-miriam-alonso.jpg' %}" alt="Image of clock" style="width: 100%;">
+    <img src="{% static 'images/404-pexels-miriam-alonso.jpg' %}" alt="{% trans 'Eine Hand schaltet einen goldenen Wecker aus' %}" style="width: 100%;">
 </div>
 
 {% endblock %}

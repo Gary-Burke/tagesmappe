@@ -22,7 +22,7 @@ msgid "TT.MM.JJJJ"
 msgstr "DD.MM.YYYY"
 
 #: .\attendance\forms.py:26 .\attendance\forms.py:55
-#: .\attendance\templates\attendance\leave_summary.html:62
+#: .\attendance\templates\attendance\leave_summary.html:64
 msgid "Kategorie"
 msgstr "Category"
 
@@ -35,14 +35,14 @@ msgid "Enddatum"
 msgstr "End date"
 
 #: .\attendance\forms.py:29 .\attendance\forms.py:61
-#: .\attendance\templates\attendance\leave_summary.html:65
+#: .\attendance\templates\attendance\leave_summary.html:67
 msgid "Art"
 msgstr "Type"
 
 #: .\attendance\forms.py:67
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:130
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:7
-#: .\attendance\templates\attendance\leave_summary.html:66
+#: .\attendance\templates\attendance\leave_summary.html:68
 msgid "Status"
 msgstr "Status"
 
@@ -79,12 +79,12 @@ msgid "Kindkrankmeldung"
 msgstr "Child sick leave"
 
 #: .\attendance\models.py:40
-#: .\attendance\templates\attendance\team_calendar.html:107
+#: .\attendance\templates\attendance\team_calendar.html:109
 msgid "Elternzeit"
 msgstr "Parental leave"
 
 #: .\attendance\models.py:41
-#: .\attendance\templates\attendance\team_calendar.html:110
+#: .\attendance\templates\attendance\team_calendar.html:112
 msgid "Sonderurlaub"
 msgstr "Special leave"
 
@@ -93,7 +93,7 @@ msgid "Ganztägig"
 msgstr "Full day"
 
 #: .\attendance\models.py:45
-#: .\attendance\templates\attendance\team_calendar.html:101
+#: .\attendance\templates\attendance\team_calendar.html:103
 msgid "Halbtägig"
 msgstr "Half day"
 
@@ -160,8 +160,8 @@ msgstr "Employee"
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:6
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:109
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:5
-#: .\attendance\templates\attendance\working_hours.html:85
-#: .\attendance\templates\attendance\working_hours_detail.html:71
+#: .\attendance\templates\attendance\working_hours.html:87
+#: .\attendance\templates\attendance\working_hours_detail.html:73
 msgid "Datum"
 msgstr "Date"
 
@@ -272,8 +272,9 @@ msgid "%(status)s"
 msgstr "%(status)s"
 
 #: .\attendance\templates\attendance\emails\leave_request_decision_subject.txt:2
-#: .\attendance\templates\attendance\employee_leave_request.html:30
-#: .\attendance\templates\attendance\leave_request.html:32
+#: .\attendance\templates\attendance\employee_leave_request.html:32
+#: .\attendance\templates\attendance\leave_request.html:7
+#: .\attendance\templates\attendance\leave_request.html:34
 msgid "Abwesenheitsantrag"
 msgstr "Absence request"
 
@@ -282,93 +283,96 @@ msgstr "Absence request"
 msgid "Abwesenheitsantrag von %(profile_name)s %(profile_surname)s"
 msgstr "Absence request from %(profile_name)s %(profile_surname)s"
 
-#: .\attendance\templates\attendance\employee_leave_request.html:42
-#: .\attendance\templates\attendance\leave_request.html:53
-#: .\attendance\templates\attendance\leave_summary.html:151
-#: .\attendance\templates\attendance\team_calendar.html:128
-#: .\attendance\templates\attendance\team_hours_overview.html:121
-#: .\attendance\templates\attendance\team_leave_overview.html:92
-#: .\attendance\templates\attendance\team_leave_requests.html:46
-#: .\attendance\templates\attendance\working_hours.html:196
+#: .\attendance\templates\attendance\employee_leave_request.html:7
+msgid "Abwesenheitsantrag prüfen"
+msgstr "Review Absence Request"
+
+#: .\attendance\templates\attendance\employee_leave_request.html:44
+#: .\attendance\templates\attendance\leave_request.html:55
+#: .\attendance\templates\attendance\leave_summary.html:153
+#: .\attendance\templates\attendance\team_calendar.html:130
+#: .\attendance\templates\attendance\team_hours_overview.html:123
+#: .\attendance\templates\attendance\team_leave_overview.html:94
+#: .\attendance\templates\attendance\team_leave_requests.html:48
 #: .\attendance\templates\attendance\working_hours.html:198
-#: .\attendance\templates\attendance\working_hours_detail.html:151
-#: .\business\templates\business\business_details.html:39
-#: .\business\templates\business\employee_leave_agreement.html:35
-#: .\business\templates\business\leave_agreements.html:59
+#: .\attendance\templates\attendance\working_hours.html:200
+#: .\attendance\templates\attendance\working_hours_detail.html:153
+#: .\business\templates\business\business_details.html:41
+#: .\business\templates\business\employee_leave_agreement.html:37
 #: .\business\templates\business\leave_agreements.html:61
-#: .\business\templates\business\seat_management.html:241
-#: .\profiles\templates\profiles\invite_logged_in.html:20
+#: .\business\templates\business\leave_agreements.html:63
+#: .\business\templates\business\seat_management.html:243
+#: .\profiles\templates\profiles\invite_logged_in.html:22
 #: .\templates\429.html:19
 msgid "Zurück"
 msgstr "Back"
 
-#: .\attendance\templates\attendance\employee_leave_request.html:44
-#: .\attendance\templates\attendance\working_hours.html:201
-#: .\business\templates\business\business_details.html:41
-#: .\business\templates\business\employee_leave_agreement.html:37
-#: .\profiles\templates\profiles\userprofile.html:37
+#: .\attendance\templates\attendance\employee_leave_request.html:46
+#: .\attendance\templates\attendance\working_hours.html:203
+#: .\business\templates\business\business_details.html:43
+#: .\business\templates\business\employee_leave_agreement.html:39
+#: .\profiles\templates\profiles\userprofile.html:39
 msgid "Speichern"
 msgstr "Save"
 
-#: .\attendance\templates\attendance\leave_dashboard.html:29
-#: .\attendance\templates\attendance\working_hours.html:90
-#: .\attendance\templates\attendance\working_hours_detail.html:76
-#: .\pages\templates\pages\dashboard.html:56 .\templates\base.html:106
-#: .\templates\base.html:110 .\templates\base.html:279
+#: .\attendance\templates\attendance\leave_dashboard.html:6
+#: .\attendance\templates\attendance\leave_dashboard.html:31
+#: .\attendance\templates\attendance\working_hours.html:92
+#: .\attendance\templates\attendance\working_hours_detail.html:78
+#: .\pages\templates\pages\dashboard.html:58 .\templates\base.html:155
+#: .\templates\base.html:332
 msgid "Abwesenheit"
 msgstr "Absence"
 
-#: .\attendance\templates\attendance\leave_dashboard.html:38
+#: .\attendance\templates\attendance\leave_dashboard.html:40
 msgid "Beantragen"
 msgstr "Request"
 
-#: .\attendance\templates\attendance\leave_dashboard.html:46
+#: .\attendance\templates\attendance\leave_dashboard.html:48
 msgid "Verlauf"
 msgstr "History"
 
-#: .\attendance\templates\attendance\leave_dashboard.html:59
+#: .\attendance\templates\attendance\leave_dashboard.html:61
 msgid "Anträge"
 msgstr "Requests"
 
-#: .\attendance\templates\attendance\leave_dashboard.html:66
-#: .\attendance\templates\attendance\owner_hours_dashboard.html:42
+#: .\attendance\templates\attendance\leave_dashboard.html:68
+#: .\attendance\templates\attendance\owner_hours_dashboard.html:44
 msgid "Team-Überblick"
 msgstr "Team Overview"
 
-#: .\attendance\templates\attendance\leave_dashboard.html:73
-msgid "Teamkalendar"
-msgstr "Team Calendar"
-
-#: .\attendance\templates\attendance\leave_dashboard.html:82
-#: .\business\templates\business\business_dashboard.html:46
-#: .\business\templates\business\leave_agreements.html:30
+#: .\attendance\templates\attendance\leave_dashboard.html:84
+#: .\business\templates\business\business_dashboard.html:48
+#: .\business\templates\business\leave_agreements.html:7
+#: .\business\templates\business\leave_agreements.html:32
 msgid "Urlaubsvereinbarungen"
 msgstr "Leave agreements"
 
-#: .\attendance\templates\attendance\leave_dashboard.html:91
-#: .\attendance\templates\attendance\leave_summary.html:152
-#: .\attendance\templates\attendance\owner_hours_dashboard.html:48
-#: .\attendance\templates\attendance\team_calendar.html:129
-#: .\attendance\templates\attendance\team_hours_overview.html:122
-#: .\attendance\templates\attendance\team_leave_overview.html:93
-#: .\attendance\templates\attendance\team_leave_requests.html:47
-#: .\attendance\templates\attendance\working_hours_detail.html:153
-#: .\billing\templates\billing\complete.html:13
-#: .\business\templates\business\business_dashboard.html:52
-#: .\business\templates\business\leave_agreements.html:63
-#: .\business\templates\business\seat_management.html:242
-#: .\templates\base.html:94 .\templates\base.html:262
+#: .\attendance\templates\attendance\leave_dashboard.html:93
+#: .\attendance\templates\attendance\leave_summary.html:154
+#: .\attendance\templates\attendance\owner_hours_dashboard.html:50
+#: .\attendance\templates\attendance\team_calendar.html:131
+#: .\attendance\templates\attendance\team_hours_overview.html:124
+#: .\attendance\templates\attendance\team_leave_overview.html:95
+#: .\attendance\templates\attendance\team_leave_requests.html:49
+#: .\attendance\templates\attendance\working_hours_detail.html:155
+#: .\billing\templates\billing\complete.html:15
+#: .\business\templates\business\business_dashboard.html:54
+#: .\business\templates\business\leave_agreements.html:65
+#: .\business\templates\business\seat_management.html:244
+#: .\pages\templates\pages\dashboard.html:5 .\templates\base.html:134
+#: .\templates\base.html:315
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: .\attendance\templates\attendance\leave_request.html:37
+#: .\attendance\templates\attendance\leave_request.html:39
 msgid ""
 "Wochenenden werden bei Urlaubsanträgen nicht ausgeschlossen. (Mo - So = 7 "
 "Tage Urlaub)"
 msgstr ""
 "Weekends are not excluded from leave requests. (Mon - Sun = 7 days of leave)"
 
-#: .\attendance\templates\attendance\leave_request.html:41
+#: .\attendance\templates\attendance\leave_request.html:43
 msgid ""
 "Wochenenden werden automatisch von Urlaubsanträgen ausgeschlossen. (Mo - So "
 "= 5 Tage Urlaub)"
@@ -376,219 +380,234 @@ msgstr ""
 "Weekends are automatically excluded from leave requests. (Mon - Sun = 5 days "
 "of leave)"
 
-#: .\attendance\templates\attendance\leave_request.html:55
-#: .\profiles\templates\profiles\employee_onboard.html:21
-#: .\profiles\templates\profiles\onboarding.html:89
+#: .\attendance\templates\attendance\leave_request.html:57
+#: .\profiles\templates\profiles\employee_onboard.html:23
+#: .\profiles\templates\profiles\onboarding.html:91
 msgid "Absenden"
 msgstr "Submit"
 
-#: .\attendance\templates\attendance\leave_summary.html:36
+#: .\attendance\templates\attendance\leave_summary.html:7
+#: .\attendance\templates\attendance\leave_summary.html:38
 msgid "Mein Abwesenheitsverlauf"
 msgstr "My Absence History"
 
-#: .\attendance\templates\attendance\leave_summary.html:48
+#: .\attendance\templates\attendance\leave_summary.html:50
 msgid "Zurücksetzen"
 msgstr "Reset"
 
-#: .\attendance\templates\attendance\leave_summary.html:49
+#: .\attendance\templates\attendance\leave_summary.html:51
 msgid "Anwenden"
 msgstr "Apply"
 
-#: .\attendance\templates\attendance\leave_summary.html:63
+#: .\attendance\templates\attendance\leave_summary.html:65
 msgid "Ab"
 msgstr "From"
 
-#: .\attendance\templates\attendance\leave_summary.html:64
+#: .\attendance\templates\attendance\leave_summary.html:66
 msgid "Bis"
 msgstr "To"
 
-#: .\attendance\templates\attendance\leave_summary.html:101
+#: .\attendance\templates\attendance\leave_summary.html:103
 msgid "Es gibt keine Suchergebnisse, die diesem Filter entsprechen."
 msgstr "There are no search results matching this filter."
 
-#: .\attendance\templates\attendance\leave_summary.html:107
+#: .\attendance\templates\attendance\leave_summary.html:109
 #, python-format
 msgid "Mehr anzeigen (%(shown)s vom %(total)s)"
 msgstr "Show more (%(shown)s of %(total)s)"
 
-#: .\attendance\templates\attendance\leave_summary.html:117
+#: .\attendance\templates\attendance\leave_summary.html:119
 msgid "Zeitraum"
 msgstr "Period"
 
-#: .\attendance\templates\attendance\leave_summary.html:118
-#: .\attendance\templates\attendance\team_leave_overview.html:57
+#: .\attendance\templates\attendance\leave_summary.html:120
+#: .\attendance\templates\attendance\team_leave_overview.html:59
 #: .\business\forms.py:67
-#: .\business\templates\business\leave_agreements.html:39
+#: .\business\templates\business\leave_agreements.html:41
 msgid "Jahresurlaub Anspruch"
 msgstr "Annual leave entitlement"
 
-#: .\attendance\templates\attendance\leave_summary.html:119
-#: .\attendance\templates\attendance\team_leave_overview.html:58
+#: .\attendance\templates\attendance\leave_summary.html:121
+#: .\attendance\templates\attendance\team_leave_overview.html:60
 msgid "Resturlaub Anfang"
 msgstr "Carryover leave at start"
 
-#: .\attendance\templates\attendance\leave_summary.html:120
-#: .\attendance\templates\attendance\team_leave_overview.html:59
+#: .\attendance\templates\attendance\leave_summary.html:122
+#: .\attendance\templates\attendance\team_leave_overview.html:61
 msgid "Resturlaub Genommen"
 msgstr "Carryover leave taken"
 
-#: .\attendance\templates\attendance\leave_summary.html:123
-#: .\attendance\templates\attendance\team_leave_overview.html:62
+#: .\attendance\templates\attendance\leave_summary.html:125
+#: .\attendance\templates\attendance\team_leave_overview.html:64
 #, python-format
 msgid "Resturlaub Abgelaufen (nach dem %(deadline_date)s)"
 msgstr "Carryover leave expired (after %(deadline_date)s)"
 
-#: .\attendance\templates\attendance\leave_summary.html:127
-#: .\attendance\templates\attendance\team_leave_overview.html:65
+#: .\attendance\templates\attendance\leave_summary.html:129
+#: .\attendance\templates\attendance\team_leave_overview.html:67
 msgid "Jahresurlaub Genommen"
 msgstr "Annual leave taken"
 
-#: .\attendance\templates\attendance\leave_summary.html:128
-#: .\attendance\templates\attendance\team_leave_overview.html:66
+#: .\attendance\templates\attendance\leave_summary.html:130
+#: .\attendance\templates\attendance\team_leave_overview.html:68
 msgid "Jahresurlaub Übrig"
 msgstr "Annual leave remaining"
 
-#: .\attendance\templates\attendance\leave_summary.html:162
+#: .\attendance\templates\attendance\leave_summary.html:164
 msgid "Antrag Absagen"
 msgstr "Cancel Leave Request"
 
-#: .\attendance\templates\attendance\leave_summary.html:166
+#: .\attendance\templates\attendance\leave_summary.html:168
 msgid "Möchten Sie Ihren Antrag wirklich absagen?"
 msgstr "Do you really want to cancel your leave request?"
 
-#: .\attendance\templates\attendance\leave_summary.html:170
-#: .\billing\templates\billing\checkout.html:16
-#: .\business\templates\business\seat_management.html:276
-#: .\business\templates\business\seat_management.html:299
-#: .\profiles\templates\profiles\account_settings.html:146
-#: .\profiles\templates\profiles\invite_join.html:18
+#: .\attendance\templates\attendance\leave_summary.html:172
+#: .\billing\templates\billing\checkout.html:18
+#: .\business\templates\business\seat_management.html:278
+#: .\business\templates\business\seat_management.html:301
+#: .\profiles\templates\profiles\account_settings.html:148
+#: .\profiles\templates\profiles\invite_join.html:20
 #: .\profiles\templates\profiles\pricing.html:121
-#: .\profiles\templates\profiles\userprofile.html:35
+#: .\profiles\templates\profiles\userprofile.html:37
 #: .\templates\account\confirm_email_verification_code.html:37
 #: .\templates\account\confirm_email_verification_code.html:39
-#: .\templates\account\password_reset_from_key.html:37
+#: .\templates\account\password_reset_from_key.html:35
 msgid "Abbrechen"
 msgstr "Cancel"
 
-#: .\attendance\templates\attendance\leave_summary.html:173
+#: .\attendance\templates\attendance\leave_summary.html:175
 msgid "Absagen"
 msgstr "Cancel leave"
 
-#: .\attendance\templates\attendance\owner_hours_dashboard.html:27
-#: .\attendance\templates\attendance\owner_hours_dashboard.html:35
-#: .\attendance\templates\attendance\working_hours.html:89
-#: .\attendance\templates\attendance\working_hours_detail.html:75
-#: .\pages\templates\pages\dashboard.html:41
-#: .\pages\templates\pages\dashboard.html:48 .\templates\base.html:98
-#: .\templates\base.html:100 .\templates\base.html:268
-#: .\templates\base.html:273
+#: .\attendance\templates\attendance\owner_hours_dashboard.html:6
+#: .\attendance\templates\attendance\owner_hours_dashboard.html:29
+#: .\attendance\templates\attendance\owner_hours_dashboard.html:37
+#: .\attendance\templates\attendance\working_hours.html:91
+#: .\attendance\templates\attendance\working_hours_detail.html:77
+#: .\pages\templates\pages\dashboard.html:43
+#: .\pages\templates\pages\dashboard.html:50 .\templates\base.html:142
+#: .\templates\base.html:148 .\templates\base.html:321
+#: .\templates\base.html:326
 msgid "Arbeitszeit"
 msgstr "Working hours"
 
-#: .\attendance\templates\attendance\team_calendar.html:53
-#: .\attendance\templates\attendance\team_hours_overview.html:48
-#: .\attendance\templates\attendance\working_hours.html:65
-#: .\attendance\templates\attendance\working_hours.html:112
-#: .\attendance\templates\attendance\working_hours_detail.html:57
-#: .\attendance\templates\attendance\working_hours_detail.html:97
+#: .\attendance\templates\attendance\team_calendar.html:55
+#: .\attendance\templates\attendance\team_hours_overview.html:50
+#: .\attendance\templates\attendance\working_hours.html:67
+#: .\attendance\templates\attendance\working_hours.html:114
+#: .\attendance\templates\attendance\working_hours_detail.html:59
+#: .\attendance\templates\attendance\working_hours_detail.html:99
 msgid "Heute"
 msgstr "Today"
 
-#: .\attendance\templates\attendance\team_calendar.html:64
-#: .\attendance\templates\attendance\team_hours_overview.html:59
-#: .\attendance\templates\attendance\team_hours_overview.html:92
-#: .\business\templates\business\seat_management.html:159
+#: .\attendance\templates\attendance\team_calendar.html:66
+#: .\attendance\templates\attendance\team_hours_overview.html:61
+#: .\attendance\templates\attendance\team_hours_overview.html:94
+#: .\business\templates\business\seat_management.html:161
 msgid "Mitarbeiter"
 msgstr "Employees"
 
-#: .\attendance\templates\attendance\team_calendar.html:89
+#: .\attendance\templates\attendance\team_calendar.html:91
 msgid "Keine aktiven Mitarbeiter gefunden."
 msgstr "No active employees found."
 
-#: .\attendance\templates\attendance\team_calendar.html:104
+#: .\attendance\templates\attendance\team_calendar.html:106
 #: .\attendance\views.py:870
 msgid "F"
 msgstr "P"
 
-#: .\attendance\templates\attendance\team_calendar.html:104
+#: .\attendance\templates\attendance\team_calendar.html:106
 #: .\attendance\views.py:871
 msgid "Feiertag"
 msgstr "Public holiday"
 
-#: .\attendance\templates\attendance\team_calendar.html:107
+#: .\attendance\templates\attendance\team_calendar.html:109
 #: .\attendance\views.py:844
 msgid "E"
 msgstr "E"
 
-#: .\attendance\templates\attendance\team_calendar.html:110
+#: .\attendance\templates\attendance\team_calendar.html:112
 #: .\attendance\views.py:845
 msgid "S"
 msgstr "Z"
 
-#: .\attendance\templates\attendance\team_calendar.html:116
+#: .\attendance\templates\attendance\team_calendar.html:118
 #: .\attendance\views.py:842
 msgid "K"
 msgstr "S"
 
-#: .\attendance\templates\attendance\team_calendar.html:116
+#: .\attendance\templates\attendance\team_calendar.html:118
 msgid "Krank"
 msgstr "Sick leave"
 
-#: .\attendance\templates\attendance\team_calendar.html:119
+#: .\attendance\templates\attendance\team_calendar.html:121
 #: .\attendance\views.py:843
 msgid "C"
 msgstr "C"
 
-#: .\attendance\templates\attendance\team_calendar.html:119
+#: .\attendance\templates\attendance\team_calendar.html:121
 msgid "Kindkrank"
 msgstr "Child sick leave"
 
-#: .\attendance\templates\attendance\team_calendar.html:122
+#: .\attendance\templates\attendance\team_calendar.html:124
 #: .\attendance\views.py:888
 msgid "W"
 msgstr "W"
 
-#: .\attendance\templates\attendance\team_calendar.html:122
+#: .\attendance\templates\attendance\team_calendar.html:124
 msgid "Wochenende (nicht arbeitend)"
 msgstr "Weekend (not working)"
 
-#: .\attendance\templates\attendance\team_hours_overview.html:55
+#: .\attendance\templates\attendance\team_hours_overview.html:6
+msgid "Arbeitszeit im Team"
+msgstr "Team Working Hours"
+
+#: .\attendance\templates\attendance\team_hours_overview.html:57
 msgid "Gesamte Arbeitsstunden (mit Urlaub und Krankheitstage)"
 msgstr "Total working hours (including leave and sick days)"
 
-#: .\attendance\templates\attendance\team_hours_overview.html:88
+#: .\attendance\templates\attendance\team_hours_overview.html:90
 msgid "Gesamte Arbeitsstunden (ohne Urlaub und Krankheitstage)"
 msgstr "Total working hours (excluding leave and sick days)"
 
-#: .\attendance\templates\attendance\team_leave_overview.html:56
-#: .\business\templates\business\leave_agreements.html:37
-#: .\business\templates\business\seat_management.html:135
-#: .\business\templates\business\seat_management.html:218
+#: .\attendance\templates\attendance\team_leave_overview.html:6
+msgid "Abwesenheit im Team"
+msgstr "Team Absences"
+
+#: .\attendance\templates\attendance\team_leave_overview.html:58
+#: .\business\templates\business\leave_agreements.html:39
+#: .\business\templates\business\seat_management.html:137
+#: .\business\templates\business\seat_management.html:220
 msgid "Name"
 msgstr "Name"
 
-#: .\attendance\templates\attendance\team_leave_requests.html:25
+#: .\attendance\templates\attendance\team_leave_requests.html:6
+#: .\attendance\templates\attendance\team_leave_requests.html:27
 #: .\pages\templates\pages\index.html:155
 msgid "Abwesenheitsanträge"
 msgstr "Absence requests"
 
-#: .\attendance\templates\attendance\team_leave_requests.html:41
+#: .\attendance\templates\attendance\team_leave_requests.html:43
 msgid "Es liegt aktuell keine Abwesenheitsanträge vor"
 msgstr "There are currently no absence requests"
 
-#: .\attendance\templates\attendance\working_hours.html:37
+#: .\attendance\templates\attendance\working_hours.html:6
+msgid "Meine Arbeitszeit"
+msgstr "My Working Hours"
+
+#: .\attendance\templates\attendance\working_hours.html:39
 msgid "Jetzt"
 msgstr "Now"
 
-#: .\attendance\templates\attendance\working_hours.html:37
+#: .\attendance\templates\attendance\working_hours.html:39
 msgid "Löschen"
 msgstr "Clear"
 
-#: .\attendance\templates\attendance\working_hours.html:38
+#: .\attendance\templates\attendance\working_hours.html:40
 msgid "Beginnt vor dem Ende der Nachtschicht des Vortags"
 msgstr "Starts before the end of the previous day's night shift"
 
-#: .\attendance\templates\attendance\working_hours.html:72
+#: .\attendance\templates\attendance\working_hours.html:74
 msgid ""
 "<strong>Wichtig:</strong> Sie können Ihre Arbeitszeiten bis zum Ende des "
 "Monats ändern. Danach wird jeder Tag gesperrt, an dem <strong>Arbeitsbeginn</"
@@ -598,63 +617,67 @@ msgstr ""
 "of the month. After that, every day with a <strong>start of work</strong> "
 "and an <strong>end of work</strong> is locked."
 
-#: .\attendance\templates\attendance\working_hours.html:84
-#: .\attendance\templates\attendance\working_hours_detail.html:70
+#: .\attendance\templates\attendance\working_hours.html:86
+#: .\attendance\templates\attendance\working_hours_detail.html:72
 msgid "Tag"
 msgstr "Day"
 
-#: .\attendance\templates\attendance\working_hours.html:86
-#: .\attendance\templates\attendance\working_hours_detail.html:72
+#: .\attendance\templates\attendance\working_hours.html:88
+#: .\attendance\templates\attendance\working_hours_detail.html:74
 msgid "Arbeitsbeginn"
 msgstr "Start of work"
 
-#: .\attendance\templates\attendance\working_hours.html:87
-#: .\attendance\templates\attendance\working_hours_detail.html:73
+#: .\attendance\templates\attendance\working_hours.html:89
+#: .\attendance\templates\attendance\working_hours_detail.html:75
 msgid "Arbeitsende"
 msgstr "End of work"
 
-#: .\attendance\templates\attendance\working_hours.html:88
-#: .\attendance\templates\attendance\working_hours_detail.html:74
+#: .\attendance\templates\attendance\working_hours.html:90
+#: .\attendance\templates\attendance\working_hours_detail.html:76
 msgid "Mittagspause (Minuten)"
 msgstr "Lunch break (minutes)"
 
-#: .\attendance\templates\attendance\working_hours.html:108
-#: .\attendance\templates\attendance\working_hours.html:109
-#: .\attendance\templates\attendance\working_hours_detail.html:93
-#: .\attendance\templates\attendance\working_hours_detail.html:94
+#: .\attendance\templates\attendance\working_hours.html:110
+#: .\attendance\templates\attendance\working_hours.html:111
+#: .\attendance\templates\attendance\working_hours_detail.html:95
+#: .\attendance\templates\attendance\working_hours_detail.html:96
 msgid "Gespeichert, nicht mehr änderbar"
 msgstr "Saved, can no longer be changed"
 
-#: .\attendance\templates\attendance\working_hours.html:120
-#: .\attendance\templates\attendance\working_hours_detail.html:102
+#: .\attendance\templates\attendance\working_hours.html:122
+#: .\attendance\templates\attendance\working_hours_detail.html:104
 msgid "Beginn"
 msgstr "Start"
 
-#: .\attendance\templates\attendance\working_hours.html:129
-#: .\attendance\templates\attendance\working_hours_detail.html:106
+#: .\attendance\templates\attendance\working_hours.html:131
+#: .\attendance\templates\attendance\working_hours_detail.html:108
 msgid "Ende"
 msgstr "End"
 
-#: .\attendance\templates\attendance\working_hours.html:136
-#: .\attendance\templates\attendance\working_hours_detail.html:110
+#: .\attendance\templates\attendance\working_hours.html:138
+#: .\attendance\templates\attendance\working_hours_detail.html:112
 msgid "Pause (Min.)"
 msgstr "Break (Min.)"
 
-#: .\attendance\templates\attendance\working_hours.html:155
+#: .\attendance\templates\attendance\working_hours.html:157
 #, python-format
 msgid "Feiertag: %(holiday_name)s (8H)"
 msgstr "Public holiday: %(holiday_name)s (8H)"
 
-#: .\attendance\templates\attendance\working_hours.html:170
-#: .\attendance\templates\attendance\working_hours_detail.html:139
+#: .\attendance\templates\attendance\working_hours.html:172
+#: .\attendance\templates\attendance\working_hours_detail.html:141
 msgid "Wochenstunden"
 msgstr "Week Total"
 
-#: .\attendance\templates\attendance\working_hours.html:191
+#: .\attendance\templates\attendance\working_hours.html:193
 msgid "Woche"
 msgstr "Week"
 
-#: .\attendance\templates\attendance\working_hours_detail.html:126
+#: .\attendance\templates\attendance\working_hours_detail.html:6
+msgid "Arbeitszeit des Mitarbeiters"
+msgstr "Employee Working Hours"
+
+#: .\attendance\templates\attendance\working_hours_detail.html:128
 #, python-format
 msgid "Feiertag: %(holiday_name)s"
 msgstr "Public holiday: %(holiday_name)s"
@@ -760,30 +783,37 @@ msgstr "This request can no longer be changed."
 msgid "Ihr Antrag wurde aktualisiert."
 msgstr "Your request has been updated."
 
-#: .\billing\templates\billing\checkout.html:11
+#: .\billing\templates\billing\checkout.html:6
+#: .\billing\templates\billing\checkout.html:10
+msgid "Zahlungsdetails"
+msgstr "Payment Details"
+
+#: .\billing\templates\billing\checkout.html:13
 msgid ""
 "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder "
 "kontaktieren Sie den Support."
 msgstr "An error occurred. Please try again or contact support."
 
-#: .\billing\templates\billing\complete.html:10
+#: .\billing\templates\billing\complete.html:5
+#: .\billing\templates\billing\complete.html:12
 msgid "Vielen Dank für Ihr Abonnement!"
 msgstr "Thank you for subscribing!"
 
-#: .\billing\templates\billing\complete.html:11
+#: .\billing\templates\billing\complete.html:13
 #, python-format
 msgid "Eine Bestätigung wurde an <strong>%(email)s</strong> gesendet."
 msgstr "A confirmation has been sent to <strong>%(email)s</strong>."
 
-#: .\billing\templates\billing\complete.html:16
+#: .\billing\templates\billing\complete.html:5
+#: .\billing\templates\billing\complete.html:18
 msgid "Zahlung nicht abgeschlossen"
 msgstr "Payment not completed"
 
-#: .\billing\templates\billing\complete.html:17
+#: .\billing\templates\billing\complete.html:19
 msgid "Ihre Zahlung wurde nicht verarbeitet. Bitte versuchen Sie es erneut."
 msgstr "Your payment was not processed. Please try again."
 
-#: .\billing\templates\billing\complete.html:19
+#: .\billing\templates\billing\complete.html:21
 msgid "Zurück zur Preisübersicht"
 msgstr "Back to pricing"
 
@@ -937,7 +967,7 @@ msgstr "Maximum number of seats:"
 #: .\billing\templates\billing\emails\order_confirm_body.txt:8
 #: .\billing\templates\billing\emails\subscription_reactivated_body.txt:8
 #: .\billing\templates\billing\emails\subscription_updated_body.txt:8
-#: .\profiles\templates\profiles\account_settings.html:44
+#: .\profiles\templates\profiles\account_settings.html:46
 msgid "Nächste Abrechnung:"
 msgstr "Next billing date:"
 
@@ -980,7 +1010,7 @@ msgstr "Payment failed: action required"
 
 #: .\billing\templates\billing\emails\subscription_cancelled_body.html:94
 #: .\billing\templates\billing\emails\subscription_cancelled_body.txt:3
-#: .\profiles\templates\profiles\account_settings.html:79
+#: .\profiles\templates\profiles\account_settings.html:81
 msgid "Ihr Abonnement wurde gekündigt."
 msgstr "Your subscription has been cancelled."
 
@@ -991,8 +1021,8 @@ msgid "Sie haben bis zum %(due_date)s weiterhin Zugang zu Tagesmappe."
 msgstr "You will continue to have access to Tagesmappe until %(due_date)s."
 
 #: .\billing\templates\billing\emails\subscription_cancelled_body.html:106
-#: .\profiles\templates\profiles\account_settings.html:83
-#: .\profiles\templates\profiles\account_settings.html:117
+#: .\profiles\templates\profiles\account_settings.html:85
+#: .\profiles\templates\profiles\account_settings.html:119
 #: .\profiles\templates\profiles\pricing.html:53
 msgid "Abo reaktivieren"
 msgstr "Reactivate subscription"
@@ -1257,7 +1287,7 @@ msgstr "Category: annual, sick, child, parental or special"
 msgid "Erster Tag"
 msgstr "First day"
 
-#: .\business\export.py:124 .\templates\base.html:177
+#: .\business\export.py:124 .\templates\base.html:230
 msgid "Letzter Tag"
 msgstr "Last day"
 
@@ -1439,23 +1469,30 @@ msgstr "Initial leave allowance*"
 msgid "Business details"
 msgstr "Business details"
 
-#: .\business\templates\business\business_dashboard.html:24
-#: .\pages\templates\pages\dashboard.html:71 .\templates\base.html:117
-#: .\templates\base.html:290
+#: .\business\templates\business\business_dashboard.html:5
+#: .\business\templates\business\business_dashboard.html:26
+#: .\pages\templates\pages\dashboard.html:73 .\templates\base.html:173
+#: .\templates\base.html:343
 msgid "Unternehmen"
 msgstr "Company"
 
-#: .\business\templates\business\business_dashboard.html:32
-#: .\business\templates\business\business_details.html:29
+#: .\business\templates\business\business_dashboard.html:34
+#: .\business\templates\business\business_details.html:7
+#: .\business\templates\business\business_details.html:31
 msgid "Unternehmensdetails"
 msgstr "Business details"
 
-#: .\business\templates\business\business_dashboard.html:39
-#: .\business\templates\business\seat_management.html:31
+#: .\business\templates\business\business_dashboard.html:41
+#: .\business\templates\business\seat_management.html:8
+#: .\business\templates\business\seat_management.html:33
 msgid "Mitarbeiterverwaltung"
 msgstr "Seat management"
 
-#: .\business\templates\business\employee_leave_agreement.html:41
+#: .\business\templates\business\employee_leave_agreement.html:6
+msgid "Urlaubsvereinbarung"
+msgstr "Leave agreement"
+
+#: .\business\templates\business\employee_leave_agreement.html:43
 msgid ""
 "<strong>**Urlaubsansatz:</strong> Die Anzahl der Tage, über die der "
 "Mitarbeiter zu Beginn der Nutzung von Tagesmappe verfügt."
@@ -1463,21 +1500,21 @@ msgstr ""
 "<strong>**Initial leave allowance:</strong> The number of days the employee "
 "has available at the start of using Tagesmappe."
 
-#: .\business\templates\business\leave_agreements.html:38
+#: .\business\templates\business\leave_agreements.html:40
 msgid "Urlaubsansatz"
 msgstr "Initial leave allowance"
 
-#: .\business\templates\business\seat_management.html:36
+#: .\business\templates\business\seat_management.html:38
 #, python-format
 msgid "%(staff_count)s / %(max_seats)s Plätze belegt"
 msgstr "%(staff_count)s / %(max_seats)s seats used"
 
-#: .\business\templates\business\seat_management.html:39
+#: .\business\templates\business\seat_management.html:41
 #, python-format
 msgid "%(staff_count)s Mitarbeiter"
 msgstr "%(staff_count)s employees"
 
-#: .\business\templates\business\seat_management.html:44
+#: .\business\templates\business\seat_management.html:46
 msgid ""
 "Laden Sie Mitarbeiter per E-Mail ein. Diese erhalten einen persönlichen "
 "Registrierungslink. Wurde eine E-Mail-Adresse zuvor bereits für Ihr "
@@ -1488,11 +1525,11 @@ msgstr ""
 "If an email address has previously been used for your company, access is "
 "restored automatically — including all previous working time and leave data."
 
-#: .\business\templates\business\seat_management.html:53
+#: .\business\templates\business\seat_management.html:55
 msgid "Mitarbeiter einladen"
 msgstr "Invite employees"
 
-#: .\business\templates\business\seat_management.html:56
+#: .\business\templates\business\seat_management.html:58
 msgid ""
 "Ihr Konto ist schreibgeschützt. Einladungen sind erst nach der Wahl eines "
 "Plans wieder möglich."
@@ -1500,58 +1537,58 @@ msgstr ""
 "Your account is read-only. Invitations are only possible again after you "
 "choose a plan."
 
-#: .\business\templates\business\seat_management.html:64
+#: .\business\templates\business\seat_management.html:66
 msgid "Einladung senden"
 msgstr "Send invitation"
 
-#: .\business\templates\business\seat_management.html:69
+#: .\business\templates\business\seat_management.html:71
 #, python-format
 msgid ""
 "Sie haben die maximale Anzahl an Mitarbeiterplätzen (%(max_seats)s) erreicht."
 msgstr "You have reached the maximum number of employee seats (%(max_seats)s)."
 
-#: .\business\templates\business\seat_management.html:71
+#: .\business\templates\business\seat_management.html:73
 msgid "Upgrade durchführen"
 msgstr "Upgrade"
 
-#: .\business\templates\business\seat_management.html:72
+#: .\business\templates\business\seat_management.html:74
 msgid "um weitere Plätze freizuschalten."
 msgstr "to unlock additional seats."
 
-#: .\business\templates\business\seat_management.html:80
+#: .\business\templates\business\seat_management.html:82
 msgid "Ausstehende Einladungen"
 msgstr "Pending invitations"
 
-#: .\business\templates\business\seat_management.html:85
-#: .\business\templates\business\seat_management.html:136
-#: .\business\templates\business\seat_management.html:219
+#: .\business\templates\business\seat_management.html:87
+#: .\business\templates\business\seat_management.html:138
+#: .\business\templates\business\seat_management.html:221
 #: .\legal\templates\legal\impressum_text.html:15
 msgid "E-Mail"
 msgstr "Email"
 
-#: .\business\templates\business\seat_management.html:86
+#: .\business\templates\business\seat_management.html:88
 msgid "Gesendet am"
 msgstr "Sent on"
 
-#: .\business\templates\business\seat_management.html:87
+#: .\business\templates\business\seat_management.html:89
 msgid "Läuft ab am"
 msgstr "Expires on"
 
-#: .\business\templates\business\seat_management.html:100
+#: .\business\templates\business\seat_management.html:102
 #, python-format
 msgid "Einladung für %(email)s wirklich widerrufen?"
 msgstr "Really revoke the invitation for %(email)s?"
 
-#: .\business\templates\business\seat_management.html:103
+#: .\business\templates\business\seat_management.html:105
 msgid "Widerrufen"
 msgstr "Revoke"
 
-#: .\business\templates\business\seat_management.html:117
+#: .\business\templates\business\seat_management.html:119
 #, python-format
 msgid "%(admin_count)s / %(max_admins)s Admins"
 msgstr "%(admin_count)s / %(max_admins)s admins"
 
-#: .\business\templates\business\seat_management.html:120
+#: .\business\templates\business\seat_management.html:122
 msgid ""
 "Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter "
 "(einschließlich Krankmeldungen), entscheiden über Urlaubsanträge und pflegen "
@@ -1564,46 +1601,46 @@ msgstr ""
 "entitlements. Company details, subscription, seats and data export remain "
 "reserved for you. You can make active employees admins below."
 
-#: .\business\templates\business\seat_management.html:129
+#: .\business\templates\business\seat_management.html:131
 msgid "Aktive Mitarbeiter"
 msgstr "Active employees"
 
-#: .\business\templates\business\seat_management.html:137
+#: .\business\templates\business\seat_management.html:139
 msgid "Dabei seit"
 msgstr "Member since"
 
-#: .\business\templates\business\seat_management.html:138
+#: .\business\templates\business\seat_management.html:140
 msgid "Rolle"
 msgstr "Role"
 
-#: .\business\templates\business\seat_management.html:139
+#: .\business\templates\business\seat_management.html:141
 msgid "Admin-Rechte"
 msgstr "Admin Rights"
 
-#: .\business\templates\business\seat_management.html:140
+#: .\business\templates\business\seat_management.html:142
 msgid "Benutzerlizenz"
 msgstr "User License"
 
-#: .\business\templates\business\seat_management.html:157
+#: .\business\templates\business\seat_management.html:159
 msgid "Admin"
 msgstr "Admin"
 
-#: .\business\templates\business\seat_management.html:167
+#: .\business\templates\business\seat_management.html:169
 #, python-format
 msgid "Admin-Rechte von %(email)s wirklich entziehen?"
 msgstr "Really remove admin rights from %(email)s?"
 
-#: .\business\templates\business\seat_management.html:170
-#: .\business\templates\business\seat_management.html:188
-#: .\business\templates\business\seat_management.html:302
+#: .\business\templates\business\seat_management.html:172
+#: .\business\templates\business\seat_management.html:190
+#: .\business\templates\business\seat_management.html:304
 msgid "Entfernen"
 msgstr "Remove"
 
-#: .\business\templates\business\seat_management.html:177
+#: .\business\templates\business\seat_management.html:179
 msgid "Hinzufügen"
 msgstr "Add"
 
-#: .\business\templates\business\seat_management.html:200
+#: .\business\templates\business\seat_management.html:202
 msgid ""
 "Noch keine Mitarbeiter eingeladen. Verwenden Sie das Formular oben, um Ihr "
 "erstes Teammitglied einzuladen."
@@ -1611,11 +1648,11 @@ msgstr ""
 "No employees invited yet. Use the form above to invite your first team "
 "member."
 
-#: .\business\templates\business\seat_management.html:207
+#: .\business\templates\business\seat_management.html:209
 msgid "Ehemalige Mitarbeiter"
 msgstr "Former employees"
 
-#: .\business\templates\business\seat_management.html:209
+#: .\business\templates\business\seat_management.html:211
 msgid ""
 "Diese Personen haben keinen Zugang mehr. Ihre Arbeitszeit- und Urlaubsdaten "
 "bleiben für Berichte erhalten. Um den Zugang wieder zu aktivieren, geben Sie "
@@ -1626,11 +1663,11 @@ msgstr ""
 "retained for reports. To restore access, enter the email address above again "
 "— all previous data will be linked again automatically."
 
-#: .\business\templates\business\seat_management.html:255
+#: .\business\templates\business\seat_management.html:257
 msgid "Zum Admin ernennen?"
 msgstr "Make admin?"
 
-#: .\business\templates\business\seat_management.html:260
+#: .\business\templates\business\seat_management.html:262
 msgid ""
 "Admins sehen die Arbeitszeiten und Abwesenheiten aller Mitarbeiter "
 "einschließlich Krankmeldungen und entscheiden über Urlaubsanträge."
@@ -1638,7 +1675,7 @@ msgstr ""
 "Admins see the working hours and absences of all employees including sick "
 "leave and decide on leave requests."
 
-#: .\business\templates\business\seat_management.html:267
+#: .\business\templates\business\seat_management.html:269
 #, python-format
 msgid ""
 "Ich bestätige, dass diese Person befugt ist, Gesundheitsdaten "
@@ -1649,19 +1686,19 @@ msgstr ""
 "(sick leave) (clause 8.2 of the <a href=\"%(avv_url)s\" "
 "target=\"_blank\">data processing agreement</a>)."
 
-#: .\business\templates\business\seat_management.html:277
+#: .\business\templates\business\seat_management.html:279
 msgid "Zum Admin ernennen"
 msgstr "Make admin"
 
-#: .\business\templates\business\seat_management.html:290
+#: .\business\templates\business\seat_management.html:292
 msgid "Mitarbeiter entfernen?"
 msgstr "Remove employee?"
 
-#: .\business\templates\business\seat_management.html:294
+#: .\business\templates\business\seat_management.html:296
 msgid "Möchten Sie wirklich diesen Mitarbeiter dauerhaft entfernen?"
 msgstr "Do you really want to permanently remove this employee?"
 
-#: .\business\templates\business\seat_management.html:295
+#: .\business\templates\business\seat_management.html:297
 msgid "Der Zugang wird sofort gesperrt."
 msgstr "Access will be blocked immediately."
 
@@ -1752,11 +1789,12 @@ msgstr "Time tracking and leave management for small businesses"
 
 #: .\pages\structured_data.py:129 .\pages\templates\pages\impressum.html:18
 #: .\pages\templates\pages\ratgeber\_guide_base.html:68
+#: .\templates\errors\404.html:16 .\templates\errors\500.html:17
 msgid "Startseite"
 msgstr "Home"
 
 #: .\pages\templates\pages\agb.html:5 .\pages\templates\pages\agb.html:7
-#: .\templates\base.html:338
+#: .\templates\base.html:394
 msgid "AGB"
 msgstr "Terms and Conditions"
 
@@ -1766,7 +1804,7 @@ msgstr "General Terms and Conditions for the use of Tagesmappe."
 
 #: .\pages\templates\pages\agb.html:19
 #: .\pages\templates\pages\service_description.html:5
-#: .\pages\templates\pages\service_description.html:7 .\templates\base.html:343
+#: .\pages\templates\pages\service_description.html:7 .\templates\base.html:399
 msgid "Leistungsbeschreibung"
 msgstr "Service Description"
 
@@ -1801,8 +1839,8 @@ msgstr ""
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:10
 #: .\pages\templates\pages\index.html:119
-#: .\profiles\templates\profiles\pricing.html:83 .\templates\base.html:128
-#: .\templates\base.html:349
+#: .\profiles\templates\profiles\pricing.html:83 .\templates\base.html:189
+#: .\templates\base.html:405
 msgid "Arbeitszeiterfassung"
 msgstr "Time tracking"
 
@@ -2047,8 +2085,8 @@ msgstr ""
 "with Tagesmappe</a>."
 
 #: .\pages\templates\pages\avv.html:5 .\pages\templates\pages\avv.html:7
-#: .\profiles\templates\profiles\account_settings.html:58
-#: .\profiles\templates\profiles\account_settings.html:102
+#: .\profiles\templates\profiles\account_settings.html:60
+#: .\profiles\templates\profiles\account_settings.html:104
 msgid "Auftragsverarbeitungsvertrag (AVV)"
 msgstr "Data Processing Agreement (DPA)"
 
@@ -2059,24 +2097,25 @@ msgid ""
 msgstr ""
 "Data Processing Agreement (DPA) under Art. 28 GDPR for Tagesmappe customers."
 
-#: .\pages\templates\pages\dashboard.html:28
+#: .\pages\templates\pages\dashboard.html:30
 #, python-format
 msgid "Hallo %(first_name)s"
 msgstr "Hello %(first_name)s"
 
-#: .\pages\templates\pages\dashboard.html:31
+#: .\pages\templates\pages\dashboard.html:33
 #, python-format
 msgid "Hallo %(user)s"
 msgstr "Hello %(user)s"
 
-#: .\pages\templates\pages\dashboard.html:63
-#: .\profiles\templates\profiles\userprofile.html:28 .\templates\base.html:114
-#: .\templates\base.html:284
+#: .\pages\templates\pages\dashboard.html:65
+#: .\profiles\templates\profiles\userprofile.html:6
+#: .\profiles\templates\profiles\userprofile.html:30 .\templates\base.html:165
+#: .\templates\base.html:337
 msgid "Mein Profil"
 msgstr "My Profile"
 
-#: .\pages\templates\pages\dashboard.html:78 .\templates\base.html:148
-#: .\templates\base.html:294
+#: .\pages\templates\pages\dashboard.html:80 .\templates\base.html:102
+#: .\templates\base.html:347
 msgid "Konto"
 msgstr "Account"
 
@@ -2172,8 +2211,8 @@ msgstr ""
 "management."
 
 #: .\pages\templates\pages\help.html:10 .\pages\templates\pages\help.html:55
-#: .\templates\account\account_inactive.html:18 .\templates\base.html:134
-#: .\templates\base.html:303
+#: .\templates\account\account_inactive.html:16 .\templates\base.html:211
+#: .\templates\base.html:356
 msgid "Hilfe"
 msgstr "Help"
 
@@ -2730,8 +2769,8 @@ msgstr ""
 "permanently deleted."
 
 #: .\pages\templates\pages\help.html:510
-#: .\pages\templates\pages\ueber_uns.html:66 .\templates\base.html:356
-#: .\templates\base.html:357
+#: .\pages\templates\pages\ueber_uns.html:66 .\templates\base.html:412
+#: .\templates\base.html:413
 msgid "Kontakt"
 msgstr "Contact"
 
@@ -2752,7 +2791,7 @@ msgid "Gern können Sie mir Ihr Feedback zukommen lassen an "
 msgstr "Please feel free to send me your feedback at "
 
 #: .\pages\templates\pages\impressum.html:5
-#: .\pages\templates\pages\impressum.html:7 .\templates\base.html:360
+#: .\pages\templates\pages\impressum.html:7 .\templates\base.html:416
 msgid "Impressum"
 msgstr "Legal Notice"
 
@@ -2864,6 +2903,8 @@ msgstr "Time Tracking Overview"
 msgid "Teamkalender mit den Abwesenheiten aller Mitarbeiter"
 msgstr "Team calendar with the absences of all employees"
 
+#: .\attendance\templates\attendance\leave_dashboard.html:75
+#: .\attendance\templates\attendance\team_calendar.html:5
 #: .\pages\templates\pages\index.html:173
 msgid "Teamkalender"
 msgstr "Team Calendar"
@@ -3162,7 +3203,7 @@ msgstr ""
 "language, and emails from Tagesmappe are sent in the chosen language."
 
 #: .\pages\templates\pages\privacy_policy.html:5
-#: .\pages\templates\pages\privacy_policy.html:7 .\templates\base.html:340
+#: .\pages\templates\pages\privacy_policy.html:7 .\templates\base.html:396
 msgid "Datenschutzerklärung"
 msgstr "Privacy Policy"
 
@@ -3182,8 +3223,8 @@ msgstr ""
 
 #: .\pages\templates\pages\ueber_uns.html:6
 #: .\pages\templates\pages\ueber_uns.html:8
-#: .\pages\templates\pages\ueber_uns.html:10 .\templates\base.html:132
-#: .\templates\base.html:358
+#: .\pages\templates\pages\ueber_uns.html:10 .\templates\base.html:201
+#: .\templates\base.html:414
 msgid "Über uns"
 msgstr "About us"
 
@@ -3341,8 +3382,8 @@ msgstr ""
 "Try it for free."
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:10
-#: .\profiles\templates\profiles\pricing.html:84 .\templates\base.html:130
-#: .\templates\base.html:350
+#: .\profiles\templates\profiles\pricing.html:84 .\templates\base.html:195
+#: .\templates\base.html:406
 msgid "Urlaubsverwaltung"
 msgstr "Leave management"
 
@@ -3532,39 +3573,47 @@ msgstr ""
 "href=\"%(time_tracking_url)s\" class=\"closing-link\">time tracking with "
 "Tagesmappe</a>."
 
-#: .\profiles\forms.py:21
+#: .\profiles\forms.py:24
 msgid "— Bundesland auswählen —"
 msgstr "— Select federal state —"
 
-#: .\profiles\forms.py:31
+#: .\profiles\forms.py:34
 msgid "Ja"
 msgstr "Yes"
 
-#: .\profiles\forms.py:31
+#: .\profiles\forms.py:34
 msgid "Nein"
 msgstr "No"
 
-#: .\profiles\forms.py:33
+#: .\profiles\forms.py:36
 msgid "Arbeiten Sie am Wochenende?"
 msgstr "Do you work on weekends?"
 
-#: .\profiles\forms.py:39 .\profiles\forms.py:49
+#: .\profiles\forms.py:42 .\profiles\forms.py:52
 msgid "Ihr Arbeitsort"
 msgstr "Your place of work"
 
-#: .\profiles\forms.py:47
+#: .\profiles\forms.py:50
 msgid "Ihr Vorname"
 msgstr "Your first name"
 
-#: .\profiles\forms.py:48
+#: .\profiles\forms.py:51
 msgid "Ihr Nachname"
 msgstr "Your last name"
 
-#: .\profiles\forms.py:68
+#: .\profiles\forms.py:71
 msgid "Bestätigungscode"
 msgstr "Verification code"
 
-#: .\profiles\forms.py:88
+#: .\profiles\forms.py:78
+msgid ""
+"Mindestens 8 Zeichen, nicht nur Ziffern. Bitte kein gängiges Passwort und "
+"nichts, was Ihrem Namen oder Ihrer E-Mail-Adresse ähnelt."
+msgstr ""
+"At least 8 characters, not only numbers. Please avoid common passwords and "
+"anything similar to your name or email address."
+
+#: .\profiles\forms.py:122
 msgid "Ihr Arbeitgeber hat Sie mit dieser Adresse eingeladen."
 msgstr "Your employer invited you with this address."
 
@@ -3628,39 +3677,40 @@ msgstr ""
 "There is currently no free employee seat at this company. Please contact "
 "your employer."
 
-#: .\profiles\templates\profiles\account_settings.html:25
-#: .\templates\base.html:119
+#: .\profiles\templates\profiles\account_settings.html:5
+#: .\profiles\templates\profiles\account_settings.html:27
+#: .\templates\base.html:179
 msgid "Mein Konto"
 msgstr "My Account"
 
-#: .\profiles\templates\profiles\account_settings.html:32
-#: .\profiles\templates\profiles\account_settings.html:89
+#: .\profiles\templates\profiles\account_settings.html:34
+#: .\profiles\templates\profiles\account_settings.html:91
 msgid "Abo-Plan:"
 msgstr "Subscription plan:"
 
-#: .\profiles\templates\profiles\account_settings.html:36
-#: .\profiles\templates\profiles\account_settings.html:90
+#: .\profiles\templates\profiles\account_settings.html:38
+#: .\profiles\templates\profiles\account_settings.html:92
 msgid "Mitarbeiter (max):"
 msgstr "Employees (max):"
 
-#: .\profiles\templates\profiles\account_settings.html:40
+#: .\profiles\templates\profiles\account_settings.html:42
 msgid "Monatlicher Beitrag (zzgl. MwSt.):"
 msgstr "Monthly fee (excl. VAT):"
 
-#: .\profiles\templates\profiles\account_settings.html:50
+#: .\profiles\templates\profiles\account_settings.html:52
 msgid "Zahlungs- und Rechnungsdaten aktualisieren"
 msgstr "Update payment and billing information"
 
-#: .\profiles\templates\profiles\account_settings.html:71
+#: .\profiles\templates\profiles\account_settings.html:73
 msgid "Abo-Plan ändern"
 msgstr "Change plan"
 
-#: .\profiles\templates\profiles\account_settings.html:73
-#: .\profiles\templates\profiles\account_settings.html:138
+#: .\profiles\templates\profiles\account_settings.html:75
+#: .\profiles\templates\profiles\account_settings.html:140
 msgid "Abo kündigen"
 msgstr "Cancel subscription"
 
-#: .\profiles\templates\profiles\account_settings.html:81
+#: .\profiles\templates\profiles\account_settings.html:83
 #, python-format
 msgid ""
 "Sie haben bis zum Ende des Abrechnungszeitraums weiterhin Zugang: "
@@ -3669,24 +3719,24 @@ msgstr ""
 "You will continue to have access until the end of the billing period: "
 "%(end_date)s"
 
-#: .\profiles\templates\profiles\account_settings.html:91
+#: .\profiles\templates\profiles\account_settings.html:93
 msgid "Gültig bis:"
 msgstr "Valid until:"
 
-#: .\profiles\templates\profiles\account_settings.html:95
+#: .\profiles\templates\profiles\account_settings.html:97
 msgid "Kostenlose Testversion"
 msgstr "Free trial"
 
-#: .\profiles\templates\profiles\account_settings.html:107
-#: .\profiles\templates\profiles\pricing.html:63 .\templates\base.html:188
+#: .\profiles\templates\profiles\account_settings.html:109
+#: .\profiles\templates\profiles\pricing.html:63 .\templates\base.html:241
 msgid "Jetzt abonnieren"
 msgstr "Subscribe now"
 
-#: .\profiles\templates\profiles\account_settings.html:112
+#: .\profiles\templates\profiles\account_settings.html:114
 msgid "Ihr Konto ist schreibgeschützt."
 msgstr "Your account is read-only."
 
-#: .\profiles\templates\profiles\account_settings.html:114
+#: .\profiles\templates\profiles\account_settings.html:116
 #, python-format
 msgid ""
 "Sie können Ihre Daten ansehen und exportieren. Wählen Sie innerhalb von "
@@ -3697,28 +3747,28 @@ msgstr ""
 "account being locked to keep your entire history. After that, all data will "
 "be permanently deleted."
 
-#: .\profiles\templates\profiles\account_settings.html:124
+#: .\profiles\templates\profiles\account_settings.html:126
 msgid "Daten exportieren"
 msgstr "Export data"
 
-#: .\profiles\templates\profiles\account_settings.html:125
+#: .\profiles\templates\profiles\account_settings.html:127
 msgid ""
 "Laden Sie alle Daten Ihres Kontos als ZIP-Datei (CSV und JSON) herunter."
 msgstr "Download all data of your account as a ZIP file (CSV and JSON)."
 
-#: .\profiles\templates\profiles\account_settings.html:127
+#: .\profiles\templates\profiles\account_settings.html:129
 msgid "Beschreibung der Felder"
 msgstr "Description of the fields"
 
-#: .\profiles\templates\profiles\account_settings.html:130
+#: .\profiles\templates\profiles\account_settings.html:132
 msgid "Daten herunterladen"
 msgstr "Download data"
 
-#: .\profiles\templates\profiles\account_settings.html:142
+#: .\profiles\templates\profiles\account_settings.html:144
 msgid "Möchten Sie Ihr Abonnement wirklich kündigen?"
 msgstr "Do you really want to cancel your subscription?"
 
-#: .\profiles\templates\profiles\account_settings.html:149
+#: .\profiles\templates\profiles\account_settings.html:151
 msgid "Kündigen"
 msgstr "Cancel subscription"
 
@@ -3858,11 +3908,13 @@ msgstr "Choose a plan now:"
 msgid "Ihre erste Woche mit Tagesmappe"
 msgstr "Your first week with Tagesmappe"
 
-#: .\profiles\templates\profiles\employee_onboard.html:16
+#: .\profiles\templates\profiles\employee_onboard.html:6
+#: .\profiles\templates\profiles\employee_onboard.html:18
+#: .\profiles\templates\profiles\onboarding.html:6
 msgid "Willkommen bei Tagesmappe"
 msgstr "Welcome to Tagesmappe"
 
-#: .\profiles\templates\profiles\employee_onboard.html:26
+#: .\profiles\templates\profiles\employee_onboard.html:28
 #, python-format
 msgid ""
 "Informationen zur Verarbeitung Ihrer Daten finden Sie in der <a "
@@ -3871,11 +3923,12 @@ msgstr ""
 "You can find information on how your data is processed in the <a "
 "href=\"%(privacy_url)s\" target=\"_blank\">Privacy Policy</a>."
 
-#: .\profiles\templates\profiles\invite_invalid.html:7
+#: .\profiles\templates\profiles\invite_invalid.html:3
+#: .\profiles\templates\profiles\invite_invalid.html:9
 msgid "Einladung ungültig"
 msgstr "Invalid invitation"
 
-#: .\profiles\templates\profiles\invite_invalid.html:10
+#: .\profiles\templates\profiles\invite_invalid.html:12
 msgid ""
 "Falls Sie Hilfe benötigen, wenden Sie sich bitte an Ihren Arbeitgeber oder "
 "an unseren <a href=\"/help/\">Support</a>."
@@ -3883,13 +3936,15 @@ msgstr ""
 "If you need help, please contact your employer or our <a href=\"/help/"
 "\">support</a>."
 
-#: .\profiles\templates\profiles\invite_join.html:7
-#: .\profiles\templates\profiles\invite_join.html:16
-#: .\profiles\templates\profiles\invite_logged_in.html:7
+#: .\profiles\templates\profiles\invite_join.html:3
+#: .\profiles\templates\profiles\invite_join.html:9
+#: .\profiles\templates\profiles\invite_join.html:18
+#: .\profiles\templates\profiles\invite_logged_in.html:3
+#: .\profiles\templates\profiles\invite_logged_in.html:9
 msgid "Einladung annehmen"
 msgstr "Accept invitation"
 
-#: .\profiles\templates\profiles\invite_join.html:9
+#: .\profiles\templates\profiles\invite_join.html:11
 #, python-format
 msgid ""
 "Sie wurden eingeladen, Tagesmappe als Mitarbeiter von <strong>%(business)s</"
@@ -3898,7 +3953,7 @@ msgstr ""
 "You have been invited to use Tagesmappe as an employee of "
 "<strong>%(business)s</strong>."
 
-#: .\profiles\templates\profiles\invite_logged_in.html:9
+#: .\profiles\templates\profiles\invite_logged_in.html:11
 #, python-format
 msgid ""
 "Sie sind derzeit als <strong>%(email)s</strong> angemeldet. Um die Einladung "
@@ -3907,15 +3962,15 @@ msgstr ""
 "You are currently signed in as <strong>%(email)s</strong>. To accept the "
 "invitation, please sign out first."
 
-#: .\profiles\templates\profiles\invite_logged_in.html:18
+#: .\profiles\templates\profiles\invite_logged_in.html:20
 msgid "Abmelden und Einladung annehmen"
 msgstr "Sign out and accept invitation"
 
-#: .\profiles\templates\profiles\onboarding.html:15
+#: .\profiles\templates\profiles\onboarding.html:17
 msgid "Bitte geben Sie die folgenden Angaben ein"
 msgstr "Please enter the following details"
 
-#: .\profiles\templates\profiles\onboarding.html:32
+#: .\profiles\templates\profiles\onboarding.html:34
 #, python-format
 msgid ""
 "Ich habe die <a href=\"%(agb_url)s\" target=\"_blank\">AGB</a> gelesen und "
@@ -3924,7 +3979,7 @@ msgstr ""
 "I have read and accept the <a href=\"%(agb_url)s\" target=\"_blank\">Terms "
 "and Conditions</a>.*"
 
-#: .\profiles\templates\profiles\onboarding.html:48
+#: .\profiles\templates\profiles\onboarding.html:50
 #, python-format
 msgid ""
 "Ich habe den <a href=\"%(avv_url)s\" "
@@ -3934,7 +3989,7 @@ msgstr ""
 "I have read and accept the <a href=\"%(avv_url)s\" target=\"_blank\">Data "
 "Processing Agreement</a>.*"
 
-#: .\profiles\templates\profiles\onboarding.html:65
+#: .\profiles\templates\profiles\onboarding.html:67
 #, python-format
 msgid ""
 "Ich habe die <a href=\"%(privacy_url)s\" "
@@ -3957,8 +4012,8 @@ msgstr ""
 "Transparent pricing for Tagesmappe: time tracking and leave management for "
 "small teams. Try it for free now."
 
-#: .\profiles\templates\profiles\pricing.html:10 .\templates\base.html:133
-#: .\templates\base.html:299
+#: .\profiles\templates\profiles\pricing.html:10 .\templates\base.html:206
+#: .\templates\base.html:352
 msgid "Preise"
 msgstr "Pricing"
 
@@ -4173,19 +4228,17 @@ msgstr "Too many requests."
 msgid "Bitte warten Sie einen Moment und versuchen Sie es dann erneut."
 msgstr "Please wait a moment and then try again."
 
-#: .\templates\account\account_inactive.html:7
-#: .\templates\account\account_inactive.html:13
+#: .\templates\account\account_inactive.html:6
+#: .\templates\account\account_inactive.html:11
 msgid "Konto inaktiv"
 msgstr "Account inactive"
 
-#: .\templates\account\account_inactive.html:16
+#: .\templates\account\account_inactive.html:14
 msgid "Dieses Konto ist inaktiv."
 msgstr "This account is inactive."
 
 #: .\templates\account\confirm_email_verification_code.html:7
 #: .\templates\account\confirm_email_verification_code.html:14
-#: .\templates\account\email_confirm.html:8
-#: .\templates\account\email_confirm.html:16
 msgid "E-Mail-Adresse bestätigen"
 msgstr "Confirm Email Address"
 
@@ -4206,7 +4259,6 @@ msgstr[0] "The code is valid for %(minutes)s more minute."
 msgstr[1] "The code is valid for %(minutes)s more minutes."
 
 #: .\templates\account\confirm_email_verification_code.html:29
-#: .\templates\account\email_confirm.html:34
 msgid "Bestätigen"
 msgstr "Confirm"
 
@@ -4215,7 +4267,6 @@ msgid "Neuen Code anfordern"
 msgstr "Request a new code"
 
 #: .\templates\account\confirm_email_verification_code.html:55
-#: .\templates\account\verification_sent.html:24
 msgid ""
 "Falls Sie die Bestätigungs-E-Mail nicht in Ihrem Posteingang finden, "
 "überprüfen Sie bitte Ihren Spam-Ordner. Bitte kontaktieren Sie uns, falls "
@@ -4451,43 +4502,10 @@ msgstr "If it was you, you can sign up for an account using the link below."
 msgid "Unknown Account"
 msgstr "Unknown Account"
 
-#: .\templates\account\email_confirm.html:23
-#, python-format
-msgid ""
-"Bitte bestätigen Sie, dass <a href=\"mailto:%(email)s\">%(email)s</a> die E-"
-"Mail-Adresse des Benutzers %(user_display)s ist."
-msgstr ""
-"Please confirm that <a href=\"mailto:%(email)s\">%(email)s</a> is an email "
-"address for user %(user_display)s."
-
-#: .\templates\account\email_confirm.html:40
-#, python-format
-msgid ""
-"Die E-mail %(email)s kann nicht bestätigt werden, da sie bereits von einem "
-"anderen Konto verwendet wirde."
-msgstr ""
-"Unable to confirm %(email)s because it is already confirmed by a different "
-"account."
-
-#: .\templates\account\email_confirm.html:47
-#, python-format
-msgid ""
-"Dieser Bestätigungslink in der E-Mail ist abgelaufen oder ungültig. Bitte "
-"senden Sie eine <a href=\"%(email_url)s\">neue Anfrage zur Bestätigung per E-"
-"Mail.</a>."
-msgstr ""
-"This email confirmation link is expired or invalid. Please <a "
-"href=\"%(email_url)s\">issue a new email confirmation request</a>."
-
-#: .\templates\account\login.html:7 .\templates\allauth\layouts\base.html:74
-#: .\templates\socialaccount\signup.html:9
-#: .\templates\socialaccount\signup.html:25
-msgid "Sign Up"
-msgstr "Sign Up"
-
-#: .\templates\account\login.html:14 .\templates\account\login.html:39
-#: .\templates\account\password_reset_from_key_done.html:22
-#: .\templates\base.html:157
+#: .\templates\account\login.html:7 .\templates\account\login.html:14
+#: .\templates\account\login.html:39
+#: .\templates\account\password_reset_from_key_done.html:20
+#: .\templates\base.html:111
 msgid "Anmelden"
 msgstr "Sign In"
 
@@ -4501,7 +4519,7 @@ msgstr ""
 "up%(end_link)s first."
 
 #: .\templates\account\logout.html:5 .\templates\account\logout.html:11
-#: .\templates\account\logout.html:20 .\templates\base.html:155
+#: .\templates\account\logout.html:20 .\templates\base.html:109
 msgid "Abmelden"
 msgstr "Sign Out"
 
@@ -4581,8 +4599,8 @@ msgstr "Your primary email address must be verified."
 #: .\templates\account\password_reset.html:6
 #: .\templates\account\password_reset.html:13
 #: .\templates\account\password_reset.html:25
-#: .\templates\account\password_reset_done.html:8
-#: .\templates\account\password_reset_done.html:17
+#: .\templates\account\password_reset_done.html:7
+#: .\templates\account\password_reset_done.html:15
 msgid "Passwort zurücksetzen"
 msgstr "Password Reset"
 
@@ -4601,7 +4619,7 @@ msgid ""
 "Passworts haben sollten."
 msgstr "Please contact us if you have any trouble resetting your password."
 
-#: .\templates\account\password_reset_done.html:23
+#: .\templates\account\password_reset_done.html:21
 msgid ""
 "Wir haben Ihnen eine E-Mail geschickt. Falls Sie diese nicht erhalten haben, "
 "überprüfen Sie bitte Ihren Spam-Ordner. Andernfalls kontaktieren Sie uns "
@@ -4611,18 +4629,21 @@ msgstr ""
 "spam folder. Otherwise, please contact us if you do not receive it within a "
 "few minutes."
 
-#: .\templates\account\password_reset_from_key.html:17
+#: .\templates\account\password_reset_from_key.html:6
+#: .\templates\account\password_reset_from_key.html:15
 msgid "Ungültiges Token"
 msgstr "Bad Token"
 
-#: .\templates\account\password_reset_from_key.html:19
-#: .\templates\account\password_reset_from_key.html:39
-#: .\templates\account\password_reset_from_key_done.html:7
-#: .\templates\account\password_reset_from_key_done.html:16
+#: .\profiles\templates\profiles\userprofile.html:47
+#: .\templates\account\password_reset_from_key.html:6
+#: .\templates\account\password_reset_from_key.html:17
+#: .\templates\account\password_reset_from_key.html:37
+#: .\templates\account\password_reset_from_key_done.html:6
+#: .\templates\account\password_reset_from_key_done.html:14
 msgid "Passwort ändern"
 msgstr "Change Password"
 
-#: .\templates\account\password_reset_from_key.html:26
+#: .\templates\account\password_reset_from_key.html:24
 #, python-format
 msgid ""
 "Der Link zum Zurücksetzen des Passworts war ungültig, möglicherweise weil er "
@@ -4634,18 +4655,18 @@ msgstr ""
 "used. Please request a <a href=\"%(passwd_reset_url)s\">new password reset</"
 "a>."
 
-#: .\templates\account\password_reset_from_key_done.html:19
+#: .\templates\account\password_reset_from_key_done.html:17
 msgid "Ihr Passwort wurde nun geändert."
 msgstr "Your password is now changed."
 
-#: .\templates\account\password_set.html:7
-#: .\templates\account\password_set.html:14
-#: .\templates\account\password_set.html:26
+#: .\templates\account\password_set.html:6
+#: .\templates\account\password_set.html:12
+#: .\templates\account\password_set.html:19
 msgid "Passwort festlegen"
 msgstr "Set Password"
 
 #: .\templates\account\signup.html:6 .\templates\account\signup.html:13
-#: .\templates\account\signup.html:41 .\templates\base.html:158
+#: .\templates\account\signup.html:41 .\templates\base.html:112
 msgid "Registrieren"
 msgstr "Sign Up"
 
@@ -4682,113 +4703,52 @@ msgstr ""
 "You currently do not have any email address set up. You should really add an "
 "email address so you can receive notifications, reset your password, etc."
 
-#: .\templates\account\verification_sent.html:7
-#: .\templates\account\verification_sent.html:15
-msgid "Bestätigen Sie Ihre E-Mail-Adresse"
-msgstr "Verify Your Email Address"
-
-#: .\templates\account\verification_sent.html:18
-msgid ""
-"Wir haben Ihnen eine E-Mail zur Bestätigung gesendet. Folgen Sie dem darin "
-"enthaltenen Link, um den Anmeldevorgang abzuschließen."
-msgstr ""
-"We have sent an email to you for verification. Follow the link provided to "
-"finalize the signup process."
-
-#: .\templates\allauth\layouts\base.html:18
-msgid "Messages:"
-msgstr "Messages:"
-
-#: .\templates\allauth\layouts\base.html:25
-msgid "Menu:"
-msgstr "Menu:"
-
-#: .\templates\allauth\layouts\base.html:31
-msgid "Change Email"
-msgstr "Change Email"
-
-#: .\templates\allauth\layouts\base.html:37
-msgid "Change Password"
-msgstr "Change Password"
-
-#: .\templates\allauth\layouts\base.html:43
-#: .\templates\socialaccount\connections.html:5
-#: .\templates\socialaccount\connections.html:9
-msgid "Account Connections"
-msgstr "Account Connections"
-
-#: .\templates\allauth\layouts\base.html:49
-#: .\templates\mfa\authenticate.html:10 .\templates\mfa\index.html:5
-#: .\templates\mfa\index.html:9
-msgid "Two-Factor Authentication"
-msgstr "Two-Factor Authentication"
-
-#: .\templates\allauth\layouts\base.html:55
-#: .\templates\usersessions\usersession_list.html:6
-#: .\templates\usersessions\usersession_list.html:10
-msgid "Sessions"
-msgstr "Sessions"
-
-#: .\templates\allauth\layouts\base.html:61 .\templates\idp\oidc\logout.html:4
-#: .\templates\idp\oidc\logout.html:8 .\templates\idp\oidc\logout.html:21
-#: .\templates\usersessions\usersession_list.html:76
-msgid "Sign Out"
-msgstr "Sign Out"
-
-#: .\templates\allauth\layouts\base.html:68 .\templates\mfa\authenticate.html:6
-#: .\templates\mfa\authenticate.html:24 .\templates\openid\login.html:5
-#: .\templates\openid\login.html:9 .\templates\openid\login.html:20
-#: .\templates\socialaccount\login.html:5
-#: .\templates\socialaccount\login_redirect.html:5
-msgid "Sign In"
-msgstr "Sign In"
-
-#: .\templates\base.html:80
+#: .\templates\base.html:84
 msgid "Menü (offene Abwesenheitsanträge)"
 msgstr "Menu (pending absence requests)"
 
-#: .\templates\base.html:87
+#: .\templates\base.html:84 .\templates\base.html:124
 msgid "Menü"
 msgstr "Menu"
 
-#: .\templates\base.html:124
+#: .\templates\base.html:126
 msgid "Schließen"
 msgstr "Close"
 
-#: .\templates\base.html:179
+#: .\templates\base.html:232
 #, python-format
 msgid "Noch %(counter)s Tag"
 msgid_plural "Noch %(counter)s Tage"
 msgstr[0] "%(counter)s day left"
 msgstr[1] "%(counter)s days left"
 
-#: .\templates\base.html:312
+#: .\templates\base.html:365
 msgid ""
 "Ihr Konto ist schreibgeschützt. Sie können Ihre Daten ansehen und "
 "exportieren."
 msgstr "Your account is read-only. You can view and export your data."
 
-#: .\templates\base.html:314
+#: .\templates\base.html:367
 msgid "Jetzt Plan wählen"
 msgstr "Choose a plan now"
 
-#: .\templates\base.html:324
+#: .\templates\base.html:380
 msgid "Nach oben"
 msgstr "Back to top"
 
-#: .\templates\base.html:336
+#: .\templates\base.html:392
 msgid "Rechtliches"
 msgstr "Legal"
 
-#: .\templates\base.html:348
+#: .\templates\base.html:404
 msgid "Entdecken"
 msgstr "Discover"
 
-#: .\templates\base.html:351
+#: .\templates\base.html:407
 msgid "Ratgeber"
 msgstr "Guides (in German)"
 
-#: .\templates\base.html:367
+#: .\templates\base.html:423
 msgid ""
 "<strong>Datenschutz als Erstes:</strong> Wir verwenden ausschließlich "
 "notwendige Cookies, die für den sicheren Betrieb dieser Website erforderlich "
@@ -4798,7 +4758,7 @@ msgstr ""
 "absolutely necessary for the secure operation of this website. No tracking. "
 "No advertising."
 
-#: .\templates\base.html:378
+#: .\templates\base.html:434
 msgid "Einfach. Günstig. Sicher"
 msgstr "Simple. Affordable. Secure"
 
@@ -4814,583 +4774,25 @@ msgstr "No time for stress."
 msgid "Vielleicht nur ein Tippfehler? Gehen Sie ganz ruhig zur Startseite."
 msgstr "Maybe just a typo? Calmly head back to the home page."
 
+#: .\templates\errors\404.html:20
+msgid "Eine Hand schaltet einen goldenen Wecker aus"
+msgstr "A hand switching off a gold alarm clock"
+
 #: .\templates\errors\500.html:6 .\templates\errors\500.html:9
 msgid "Interner Serverfehler."
 msgstr "Internal server error."
 
 #: .\templates\errors\500.html:11
 msgid ""
-" Die angeforderte Seite kann aufgrund eines internen Serverproblems nicht "
+"Die angeforderte Seite kann aufgrund eines internen Serverproblems nicht "
 "angezeigt werden."
 msgstr ""
-" The requested page cannot be displayed due to an internal server problem."
+"The requested page cannot be displayed due to an internal server problem."
 
 #: .\templates\errors\500.html:13
-msgid "Bitte versuchen Sie es später erneut oder wenden Sie sich an "
-msgstr "Please try again later or contact "
-
-#: .\templates\idp\oidc\authorization_form.html:5
-#: .\templates\idp\oidc\authorization_form.html:9
-#: .\templates\idp\oidc\authorization_form.html:23
-#: .\templates\idp\oidc\device_authorization_code_form.html:5
-#: .\templates\idp\oidc\device_authorization_confirm_form.html:5
-#: .\templates\idp\oidc\device_authorization_confirmed.html:5
-#: .\templates\idp\oidc\device_authorization_denied.html:5
-msgid "Authorize"
-msgstr "Authorize"
-
-#: .\templates\idp\oidc\authorization_form.html:12
-#, python-format
-msgid "%(client_name)s wants to access your %(site_name)s account."
-msgstr "%(client_name)s wants to access your %(site_name)s account."
-
-#: .\templates\idp\oidc\authorization_form.html:26
-#: .\templates\mfa\authenticate.html:28 .\templates\mfa\authenticate.html:44
-#: .\templates\mfa\trust.html:29 .\templates\mfa\webauthn\signup_form.html:26
-msgid "Cancel"
-msgstr "Cancel"
-
-#: .\templates\idp\oidc\device_authorization_code_form.html:9
-msgid "Enter Device Code"
-msgstr "Enter Device Code"
-
-#: .\templates\idp\oidc\device_authorization_code_form.html:12
-msgid "Enter the code displayed on your device."
-msgstr "Enter the code displayed on your device."
-
-#: .\templates\idp\oidc\device_authorization_code_form.html:21
-#: .\templates\socialaccount\login.html:27
-#: .\templates\socialaccount\login_redirect.html:10
-msgid "Continue"
-msgstr "Continue"
-
-#: .\templates\idp\oidc\device_authorization_confirm_form.html:9
-msgid "Confirm Device"
-msgstr "Confirm Device"
-
-#: .\templates\idp\oidc\device_authorization_confirm_form.html:12
-#, python-format
-msgid ""
-"Please confirm the code shown on your %(client_name)s to authorize this "
-"device."
-msgstr ""
-"Please confirm the code shown on your %(client_name)s to authorize this "
-"device."
-
-#: .\templates\idp\oidc\device_authorization_confirm_form.html:16
-msgid "Code"
-msgstr "Code"
-
-#: .\templates\idp\oidc\device_authorization_confirm_form.html:26
-#: .\templates\mfa\reauthenticate.html:18
-msgid "Confirm"
-msgstr "Confirm"
-
-#: .\templates\idp\oidc\device_authorization_confirm_form.html:29
-msgid "Deny"
-msgstr "Deny"
-
-#: .\templates\idp\oidc\device_authorization_confirmed.html:9
-msgid "Device Authorized"
-msgstr "Device Authorized"
-
-#: .\templates\idp\oidc\device_authorization_confirmed.html:12
-#, python-format
-msgid "You successfully authorized your %(client_name)s device."
-msgstr "You successfully authorized your %(client_name)s device."
-
-#: .\templates\idp\oidc\device_authorization_denied.html:9
-msgid "Device Denied"
-msgstr "Device Denied"
-
-#: .\templates\idp\oidc\device_authorization_denied.html:12
-#, python-format
-msgid "Authorization for your %(client_name)s device has been denied."
-msgstr "Authorization for your %(client_name)s device has been denied."
-
-#: .\templates\idp\oidc\error.html:5 .\templates\idp\oidc\error.html:9
-msgid "Error"
-msgstr "Error"
-
-#: .\templates\idp\oidc\logout.html:11
-msgid "Are you sure you want to sign out?"
-msgstr "Are you sure you want to sign out?"
-
-#: .\templates\idp\oidc\logout.html:24
-msgid "Stay Signed In"
-msgstr "Stay Signed In"
-
-#: .\templates\mfa\authenticate.html:13
-msgid ""
-"Your account is protected by two-factor authentication. Please enter an "
-"authenticator code:"
-msgstr ""
-"Your account is protected by two-factor authentication. Please enter an "
-"authenticator code:"
-
-#: .\templates\mfa\authenticate.html:37
-msgid "Alternative options"
-msgstr "Alternative options"
-
-#: .\templates\mfa\authenticate.html:41
-#: .\templates\mfa\webauthn\reauthenticate.html:15
-msgid "Use a security key"
-msgstr "Use a security key"
-
-#: .\templates\mfa\email\recovery_codes_generated_message.txt:4
-msgid ""
-"A new set of Two-Factor Authentication recovery codes has been generated."
-msgstr ""
-"A new set of Two-Factor Authentication recovery codes has been generated."
-
-#: .\templates\mfa\email\recovery_codes_generated_subject.txt:3
-msgid "New Recovery Codes Generated"
-msgstr "New Recovery Codes Generated"
-
-#: .\templates\mfa\email\totp_activated_message.txt:4
-#: .\templates\mfa\messages\totp_activated.txt:2
-msgid "Authenticator app activated."
-msgstr "Authenticator app activated."
-
-#: .\templates\mfa\email\totp_activated_subject.txt:3
-msgid "Authenticator App Activated"
-msgstr "Authenticator App Activated"
-
-#: .\templates\mfa\email\totp_deactivated_message.txt:4
-#: .\templates\mfa\messages\totp_deactivated.txt:2
-msgid "Authenticator app deactivated."
-msgstr "Authenticator app deactivated."
-
-#: .\templates\mfa\email\totp_deactivated_subject.txt:3
-msgid "Authenticator App Deactivated"
-msgstr "Authenticator App Deactivated"
-
-#: .\templates\mfa\email\webauthn_added_message.txt:4
-msgid "A new security key has been added."
-msgstr "A new security key has been added."
-
-#: .\templates\mfa\email\webauthn_added_subject.txt:3
-msgid "Security Key Added"
-msgstr "Security Key Added"
-
-#: .\templates\mfa\email\webauthn_removed_message.txt:4
-msgid "A security key has been removed."
-msgstr "A security key has been removed."
-
-#: .\templates\mfa\email\webauthn_removed_subject.txt:3
-msgid "Security Key Removed"
-msgstr "Security Key Removed"
-
-#: .\templates\mfa\index.html:14 .\templates\mfa\totp\base.html:4
-msgid "Authenticator App"
-msgstr "Authenticator App"
-
-#: .\templates\mfa\index.html:19
-msgid "Authentication using an authenticator app is active."
-msgstr "Authentication using an authenticator app is active."
-
-#: .\templates\mfa\index.html:23
-msgid "An authenticator app is not active."
-msgstr "An authenticator app is not active."
-
-#: .\templates\mfa\index.html:32 .\templates\mfa\totp\deactivate_form.html:24
-msgid "Deactivate"
-msgstr "Deactivate"
-
-#: .\templates\mfa\index.html:36 .\templates\mfa\totp\activate_form.html:32
-msgid "Activate"
-msgstr "Activate"
-
-#: .\templates\mfa\index.html:45
-#: .\templates\mfa\webauthn\authenticator_list.html:8
-#: .\templates\mfa\webauthn\base.html:4
-msgid "Security Keys"
-msgstr "Security Keys"
-
-#: .\templates\mfa\index.html:50
-#, python-format
-msgid "You have added %(count)s security key."
-msgid_plural "You have added %(count)s security keys."
-msgstr[0] "You have added %(count)s security key."
-msgstr[1] "You have added %(count)s security keys."
-
-#: .\templates\mfa\index.html:54
-#: .\templates\mfa\webauthn\authenticator_list.html:12
-msgid "No security keys have been added."
-msgstr "No security keys have been added."
-
-#: .\templates\mfa\index.html:62
-msgid "Manage"
-msgstr "Manage"
-
-#: .\templates\mfa\index.html:67 .\templates\mfa\webauthn\add_form.html:18
-#: .\templates\mfa\webauthn\authenticator_list.html:70
-msgid "Add"
-msgstr "Add"
-
-#: .\templates\mfa\index.html:77 .\templates\mfa\recovery_codes\base.html:4
-#: .\templates\mfa\recovery_codes\generate.html:6
-#: .\templates\mfa\recovery_codes\index.html:6
-msgid "Recovery Codes"
-msgstr "Recovery Codes"
-
-#: .\templates\mfa\index.html:82 .\templates\mfa\recovery_codes\index.html:9
-#, python-format
-msgid ""
-"There is %(unused_count)s out of %(total_count)s recovery codes available."
-msgid_plural ""
-"There are %(unused_count)s out of %(total_count)s recovery codes available."
-msgstr[0] ""
-"There is %(unused_count)s out of %(total_count)s recovery codes available."
-msgstr[1] ""
-"There are %(unused_count)s out of %(total_count)s recovery codes available."
-
-#: .\templates\mfa\index.html:86
-msgid "No recovery codes set up."
-msgstr "No recovery codes set up."
-
-#: .\templates\mfa\index.html:96
-msgid "View"
-msgstr "View"
-
-#: .\templates\mfa\index.html:102
-msgid "Download"
-msgstr "Download"
-
-#: .\templates\mfa\index.html:110
-#: .\templates\mfa\recovery_codes\generate.html:29
-msgid "Generate"
-msgstr "Generate"
-
-#: .\templates\mfa\messages\recovery_codes_generated.txt:2
-msgid "A new set of recovery codes has been generated."
-msgstr "A new set of recovery codes has been generated."
-
-#: .\templates\mfa\messages\webauthn_added.txt:2
-msgid "Security key added."
-msgstr "Security key added."
-
-#: .\templates\mfa\messages\webauthn_removed.txt:2
-msgid "Security key removed."
-msgstr "Security key removed."
-
-#: .\templates\mfa\reauthenticate.html:6
-msgid "Enter an authenticator code:"
-msgstr "Enter an authenticator code:"
-
-#: .\templates\mfa\recovery_codes\generate.html:9
-msgid "You are about to generate a new set of recovery codes for your account."
-msgstr ""
-"You are about to generate a new set of recovery codes for your account."
-
-#: .\templates\mfa\recovery_codes\generate.html:11
-msgid "This action will invalidate your existing codes."
-msgstr "This action will invalidate your existing codes."
-
-#: .\templates\mfa\recovery_codes\generate.html:13
-msgid "Are you sure?"
-msgstr "Are you sure?"
-
-#: .\templates\mfa\recovery_codes\index.html:13
-msgid "Unused codes"
-msgstr "Unused codes"
-
-#: .\templates\mfa\recovery_codes\index.html:25
-msgid "Download codes"
-msgstr "Download codes"
-
-#: .\templates\mfa\recovery_codes\index.html:30
-msgid "Generate new codes"
-msgstr "Generate new codes"
-
-#: .\templates\mfa\totp\activate_form.html:4
-#: .\templates\mfa\totp\activate_form.html:8
-msgid "Activate Authenticator App"
-msgstr "Activate Authenticator App"
-
-#: .\templates\mfa\totp\activate_form.html:11
-msgid ""
-"To protect your account with two-factor authentication, scan the QR code "
-"below with your authenticator app. Then, input the verification code "
-"generated by the app below."
-msgstr ""
-"To protect your account with two-factor authentication, scan the QR code "
-"below with your authenticator app. Then, input the verification code "
-"generated by the app below."
-
-#: .\templates\mfa\totp\activate_form.html:21
-msgid "Authenticator secret"
-msgstr "Authenticator secret"
-
-#: .\templates\mfa\totp\activate_form.html:24
-msgid ""
-"You can store this secret and use it to reinstall your authenticator app at "
-"a later time."
-msgstr ""
-"You can store this secret and use it to reinstall your authenticator app at "
-"a later time."
-
-#: .\templates\mfa\totp\deactivate_form.html:5
-#: .\templates\mfa\totp\deactivate_form.html:9
-msgid "Deactivate Authenticator App"
-msgstr "Deactivate Authenticator App"
-
-#: .\templates\mfa\totp\deactivate_form.html:12
-msgid ""
-"You are about to deactivate authenticator app based authentication. Are you "
-"sure?"
-msgstr ""
-"You are about to deactivate authenticator app based authentication. Are you "
-"sure?"
-
-#: .\templates\mfa\trust.html:4 .\templates\mfa\trust.html:8
-msgid "Trust this Browser?"
-msgstr "Trust this Browser?"
-
-#: .\templates\mfa\trust.html:11
-msgid ""
-"If you choose to trust this browser, you will not be asked for a "
-"verification code the next time you sign in."
-msgstr ""
-"If you choose to trust this browser, you will not be asked for a "
-"verification code the next time you sign in."
-
-#: .\templates\mfa\trust.html:23
-#, python-format
-msgid "Trust for %(period)s"
-msgstr "Trust for %(period)s"
-
-#: .\templates\mfa\trust.html:26
-msgid "Don't Trust"
-msgstr "Don't Trust"
-
-#: .\templates\mfa\webauthn\add_form.html:7
-msgid "Add Security Key"
-msgstr "Add Security Key"
-
-#: .\templates\mfa\webauthn\authenticator_confirm_delete.html:6
-msgid "Remove Security Key"
-msgstr "Remove Security Key"
-
-#: .\templates\mfa\webauthn\authenticator_confirm_delete.html:9
-msgid "Are you sure you want to remove this security key?"
-msgstr "Are you sure you want to remove this security key?"
-
-#: .\templates\mfa\webauthn\authenticator_confirm_delete.html:16
-#: .\templates\mfa\webauthn\authenticator_list.html:60
-#: .\templates\socialaccount\connections.html:40
-msgid "Remove"
-msgstr "Remove"
-
-#: .\templates\mfa\webauthn\authenticator_list.html:18
-msgid "Key"
-msgstr "Key"
-
-#: .\templates\mfa\webauthn\authenticator_list.html:21
-msgid "Usage"
-msgstr "Usage"
-
-#: .\templates\mfa\webauthn\authenticator_list.html:33
-msgid "Passkey"
-msgstr "Passkey"
-
-#: .\templates\mfa\webauthn\authenticator_list.html:37
-msgid "Security key"
-msgstr "Security key"
-
-#: .\templates\mfa\webauthn\authenticator_list.html:40
-msgid "This key does not indicate whether it is a passkey."
-msgstr "This key does not indicate whether it is a passkey."
-
-#: .\templates\mfa\webauthn\authenticator_list.html:41
-msgid "Unspecified"
-msgstr "Unspecified"
-
-#: .\templates\mfa\webauthn\authenticator_list.html:46
-#, python-format
-msgid "Added on %(created_at)s"
-msgstr "Added on %(created_at)s"
-
-#: .\templates\mfa\webauthn\authenticator_list.html:48
-#, python-format
-msgid "Last used %(last_used)s"
-msgstr "Last used %(last_used)s"
-
-#: .\templates\mfa\webauthn\authenticator_list.html:56
-msgid "Edit"
-msgstr "Edit"
-
-#: .\templates\mfa\webauthn\edit_form.html:7
-msgid "Edit Security Key"
-msgstr "Edit Security Key"
-
-#: .\templates\mfa\webauthn\edit_form.html:18
-msgid "Save"
-msgstr "Save"
-
-#: .\templates\mfa\webauthn\signup_form.html:7
-msgid "Create Passkey"
-msgstr "Create Passkey"
-
-#: .\templates\mfa\webauthn\signup_form.html:10
-msgid ""
-"You are about to create a passkey for your account. As you can add "
-"additional keys later on, you can use a descriptive name to tell the keys "
-"apart."
-msgstr ""
-"You are about to create a passkey for your account. As you can add "
-"additional keys later on, you can use a descriptive name to tell the keys "
-"apart."
-
-#: .\templates\mfa\webauthn\signup_form.html:21
-msgid "Create"
-msgstr "Create"
-
-#: .\templates\mfa\webauthn\snippets\scripts.html:2
-msgid "This functionality requires JavaScript."
-msgstr "This functionality requires JavaScript."
-
-#: .\templates\socialaccount\authentication_error.html:5
-#: .\templates\socialaccount\authentication_error.html:9
-msgid "Third-Party Login Failure"
-msgstr "Third-Party Login Failure"
-
-#: .\templates\socialaccount\authentication_error.html:12
-msgid ""
-"An error occurred while attempting to login via your third-party account."
-msgstr ""
-"An error occurred while attempting to login via your third-party account."
-
-#: .\templates\socialaccount\connections.html:13
-msgid ""
-"You can sign in to your account using any of the following third-party "
-"accounts:"
-msgstr ""
-"You can sign in to your account using any of the following third-party "
-"accounts:"
-
-#: .\templates\socialaccount\connections.html:46
-msgid "You currently have no third-party accounts connected to this account."
-msgstr "You currently have no third-party accounts connected to this account."
-
-#: .\templates\socialaccount\connections.html:50
-msgid "Add a Third-Party Account"
-msgstr "Add a Third-Party Account"
-
-#: .\templates\socialaccount\email\account_connected_message.txt:4
-#, python-format
-msgid ""
-"A third-party account from %(provider)s has been connected to your account."
-msgstr ""
-"A third-party account from %(provider)s has been connected to your account."
-
-#: .\templates\socialaccount\email\account_connected_subject.txt:3
-msgid "Third-Party Account Connected"
-msgstr "Third-Party Account Connected"
-
-#: .\templates\socialaccount\email\account_disconnected_message.txt:4
-#, python-format
-msgid ""
-"A third-party account from %(provider)s has been disconnected from your "
-"account."
-msgstr ""
-"A third-party account from %(provider)s has been disconnected from your "
-"account."
-
-#: .\templates\socialaccount\email\account_disconnected_subject.txt:3
-msgid "Third-Party Account Disconnected"
-msgstr "Third-Party Account Disconnected"
-
-#: .\templates\socialaccount\login.html:10
-#, python-format
-msgid "Connect %(provider)s"
-msgstr "Connect %(provider)s"
-
-#: .\templates\socialaccount\login.html:13
-#, python-format
-msgid "You are about to connect a new third-party account from %(provider)s."
-msgstr "You are about to connect a new third-party account from %(provider)s."
-
-#: .\templates\socialaccount\login.html:17
-#, python-format
-msgid "Sign In Via %(provider)s"
-msgstr "Sign In Via %(provider)s"
-
-#: .\templates\socialaccount\login.html:20
-#, python-format
-msgid "You are about to sign in using a third-party account from %(provider)s."
-msgstr ""
-"You are about to sign in using a third-party account from %(provider)s."
-
-#: .\templates\socialaccount\login_cancelled.html:5
-#: .\templates\socialaccount\login_cancelled.html:9
-msgid "Login Cancelled"
-msgstr "Login Cancelled"
-
-#: .\templates\socialaccount\login_cancelled.html:13
-#, python-format
-msgid ""
-"You decided to cancel logging in to our site using one of your existing "
-"accounts. If this was a mistake, please proceed to <a "
-"href=\"%(login_url)s\">sign in</a>."
-msgstr ""
-"You decided to cancel logging in to our site using one of your existing "
-"accounts. If this was a mistake, please proceed to <a "
-"href=\"%(login_url)s\">sign in</a>."
-
-#: .\templates\socialaccount\messages\account_connected.txt:2
-msgid "The third-party account has been connected."
-msgstr "The third-party account has been connected."
-
-#: .\templates\socialaccount\messages\account_connected_other.txt:2
-msgid "The third-party account is already connected to a different account."
-msgstr "The third-party account is already connected to a different account."
-
-#: .\templates\socialaccount\messages\account_disconnected.txt:2
-msgid "The third-party account has been disconnected."
-msgstr "The third-party account has been disconnected."
-
-#: .\templates\socialaccount\signup.html:5
-msgid "Signup"
-msgstr "Signup"
-
-#: .\templates\socialaccount\signup.html:12
-#, python-format
-msgid ""
-"You are about to use your %(provider_name)s account to login to\n"
-"%(site_name)s. As a final step, please complete the following form:"
-msgstr ""
-"You are about to use your %(provider_name)s account to login to\n"
-"%(site_name)s. As a final step, please complete the following form:"
-
-#: .\templates\socialaccount\snippets\login.html:10
-msgid "Or use a third-party"
-msgstr "Or use a third-party"
-
-#: .\templates\usersessions\messages\sessions_logged_out.txt:2
-msgid "Signed out of all other sessions."
-msgstr "Signed out of all other sessions."
-
-#: .\templates\usersessions\usersession_list.html:24
-msgid "Started At"
-msgstr "Started At"
-
-#: .\templates\usersessions\usersession_list.html:27
-msgid "IP Address"
-msgstr "IP Address"
-
-#: .\templates\usersessions\usersession_list.html:30
-msgid "Browser"
-msgstr "Browser"
-
-#: .\templates\usersessions\usersession_list.html:34
-msgid "Last seen at"
-msgstr "Last seen at"
-
-#: .\templates\usersessions\usersession_list.html:59
-msgid "Current"
-msgstr "Current"
-
-#: .\templates\usersessions\usersession_list.html:72
-msgid "Sign Out Other Sessions"
-msgstr "Sign Out Other Sessions"
+msgid "Bitte versuchen Sie es später erneut oder wenden Sie sich an"
+msgstr "Please try again later or contact"
+
+#: .\templates\errors\500.html:21
+msgid "Drei Server-Tower in blauem Licht"
+msgstr "Three tower servers in blue light"

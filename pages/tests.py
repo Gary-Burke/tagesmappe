@@ -14,11 +14,13 @@ from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 from unittest.mock import patch
 
+from attendance.models import Leave
 from billing.models import SubscriptionPlan
 from business.export import SCHEMA_VERSION, build_export_zip, get_schema
-from profiles.models import Account, UserProfile
+from profiles.models import Account, Invitation, UserProfile
 from pages.guides import GUIDES, get_guide
 from pages.middleware import CanonicalHostMiddleware
 from pages.sitemaps import GuideSitemap, StaticViewSitemap
@@ -779,6 +781,126 @@ class PageTitleAndHeadingTests(PagesTestBase):
         self.assertContains(response, '<h2 class="card-title mb-3">Mikro</h2>')
 
 
+class AppPageTitleTests(PagesTestBase):
+    """
+    Every page of the app has its own title instead of base.html's
+    default. No employee names: a shared office computer keeps titles
+    in its browser history.
+    """
+
+    def get_title(self, path, user, language):
+        # logout() also clears the language cookie
+        self.client.logout()
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+        if user:
+            self.login(user)
+        response = self.client.get(path)
+        self.assertEqual(response.status_code, 200)
+        return re.search(
+            r"<title>(.*?)</title>", response.content.decode(), re.S,
+        ).group(1).strip()
+
+    def test_each_app_page_has_its_own_title(self):
+        owner, staff = self.user, self.staff
+        staff_profile = staff.userprofile
+        today = timezone.localdate()
+        leave = Leave.objects.create(
+            user_profile=staff_profile, category=Leave.Category.ANNUAL,
+            date_start=today + timedelta(days=10),
+            date_end=today + timedelta(days=11))
+        SubscriptionPlan.objects.create(
+            plan_key="micro", display_name="Mikro", price_eur="1.00",
+            max_seats=3, stripe_price_id="price_micro")
+        invited = User.objects.create_user(
+            username="invited@example.com", email="invited@example.com")
+        invited.userprofile.account = self.account
+        invited.userprofile.role = UserProfile.Role.STAFF
+        invited.userprofile.save()
+        expired = Invitation.objects.create(
+            account=self.account, invited_by=owner.userprofile,
+            email="late@example.com")
+        Invitation.objects.filter(pk=expired.pk).update(
+            expires_at=timezone.now() - timedelta(days=1))
+        for_new_user = Invitation.objects.create(
+            account=self.account, invited_by=owner.userprofile,
+            email=self.new_user.email)
+
+        def t(title):
+            return f"{title} - Tagesmappe"
+
+        welcome = ("Willkommen bei Tagesmappe", "Welcome to Tagesmappe")
+        pages = [
+            # (path, user, German title, English title)
+            (reverse("dashboard"), owner, t("Dashboard"), t("Dashboard")),
+            (reverse("owner_hours_dashboard"), owner,
+             t("Arbeitszeit"), t("Working hours")),
+            (reverse("working_hours"), staff,
+             t("Meine Arbeitszeit"), t("My Working Hours")),
+            (reverse("team_hours_overview"), owner,
+             t("Arbeitszeit im Team"), t("Team Working Hours")),
+            (reverse("working_hours_detail", args=[staff_profile.pk]), owner,
+             t("Arbeitszeit des Mitarbeiters"), t("Employee Working Hours")),
+            (reverse("leave_dashboard"), staff,
+             t("Abwesenheit"), t("Absence")),
+            (reverse("leave_request"), staff,
+             t("Abwesenheitsantrag"), t("Absence request")),
+            (reverse("leave_summary"), staff,
+             t("Mein Abwesenheitsverlauf"), t("My Absence History")),
+            (reverse("team_leave_requests"), owner,
+             t("Abwesenheitsanträge"), t("Absence requests")),
+            (reverse("employee_leave_request", args=[leave.pk]), owner,
+             t("Abwesenheitsantrag prüfen"), t("Review Absence Request")),
+            (reverse("employee_overview"), owner,
+             t("Abwesenheit im Team"), t("Team Absences")),
+            (reverse("team_calendar"), owner,
+             t("Teamkalender"), t("Team Calendar")),
+            (reverse("business_dashboard"), owner,
+             t("Unternehmen"), t("Company")),
+            (reverse("business_details"), owner,
+             t("Unternehmensdetails"), t("Business details")),
+            (reverse("leave_agreements"), owner,
+             t("Urlaubsvereinbarungen"), t("Leave agreements")),
+            (reverse("employee-leave-agreement", args=[staff_profile.pk]),
+             owner, t("Urlaubsvereinbarung"), t("Leave agreement")),
+            (reverse("seat_management"), owner,
+             t("Mitarbeiterverwaltung"), t("Seat management")),
+            (reverse("account_settings"), owner,
+             t("Mein Konto"), t("My Account")),
+            (reverse("userprofile", args=[staff_profile.pk]), staff,
+             t("Mein Profil"), t("My Profile")),
+            (reverse("billing") + "?subscription_plan=micro", owner,
+             t("Zahlungsdetails"), t("Payment Details")),
+            (reverse("onboarding"), self.new_user, *welcome),
+            (reverse("employee_onboard"), invited, *welcome),
+            (reverse("accept_invite", args=[expired.token]), None,
+             t("Einladung ungültig"), t("Invalid invitation")),
+            (reverse("accept_invite", args=[for_new_user.token]),
+             self.new_user,
+             t("Einladung annehmen"), t("Accept invitation")),
+            (reverse("accept_invite", args=[for_new_user.token]), staff,
+             t("Einladung annehmen"), t("Accept invitation")),
+        ]
+
+        for language in ("de", "en"):
+            for path, user, de_title, en_title in pages:
+                with self.subTest(language=language, path=path):
+                    self.assertEqual(
+                        self.get_title(path, user, language),
+                        de_title if language == "de" else en_title)
+
+    def test_checkout_complete_page_title_follows_the_payment_status(self):
+        session = SimpleNamespace(
+            status="open", client_reference_id=str(self.account.pk),
+            customer_details=None)
+        path = reverse("complete") + "?session_id=cs_test"
+
+        with patch("billing.views.client.v1.checkout.sessions.retrieve",
+                   return_value=session):
+            title = self.get_title(path, self.user, "de")
+
+        self.assertEqual(title, "Zahlung nicht abgeschlossen - Tagesmappe")
+
+
 class PublicPageAccessTests(PagesTestBase):
     """
     One check over every public page, so a new page cannot be forgotten
@@ -1179,3 +1301,46 @@ class AboutPageTests(PagesTestBase):
         [organization] = [n for n in graph["@graph"]
                           if n["@type"] == "Organization"]
         self.assertEqual(organization["founder"]["name"], "Gary Lewis Burke")
+
+
+class ErrorPageTests(PagesTestBase):
+
+    def get_server_error(self):
+        # A view that raises: Django answers with handler500
+        self.client.raise_request_exception = False
+        with patch("pages.views.render", side_effect=RuntimeError), \
+                self.assertLogs("django.request", level="ERROR"):
+            return self.client.get(reverse("help"))
+
+    def test_rendered_in_german(self):
+        not_found = self.client.get("/does-not-exist/")
+        server_error = self.get_server_error()
+
+        for response, status, alt in (
+            (not_found, 404, "Eine Hand schaltet einen goldenen Wecker aus"),
+            (server_error, 500, "Drei Server-Tower in blauem Licht"),
+        ):
+            with self.subTest(status=status):
+                self.assertContains(
+                    response, ">Startseite</a>", status_code=status)
+                self.assertContains(
+                    response, f'alt="{alt}"', status_code=status)
+
+    def test_rendered_in_english(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        not_found = self.client.get("/does-not-exist/")
+        server_error = self.get_server_error()
+
+        for response, status, alt in (
+            (not_found, 404, "A hand switching off a gold alarm clock"),
+            (server_error, 500, "Three tower servers in blue light"),
+        ):
+            with self.subTest(status=status):
+                self.assertContains(response, ">Home</a>", status_code=status)
+                self.assertContains(
+                    response, f'alt="{alt}"', status_code=status)
+                self.assertNotContains(
+                    response, "Startseite", status_code=status)
+        self.assertContains(
+            server_error, 'h4">The requested page cannot be displayed',
+            status_code=500)

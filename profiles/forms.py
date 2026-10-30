@@ -3,7 +3,10 @@
 import holidays
 import pycountry
 from allauth.account.forms import (
+    ChangePasswordForm as BaseChangePasswordForm,
     ConfirmEmailVerificationCodeForm as BaseConfirmEmailVerificationCodeForm,
+    ResetPasswordKeyForm as BaseResetPasswordKeyForm,
+    SetPasswordForm as BaseSetPasswordForm,
     SignupForm as BaseSignupForm,
 )
 from django import forms
@@ -69,7 +72,38 @@ class ConfirmEmailVerificationCodeForm(BaseConfirmEmailVerificationCodeForm):
         self.fields['code'].widget.attrs['inputmode'] = 'numeric'
 
 
-class SignupForm(BaseSignupForm):
+# The rules of settings.AUTH_PASSWORD_VALIDATORS in one sentence. allauth
+# would list each validator's own help text; update this on any change.
+PASSWORD_HELP_TEXT = _(
+    "Mindestens 8 Zeichen, nicht nur Ziffern. Bitte kein gängiges Passwort "
+    "und nichts, was Ihrem Namen oder Ihrer E-Mail-Adresse ähnelt."
+)
+
+
+class PasswordHelpTextMixin:
+    """
+    Shows PASSWORD_HELP_TEXT under the new password of an allauth form.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if 'password1' in self.fields:
+            self.fields['password1'].help_text = PASSWORD_HELP_TEXT
+
+
+class ChangePasswordForm(PasswordHelpTextMixin, BaseChangePasswordForm):
+    """allauth's password change form (ACCOUNT_FORMS)."""
+
+
+class SetPasswordForm(PasswordHelpTextMixin, BaseSetPasswordForm):
+    """allauth's form for a user without a password (ACCOUNT_FORMS)."""
+
+
+class ResetPasswordKeyForm(PasswordHelpTextMixin, BaseResetPasswordKeyForm):
+    """allauth's new password after a reset link (ACCOUNT_FORMS)."""
+
+
+class SignupForm(PasswordHelpTextMixin, BaseSignupForm):
     """
     allauth's signup form (ACCOUNT_FORMS). For an invited employee
     (profiles.views.SignupView passes invite_email) the email field is

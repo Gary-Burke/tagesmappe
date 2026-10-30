@@ -392,6 +392,35 @@ class BillingUtilityTests(BillingTestMixin, TestCase):
             all(message.to == ["owner@example.com"] for message in mail.outbox)
         )
 
+    def test_account_emails_declare_the_owners_language(self):
+        # <html lang> tells screen readers which language to read it in
+        account = self.make_account(plan=self.make_plan())
+        _, owner = self.make_user_profile(
+            "lang-owner",
+            account=account,
+            role=UserProfile.Role.OWNER,
+        )
+
+        for language in ("de", "en"):
+            owner.preferred_language = language
+            owner.save(update_fields=["preferred_language"])
+            mail.outbox = []
+
+            send_order_confirm_email(account)
+            send_payment_failed_email(account)
+            send_subscription_updated_email(account)
+            send_access_ended_email(account)
+            send_subscription_reactivated_email(account)
+            send_subscription_cancelled_email(account)
+            send_non_eu_billing_rejected_email(account)
+
+            self.assertEqual(len(mail.outbox), 7)
+            for message in mail.outbox:
+                with self.subTest(language=language, subject=message.subject):
+                    self.assertIn(
+                        f'<html lang="{language}">',
+                        message.alternatives[0][0])
+
     def test_sent_email_is_logged_by_profile_not_address(self):
         # INFO lines go to the production logs: no email addresses
         account = self.make_account(plan=self.make_plan())

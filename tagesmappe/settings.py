@@ -133,8 +133,9 @@ INSTALLED_APPS = [
     'django.contrib.sites',
     'django.contrib.sitemaps',
     'allauth',
+    # Login with email and password. Login with other services
+    # (allauth.socialaccount, e.g. Google) is not offered.
     'allauth.account',
-    'allauth.socialaccount',
     'axes',
     'crispy_forms',
     'crispy_bootstrap5',
@@ -178,8 +179,11 @@ ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_RESEND = True
 ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_CHANGE = False
 ACCOUNT_ADAPTER = 'profiles.adapters.AccountAdapter'
 ACCOUNT_FORMS = {
+    'change_password': 'profiles.forms.ChangePasswordForm',
     'confirm_email_verification_code':
         'profiles.forms.ConfirmEmailVerificationCodeForm',
+    'reset_password_from_key': 'profiles.forms.ResetPasswordKeyForm',
+    'set_password': 'profiles.forms.SetPasswordForm',
     'signup': 'profiles.forms.SignupForm',
 }
 
@@ -291,6 +295,8 @@ if REDIS_URL:
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
+# The forms describe these rules in one sentence: update
+# profiles.forms.PASSWORD_HELP_TEXT on any change (a test checks the list).
 
 AUTH_PASSWORD_VALIDATORS = [
     {

@@ -1,6 +1,7 @@
 # profiles/adapters.py
 from allauth.account import app_settings
 from allauth.account.adapter import DefaultAccountAdapter
+from django.urls import reverse
 
 from .utils import verification_code_minutes_left
 
@@ -21,6 +22,19 @@ class AccountAdapter(DefaultAccountAdapter):
         if invite_email and invite_email.lower() == email.lower():
             return True
         return super().is_email_verified(request, email)
+
+    def get_password_change_redirect_url(self, request):
+        """
+        Back to Mein Profil, which links to the password change, after a
+        new password (change or set; the reset link has its own page).
+        allauth would show the empty form again. Without a business,
+        Mein Profil is not open yet (OnboardingMiddleware), so allauth's
+        default stays.
+        """
+        profile = getattr(request.user, 'userprofile', None)
+        if profile and profile.account_id and profile.is_active:
+            return reverse('userprofile', args=[profile.pk])
+        return super().get_password_change_redirect_url(request)
 
     def add_message(self, request, level, message_template=None,
                     *args, **kwargs):

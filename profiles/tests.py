@@ -10,13 +10,16 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import allauth
+from allauth.account.forms import default_token_generator
 from allauth.account.internal.flows.email_verification_by_code import (
     EMAIL_VERIFICATION_CODE_SESSION_KEY,
 )
 from allauth.account.models import EmailAddress
+from allauth.account.utils import user_pk_to_url_str
 from axes.models import AccessAttempt, AccessFailureLog, AccessLog
 from django.conf import settings
 from django.contrib import messages as django_messages
+from django.contrib.auth import password_validation
 from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.messages import get_messages
 from django.contrib.messages.storage.fallback import FallbackStorage
@@ -740,6 +743,7 @@ class InviteSignupSignalTests(ProfilesTestMixin, TestCase):
 
         message = mail.outbox[0]
         self.assertIn("Set leave agreement", message.alternatives[0][0])
+        self.assertIn('<html lang="en">', message.alternatives[0][0])
         self.assertIn("Next step: set the leave agreement", message.body)
         self.assertNotIn("Nächster Schritt", message.body)
 
@@ -2421,6 +2425,29 @@ class UserProfileUpdateViewTests(ProfilesTestMixin, TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertNotEqual(owner_profile.first_name, "Hacked")
 
+    def test_profile_links_to_password_change(self):
+        # Also on a read-only account: AccountAccessMiddleware leaves
+        # /accounts/ open, so the password can still be changed there.
+        for status in (Account.Status.ACTIVE, Account.Status.LOCKED):
+            with self.subTest(status=status):
+                account = self.make_account(
+                    status=status, locked_at=timezone.now()
+                    if status == Account.Status.LOCKED else None)
+                user, profile = self.make_user_profile(
+                    f"password-link-{status}", account=account)
+                self.login(user)
+
+                response = self.client.get(
+                    reverse("userprofile", args=[profile.pk]))
+
+                self.assertContains(
+                    response,
+                    f'href="{reverse("account_change_password")}"')
+                self.assertEqual(
+                    self.client.get(
+                        reverse("account_change_password")).status_code,
+                    200)
+
 
 # ======================================================================
 # Signup + email verification by code
@@ -3255,6 +3282,342 @@ class AllauthGermanTests(SignupFlowMixin, TestCase):
         self.assertIn(
             "Für diese E-Mail-Adresse gibt es jedoch bereits ein Konto.",
             mail.outbox[0].body)
+
+
+@FAST_TEST_SETTINGS
+class PasswordSetViewTests(SignupFlowMixin, TestCase):
+    """
+    allauth's set-password page, for a user without a usable password
+    (templates/account/password_set.html).
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.user, _ = self.make_user_profile(
+            "no-password", account=self.make_account())
+        self.user.set_unusable_password()
+        self.user.save()
+        self.login(self.user)
+
+    def test_form_uses_the_site_layout(self):
+        # allauth's own field markup put the help text inside a <p>, which
+        # is invalid HTML for a list (see PasswordHelpTextTests).
+        response = self.client.get(reverse("account_set_password"))
+
+        self.assertContains(response, 'class="passwordinput form-control')
+        self.assertContains(
+            response, '<div id="id_password1_helptext" class="form-text">')
+        self.assertNotContains(response, '<span class="helptext"')
+
+    def test_sets_the_password(self):
+        response = self.post(reverse("account_set_password"), {
+            "password1": self.signup_password,
+            "password2": self.signup_password,
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(self.signup_password))
+
+
+@FAST_TEST_SETTINGS
+class PasswordChangeRedirectTests(SignupFlowMixin, TestCase):
+    """
+    After a new password, AccountAdapter.get_password_change_redirect_url
+    leads back to Mein Profil, where the password change is linked.
+    """
+
+    def test_password_change_returns_to_profile(self):
+        user, profile = self.make_user_profile(
+            "change-back", account=self.make_account())
+        self.login(user)
+
+        response = self.post(reverse("account_change_password"), {
+            "oldpassword": self.password,
+            "password1": self.signup_password,
+            "password2": self.signup_password,
+        })
+
+        self.assertRedirects(
+            response, reverse("userprofile", args=[profile.pk]))
+        self.assertIn(
+            "Das Passwort wurde geändert.", self.message_texts(response))
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(self.signup_password))
+
+    def test_password_set_returns_to_profile(self):
+        user, profile = self.make_user_profile(
+            "set-back", account=self.make_account())
+        user.set_unusable_password()
+        user.save()
+        self.login(user)
+
+        response = self.post(reverse("account_set_password"), {
+            "password1": self.signup_password,
+            "password2": self.signup_password,
+        })
+
+        self.assertRedirects(
+            response, reverse("userprofile", args=[profile.pk]))
+
+    def test_next_parameter_still_wins(self):
+        user, _ = self.make_user_profile(
+            "change-next", account=self.make_account())
+        self.login(user)
+
+        response = self.post(
+            reverse("account_change_password") + "?next=/help/", {
+                "oldpassword": self.password,
+                "password1": self.signup_password,
+                "password2": self.signup_password,
+            })
+
+        self.assertRedirects(
+            response, "/help/", fetch_redirect_response=False)
+
+    def test_without_business_keeps_allauth_default(self):
+        # Mein Profil would send this user on to the onboarding
+        user, _ = self.make_user_profile("change-no-business", account=None)
+        self.login(user)
+
+        response = self.post(reverse("account_change_password"), {
+            "oldpassword": self.password,
+            "password1": self.signup_password,
+            "password2": self.signup_password,
+        })
+
+        self.assertRedirects(
+            response, reverse("account_change_password"),
+            fetch_redirect_response=False)
+
+
+@FAST_TEST_SETTINGS
+class PasswordHelpTextTests(SignupFlowMixin, TestCase):
+    """
+    The forms with a new password show forms.PASSWORD_HELP_TEXT instead
+    of allauth's list of the help texts of every password validator.
+    """
+
+    help_texts = {
+        "de": "Mindestens 8 Zeichen, nicht nur Ziffern. Bitte kein "
+              "gängiges Passwort und nichts, was Ihrem Namen oder Ihrer "
+              "E-Mail-Adresse ähnelt.",
+        "en": "At least 8 characters, not only numbers. Please avoid "
+              "common passwords and anything similar to your name or "
+              "email address.",
+    }
+
+    def test_validators_are_the_ones_the_help_text_describes(self):
+        # A change here needs a new PASSWORD_HELP_TEXT
+        validators = password_validation.get_default_password_validators()
+
+        self.assertEqual(
+            [type(v).__name__ for v in validators],
+            ["UserAttributeSimilarityValidator", "MinimumLengthValidator",
+             "CommonPasswordValidator", "NumericPasswordValidator"])
+        self.assertEqual(validators[1].min_length, 8)
+
+    def test_each_password_form_shows_the_short_help_text(self):
+        account = self.make_account()
+        user, _ = self.make_user_profile("help-owner", account=account)
+        no_password, _ = self.make_user_profile(
+            "help-no-password", account=account)
+        no_password.set_unusable_password()
+        no_password.save()
+        # Never logged in: a login would change the token's last_login
+        forgetful, _ = self.make_user_profile(
+            "help-forgetful", account=account)
+        reset_path = reverse("account_reset_password_from_key", kwargs={
+            "uidb36": user_pk_to_url_str(forgetful),
+            "key": default_token_generator.make_token(forgetful),
+        })
+        pages = [
+            # (path, logged-in user)
+            (reverse("account_signup"), None),
+            (reset_path, None),
+            (reverse("account_change_password"), user),
+            (reverse("account_set_password"), no_password),
+        ]
+
+        for language, help_text in self.help_texts.items():
+            with translation.override(language):
+                validator_texts = (
+                    password_validation.password_validators_help_texts())
+            for path, login_as in pages:
+                # logout() also clears the language cookie
+                self.client.logout()
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+                if login_as:
+                    self.login(login_as)
+                with self.subTest(language=language, path=path):
+                    # The reset link redirects to its form
+                    response = self.client.get(path, follow=True)
+
+                    self.assertIn("password1", response.context["form"].fields)
+                    self.assertContains(response, help_text)
+                    for text in validator_texts:
+                        self.assertNotContains(response, text)
+
+    def test_validators_still_check_the_new_password(self):
+        user, _ = self.make_user_profile(
+            "help-short", account=self.make_account())
+        self.login(user)
+
+        response = self.post(reverse("account_change_password"), {
+            "oldpassword": self.password,
+            "password1": "12345678",
+            "password2": "12345678",
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors["password1"])
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(self.password))
+
+
+@FAST_TEST_SETTINGS
+class AccountPageTitleTests(SignupFlowMixin, TestCase):
+    """
+    The pages in templates/account fill base.html's title block. They
+    used allauth's head_title block, which base.html does not have, so
+    every one of them showed the site's default title.
+    """
+
+    def title(self, response):
+        return re.search(
+            r"<title>(.*?)</title>", response.content.decode(), re.S,
+        ).group(1).strip()
+
+    def test_each_account_page_has_its_own_title(self):
+        account = self.make_account()
+        user, _ = self.make_user_profile("title-owner", account=account)
+        no_password, _ = self.make_user_profile(
+            "title-no-password", account=account)
+        no_password.set_unusable_password()
+        no_password.save()
+        pages = [
+            # (path, logged-in user, German title, English title)
+            (reverse("account_login"), None, "Anmelden", "Sign In"),
+            (reverse("account_signup"), None, "Registrieren", "Sign Up"),
+            (reverse("account_reset_password"), None,
+             "Passwort zurücksetzen", "Password Reset"),
+            (reverse("account_reset_password_done"), None,
+             "Passwort zurücksetzen", "Password Reset"),
+            (reverse("account_reset_password_from_key",
+                     kwargs={"uidb36": "1", "key": "bad-key"}), None,
+             "Ungültiges Token", "Bad Token"),
+            (reverse("account_reset_password_from_key_done"), None,
+             "Passwort ändern", "Change Password"),
+            (reverse("account_inactive"), None,
+             "Konto inaktiv", "Account inactive"),
+            (reverse("account_logout"), user, "Abmelden", "Sign Out"),
+            (reverse("account_set_password"), no_password,
+             "Passwort festlegen", "Set Password"),
+        ]
+
+        for language in ("de", "en"):
+            for path, login_as, de_title, en_title in pages:
+                # logout() also clears the language cookie
+                self.client.logout()
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+                if login_as:
+                    self.login(login_as)
+                expected = de_title if language == "de" else en_title
+                with self.subTest(language=language, path=path):
+                    response = self.client.get(path)
+                    self.assertEqual(
+                        self.title(response), f"{expected} - Tagesmappe")
+
+    def test_code_page_has_its_own_title(self):
+        for language, expected in (
+            ("de", "E-Mail-Adresse bestätigen"),
+            ("en", "Confirm Email Address"),
+        ):
+            self.client.logout()
+            self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+            self.sign_up(email=f"title-{language}@example.com")
+            with self.subTest(language=language):
+                response = self.client.get(
+                    reverse("account_email_verification_sent"))
+                self.assertEqual(
+                    self.title(response), f"{expected} - Tagesmappe")
+
+
+@FAST_TEST_SETTINGS
+class AllauthLayoutTests(ProfilesTestMixin, TestCase):
+    """
+    templates/allauth/layouts/base.html, the page shell of allauth's own
+    pages that the site does not override (e.g. /accounts/email/).
+    """
+
+    def test_declares_the_page_language(self):
+        user, _ = self.make_user_profile(
+            "layout-owner", account=self.make_account())
+
+        for language in ("de", "en"):
+            # logout() also clears the language cookie
+            self.client.logout()
+            self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+            self.login(user)
+            with self.subTest(language=language):
+                response = self.client.get(reverse("account_email"))
+                self.assertTemplateUsed(
+                    response, "allauth/layouts/base.html")
+                self.assertContains(response, f'<html lang="{language}">')
+
+    def test_pages_use_the_site_layout(self):
+        user, _ = self.make_user_profile(
+            "layout-pages", account=self.make_account())
+        self.login(user)
+
+        for path in (
+            reverse("account_email"),
+            reverse("account_change_password"),
+            reverse("account_reauthenticate"),
+        ):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                # The site's navbar, a title like the other pages and
+                # the content in the column of the site's account pages
+                self.assertTemplateUsed(response, "base.html")
+                self.assertContains(response, 'id="navbar-menu"')
+                # allauth's head_title blocks span lines; browsers
+                # collapse the whitespace
+                title = re.search(
+                    r"<title>(.*?)</title>", response.content.decode(), re.S,
+                ).group(1)
+                self.assertRegex(
+                    " ".join(title.split()), r"^\S.* - Tagesmappe$")
+                self.assertContains(
+                    response, '<div class="container allauth">')
+
+    def test_elements_use_the_site_styles(self):
+        # templates/allauth/elements: the email page uses most of them
+        user, _ = self.make_user_profile(
+            "layout-elements", account=self.make_account())
+        EmailAddress.objects.create(
+            user=user, email=user.email, verified=True, primary=True)
+        EmailAddress.objects.create(
+            user=user, email="second@example.com", verified=False)
+        self.login(user)
+
+        response = self.client.get(reverse("account_email"))
+
+        for html in (
+            '<h1 class="h2 mb-4">',
+            'class="form-check-input"',
+            'class="badge ms-1 text-bg-success"',
+            'class="badge ms-1 text-bg-warning"',
+            'class="button button-primary"',
+            'class="button button-cancel"',
+            'class="button btn btn-outline-danger"',
+        ):
+            with self.subTest(html=html):
+                self.assertContains(response, html)
+        # The add-address form goes through crispy forms
+        self.assertRegex(
+            response.content.decode(),
+            r'<input[^>]*class="[^"]*form-control[^"]*"[^>]*id="id_email"')
 
 
 # ======================================================================
@@ -5452,6 +5815,7 @@ class SendTrialOnboardingEmailsCommandTests(ProfilesTestMixin, TestCase):
 
         email = mail.outbox[0]
         self.assertIn("Your first week with Tagesmappe", email.subject)
+        self.assertIn('<html lang="en">', email.alternatives[0][0])
         self.assertIn("for 7 days", email.body)
         self.assertIn("Days left in your trial: 23", email.body)
 

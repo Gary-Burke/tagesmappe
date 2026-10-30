@@ -2,6 +2,8 @@
 {% load static %}
 {% load i18n %}
 
+{% block title %}{% if status == 'complete' %}{% trans "Vielen Dank für Ihr Abonnement!" %}{% else %}{% trans "Zahlung nicht abgeschlossen" %}{% endif %} - Tagesmappe{% endblock %}
+
 {% block content %}
 <section class="container">
     <div class="row">

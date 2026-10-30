@@ -8,17 +8,17 @@
 {% block content %}
 <h1 class="text-center col mb-3 h2">500 - {% trans "Interner Serverfehler." %}</h1>
 
-<h2 class="text-center col mb-3 h4">{% trans " Die angeforderte Seite kann aufgrund eines internen Serverproblems nicht angezeigt werden." %}</h2>
+<h2 class="text-center col mb-3 h4">{% trans "Die angeforderte Seite kann aufgrund eines internen Serverproblems nicht angezeigt werden." %}</h2>
 
-<p class="text-center col fs-5 mb-4">{% trans "Bitte versuchen Sie es später erneut oder wenden Sie sich an " %}
+<p class="text-center col fs-5 mb-4">{% trans "Bitte versuchen Sie es später erneut oder wenden Sie sich an" %}
     <a href="mailto:support@tagesmappe.de">support@tagesmappe.de</a></p>
 
 <div class="text-center mb-4">
-    <a class="button button-primary" href="{% url 'index' %}">Startseite</a>
+    <a class="button button-primary" href="{% url 'index' %}">{% trans "Startseite" %}</a>
 </div>
 
 <div class="col col-md-10 col-lg-6 col-xl-5 mb-5 mx-auto">
-    <img src="{% static 'images/500-pexels-cookiecutter.jpg' %}" alt="Image of servers" style="width: 100%;">
+    <img src="{% static 'images/500-pexels-cookiecutter.jpg' %}" alt="{% trans 'Drei Server-Tower in blauem Licht' %}" style="width: 100%;">
 </div>
 
 {% endblock %}

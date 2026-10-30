@@ -1,5 +1,6 @@
 {% load allauth %}
-<strong {% if attrs.title %}title="{{ attrs.title }}"{% endif %}>
+<span class="badge ms-1 {% if 'success' in attrs.tags %}text-bg-success{% elif 'warning' in attrs.tags %}text-bg-warning{% elif 'danger' in attrs.tags %}text-bg-danger{% else %}text-bg-secondary{% endif %}"
+      {% if attrs.title %}title="{{ attrs.title }}"{% endif %}>
     {% slot %}
     {% endslot %}
-</strong>
+</span>
