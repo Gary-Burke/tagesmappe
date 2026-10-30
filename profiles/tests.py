@@ -23,7 +23,7 @@ from django.contrib.messages.storage.fallback import FallbackStorage
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.core import mail
 from django.core.cache import cache
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -87,6 +87,19 @@ FAST_TEST_SETTINGS = override_settings(
 
 def ok_response(request):
     return Mock(status_code=200)
+
+
+def call_failing_command(name):
+    """
+    Runs a management command that should finish its run and then exit
+    with an error. Returns its output and the error message.
+    """
+    out = StringIO()
+    try:
+        call_command(name, stdout=out)
+    except CommandError as e:
+        return out.getvalue(), str(e)
+    raise AssertionError(f"{name} did not exit with an error")
 
 
 class ProfilesTestMixin:
@@ -4589,11 +4602,50 @@ class PurgeLockedAccountsCommandTests(PurgeTestMixin, TestCase):
             PurgeLockedAccountsCommand, "_purge_account",
             autospec=True, side_effect=purge_or_fail,
         ), self.assertLogs(PURGE_LOGGER, level="ERROR"):
-            output = self.run_command()
+            output, error = call_failing_command("purge_locked_accounts")
 
         self.assertIn("Purged 1 account(s).", output)
         self.assertTrue(Account.objects.filter(pk=failing.pk).exists())
         self.assertFalse(Account.objects.filter(pk=other.pk).exists())
+        # Exits with an error, so the scheduler shows the run as failed
+        self.assertEqual(
+            error,
+            f"Failed to purge 1 account(s): account IDs [{failing.pk}].")
+
+    def test_a_failing_cleanup_does_not_stop_the_others(self):
+        _, _, profile = self.make_locked_account(days_locked=90)
+        self.add_consent_records(profile, OWNER_DOCS)
+
+        with patch.object(
+            PurgeLockedAccountsCommand, "_cleanup_consent_archive",
+            side_effect=RuntimeError("database hiccup"),
+        ), self.assertLogs(PURGE_LOGGER, level="ERROR"):
+            output, error = call_failing_command("purge_locked_accounts")
+
+        self.assertIn("Purged 1 account(s).", output)
+        self.assertIn("Deleted 0 expired login record(s).", output)
+        self.assertEqual(error, "Failed to clean up consent archive.")
+
+    def test_every_failed_step_is_named_in_the_error(self):
+        failing, _, _ = self.make_locked_account(days_locked=90)
+        hiccup = RuntimeError("database hiccup")
+
+        with patch.object(
+            PurgeLockedAccountsCommand, "_purge_account", side_effect=hiccup,
+        ), patch.object(
+            PurgeLockedAccountsCommand, "_cleanup_consent_archive",
+            side_effect=hiccup,
+        ), patch.object(
+            PurgeLockedAccountsCommand, "_cleanup_login_records",
+            side_effect=hiccup,
+        ), self.assertLogs(PURGE_LOGGER, level="ERROR"):
+            output, error = call_failing_command("purge_locked_accounts")
+
+        self.assertIn("Purged 0 account(s).", output)
+        self.assertEqual(
+            error,
+            f"Failed to purge 1 account(s): account IDs [{failing.pk}]; "
+            "clean up consent archive; clean up login records.")
 
     def test_running_twice_does_not_purge_again(self):
         _, _, profile = self.make_locked_account(days_locked=90)
@@ -4966,13 +5018,18 @@ class PurgeIncompleteSignupsCommandTests(SignupFlowMixin, TestCase):
                                  joined_days_ago=self.old())
 
         with self.assertLogs(INCOMPLETE_SIGNUP_LOGGER, level="ERROR"):
-            output = self.run_command()
+            output, error = call_failing_command("purge_incomplete_signups")
 
         self.assertKept(blocked)
         self.assertTrue(EmailAddress.objects.filter(
             user_id=blocked.pk).exists())
         self.assertDeleted(other)
         self.assertIn("Deleted 1 incomplete signup(s).", output)
+        # Exits with an error, so the scheduler shows the run as failed
+        self.assertEqual(
+            error,
+            "Failed to delete 1 incomplete signup(s): "
+            f"profile IDs [{blocked.userprofile.pk}].")
 
     def test_second_run_changes_nothing(self):
         self.make_signup("gone@example.com", joined_days_ago=self.old())
@@ -5307,13 +5364,17 @@ class LockExpiredTrialsCommandTests(ProfilesTestMixin, TestCase):
             "profiles.management.commands.lock_expired_trials",
             level="ERROR",
         ):
-            output = self.run_command()
+            output, error = call_failing_command("lock_expired_trials")
 
         failing.refresh_from_db()
         other.refresh_from_db()
         self.assertIn("Locked 1 expired trial(s).", output)
         self.assertEqual(failing.account_status, Account.Status.TRIAL)
         self.assertEqual(other.account_status, Account.Status.LOCKED)
+        # Exits with an error, so the scheduler shows the run as failed
+        self.assertEqual(
+            error,
+            f"Failed to lock 1 expired trial(s): account IDs [{failing.pk}].")
 
     def test_long_expired_trial_is_locked_but_not_purged_the_same_night(self):
         account = self.make_account(
@@ -5465,10 +5526,15 @@ class SendTrialOnboardingEmailsCommandTests(ProfilesTestMixin, TestCase):
             "profiles.management.commands.send_trial_onboarding_emails",
             level="ERROR",
         ):
-            output = self.run_command()
+            output, error = call_failing_command(
+                "send_trial_onboarding_emails")
 
         account.refresh_from_db()
         self.assertIn("Sent 0 trial onboarding email(s).", output)
+        self.assertEqual(
+            error,
+            "Failed to send 1 trial onboarding email(s): "
+            f"account IDs [{account.pk}].")
         self.assertIsNone(account.trial_onboarding_email_sent_at)
 
         self.run_command()
@@ -5494,10 +5560,16 @@ class SendTrialOnboardingEmailsCommandTests(ProfilesTestMixin, TestCase):
             "profiles.management.commands.send_trial_onboarding_emails",
             level="ERROR",
         ):
-            output = self.run_command()
+            output, error = call_failing_command(
+                "send_trial_onboarding_emails")
 
         other.refresh_from_db()
         self.assertIn("Sent 1 trial onboarding email(s).", output)
+        # Exits with an error, so the scheduler shows the run as failed
+        self.assertEqual(
+            error,
+            "Failed to send 1 trial onboarding email(s): "
+            f"account IDs [{failing.pk}].")
         self.assertEqual(mail.outbox[0].to, ["other@example.com"])
         self.assertIsNotNone(other.trial_onboarding_email_sent_at)
 

@@ -1,7 +1,7 @@
 # profiles/management/commands/lock_expired_trials.py
 import logging
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -30,11 +30,13 @@ class Command(BaseCommand):
         ).values_list("pk", flat=True))
 
         locked_count = 0
+        failed_ids = []
         for account_id in expired_ids:
             try:
                 if self._lock_account(account_id):
                     locked_count += 1
             except Exception as e:
+                failed_ids.append(account_id)
                 logger.error(
                     f"Failed to lock expired trial {account_id}: {e}",
                     exc_info=True,
@@ -42,6 +44,13 @@ class Command(BaseCommand):
 
         self.stdout.write(
             self.style.SUCCESS(f"Locked {locked_count} expired trial(s)."))
+
+        # Exit with an error, so the scheduler shows the run as failed,
+        # not only the log. The other trials were still locked.
+        if failed_ids:
+            raise CommandError(
+                f"Failed to lock {len(failed_ids)} expired trial(s): "
+                f"account IDs {failed_ids}.")
 
     def _lock_account(self, account_id):
         with transaction.atomic():

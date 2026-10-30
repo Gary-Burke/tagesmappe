@@ -3,7 +3,7 @@ import logging
 import datetime
 
 from django.conf import settings
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from profiles.models import Account
@@ -42,11 +42,13 @@ class Command(BaseCommand):
         ).values_list("pk", flat=True))
 
         sent_count = 0
+        failed_ids = []
         for account_id in due_ids:
             try:
                 if self._send(account_id):
                     sent_count += 1
             except Exception as e:
+                failed_ids.append(account_id)
                 logger.error(
                     f"Failed to send trial onboarding email for account "
                     f"{account_id}: {e}",
@@ -55,6 +57,13 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(
             f"Sent {sent_count} trial onboarding email(s)."))
+
+        # Exit with an error, so the scheduler shows the run as failed,
+        # not only the log. The other emails were still sent.
+        if failed_ids:
+            raise CommandError(
+                f"Failed to send {len(failed_ids)} trial onboarding "
+                f"email(s): account IDs {failed_ids}.")
 
     @staticmethod
     def _start_of_day(day):

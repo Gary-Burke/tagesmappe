@@ -622,6 +622,9 @@ provided as a Scalingo add-on:
   - `clearsessions` (03:00) — deletes expired sessions
   - `send_trial_onboarding_emails` (09:00) — sends the day-7 onboarding email
     to trial owners
+  - When one account, signup or email fails, the command logs the error and
+    carries on with the others. At the end it exits with an error (exit
+    code 1) that names what failed, so the run does not look successful.
   - Check the Scalingo dashboard after a deploy that all jobs are listed (see
     [Data Retention / GDPR Purge](#data-retention--gdpr-purge)).
 - Production-only settings (SSL redirect, HSTS, secure cookies, Sentry) are
