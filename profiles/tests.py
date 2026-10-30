@@ -740,6 +740,7 @@ class InviteSignupSignalTests(ProfilesTestMixin, TestCase):
 
         message = mail.outbox[0]
         self.assertIn("Set leave agreement", message.alternatives[0][0])
+        self.assertIn('<html lang="en">', message.alternatives[0][0])
         self.assertIn("Next step: set the leave agreement", message.body)
         self.assertNotIn("Nächster Schritt", message.body)
 
@@ -5452,6 +5453,7 @@ class SendTrialOnboardingEmailsCommandTests(ProfilesTestMixin, TestCase):
 
         email = mail.outbox[0]
         self.assertIn("Your first week with Tagesmappe", email.subject)
+        self.assertIn('<html lang="en">', email.alternatives[0][0])
         self.assertIn("for 7 days", email.body)
         self.assertIn("Days left in your trial: 23", email.body)
 

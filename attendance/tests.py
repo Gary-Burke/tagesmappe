@@ -1310,6 +1310,7 @@ class LeaveEmailTests(AttendanceTestMixin, TestCase):
             mail.outbox[0].subject.startswith("Absence request"),
             mail.outbox[0].subject,
         )
+        self.assertIn('<html lang="en">', mail.outbox[0].alternatives[0][0])
 
     def test_request_email_uses_the_owners_language(self):
         for owner_language, employee_language, subject_start in (
@@ -1327,6 +1328,9 @@ class LeaveEmailTests(AttendanceTestMixin, TestCase):
                     mail.outbox[0].subject.startswith(subject_start),
                     mail.outbox[0].subject,
                 )
+                self.assertIn(
+                    f'<html lang="{owner_language}">',
+                    mail.outbox[0].alternatives[0][0])
 
     def test_request_email_greets_the_owner_by_name(self):
         self.owner_profile.first_name = "Olivia"
