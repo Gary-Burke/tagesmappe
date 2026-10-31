@@ -116,6 +116,16 @@ class IndexViewTests(PagesTestBase):
             "Zeiterfassung und Urlaubsplanung für Inhaber kleiner "
             "Unternehmen.", html)
 
+    def test_phones_get_the_hero_buttons_right_after_the_offer(self):
+        # Above 600px on a 375px screen: before the long intro paragraphs
+        html = self.client.get(reverse("index")).content.decode()
+        price = html.index('class="hero-price')
+        mobile_buttons = html.index("d-flex d-lg-none")
+        intro = html.index("Tagesmappe wurde in Deutschland entwickelt")
+        self.assertLess(price, mobile_buttons)
+        self.assertLess(mobile_buttons, intro)
+        self.assertEqual(html.count('href="https://youtu.be/jIJHkxcK8x8"'), 2)
+
     def test_authenticated_user_redirected_to_dashboard(self):
         self.login(self.user)
         response = self.client.get(reverse("index"))
