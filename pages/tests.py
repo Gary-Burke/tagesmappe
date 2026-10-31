@@ -972,6 +972,21 @@ class PageTitleAndHeadingTests(PagesTestBase):
                 self.assertTrue(30 <= len(title) <= 60, title)
                 self.assertTrue(110 <= len(description) <= 160, description)
 
+    def test_images_declare_their_size_and_are_webp(self):
+        # Width and height let the browser reserve the space (no layout
+        # shift); WebP is a third to a half the size of PNG or JPEG.
+        # The copyright logo of the IT-Recht Kanzlei is part of their
+        # legal text and loaded from their server, so it is left as is.
+        for name, path in public_page_paths().items():
+            html = self.client.get(path).content.decode()
+            for img in re.findall(r"<img\b[^>]*>", html):
+                if 'id="itkanzlei_img_copyright"' in img:
+                    continue
+                with self.subTest(page=name, img=img):
+                    self.assertRegex(img, r'\swidth="\d+"')
+                    self.assertRegex(img, r'\sheight="\d+"')
+                    self.assertRegex(img, r'src="[^"]+\.(webp|avif)"')
+
     def test_public_pages_have_no_empty_links(self):
         for name, path in public_page_paths().items():
             with self.subTest(page=name):

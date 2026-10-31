@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 # As named in the Impressum and the AVV
 FOUNDER_NAME = "Gary Burke"
-FOUNDER_PHOTO = "images/founder.jpg"
+FOUNDER_PHOTO = "images/founder.webp"
 FOUNDER_PROFILE_URL = "https://www.linkedin.com/in/gary-lewis-burke"
 FOUNDER_PROFILE_LABEL = "LinkedIn"
 
