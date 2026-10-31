@@ -14,7 +14,7 @@ from business.forms import BusinessDetailsForm
 from legal.forms import ConsentForm
 from legal.models import ConsentRecord
 from legal.utils import B2B_TEXT, DOCUMENT_URLS, resolve_consent_hashes
-from billing.models import SubscriptionPlan
+from billing.models import FEATURES_IN_EVERY_PLAN, SubscriptionPlan
 from billing.utils import sync_customer_locale
 
 from .forms import UserProfileForm
@@ -147,6 +147,7 @@ class PricingListView(ListView):
         # into staff (see handle_subscription_updated); the modal warns.
         context['admin_count'] = admin_count
         context['current_max_admins'] = current_max_admins
+        context['features_in_every_plan'] = FEATURES_IN_EVERY_PLAN
         return context
 
 

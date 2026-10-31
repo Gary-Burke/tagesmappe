@@ -32,7 +32,7 @@ from django.urls import reverse
 from django.utils import timezone, translation
 
 from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
-from billing.models import SubscriptionPlan
+from billing.models import FEATURES_IN_EVERY_PLAN, SubscriptionPlan
 from business.models import BusinessDetails
 from legal.models import ConsentArchive, ConsentRecord
 from legal.utils import (
@@ -1691,6 +1691,54 @@ class LanguageAndPricingViewTests(ProfilesTestMixin, TestCase):
         self.assertFalse(response.context["has_active_subscription"])
         self.assertFalse(response.context["is_cancelled"])
         self.assertIsNone(response.context["current_plan_key"])
+
+    def test_pricing_highlights_the_recommended_plan_only(self):
+        self.make_plan(plan_key="micro", price="12.00")
+        self.make_plan(plan_key="small", price="20.00")
+        self.make_plan(plan_key="plus", price="35.00")
+
+        response = self.client.get(reverse("pricing"))
+
+        self.assertContains(
+            response, '<div class="card card-recommended" id="small">')
+        self.assertContains(response, '<div class="card" id="micro">')
+        self.assertContains(
+            response, "Empfohlen für die meisten Betriebe", count=1)
+
+    def test_pricing_states_the_flat_price_and_the_payment_provider(self):
+        self.make_plan(plan_key="micro")
+
+        response = self.client.get(reverse("pricing"))
+
+        self.assertContains(
+            response, "Festpreis für das ganze Team – nicht pro Mitarbeiter")
+        self.assertContains(
+            response, "Die Zahlung wickelt der Zahlungsdienstleister Stripe ab.")
+
+    def test_pricing_comparison_table_has_one_column_per_plan(self):
+        self.make_plan(plan_key="micro", price="12.00", max_seats=5)
+        self.make_plan(
+            plan_key="premium", price="90.00", max_seats=50, max_admins=2)
+
+        response = self.client.get(reverse("pricing"))
+        table = response.content.decode().split(
+            'id="compare-heading"')[1].split("</table>")[0]
+
+        self.assertIn('<th scope="col">Micro</th>', table)
+        self.assertIn('<th scope="col">Premium</th>', table)
+        self.assertIn("<td>12€</td>", table)
+        self.assertIn("<td>bis 50</td>", table)
+        self.assertIn("<td>2</td>", table)
+        # One tick per plan for every feature of every plan
+        self.assertEqual(
+            table.count("&#10004;"), 2 * len(FEATURES_IN_EVERY_PLAN))
+
+    def test_pricing_has_no_anchor_or_table_without_plans(self):
+        with self.assertLogs("profiles.views", level="ERROR"):
+            response = self.client.get(reverse("pricing"))
+
+        self.assertNotContains(response, "Festpreis für das ganze Team")
+        self.assertNotContains(response, 'id="compare-heading"')
 
     def test_pricing_logs_error_when_no_active_plans_exist(self):
         with self.assertLogs("profiles.views", level="ERROR"):

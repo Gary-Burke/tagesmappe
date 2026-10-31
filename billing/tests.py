@@ -5,6 +5,7 @@ import hmac
 import json
 import time
 from datetime import datetime, timedelta, timezone as dt_timezone
+from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -283,6 +284,31 @@ class SubscriptionPlanModelTests(BillingTestMixin, TestCase):
         plan = self.make_plan(plan_key="micro", display_name="Micro")
 
         self.assertEqual(str(plan), "Micro (micro)")
+
+    def test_only_the_small_plan_is_recommended(self):
+        small = self.make_plan(plan_key="small")
+        plus = self.make_plan(plan_key="plus")
+
+        self.assertTrue(small.is_recommended)
+        self.assertFalse(plus.is_recommended)
+
+    def test_pricing_summary_uses_the_cheapest_and_largest_active_plans(self):
+        self.make_plan(plan_key="small", price="20.00", max_seats=10)
+        self.make_plan(plan_key="micro", price="12.00", max_seats=5)
+        self.make_plan(plan_key="premium", price="90.00", max_seats=50)
+        self.make_plan(
+            plan_key="plus", price="5.00", max_seats=99, is_active=False)
+
+        summary = SubscriptionPlan.pricing_summary()
+
+        self.assertEqual(summary.entry_price, Decimal("12.00"))
+        self.assertEqual(summary.entry_seats, 5)
+        self.assertEqual(summary.max_seats, 50)
+
+    def test_pricing_summary_is_none_without_active_plans(self):
+        self.make_plan(plan_key="micro", is_active=False)
+
+        self.assertIsNone(SubscriptionPlan.pricing_summary())
 
 
 # ---------------------------------------------------------------------------
