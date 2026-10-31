@@ -37,7 +37,7 @@
 
 /* Value anchor above the plans */
 .pricing-anchor {
-    max-width: 40rem;
+    max-width: 50rem;
     color: var(--primary-color);
 }
 

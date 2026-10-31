@@ -36,8 +36,10 @@
     <meta property="og:site_name" content="Tagesmappe">
     <meta property="og:locale" content="{% if LANGUAGE_CODE == 'en' %}en_US{% else %}de_DE{% endif %}">
     <meta property="og:url" content="{{ canonical_url }}">
-    {% capture as share_title %}{% block og_title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}{% endcapture %}
-    {% capture as share_description %}{% block og_description %}Einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams.{% endblock %}{% endcapture %}
+    {% capture as share_title %}{% block og_title %}Tagesmappe - Arbeitszeit erfassen und Urlaub
+    verwalten{% endblock %}{% endcapture %}
+    {% capture as share_description %}{% block og_description %}Einfache Arbeitszeiterfassung und Urlaubsverwaltung für
+    kleine Teams.{% endblock %}{% endcapture %}
     {% capture as share_image %}{{ site_url }}{% static 'images/logo-hero.webp' %}{% endcapture %}
     <meta property="og:title" content="{{ share_title }}">
     <meta property="og:description" content="{{ share_description }}">
@@ -82,10 +84,13 @@
         <nav class="navbar" data-bs-theme="dark">
             <div class="container">
                 <!-- Logo -->
-                <a class="navbar-brand me-auto" href="{% url 'index' %}"><img
-                        src="{% static 'images/logo.webp' %}" alt="Tagesmappe" id="logo" class="d-block" width="511"
-                        height="386"></a>
+                <a class="navbar-brand me-auto" href="{% url 'index' %}"><img src="{% static 'images/logo.webp' %}"
+                        alt="Tagesmappe" id="logo" class="d-block" width="511" height="386"></a>
 
+                {% if not request.user.is_authenticated %}        
+                <a class="nav-link me-3" href="{{ pricing_url }}"
+                    {% if request.path == pricing_url %}aria-current="page" {% endif %}>{% trans "Preise" %}</a>
+                {% endif %}
                 <!-- Burger Icon -->
                 <button class="navbar-toggler border-0 px-0" type="button" data-bs-toggle="offcanvas"
                     data-bs-target="#navbar-menu" aria-controls="navbar-menu"
@@ -152,14 +157,16 @@
                             {% else %}
                             <li class="nav-item">
                                 <a class="nav-link{% if request.path == working_hours_url %} active{% endif %}"
-                                    href="{{ working_hours_url }}" {% if request.path == working_hours_url %}aria-current="page"
+                                    href="{{ working_hours_url }}"
+                                    {% if request.path == working_hours_url %}aria-current="page"
                                     {% endif %}>{% trans "Arbeitszeit" %}</a>
                             </li>
                             {% endif %}
 
                             <li class="nav-item d-flex align-items-center">
                                 <a class="nav-link{% if request.path == leave_dashboard_url %} active{% endif %}"
-                                    href="{{ leave_dashboard_url }}" {% if request.path == leave_dashboard_url %}aria-current="page"
+                                    href="{{ leave_dashboard_url }}"
+                                    {% if request.path == leave_dashboard_url %}aria-current="page"
                                     {% endif %}>{% trans "Abwesenheit" %}</a>
                                 {% if request.user.userprofile.is_team_admin and leave_to_approve %}
                                 <div class="leave-notify ms-2"></div>
@@ -193,7 +200,8 @@
                             {% else %}
                             <li class="nav-item">
                                 <a class="nav-link{% if request.path == time_tracking_url %} active{% endif %}"
-                                    href="{{ time_tracking_url }}" {% if request.path == time_tracking_url %}aria-current="page"
+                                    href="{{ time_tracking_url }}"
+                                    {% if request.path == time_tracking_url %}aria-current="page"
                                     {% endif %}>{% trans "Arbeitszeiterfassung" %}</a>
                             </li>
                             <li class="nav-item">
@@ -400,6 +408,8 @@
                     <li class="footer-heading">{% trans "Rechtliches" %}</li>
                     <!-- AGB -->
                     <li><a href="{% url 'agb' %}" target="_blank">{% trans "AGB" %}</a></li>
+                    <!-- Impressum -->
+                    <li><a href="{% url 'impressum' %}" target="_blank">{% trans "Impressum" %}</a></li>
                     <!-- Privacy Policy -->
                     <li><a href="{% url 'privacy_policy' %}" target="_blank">{% trans "Datenschutzerklärung" %}</a></li>
                     <!-- Leistungsbeschreibung -->
@@ -410,20 +420,19 @@
                 <!-- Explore -->
                 <ul class="list-unstyled d-block col-10 col-sm-3">
                     <li class="footer-heading">{% trans "Entdecken" %}</li>
-                    <li><a href="{% url 'time_tracking' %}">{% trans "Arbeitszeiterfassung" %}</a></li>
-                    <li><a href="{% url 'leave_management' %}">{% trans "Urlaubsverwaltung" %}</a></li>
+                    <li><a href="{% url 'help' %}">{% trans "Hilfe" %}</a></li>
                     <li><a href="{% url 'guide_index' %}">{% trans "Ratgeber" %}</a></li>
+                    <li><a href="{% url 'leave_management' %}">{% trans "Urlaubsverwaltung" %}</a></li>
+                    <li><a href="{% url 'time_tracking' %}">{% trans "Arbeitszeiterfassung" %}</a></li>                    
                 </ul>
 
                 <!-- Contact -->
                 <ul class="list-unstyled d-block col-10 col-sm-3 mt-2 mt-sm-0" style="max-width: 5.2rem;">
                     <li class="footer-heading">{% trans "Kontakt" %}</li>
+                    <li><a href="{{ pricing_url }}">{% trans "Preise" %}</a></li>                      
                     <li><a href="{% url 'help' %}#kontakt">{% trans "Kontakt" %}</a></li>
-                    <li><a href="{% url 'about' %}">{% trans "Über uns" %}</a></li>
-                    <!-- Impressum -->
-                    <li><a href="{% url 'impressum' %}" target="_blank">{% trans "Impressum" %}</a></li>
+                    <li><a href="{% url 'about' %}">{% trans "Über uns" %}</a></li>                                                          
                 </ul>
-
             </div>
 
             <!-- Cookie banner -->

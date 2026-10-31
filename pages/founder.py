@@ -13,10 +13,10 @@ then show the name only, never a placeholder image or a dead link.
 from dataclasses import dataclass
 
 # As named in the Impressum and the AVV
-FOUNDER_NAME = "Gary Lewis Burke"
-FOUNDER_PHOTO = ""
-FOUNDER_PROFILE_URL = ""
-FOUNDER_PROFILE_LABEL = ""
+FOUNDER_NAME = "Gary Burke"
+FOUNDER_PHOTO = "images/founder.jpg"
+FOUNDER_PROFILE_URL = "https://www.linkedin.com/in/gary-lewis-burke"
+FOUNDER_PROFILE_LABEL = "LinkedIn"
 
 
 @dataclass(frozen=True)

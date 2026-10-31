@@ -312,11 +312,6 @@ nav .burger-icon .leave-notify {
     color: var(--primary-color);
 }
 
-.form-control,
-.form-select {
-    padding: 0.2rem 0.7rem;
-}
-
 /* ----- Review portal ratings (homepage, pricing) ----- */
 
 .review-ratings a {
@@ -422,19 +417,9 @@ footer .container {
     footer ul li a {
         display: inline-flex;
         align-items: center;
-        min-height: 2.75rem;
-        min-width: 2.75rem;
+        min-height: 2rem;     
     }
 
-    /* Login, signup and the other account forms */
-    .signup .form-control,
-    .login .form-control,
-    .allauth .form-control,
-    .signup .button,
-    .login .button,
-    .allauth .button {
-        min-height: 2.75rem;
-    }
 }
 
 

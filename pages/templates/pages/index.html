@@ -32,18 +32,18 @@ transparent, DSGVO-konform.{% endblock %}
         <div class="col col-lg-5">
 
             <!-- Logo  -->
-            <img class="logo mb-4 mt-2" src="{% static 'images/logo-hero-trans.webp' %}" alt="" width="361"
+            <img class="logo mb-3 mt-2" src="{% static 'images/logo-hero-trans.webp' %}" alt="" width="361"
                 height="184">
 
             <!-- Main heading: the topic of the page for search engines -->
             <h1 class="mt-1 h2">
                 {% blocktrans trimmed %}<span class="d-block">Arbeitszeit erfassen</span>
-                <span class="d-block" style="color: var(--alt-color);">und Urlaub verwalten.</span>{% endblocktrans %}
+                <span class="d-block" style="color: var(--alt-color);">und Urlaub verwalten</span>{% endblocktrans %}
             </h1>
 
             <!-- Text Body -->
             <p class="mt-3 fw-medium" style="font-size: 1.25rem;">
-                {% trans "Zeiterfassung und Urlaubsplanung für Inhaber kleiner Unternehmen. DSGVO-konform. Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU gespeichert." %}
+                {% trans "Zeiterfassung und Urlaubsplanung für kleine Unternehmen. DSGVO-konform. Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU gespeichert." %}
             </p>
 
             <!-- Flat price: the figures come from the active plans -->
@@ -61,7 +61,7 @@ transparent, DSGVO-konform.{% endblock %}
             <div class="d-flex d-lg-none flex-column flex-sm-row text-center mt-4 mb-4 justify-content-evenly">
                 {% include "pages/_hero_buttons.html" %}
             </div>
-            <p class="mt-3" style="font-size: 1.2rem;">
+            <p class="mt-3" style="font-size: 1.15rem;">
                 {% blocktrans trimmed %}Tagesmappe wurde in Deutschland entwickelt, damit kleine Unternehmen ihre
                 Arbeitszeiterfassung digital einfach, sicher und günstig gestalten können. Ohne Excel-Listen,
                 Papierchaos oder komplizierte HR-Software.{% endblocktrans %}
@@ -69,7 +69,7 @@ transparent, DSGVO-konform.{% endblock %}
             <p class="mb-3" style="font-size: 1.1rem;">
                 {% trans "Keine versteckten Kosten. Kein Termin erforderlich. Einfach anklicken und abonnieren. Auf Deutsch und Englisch verfügbar." %}
             </p>
-            <h2 class=" mb-2 mt-3">Tages<span>Mappe</span><br></h2>
+            <h2 class="mb-1 mt-3">Tages<span>Mappe</span><br></h2>
             <p class="fs-4 fw-semibold">
                 {% blocktrans trimmed %}Einfach. Sicher. Günstig.{% endblocktrans %}
             </p>
@@ -212,50 +212,55 @@ transparent, DSGVO-konform.{% endblock %}
         </p>
     </div>
 
-    <div class="row g-4 g-lg-5 mt-1">
-        <div class="col-12 col-md-6 col-lg-4">
-            <i class="fa-solid fa-clock mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
-            <h3 class="h4 mb-3">{% trans "Digitale Arbeitszeiterfassung" %}</h3>
-            <p>
-                {% trans "Mitarbeiter erfassen Arbeitsbeginn, Arbeitsende und Mittagspause direkt im Browser. Tagesmappe berechnet die tägliche Arbeitszeit und die Wochenstunden automatisch." %}
-            </p>
-            <ul class="ps-3">
-                <li>{% trans "Gesetzliche Feiertage werden pro Bundesland automatisch berücksichtigt" %}</li>
-                <li>{% trans "Wochenenden werden ausgeblendet, wenn nicht am Wochenende gearbeitet wird" %}</li>
-                <li>{% trans "Vollständig erfasste Tage vergangener Monate sind vor nachträglichen Änderungen geschützt" %}
-                </li>
-                <li> <a href="{{ time_tracking_url }}">{% trans "Mehr zur Arbeitszeiterfassung" %}</a></li>
-            </ul>
+    <div class="d-flex flex-row flex-wrap justify-content-between mt-1 features">
 
-        </div>
-        <div class="col-12 col-md-6 col-lg-4">
-            <i class="fa-solid fa-umbrella-beach mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
-            <h3 class="h4 mb-3">{% trans "Einfache Urlaubsverwaltung" %}</h3>
-            <p>
-                {% trans "Mitarbeiter beantragen Jahresurlaub, Sonderurlaub oder Elternzeit und melden sich krank oder wegen eines kranken Kindes ab, ganztägig oder halbtägig. Der Inhaber genehmigt oder lehnt ab, und beide Seiten werden per E-Mail informiert." %}
-            </p>
-            <ul class="ps-3">
-                <li>{% trans "Feiertage und arbeitsfreie Wochenenden zählen nicht als Urlaubstage" %}</li>
-                <li>{% trans "Anteiliger Urlaubsanspruch im Eintrittsjahr" %}</li>
-                <li>{% trans "Resturlaub wird automatisch ins Folgejahr übertragen" %}</li>
-                <li><a href="{{ leave_management_url }}">{% trans "Mehr zur Urlaubsverwaltung" %}</a></li>
-            </ul>
-
+        <div class="col-12 col-md-6 col-lg-4 ">
+            <div class="m-3 p-4">
+                <i class="fa-solid fa-clock mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
+                <h3 class="h4 mb-3">{% trans "Digitale Arbeitszeiterfassung" %}</h3>
+                <p>
+                    {% trans "Mitarbeiter erfassen Arbeitsbeginn, Arbeitsende und Mittagspause direkt im Browser. Tagesmappe berechnet die tägliche Arbeitszeit und die Wochenstunden automatisch." %}
+                </p>
+                <ul class="ps-3">
+                    <li>{% trans "Gesetzliche Feiertage werden pro Bundesland automatisch berücksichtigt" %}</li>
+                    <li>{% trans "Wochenenden werden ausgeblendet, wenn nicht am Wochenende gearbeitet wird" %}</li>
+                    <li>{% trans "Vollständig erfasste Tage vergangener Monate sind vor nachträglichen Änderungen geschützt" %}
+                    </li>
+                    <li> <a href="{{ time_tracking_url }}">{% trans "Mehr zur Arbeitszeiterfassung" %}</a></li>
+                </ul>
+            </div>
         </div>
 
-        <div class="col-12 col-md-6 col-lg-4">
-            <i class="fa-solid fa-users mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
-            <h3 class="h4 mb-3">{% trans "Überblick für Inhaber" %}</h3>
-            <p>
-                {% trans "Als Inhaber sehen Sie die Arbeitszeiten und Abwesenheiten Ihres gesamten Teams auf einen Blick und treffen Entscheidungen ohne Rückfragen." %}
-            </p>
-            <ul class="ps-3">
-                <li>{% trans "Teamkalender mit allen Abwesenheiten" %}</li>
-                <li>{% trans "Arbeitszeitübersicht für jeden Mitarbeiter" %}</li>
-                <li>{% trans "Mitarbeiter per E-Mail einladen und verwalten" %}</li>
-            </ul>
+        <div class="col-12 col-md-6 col-lg-4 ">
+            <div class="m-3 p-4">
+                <i class="fa-solid fa-umbrella-beach mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
+                <h3 class="h4 mb-3">{% trans "Einfache Urlaubsverwaltung" %}</h3>
+                <p>
+                    {% trans "Mitarbeiter beantragen Jahresurlaub, Sonderurlaub oder Elternzeit und melden sich krank oder wegen eines kranken Kindes ab, ganztägig oder halbtägig. Der Inhaber genehmigt oder lehnt ab, und beide Seiten werden per E-Mail informiert." %}
+                </p>
+                <ul class="ps-3">
+                    <li>{% trans "Feiertage und arbeitsfreie Wochenenden zählen nicht als Urlaubstage" %}</li>
+                    <li>{% trans "Anteiliger Urlaubsanspruch im Eintrittsjahr" %}</li>
+                    <li>{% trans "Resturlaub wird automatisch ins Folgejahr übertragen" %}</li>
+                    <li><a href="{{ leave_management_url }}">{% trans "Mehr zur Urlaubsverwaltung" %}</a></li>
+                </ul>
+            </div>
         </div>
 
+        <div class="col-12 col-md-6 col-lg-4 ">
+            <div class="m-3 p-4">
+                <i class="fa-solid fa-users mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
+                <h3 class="h4 mb-3">{% trans "Überblick für Inhaber" %}</h3>
+                <p>
+                    {% trans "Als Inhaber sehen Sie die Arbeitszeiten und Abwesenheiten Ihres gesamten Teams auf einen Blick und treffen Entscheidungen ohne Rückfragen." %}
+                </p>
+                <ul class="ps-3">
+                    <li>{% trans "Teamkalender mit allen Abwesenheiten" %}</li>
+                    <li>{% trans "Arbeitszeitübersicht für jeden Mitarbeiter" %}</li>
+                    <li>{% trans "Mitarbeiter per E-Mail einladen und verwalten" %}</li>
+                </ul>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -476,7 +481,8 @@ transparent, DSGVO-konform.{% endblock %}
                         <p class="mb-0">
                             {% blocktrans trimmed with export_url=time_tracking_url|add:"#daten-fuer-steuerberater" %}Die
                             erfassten Zeiten und Abwesenheiten exportieren Sie als Datei für Ihren Steuerberater oder
-                            Ihr Lohnbüro. <a href="{{ export_url }}">So funktioniert die Übergabe</a>.{% endblocktrans %}
+                            Ihr Lohnbüro. <a href="{{ export_url }}">So funktioniert die
+                                Übergabe</a>.{% endblocktrans %}
                         </p>
                     </div>
                 </div>

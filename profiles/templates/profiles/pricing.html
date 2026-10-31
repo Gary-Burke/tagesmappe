@@ -32,15 +32,12 @@
 {% block content %}
 
 <section class="pricing">
-    <h1 class=" text-center fw-light mb-4 h2">{% trans "Finden Sie Ihren passenden Plan" %}</h1>
+    <h1 class="text-center mb-3 h2">{% trans "Finden Sie Ihren passenden Plan" %}</h1>
 
     {% if pricing_list %}
     <!-- Value anchor: one fixed price per plan, not per employee -->
     <div class="pricing-anchor text-center mx-auto px-3">
-        <p class="fs-5 fw-semibold mb-1">{% trans "Festpreis für das ganze Team – nicht pro Mitarbeiter" %}</p>
-        <p class="mb-0">
-            {% trans "Viele Anbieter rechnen pro Mitarbeiter ab. Bei Tagesmappe zahlen Sie einen festen Monatspreis für Ihr Team: Ein weiterer Mitarbeiter kostet nichts extra, solange Ihr Plan Platz hat." %}
-        </p>
+        <p class="h5 mb-1">{% trans "Festpreis für das ganze Team – nicht pro Mitarbeiter" %}</p>        
         {% if review_ratings %}
         <!-- Ratings from review portals, see pages/social_proof.py -->
         <div class="mt-3">{% include "pages/_review_ratings.html" with ratings=review_ratings %}</div>
@@ -48,7 +45,7 @@
     </div>
     {% endif %}
 
-    <div class="row mx-auto justify-content-center">
+    <div class="d-flex flex-row flex-wrap justify-content-center mt-3">
         {% if pricing_list %}
         {% for plan in pricing_list %}
         <div class="card{% if plan.is_recommended %} card-recommended{% endif %}" id="{{ plan.plan_key }}">
@@ -85,9 +82,9 @@
 
                 <p class="error-msg"></p>
                 {% if request.user.is_authenticated %}
-                <p class="text-center pt-2"><small>* {% trans "Abo monatlich kündbar" %}</small></p>
+                <p class="text-center"><small>* {% trans "Abo monatlich kündbar" %}</small></p>
                 {% else %}
-                <p class="text-center pt-2"><small>* {% trans "Keine Zahlungsangaben erforderlich" %}</small></p>
+                <p class="text-center"><small>* {% trans "Keine Zahlungsangaben erforderlich" %}</small></p>
                 {% endif %}
                 <hr>
                 <ul class="list-unstyled">
@@ -160,13 +157,12 @@
                 </tbody>
             </table>
         </div>
-        <p class="small mb-1"><sup>1</sup> {% trans "Ein Admin ist ein Mitarbeiter, der Abwesenheitsanträge genehmigt und die Arbeitszeiten und Abwesenheiten des ganzen Teams sieht." %}</p>
-        <p class="small">{% trans "Alle Preise zzgl. gesetzlicher USt." %}</p>
+        <p class="small mb-1 mt-4"><sup>1</sup> {% trans "Ein Admin ist ein Mitarbeiter, der Abwesenheitsanträge genehmigt und die Arbeitszeiten und Abwesenheiten des ganzen Teams sieht." %}</p>
+        <p class="small mb-1">{% trans "Alle Preise zzgl. gesetzlicher USt." %}</p>
+        <p class="small mb-1">{% trans "Die Zahlung wickelt der Zahlungsdienstleister Stripe ab." %}</p>
+        <p class="small">{% trans "Tagesmappe ist derzeit nur in der EU verfügbar." %}</p>
     </div>
     {% endif %}
-
-    <p class="text-center small mt-4 mb-1">{% trans "Die Zahlung wickelt der Zahlungsdienstleister Stripe ab." %}</p>
-    <p class="text-center small">* {% trans "Tagesmappe ist derzeit nur in der EU verfügbar." %}</p>
     
     <!-- Change Plan Modal -->
     <div class="modal" tabindex="-1" id="change-modal">
