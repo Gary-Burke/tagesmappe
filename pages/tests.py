@@ -127,6 +127,17 @@ class IndexViewTests(PagesTestBase):
         self.assertLess(mobile_buttons, intro)
         self.assertEqual(html.count('href="https://youtu.be/jIJHkxcK8x8"'), 2)
 
+    def test_only_the_first_carousel_image_loads_with_the_page(self):
+        html = self.client.get(reverse("index")).content.decode()
+        carousel = html.split('class="carousel-inner"')[1].split(
+            "carousel-control-prev")[0]
+        images = re.findall(r"<img[^>]*>", carousel)
+        self.assertEqual(len(images), 7)
+        self.assertIn('fetchpriority="high"', images[0])
+        self.assertNotIn('loading="lazy"', images[0])
+        for image in images[1:]:
+            self.assertIn('loading="lazy"', image)
+
     def test_authenticated_user_redirected_to_dashboard(self):
         self.login(self.user)
         response = self.client.get(reverse("index"))

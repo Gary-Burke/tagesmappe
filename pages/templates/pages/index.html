@@ -105,7 +105,8 @@ transparent, DSGVO-konform.{% endblock %}
                         aria-label="Slide 7"></button>
                 </div>
 
-                <!-- Slides -->
+                <!-- Slides: only the first image loads with the page, the others
+                     load when their slide is shown (loading="lazy") -->
                 <div class="carousel-inner">
 
                     <div class="carousel-item active" data-bs-interval="10000">
@@ -119,7 +120,7 @@ transparent, DSGVO-konform.{% endblock %}
 
                     <div class="carousel-item">
                         <img src="{% static 'images/work-hours-mobile.webp' %}" class="d-block w-100 h-auto"
-                            width="1350" height="1050" fetchpriority="low"
+                            width="1350" height="1050" loading="lazy"
                             alt="{% trans "Arbeitszeiterfassung und Abwesenheitsantrag auf dem Smartphone" %}">
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Auch auf dem Smartphone" %}</p>
@@ -128,7 +129,7 @@ transparent, DSGVO-konform.{% endblock %}
 
                     <div class="carousel-item" data-bs-interval="2000">
                         <img src="{% static 'images/leave-record.webp' %}" class="d-block w-100 h-auto" width="1350"
-                            height="1050" fetchpriority="low"
+                            height="1050" loading="lazy"
                             alt="{% trans "Abwesenheitsverlauf eines Mitarbeiters mit Urlaub, Krankmeldungen und verbleibenden Urlaubstagen" %}">
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Abwesenheitsverlauf" %}</p>
@@ -137,7 +138,7 @@ transparent, DSGVO-konform.{% endblock %}
 
                     <div class="carousel-item">
                         <img src="{% static 'images/leave-overview.webp' %}" class="d-block w-100 h-auto" width="1350"
-                            height="1050" fetchpriority="low"
+                            height="1050" loading="lazy"
                             alt="{% trans "Urlaubsübersicht des Teams mit Urlaubsanspruch, Resturlaub und verbleibenden Urlaubstagen je Mitarbeiter" %}">
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Abwesenheit Team-Überblick" %}</p>
@@ -146,7 +147,7 @@ transparent, DSGVO-konform.{% endblock %}
 
                     <div class="carousel-item">
                         <img src="{% static 'images/leave-requests.webp' %}" class="d-block w-100 h-auto" width="1350"
-                            height="1050" fetchpriority="low"
+                            height="1050" loading="lazy"
                             alt="{% trans "Offene Urlaubsanträge von Mitarbeitern, die auf eine Entscheidung warten" %}">
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Abwesenheitsanträge" %}</p>
@@ -155,7 +156,7 @@ transparent, DSGVO-konform.{% endblock %}
 
                     <div class="carousel-item">
                         <img src="{% static 'images/hours-overview.webp' %}" class="d-block w-100 h-auto" width="1350"
-                            height="1050" fetchpriority="low"
+                            height="1050" loading="lazy"
                             alt="{% trans "Übersicht der Wochenarbeitsstunden aller Mitarbeiter nach Kalenderwoche" %}">
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Arbeitszeiterfassung Überblick" %}</p>
@@ -164,7 +165,7 @@ transparent, DSGVO-konform.{% endblock %}
 
                     <div class="carousel-item">
                         <img src="{% static 'images/team-calendar.webp' %}" class="d-block w-100 h-auto" width="1350"
-                            height="1050" fetchpriority="low"
+                            height="1050" loading="lazy"
                             alt="{% trans "Teamkalender mit den Abwesenheiten aller Mitarbeiter" %}">
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Teamkalender" %}</p>
