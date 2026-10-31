@@ -429,9 +429,13 @@
 
             <!-- Bottom Bar -->
             <div class="contains-inline footer-bottom mt-3 pt-3 border-top border-secondary-subtle">
-                <ul class="list-group list-group-horizontal list-unstyled text-secondary-emphasis">
-                    <li class="">&copy; {% now "Y" %} Tagesmappe</li>
-                    <li class=" ms-auto">{% trans "Einfach. Günstig. Sicher" %}</li>
+                <ul class="list-group list-group-horizontal-sm list-unstyled text-secondary-emphasis">
+                    <li class="">&copy; {% now "Y" %} Tagesmappe ·
+                        {% trans "Gründer" %}: <a
+                            href="{% if founder.profile_url %}{{ founder.profile_url }}{% else %}{{ about_url }}{% endif %}"
+                            {% if founder.profile_url %}target="_blank" rel="noopener me"
+                            {% endif %}>{{ founder.name }}</a></li>
+                    <li class="ms-sm-auto">{% trans "Einfach. Günstig. Sicher" %}</li>
                 </ul>
             </div>
 

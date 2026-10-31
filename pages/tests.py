@@ -1295,6 +1295,48 @@ class AboutPageTests(PagesTestBase):
         self.assertEqual(
             about["mainEntity"]["@id"], f"{CANONICAL_SITE_URL}/#organization")
 
+    def test_founder_is_named_on_the_page_not_only_in_the_json_ld(self):
+        html = self.client.get(reverse("about")).content.decode()
+        visible = re.sub(r"<script.*?</script>", "", html, flags=re.S)
+        self.assertIn("Gary Lewis Burke", visible.split("<footer")[0])
+        self.assertIn("Gründer von Tagesmappe", visible)
+
+    @patch("pages.founder.FOUNDER_PROFILE_URL", "")
+    @patch("pages.founder.FOUNDER_PHOTO", "")
+    def test_no_photo_or_profile_link_until_they_exist(self):
+        response = self.client.get(reverse("about"))
+        self.assertNotContains(response, "founder-photo")
+        self.assertNotContains(response, 'rel="noopener me"')
+        # The footer links the name to the about page instead
+        footer = response.content.decode().split("<footer")[1]
+        self.assertRegex(
+            footer, rf'href="{reverse("about")}"\s*>Gary Lewis Burke</a>')
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    @patch("pages.founder.FOUNDER_PROFILE_LABEL", "LinkedIn")
+    @patch("pages.founder.FOUNDER_PROFILE_URL",
+           "https://www.linkedin.com/in/example")
+    @patch("pages.founder.FOUNDER_PHOTO", "images/logo.webp")
+    def test_photo_and_profile_link_once_set(self):
+        response = self.client.get(reverse("about"))
+        self.assertContains(response, 'class="founder-photo rounded-circle')
+        self.assertContains(
+            response, 'alt="Gary Lewis Burke"')
+        self.assertContains(
+            response, 'href="https://www.linkedin.com/in/example"', count=2)
+        blocks = json_ld_blocks(response)
+        [about] = [b for b in blocks if b["@type"] == "AboutPage"]
+        founder = about["mainEntity"]["founder"]
+        self.assertEqual(
+            founder["sameAs"], ["https://www.linkedin.com/in/example"])
+        self.assertTrue(founder["image"].startswith(CANONICAL_SITE_URL))
+
+    def test_founder_photo_file_exists_when_set(self):
+        # A missing static file is a 500 error in production
+        from pages.founder import FOUNDER_PHOTO
+        if FOUNDER_PHOTO:
+            self.assertIsNotNone(finders.find(FOUNDER_PHOTO))
+
     def test_home_organization_names_the_founder(self):
         blocks = json_ld_blocks(self.client.get(reverse("index")))
         [graph] = [b for b in blocks if "@graph" in b]

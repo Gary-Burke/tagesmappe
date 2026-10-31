@@ -22,10 +22,10 @@ from django.utils.translation import get_language, gettext as _
 
 from billing.models import SubscriptionPlan
 
+from .founder import get_founder
+
 SUPPORT_EMAIL = "support@tagesmappe.de"
 INFO_EMAIL = "info@tagesmappe.de"
-# Founder and owner, as named in the Impressum and the AVV
-FOUNDER_NAME = "Gary Lewis Burke"
 
 # Same escapes as Django's json_script filter, so text such as "</script>"
 # inside a value cannot end the <script> tag early.
@@ -58,7 +58,7 @@ def home_structured_data() -> dict[str, Any]:
         "name": "Tagesmappe",
         "url": home_url,
         "logo": f"{settings.SITE_URL}{static('images/logo-hero.webp')}",
-        "founder": {"@type": "Person", "name": FOUNDER_NAME},
+        "founder": founder_structured_data(),
         "contactPoint": {
             "@type": "ContactPoint",
             "contactType": "customer support",
@@ -93,6 +93,17 @@ def home_structured_data() -> dict[str, Any]:
         "@context": "https://schema.org",
         "@graph": [organization, website, software_application],
     }
+
+
+def founder_structured_data() -> dict[str, Any]:
+    """Person: the founder, with photo and profile once they exist."""
+    founder = get_founder()
+    person: dict[str, Any] = {"@type": "Person", "name": founder.name}
+    if founder.photo:
+        person["image"] = f"{settings.SITE_URL}{static(founder.photo)}"
+    if founder.profile_url:
+        person["sameAs"] = [founder.profile_url]
+    return person
 
 
 def plan_offers() -> list[dict[str, Any]]:
@@ -185,7 +196,7 @@ def about_structured_data(path: str) -> dict[str, Any]:
             "name": "Tagesmappe",
             "url": home_url,
             "email": INFO_EMAIL,
-            "founder": {"@type": "Person", "name": FOUNDER_NAME},
+            "founder": founder_structured_data(),
         },
     }
 

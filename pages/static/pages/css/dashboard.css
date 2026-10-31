@@ -87,6 +87,10 @@
     font-size: 1.1rem;
 }
 
+.founder-photo {
+    object-fit: cover;
+}
+
 /* Help Page */
 
 .help-page i {
