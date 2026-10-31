@@ -14,6 +14,7 @@ from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from datetime import datetime, timedelta
+from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -24,6 +25,7 @@ from profiles.models import Account, Invitation, UserProfile
 from pages.guides import GUIDES, get_guide
 from pages.middleware import CanonicalHostMiddleware
 from pages.sitemaps import GuideSitemap, StaticViewSitemap
+from pages.social_proof import ReviewRating, Testimonial
 from pages.structured_data import faq_structured_data, render_json_ld
 
 
@@ -119,6 +121,59 @@ class IndexViewTests(PagesTestBase):
         response = self.client.get(reverse("index"))
         self.assertRedirects(
             response, reverse("dashboard"), fetch_redirect_response=False)
+
+
+SAMPLE_TESTIMONIALS = [
+    Testimonial(quote="Seit dem Wechsel keine Stundenzettel mehr.",
+                name="Anna K.", business="Malerbetrieb, Köln"),
+]
+SAMPLE_RATINGS = [
+    ReviewRating(portal="OMR Reviews", url="https://example.com/reviews",
+                 rating=Decimal("4.8"), count=12,
+                 as_of=datetime(2026, 11, 1).date()),
+]
+
+
+class SocialProofTests(PagesTestBase):
+    """Proof is only shown once it is real: nothing renders while empty."""
+
+    @patch("pages.social_proof.REVIEW_RATINGS", [])
+    @patch("pages.social_proof.CUSTOMER_COUNT", None)
+    @patch("pages.social_proof.TESTIMONIALS", [])
+    def test_nothing_is_shown_while_empty(self):
+        SubscriptionPlan.objects.create(
+            plan_key="micro", display_name="Mikro", price_eur="1.00",
+            max_seats=3)
+        self.assertNotContains(self.client.get(reverse("index")),
+                               'id="proof-heading"')
+        self.assertNotContains(self.client.get(reverse("pricing")),
+                               "review-ratings")
+
+    @patch("pages.social_proof.REVIEW_RATINGS", SAMPLE_RATINGS)
+    @patch("pages.social_proof.CUSTOMER_COUNT", 40)
+    @patch("pages.social_proof.TESTIMONIALS", SAMPLE_TESTIMONIALS)
+    def test_homepage_shows_testimonials_count_and_dated_ratings(self):
+        response = self.client.get(reverse("index"))
+        self.assertContains(response, 'id="proof-heading"')
+        self.assertContains(
+            response, "„Seit dem Wechsel keine Stundenzettel mehr.“")
+        self.assertContains(response, "Malerbetrieb, Köln")
+        self.assertContains(response, ">AK</span>")
+        self.assertContains(
+            response, "40 Betriebe erfassen ihre Arbeitszeit mit Tagesmappe.")
+        self.assertContains(
+            response, "4,8 von 5 auf OMR Reviews (12 Bewertungen, Stand: "
+                      "November 2026)")
+        # Ratings never go into the structured data
+        self.assertNotContains(response, "aggregateRating")
+
+    @patch("pages.social_proof.REVIEW_RATINGS", SAMPLE_RATINGS)
+    def test_pricing_page_shows_the_ratings_near_the_plans(self):
+        SubscriptionPlan.objects.create(
+            plan_key="micro", display_name="Mikro", price_eur="1.00",
+            max_seats=3)
+        response = self.client.get(reverse("pricing"))
+        self.assertContains(response, 'href="https://example.com/reviews"')
 
 
 class DashboardViewTests(PagesTestBase):

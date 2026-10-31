@@ -59,6 +59,32 @@
     color: var(--alt-color);
 }
 
+/* Customer proof, see pages/social_proof.py */
+.home-proof {
+    color: var(--primary-color);
+}
+
+.testimonial {
+    background-color: var(--secondary-color);
+}
+
+.testimonial blockquote {
+    font-size: 1.1rem;
+}
+
+.testimonial-avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background-color: var(--alt-color);
+    color: #ffffff;
+    font-weight: 700;
+}
+
 .home-legal i {
     font-size: 0.8rem;
     position: relative;

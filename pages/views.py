@@ -9,6 +9,7 @@ from django.utils import translation
 from billing.models import SubscriptionPlan
 from business.export import SCHEMA_VERSION, get_schema
 from .guides import GUIDES, get_guide
+from .social_proof import get_social_proof
 from .structured_data import (
     about_structured_data,
     article_structured_data,
@@ -26,6 +27,7 @@ def index(request):
         context = {
             "structured_data": home_structured_data(),
             "pricing": SubscriptionPlan.pricing_summary(),
+            "proof": get_social_proof(),
         }
         return render(request, "pages/index.html", context)
 

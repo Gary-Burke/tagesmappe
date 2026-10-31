@@ -271,6 +271,42 @@ transparent, DSGVO-konform.{% endblock %}
     </div>
 </section>
 
+{% if proof %}
+<!-- Customer proof: shown once pages/social_proof.py is filled in -->
+<section class="container mt-5 pt-lg-4 home-proof" aria-labelledby="proof-heading">
+    <h2 id="proof-heading" class="mb-3" style="color: var(--primary-color);">{% trans "Was Kunden sagen" %}</h2>
+    {% if proof.customer_count %}
+    <p class="fs-5 fw-semibold">
+        {% blocktrans trimmed count counter=proof.customer_count %}{{ counter }} Betrieb erfasst seine Arbeitszeit mit
+        Tagesmappe.{% plural %}{{ counter }} Betriebe erfassen ihre Arbeitszeit mit Tagesmappe.{% endblocktrans %}
+    </p>
+    {% endif %}
+    {% if proof.testimonials %}
+    <div class="row g-4 mt-1">
+        {% for testimonial in proof.testimonials %}
+        <figure class="col-12 col-md-6 col-lg-4 mb-0">
+            <div class="testimonial h-100 rounded-4 p-4">
+                <blockquote class="mb-3">
+                    <p class="mb-0">„{{ testimonial.quote }}“</p>
+                </blockquote>
+                <figcaption class="d-flex align-items-center">
+                    <span class="testimonial-avatar me-3" aria-hidden="true">{{ testimonial.initials }}</span>
+                    <span>
+                        <span class="d-block fw-semibold">{{ testimonial.name }}</span>
+                        <span class="d-block small">{{ testimonial.business }}</span>
+                    </span>
+                </figcaption>
+            </div>
+        </figure>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% if proof.ratings %}
+    <div class="mt-4">{% include "pages/_review_ratings.html" with ratings=proof.ratings %}</div>
+    {% endif %}
+</section>
+{% endif %}
+
 <!-- Legal background -->
 <section class="container mt-5 home-legal" aria-labelledby="legal-heading">
     <div class="rounded-4 p-4 p-lg-5" style="background-color: var(--secondary-color);">

@@ -41,6 +41,10 @@
         <p class="mb-0">
             {% trans "Viele Anbieter rechnen pro Mitarbeiter ab. Bei Tagesmappe zahlen Sie einen festen Monatspreis für Ihr Team: Ein weiterer Mitarbeiter kostet nichts extra, solange Ihr Plan Platz hat." %}
         </p>
+        {% if review_ratings %}
+        <!-- Ratings from review portals, see pages/social_proof.py -->
+        <div class="mt-3">{% include "pages/_review_ratings.html" with ratings=review_ratings %}</div>
+        {% endif %}
     </div>
     {% endif %}
 

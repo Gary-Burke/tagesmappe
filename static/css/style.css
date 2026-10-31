@@ -317,6 +317,17 @@ nav .burger-icon .leave-notify {
     padding: 0.2rem 0.7rem;
 }
 
+/* ----- Review portal ratings (homepage, pricing) ----- */
+
+.review-ratings a {
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.review-ratings i {
+    color: #f5a623;
+}
+
 /* ----- Footer ----- */
 
 footer {
