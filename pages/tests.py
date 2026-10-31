@@ -83,6 +83,37 @@ class IndexViewTests(PagesTestBase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "pages/index.html")
 
+    def test_hero_states_the_flat_price_from_the_active_plans(self):
+        for key, price, seats in [("micro", "12.00", 5),
+                                  ("small", "20.00", 10),
+                                  ("premium", "90.00", 50)]:
+            SubscriptionPlan.objects.create(
+                plan_key=key, display_name=key.title(), price_eur=price,
+                max_seats=seats)
+
+        response = self.client.get(reverse("index"))
+
+        self.assertContains(
+            response,
+            "Festpreis pro Team statt pro Mitarbeiter – ab 12 € im Monat "
+            "für bis zu 5 Mitarbeiter, Pläne für bis zu 50 Mitarbeiter "
+            "(zzgl. USt.).", html=False)
+
+    def test_hero_flat_price_without_figures_when_no_plan_is_active(self):
+        response = self.client.get(reverse("index"))
+        self.assertContains(
+            response, "Festpreis pro Team statt pro Mitarbeiter.")
+        self.assertNotContains(response, "€ im Monat")
+
+    def test_hero_names_the_category_and_the_owner(self):
+        html = self.client.get(reverse("index")).content.decode()
+        h1 = re.search(r"<h1.*?</h1>", html, re.S).group(0)
+        self.assertIn("Arbeitszeit erfassen", h1)
+        self.assertIn("und Urlaub verwalten.", h1)
+        self.assertIn(
+            "Zeiterfassung und Urlaubsplanung für Inhaber kleiner "
+            "Unternehmen.", html)
+
     def test_authenticated_user_redirected_to_dashboard(self):
         self.login(self.user)
         response = self.client.get(reverse("index"))

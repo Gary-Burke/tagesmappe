@@ -37,14 +37,24 @@ transparent, DSGVO-konform.{% endblock %}
 
             <!-- Main heading: the topic of the page for search engines -->
             <h1 class="mt-1 h2">
-                <span class="d-block">{% trans "Arbeitszeit erfassen." %}</span>
-                <span class="d-block" style="color: var(--alt-color);">{% trans "Urlaub verwalten." %}</span>
-                <span class="d-block" style="color: var(--alt-color);">{% trans "Arbeit vereinfachen." %}</span>
+                {% blocktrans trimmed %}<span class="d-block">Arbeitszeit erfassen</span>
+                <span class="d-block" style="color: var(--alt-color);">und Urlaub verwalten.</span>{% endblocktrans %}
             </h1>
 
             <!-- Text Body -->
             <p class="mt-3 fw-medium" style="font-size: 1.25rem;">
-                {% trans "Zeiterfassung und Urlaubsplanung für kleine Unternehmen. DSGVO-konform. Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU gespeichert." %}
+                {% trans "Zeiterfassung und Urlaubsplanung für Inhaber kleiner Unternehmen. DSGVO-konform. Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU gespeichert." %}
+            </p>
+
+            <!-- Flat price: the figures come from the active plans -->
+            <p class="hero-price mt-3">
+                {% if pricing %}
+                {% blocktrans trimmed with price=pricing.entry_price|floatformat:-2 entry_seats=pricing.entry_seats max_seats=pricing.max_seats %}Festpreis
+                pro Team statt pro Mitarbeiter – ab {{ price }} € im Monat für bis zu {{ entry_seats }} Mitarbeiter,
+                Pläne für bis zu {{ max_seats }} Mitarbeiter (zzgl. USt.).{% endblocktrans %}
+                {% else %}
+                {% trans "Festpreis pro Team statt pro Mitarbeiter." %}
+                {% endif %}
             </p>
             <p class="mt-3" style="font-size: 1.2rem;">
                 {% blocktrans trimmed %}Tagesmappe wurde in Deutschland entwickelt, damit kleine Unternehmen ihre

@@ -5,6 +5,7 @@ from django.conf import settings
 from django.http import Http404
 from django.urls import reverse
 
+from billing.models import SubscriptionPlan
 from business.export import SCHEMA_VERSION, get_schema
 from .guides import GUIDES, get_guide
 from .structured_data import (
@@ -23,6 +24,7 @@ def index(request):
     else:
         context = {
             "structured_data": home_structured_data(),
+            "pricing": SubscriptionPlan.pricing_summary(),
         }
         return render(request, "pages/index.html", context)
 
