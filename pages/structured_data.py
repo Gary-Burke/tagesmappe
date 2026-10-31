@@ -147,6 +147,22 @@ def plan_offers() -> list[dict[str, Any]]:
     return offers
 
 
+def webpage_structured_data(title: str, url: str) -> dict[str, Any]:
+    """
+    WebPage for a page without a more specific type (Article, AboutPage,
+    the landing page's Organization). base.html builds it from the
+    page's own <title> and canonical URL, so it cannot drift from them.
+    """
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "headline": title,
+        "url": url,
+        "mainEntityOfPage": url,
+        "inLanguage": get_language(),
+    }
+
+
 def breadcrumb_structured_data(*crumbs: tuple[str, str]) -> dict[str, Any]:
     """
     BreadcrumbList from the landing page down to the current page.

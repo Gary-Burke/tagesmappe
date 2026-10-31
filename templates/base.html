@@ -27,7 +27,8 @@
     <meta name="description"
         content="{% block meta_description %}Tagesmappe: einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams | DSGVO-konform, Server in der EU.{% endblock %}">
     <meta name="author" content="Tagesmappe">
-    <title>{% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}</title>
+    {% capture as page_title %}{% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}{% endcapture %}
+    <title>{{ page_title }}</title>
 
     <link rel="canonical" href="{{ canonical_url }}">
 
@@ -49,6 +50,10 @@
     <meta name="twitter:description" content="{{ share_description }}">
     <meta name="twitter:image" content="{{ share_image }}">
 
+    <!-- Structured data: a WebPage built from this page's <title> and canonical URL.
+         Pages with a more specific type (Organization, Article, AboutPage) or no
+         public content (error pages) override page_schema. -->
+    {% block page_schema %}{% webpage_json_ld page_title %}{% endblock %}
     {% block schema %}{% endblock %}
 
     <!-- Fav icon -->

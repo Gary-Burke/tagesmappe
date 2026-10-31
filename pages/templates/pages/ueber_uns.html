@@ -7,6 +7,7 @@
 {% block meta_description %}{% trans "Wer hinter Tagesmappe steht und warum es Tagesmappe gibt: einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Unternehmen in Deutschland." %}{% endblock %}
 {% block og_title %}{% trans "Über uns: Gründer, Idee und Kontakt" %} - Tagesmappe{% endblock %}
 {% block og_description %}{% trans "Wer hinter Tagesmappe steht und warum es Tagesmappe gibt: einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Unternehmen in Deutschland." %}{% endblock %}
+{% block page_schema %}{# an AboutPage instead #}{% endblock %}
 {% block schema %}{% json_ld structured_data %}{% breadcrumb_json_ld _("Über uns") %}{% endblock %}
 
 {% block extra_css %}

@@ -7,6 +7,8 @@
 {% block meta_description %}Tagesmappe hilft Teams, Arbeitszeit zu erfassen und Urlaub zu verwalten - einfach,
 transparent, DSGVO-konform.{% endblock %}
 
+{# Organization, WebSite and SoftwareApplication instead of base.html's WebPage #}
+{% block page_schema %}{% endblock %}
 {% block schema %}
 {% if not maintenance_mode %}{% json_ld structured_data %}{% endif %}
 {% endblock %}

@@ -1240,6 +1240,49 @@ class StructuredDataTests(PagesTestBase):
                     page["item"], f"{CANONICAL_SITE_URL}{reverse(url_name)}")
                 self.assertEqual(page["position"], 2)
 
+    def top_level_types(self, response):
+        types = []
+        for block in json_ld_blocks(response):
+            nodes = block.get("@graph", [block])
+            types += [node["@type"] for node in nodes]
+        return types
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    def test_every_public_page_says_what_it_is(self):
+        # Without a page or entity type, search cannot tell an article
+        # from a product page from an app.
+        page_types = {"WebPage", "Article", "Organization"}
+        for name, path in public_page_paths().items():
+            with self.subTest(page=name):
+                types = self.top_level_types(self.client.get(path))
+                self.assertTrue(page_types & set(types), types)
+                # One page node per page, never two
+                self.assertLessEqual(types.count("WebPage"), 1)
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    def test_webpage_is_built_from_the_title_and_canonical_url(self):
+        response = self.client.get(reverse("pricing"))
+        [page] = self.blocks_of_type(response, "WebPage")
+        html = response.content.decode()
+        title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+        self.assertEqual(page["headline"], unescape(title.strip()))
+        url = f"{CANONICAL_SITE_URL}{reverse('pricing')}"
+        self.assertEqual(page["url"], url)
+        self.assertEqual(page["mainEntityOfPage"], url)
+        self.assertEqual(page["inLanguage"], "de")
+
+    def test_pages_with_their_own_type_have_no_extra_webpage(self):
+        for path in [reverse("index"), reverse("about"),
+                     reverse("guide_detail", args=[GUIDES[0].slug])]:
+            with self.subTest(path=path):
+                self.assertNotIn(
+                    "WebPage", self.top_level_types(self.client.get(path)))
+
+    def test_error_pages_have_no_webpage(self):
+        response = self.client.get("/does-not-exist/")
+        self.assertEqual(response.status_code, 404)
+        self.assertNotIn("WebPage", self.top_level_types(response))
+
     @override_settings(MAINTENANCE_MODE=True)
     def test_no_structured_data_in_maintenance_mode(self):
         response = self.client.get(reverse("index"))

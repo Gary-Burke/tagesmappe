@@ -11,6 +11,7 @@
 {% block meta_description %}{{ guide.description }}{% endblock %}
 {% block og_title %}{{ guide.page_title }} - Tagesmappe{% endblock %}
 {% block og_description %}{{ guide.description }}{% endblock %}
+{% block page_schema %}{# an Article instead #}{% endblock %}
 {% block schema %}{% json_ld breadcrumbs %}{% json_ld article %}{% endblock %}
 
 {% block extra_css %}
