@@ -1713,7 +1713,8 @@ class LanguageAndPricingViewTests(ProfilesTestMixin, TestCase):
         self.assertContains(
             response, "Festpreis für das ganze Team – nicht pro Mitarbeiter")
         self.assertContains(
-            response, "Die Zahlung wickelt der Zahlungsdienstleister Stripe ab.")
+            response,
+            "Die Zahlung wickelt der Zahlungsdienstleister Stripe ab.")
 
     def test_pricing_comparison_table_has_one_column_per_plan(self):
         self.make_plan(plan_key="micro", price="12.00", max_seats=5)
