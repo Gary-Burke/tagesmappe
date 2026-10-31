@@ -218,9 +218,7 @@ transparent, DSGVO-konform.{% endblock %}
             <div class="m-3 p-4">
                 <i class="fa-solid fa-clock mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
                 <h3 class="h4 mb-3">{% trans "Digitale Arbeitszeiterfassung" %}</h3>
-                <p>
-                    {% trans "Mitarbeiter erfassen Arbeitsbeginn, Arbeitsende und Mittagspause direkt im Browser. Tagesmappe berechnet die tägliche Arbeitszeit und die Wochenstunden automatisch." %}
-                </p>
+                
                 <ul class="ps-3">
                     <li>{% trans "Gesetzliche Feiertage werden pro Bundesland automatisch berücksichtigt" %}</li>
                     <li>{% trans "Wochenenden werden ausgeblendet, wenn nicht am Wochenende gearbeitet wird" %}</li>
@@ -235,9 +233,7 @@ transparent, DSGVO-konform.{% endblock %}
             <div class="m-3 p-4">
                 <i class="fa-solid fa-umbrella-beach mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
                 <h3 class="h4 mb-3">{% trans "Einfache Urlaubsverwaltung" %}</h3>
-                <p>
-                    {% trans "Mitarbeiter beantragen Jahresurlaub, Sonderurlaub oder Elternzeit und melden sich krank oder wegen eines kranken Kindes ab, ganztägig oder halbtägig. Der Inhaber genehmigt oder lehnt ab, und beide Seiten werden per E-Mail informiert." %}
-                </p>
+                
                 <ul class="ps-3">
                     <li>{% trans "Feiertage und arbeitsfreie Wochenenden zählen nicht als Urlaubstage" %}</li>
                     <li>{% trans "Anteiliger Urlaubsanspruch im Eintrittsjahr" %}</li>
@@ -251,12 +247,11 @@ transparent, DSGVO-konform.{% endblock %}
             <div class="m-3 p-4">
                 <i class="fa-solid fa-users mb-3" style="color: var(--alt-color);" aria-hidden="true"></i>
                 <h3 class="h4 mb-3">{% trans "Überblick für Inhaber" %}</h3>
-                <p>
-                    {% trans "Als Inhaber sehen Sie die Arbeitszeiten und Abwesenheiten Ihres gesamten Teams auf einen Blick und treffen Entscheidungen ohne Rückfragen." %}
-                </p>
+                
                 <ul class="ps-3">
                     <li>{% trans "Teamkalender mit allen Abwesenheiten" %}</li>
                     <li>{% trans "Arbeitszeitübersicht für jeden Mitarbeiter" %}</li>
+                    <li>{% trans "Urlaubsübersicht für jeden Mitarbeiter" %}</li>
                     <li>{% trans "Mitarbeiter per E-Mail einladen und verwalten" %}</li>
                 </ul>
             </div>
@@ -301,7 +296,7 @@ transparent, DSGVO-konform.{% endblock %}
 {% endif %}
 
 <!-- Legal background -->
-<section class="container mt-5 home-legal" aria-labelledby="legal-heading">
+<section class="container mt-3 home-legal" aria-labelledby="legal-heading">
     <div class="rounded-4 p-4 p-lg-5" style="background-color: var(--secondary-color);">
         <div class="col-lg-10">
             <h2 id="legal-heading" style="color: var(--primary-color);">
