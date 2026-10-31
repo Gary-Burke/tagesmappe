@@ -1,0 +1,32 @@
+{% autoescape off %}# Tagesmappe
+
+> Tagesmappe ist eine Web-Anwendung für Arbeitszeiterfassung und Urlaubsverwaltung für kleine Unternehmen in Deutschland und der EU{% if pricing %} (bis zu {{ pricing.max_seats }} Mitarbeiter){% endif %}. DSGVO-konform, alle Daten auf Servern in der EU, auf Deutsch und Englisch. Tagesmappe richtet sich ausschließlich an Unternehmen, nicht an Verbraucher.
+
+Mitarbeiter erfassen Arbeitsbeginn, Arbeitsende und Mittagspause im Browser, ohne App. Tagesmappe berechnet Tages- und Wochenstunden und berücksichtigt die Feiertage je Bundesland. Abwesenheiten (Jahresurlaub, Krankmeldung, Kindkrankmeldung, Elternzeit, Sonderurlaub) werden beantragt und vom Inhaber oder einem Admin genehmigt. Vollständig erfasste Tage vergangener Monate sind vor nachträglichen Änderungen geschützt. Tagesmappe ist keine Lohnabrechnungs- oder HR-Software und dient nicht der Leistungskontrolle von Mitarbeitern.
+
+Festpreis pro Team statt pro Mitarbeiter. Monatlich kündbar. {{ trial_days }} Tage kostenlos testen, ohne Zahlungsangaben.
+
+## Preise
+
+- [Preise]({{ site_url }}{% url 'pricing' %}): Festpreis pro Monat je Plan, zzgl. gesetzlicher USt.
+{% for plan in plans %}  - {{ plan.display_name }}: {{ plan.price_eur|floatformat:-2 }} € pro Monat, bis zu {{ plan.max_seats }} Mitarbeiter{% if plan.max_admins %}, Admin-Plätze: {{ plan.max_admins }}{% endif %}
+{% endfor %}
+## Funktionen
+
+- [Arbeitszeiterfassung]({{ site_url }}{% url 'time_tracking' %}): Arbeitszeit digital erfassen, Tages- und Wochenstunden, gesperrte Vormonate
+- [Urlaubsverwaltung]({{ site_url }}{% url 'leave_management' %}): Urlaubsanträge, Genehmigung, Resturlaub, Teamkalender
+- [Hilfe]({{ site_url }}{% url 'help' %}): Antworten auf häufige Fragen zur Nutzung
+- [Datenexport]({{ site_url }}{% url 'data_schema' %}): Aufbau des Exports aller Kontodaten (ZIP mit CSV- und JSON-Dateien)
+
+## Ratgeber
+
+{% for guide in guides %}- [{{ guide.title }}]({{ site_url }}{% url 'guide_detail' guide.slug %}): {{ guide.description }}
+{% endfor %}
+## Über Tagesmappe
+
+- [Über uns]({{ site_url }}{% url 'about' %}): Wer hinter Tagesmappe steht
+- [Impressum]({{ site_url }}{% url 'impressum' %})
+- [Datenschutzerklärung]({{ site_url }}{% url 'privacy_policy' %})
+- [AGB]({{ site_url }}{% url 'agb' %})
+- [Auftragsverarbeitungsvertrag (AVV)]({{ site_url }}{% url 'avv' %})
+{% endautoescape %}

@@ -32,3 +32,31 @@ def faq_json_ld(accordion_html) -> SafeString:
     """
     structured_data = faq_structured_data(str(accordion_html))
     return mark_safe(f"{accordion_html}{render_json_ld(structured_data)}")
+
+
+class CaptureNode(template.Node):
+    def __init__(self, nodelist, varname):
+        # "nodelist" is the name Django searches for {% block %} tags, so
+        # child templates can still override a block inside {% capture %}
+        self.nodelist = nodelist
+        self.varname = varname
+
+    def render(self, context):
+        context[self.varname] = self.nodelist.render(context)
+        return ""
+
+
+@register.tag
+def capture(parser, token):
+    """
+    {% capture as name %}...{% endcapture %} renders its content once and
+    stores it in `name` instead of printing it. Lets base.html use a block
+    in two places, e.g. og_title in both Open Graph and Twitter Card tags.
+    """
+    bits = token.split_contents()
+    if len(bits) != 3 or bits[1] != "as":
+        raise template.TemplateSyntaxError(
+            "Usage: {% capture as name %}...{% endcapture %}")
+    nodelist = parser.parse(("endcapture",))
+    parser.delete_first_token()
+    return CaptureNode(nodelist, bits[2])

@@ -695,6 +695,81 @@ class RobotsTxtTests(PagesTestBase):
 
 
 @override_settings(SITE_URL=CANONICAL_SITE_URL)
+class LlmsTxtTests(PagesTestBase):
+
+    def test_served_as_plain_text(self):
+        response = self.client.get("/llms.txt")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response["Content-Type"], "text/plain; charset=utf-8")
+        self.assertTrue(response.content.decode().startswith("# Tagesmappe"))
+
+    def test_lists_the_active_plans_and_the_main_pages(self):
+        SubscriptionPlan.objects.create(
+            plan_key="micro", display_name="Mikro", price_eur="12.00",
+            max_seats=5)
+        SubscriptionPlan.objects.create(
+            plan_key="premium", display_name="Premium", price_eur="90.00",
+            max_seats=50, max_admins=2)
+        SubscriptionPlan.objects.create(
+            plan_key="plus", display_name="Alt", price_eur="1.00",
+            max_seats=1, is_active=False)
+
+        content = self.client.get("/llms.txt").content.decode()
+
+        self.assertIn("- Mikro: 12 € pro Monat, bis zu 5 Mitarbeiter\n",
+                      content)
+        self.assertIn("- Premium: 90 € pro Monat, bis zu 50 Mitarbeiter, "
+                      "Admin-Plätze: 2\n", content)
+        self.assertNotIn("Alt:", content)
+        for name in ["pricing", "time_tracking", "leave_management",
+                     "about"]:
+            with self.subTest(page=name):
+                self.assertIn(
+                    f"]({CANONICAL_SITE_URL}{reverse(name)})", content)
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                self.assertIn(f"[{guide.title}]", content)
+
+    def test_german_even_for_an_english_visitor(self):
+        SubscriptionPlan.objects.create(
+            plan_key="small", display_name="Klein", price_eur="20.50",
+            max_seats=10)
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        content = self.client.get("/llms.txt").content.decode()
+        self.assertIn("- Klein: 20,50 € pro Monat", content)
+
+
+class TwitterCardTests(PagesTestBase):
+
+    def test_twitter_tags_mirror_the_open_graph_tags(self):
+        SubscriptionPlan.objects.create(
+            plan_key="micro", display_name="Mikro", price_eur="1.00",
+            max_seats=3)
+        for name in ["index", "pricing", "about"]:
+            with self.subTest(page=name):
+                html = self.client.get(reverse(name)).content.decode()
+                self.assertIn(
+                    '<meta name="twitter:card" content="summary_large_image">',
+                    html)
+                for field in ["title", "description", "image"]:
+                    og = re.search(
+                        rf'<meta property="og:{field}" content="(.*?)">',
+                        html).group(1)
+                    twitter = re.search(
+                        rf'<meta name="twitter:{field}" content="(.*?)">',
+                        html).group(1)
+                    self.assertTrue(og)
+                    self.assertEqual(og, twitter)
+
+    def test_page_specific_title_reaches_both_tags(self):
+        html = self.client.get(reverse("about")).content.decode()
+        self.assertIn(
+            '<meta name="twitter:title" content="Über uns - Tagesmappe">',
+            html)
+
+
+@override_settings(SITE_URL=CANONICAL_SITE_URL)
 class SitemapDomainTests(PagesTestBase):
 
     def test_urls_use_site_url_not_the_sites_framework(self):
