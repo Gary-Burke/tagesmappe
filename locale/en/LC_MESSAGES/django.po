@@ -2252,14 +2252,10 @@ msgstr "Schema version"
 #: .\pages\templates\pages\data_schema.html:14
 msgid ""
 "Der Kontoinhaber kann unter „Mein Konto“ alle Daten des Kontos als ZIP-Datei "
-"herunterladen. Die ZIP-Datei enthält eine README.txt, je Datenkategorie eine "
-"CSV-Datei, die Datei data.json mit allen Kategorien sowie die Datei "
-"schema.json mit der Beschreibung der Felder."
+"herunterladen. Die ZIP-Datei enthält:"
 msgstr ""
 "The account owner can download all data of the account as a ZIP file under "
-"“My Account”. The ZIP file contains a README.txt, one CSV file per data "
-"category, the file data.json with all categories, and the file schema.json "
-"with the description of the fields."
+"“My Account”. The ZIP file contains:"
 
 #: .\pages\templates\pages\data_schema.html:16
 msgid "CSV: UTF-8 mit BOM, Trennzeichen Semikolon (;)."
@@ -5028,3 +5024,27 @@ msgstr ""
 "Yes. On 14 May 2019, the Court of Justice of the European Union ruled (Case "
 "C-55/18) that employers must set up an objective, reliable and accessible "
 "system for recording daily working time."
+
+#: .\pages\templates\pages\data_schema.html:16
+msgid ""
+"README.txt: Zeitpunkt des Exports, Schema-Version, Inhalt und Format der "
+"Dateien."
+msgstr ""
+"README.txt: time of the export, schema version, contents and format of the "
+"files."
+
+#: .\pages\templates\pages\data_schema.html:17
+msgid "Eine CSV-Datei je Datenkategorie."
+msgstr "One CSV file per data category."
+
+#: .\pages\templates\pages\data_schema.html:18
+msgid "data.json: alle Kategorien in einer Datei."
+msgstr "data.json: all categories in one file."
+
+#: .\pages\templates\pages\data_schema.html:19
+msgid "schema.json: die Beschreibung aller Felder."
+msgstr "schema.json: the description of all fields."
+
+#: .\pages\templates\pages\data_schema.html:21
+msgid "Format der Dateien:"
+msgstr "File format:"
