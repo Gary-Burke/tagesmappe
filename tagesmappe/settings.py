@@ -384,6 +384,11 @@ if DEVELOPMENT:
 else:
     SITE_URL = 'https://www.tagesmappe.de'
 
+# IndexNow (pages/indexnow.py): reports changed pages to search engines
+# after each deployment. Any 8-128 letters, digits or dashes; it is public
+# at SITE_URL/<key>.txt. Empty = IndexNow is off.
+INDEXNOW_KEY = os.environ.get('INDEXNOW_KEY', '')
+
 # Stripe
 STRIPE_CURRENCY = 'eur'
 STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY', '')

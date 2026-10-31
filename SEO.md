@@ -101,4 +101,36 @@ expected.
 - **Ratgeber:** check whether the law has changed, especially the planned
   reform of the Arbeitszeitgesetz. When you update a guide, change its
   `modified` date in `pages/guides.py`: it is shown as "Stand" on the page
-  and sent to Google in the sitemap.
+  and sent to Google in the sitemap. For other pages, see section 5.
+
+## 5. Sitemap dates and IndexNow
+
+Every page in the sitemap has a `<lastmod>`: the date its content last
+changed. Search engines use it to decide what to crawl again.
+
+- **Guides:** the `modified` date in `pages/guides.py`.
+- **All other pages:** `PAGE_MODIFIED` in `pages/sitemaps.py`. Change a
+  page's date when you change its text, `<title>`, meta description or
+  structured data. Not for layout or styling changes. A test fails if a
+  page in the sitemap has no date.
+
+**IndexNow** reports changed pages to Bing and the other participating
+search engines right after a deployment, instead of waiting for their next
+crawl. Google does not take part; it reads the sitemap. After every
+deployment, `bin/post_deploy.sh` runs `python manage.py indexnow_ping`,
+which reports each page whose `<lastmod>` is newer than last time.
+
+Setup (one-time):
+
+1. Create a key, for example with
+   `python -c "import secrets; print(secrets.token_hex(16))"`.
+2. Add it as the environment variable `INDEXNOW_KEY` of the app on
+   Scalingo, then deploy.
+3. Check that `https://www.tagesmappe.de/<key>.txt` shows the key.
+4. The deployment log shows "Reported N page(s) to IndexNow." The first
+   run reports every page, later runs only the changed ones.
+
+Without `INDEXNOW_KEY` the command does nothing. If IndexNow cannot be
+reached, the deployment still succeeds and the pages are reported on the
+next deployment. To see what would be reported without sending anything:
+`python manage.py indexnow_ping --dry-run`.

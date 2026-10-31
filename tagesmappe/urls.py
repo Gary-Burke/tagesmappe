@@ -16,18 +16,13 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
-from pages.sitemaps import GuideSitemap, StaticViewSitemap
-from pages.views import llms_txt
+from pages.sitemaps import SITEMAPS
+from pages.views import indexnow_key, llms_txt
 from profiles.views import SignupView, confirm_email_code
 from django.urls import path, re_path, include
 from django.conf import settings
 from django.views.generic import RedirectView, TemplateView
 import debug_toolbar
-
-sitemaps = {
-    "static": StaticViewSitemap,
-    "guides": GuideSitemap,
-}
 
 urlpatterns = [
     path("", include("pages.urls"), name="pages_urls"),
@@ -44,10 +39,14 @@ urlpatterns = [
     path("billing/", include("billing.urls"), name="billing_urls"),
     path("business/", include("business.urls"), name="business_urls"),
     path("profiles/", include("profiles.urls"), name="profiles_urls"),
-    path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
+    path("sitemap.xml", sitemap, {"sitemaps": SITEMAPS}, name="sitemap"),
     path("robots.txt", TemplateView.as_view(
         template_name="robots.txt", content_type="text/plain"), name="robots"),
     path("llms.txt", llms_txt, name="llms_txt"),
+    # IndexNow key file at /<key>.txt (pages/indexnow.py). The pattern
+    # needs 8+ characters, so robots.txt and llms.txt never reach it.
+    re_path(r"^(?P<key>[A-Za-z0-9-]{8,128})\.txt$", indexnow_key,
+            name="indexnow_key"),
 ]
 
 handler404 = "tagesmappe.views.handler404"

@@ -9,6 +9,7 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.staticfiles import finders
+from django.core.management import call_command
 from django.http import HttpResponse
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
@@ -19,6 +20,8 @@ from html import unescape
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import requests
+
 from attendance.models import Leave
 from billing.models import SubscriptionPlan
 from business.export import (
@@ -27,7 +30,9 @@ from profiles.models import Account, Invitation, UserProfile
 from pages.founder import get_founder
 from pages.guides import GUIDES, get_guide
 from pages.middleware import CanonicalHostMiddleware
-from pages.sitemaps import GuideSitemap, StaticViewSitemap
+from pages import indexnow
+from pages.models import IndexNowSubmission
+from pages.sitemaps import PAGE_MODIFIED, GuideSitemap, StaticViewSitemap
 from pages.social_proof import ReviewRating, Testimonial
 from pages.structured_data import faq_structured_data, render_json_ld
 
@@ -1454,6 +1459,129 @@ class ContentPageTests(PagesTestBase):
                 self.assertIn(
                     f"{path}</loc><lastmod>{guide.modified.isoformat()}"
                     "</lastmod>", content)
+
+    def test_every_sitemap_url_has_a_lastmod(self):
+        # Without <lastmod>, crawlers re-read old pages and find changed
+        # ones late. Every page in the sitemap needs a date in
+        # PAGE_MODIFIED (or in pages/guides.py).
+        self.assertEqual(
+            set(StaticViewSitemap().items()), set(PAGE_MODIFIED))
+        content = self.client.get(reverse("sitemap")).content.decode()
+        urls = re.findall(r"<url>(.*?)</url>", content, re.S)
+        self.assertEqual(len(urls), len(PAGE_MODIFIED) + len(GUIDES))
+        today = timezone.localdate()
+        for url in urls:
+            with self.subTest(url=url):
+                lastmod = re.search(r"<lastmod>(.*?)</lastmod>", url)
+                self.assertIsNotNone(lastmod)
+                # A real change date, never one in the future
+                self.assertLessEqual(
+                    datetime.strptime(lastmod.group(1), "%Y-%m-%d").date(),
+                    today)
+
+    def test_guide_overview_changes_with_its_guides(self):
+        newest = max(guide.modified for guide in GUIDES)
+        self.assertGreaterEqual(
+            StaticViewSitemap().lastmod("guide_index"), newest)
+
+
+@override_settings(SITE_URL=CANONICAL_SITE_URL,
+                   INDEXNOW_KEY="test-key-1234")
+class IndexNowTests(PagesTestBase):
+
+    def ping(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        call_command("indexnow_ping", *args, stdout=out, stderr=err)
+        return out.getvalue(), err.getvalue()
+
+    def all_urls(self):
+        return list(indexnow.sitemap_lastmods())
+
+    def test_key_file_is_served_at_the_root(self):
+        response = self.client.get("/test-key-1234.txt")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content.decode(), "test-key-1234")
+        self.assertTrue(response["Content-Type"].startswith("text/plain"))
+
+    def test_other_keys_are_not_found(self):
+        self.assertEqual(
+            self.client.get("/wrong-key-1234.txt").status_code, 404)
+
+    @override_settings(INDEXNOW_KEY="")
+    def test_no_key_file_and_no_report_without_a_key(self):
+        self.assertEqual(
+            self.client.get("/test-key-1234.txt").status_code, 404)
+        with patch("pages.indexnow.requests.post") as post:
+            out, _err = self.ping()
+        post.assert_not_called()
+        self.assertIn("INDEXNOW_KEY is not set", out)
+
+    def test_robots_and_llms_txt_still_work(self):
+        self.assertEqual(self.client.get("/robots.txt").status_code, 200)
+        self.assertEqual(self.client.get("/llms.txt").status_code, 200)
+
+    @override_settings(SITE_URL="http://localhost:8000")
+    def test_nothing_is_reported_from_a_development_site(self):
+        with patch("pages.indexnow.requests.post") as post:
+            self.ping()
+        post.assert_not_called()
+
+    def test_first_run_reports_every_page_in_one_post(self):
+        with patch("pages.indexnow.requests.post") as post:
+            post.return_value.status_code = 200
+            out, _err = self.ping()
+        post.assert_called_once()
+        payload = post.call_args.kwargs["json"]
+        self.assertEqual(payload["host"], "www.tagesmappe.de")
+        self.assertEqual(payload["key"], "test-key-1234")
+        self.assertEqual(payload["keyLocation"],
+                         f"{CANONICAL_SITE_URL}/test-key-1234.txt")
+        self.assertEqual(sorted(payload["urlList"]), sorted(self.all_urls()))
+        self.assertIn(f"{CANONICAL_SITE_URL}/ratgeber/resturlaub/",
+                      payload["urlList"])
+        self.assertIn("Reported", out)
+
+    def test_unchanged_pages_are_not_reported_again(self):
+        with patch("pages.indexnow.requests.post") as post:
+            post.return_value.status_code = 202
+            self.ping()
+            post.reset_mock()
+            out, _err = self.ping()
+        post.assert_not_called()
+        self.assertIn("No page changed", out)
+
+    def test_only_the_changed_page_is_reported(self):
+        with patch("pages.indexnow.requests.post") as post:
+            post.return_value.status_code = 200
+            self.ping()
+            post.reset_mock()
+            changed = dict(PAGE_MODIFIED, help=timezone.localdate()
+                           + timedelta(days=1))
+            with patch.dict("pages.sitemaps.PAGE_MODIFIED", changed):
+                self.ping()
+        self.assertEqual(post.call_args.kwargs["json"]["urlList"],
+                         [f"{CANONICAL_SITE_URL}{reverse('help')}"])
+
+    def test_failed_report_is_retried_on_the_next_run(self):
+        with patch("pages.indexnow.requests.post") as post:
+            post.side_effect = requests.ConnectionError("offline")
+            _out, err = self.ping()  # must not raise
+            self.assertIn("not reachable", err)
+            post.side_effect = None
+            post.return_value.status_code = 429
+            self.ping()
+            self.assertFalse(IndexNowSubmission.objects.exists())
+            post.return_value.status_code = 200
+            self.ping()
+        self.assertEqual(IndexNowSubmission.objects.count(),
+                         len(self.all_urls()))
+
+    def test_dry_run_lists_pages_without_reporting(self):
+        with patch("pages.indexnow.requests.post") as post:
+            out, _err = self.ping("--dry-run")
+        post.assert_not_called()
+        self.assertIn(f"{CANONICAL_SITE_URL}/", out)
+        self.assertFalse(IndexNowSubmission.objects.exists())
 
 
 class GuideTests(PagesTestBase):
