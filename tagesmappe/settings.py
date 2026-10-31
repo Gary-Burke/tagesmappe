@@ -261,6 +261,7 @@ TEMPLATES = [
                 'attendance.contexts.leave_notify',
                 'pages.contexts.seo',
                 'pages.contexts.founder',
+                'pages.contexts.company',
             ],
         },
     },

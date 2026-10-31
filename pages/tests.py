@@ -23,6 +23,7 @@ from billing.models import SubscriptionPlan
 from business.export import (
     CATEGORIES, SCHEMA_VERSION, build_export_zip, get_schema)
 from profiles.models import Account, Invitation, UserProfile
+from pages.founder import get_founder
 from pages.guides import GUIDES, get_guide
 from pages.middleware import CanonicalHostMiddleware
 from pages.sitemaps import GuideSitemap, StaticViewSitemap
@@ -1484,16 +1485,33 @@ class AboutPageTests(PagesTestBase):
         sitemap = self.client.get(reverse("sitemap")).content.decode()
         self.assertIn(f"{reverse('about')}</loc>", sitemap)
 
+    def about_graph_nodes(self, response):
+        """The Organization and AboutPage nodes of the about page."""
+        [graph] = [b for b in json_ld_blocks(response) if "@graph" in b]
+        nodes = {node["@type"]: node for node in graph["@graph"]}
+        return nodes["Organization"], nodes["AboutPage"]
+
     @override_settings(SITE_URL=CANONICAL_SITE_URL)
     def test_about_page_structured_data_names_the_founder(self):
-        blocks = json_ld_blocks(self.client.get(reverse("about")))
-        [about] = [b for b in blocks if b["@type"] == "AboutPage"]
+        organization, about = self.about_graph_nodes(
+            self.client.get(reverse("about")))
         self.assertEqual(about["url"], f"{CANONICAL_SITE_URL}/ueber-uns/")
         self.assertEqual(
-            about["mainEntity"]["founder"],
+            organization["founder"],
             {"@type": "Person", "name": "Gary Lewis Burke"})
         self.assertEqual(
             about["mainEntity"]["@id"], f"{CANONICAL_SITE_URL}/#organization")
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    def test_about_page_organization_is_its_own_node(self):
+        # A top-level Organization, not only one nested in the AboutPage
+        organization, about = self.about_graph_nodes(
+            self.client.get(reverse("about")))
+        self.assertEqual(
+            organization["@id"], f"{CANONICAL_SITE_URL}/#organization")
+        self.assertEqual(organization["founder"]["name"], get_founder().name)
+        self.assertEqual(organization["email"], "info@tagesmappe.de")
+        self.assertEqual(about["mainEntity"], {"@id": organization["@id"]})
 
     def test_founder_is_named_on_the_page_not_only_in_the_json_ld(self):
         html = self.client.get(reverse("about")).content.decode()
@@ -1524,9 +1542,8 @@ class AboutPageTests(PagesTestBase):
             response, 'alt="Gary Lewis Burke"')
         self.assertContains(
             response, 'href="https://www.linkedin.com/in/example"', count=2)
-        blocks = json_ld_blocks(response)
-        [about] = [b for b in blocks if b["@type"] == "AboutPage"]
-        founder = about["mainEntity"]["founder"]
+        organization, _about = self.about_graph_nodes(response)
+        founder = organization["founder"]
         self.assertEqual(
             founder["sameAs"], ["https://www.linkedin.com/in/example"])
         self.assertTrue(founder["image"].startswith(CANONICAL_SITE_URL))
@@ -1543,6 +1560,77 @@ class AboutPageTests(PagesTestBase):
         [organization] = [n for n in graph["@graph"]
                           if n["@type"] == "Organization"]
         self.assertEqual(organization["founder"]["name"], "Gary Lewis Burke")
+
+
+# ----------------------------------------- Authorship: company profiles
+
+COMPANY_PROFILES = [
+    ("LinkedIn", "https://www.linkedin.com/company/example"),
+    ("GitHub", "https://github.com/example"),
+    ("X", "https://x.com/example"),
+]
+
+
+def organizations_in(response) -> list[dict]:
+    """Every Organization node of a page's JSON-LD, nested ones too."""
+    found = []
+
+    def walk(value):
+        if isinstance(value, dict):
+            if value.get("@type") == "Organization":
+                found.append(value)
+            for item in value.values():
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    walk(json_ld_blocks(response))
+    return found
+
+
+class CompanyProfileTests(PagesTestBase):
+
+    def pages_with_an_organization(self):
+        guide = GUIDES[0]
+        return [reverse("index"), reverse("about"),
+                reverse("guide_detail", args=[guide.slug])]
+
+    def test_no_same_as_or_footer_links_until_profiles_exist(self):
+        for path in self.pages_with_an_organization():
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                organizations = organizations_in(response)
+                self.assertTrue(organizations)
+                for organization in organizations:
+                    self.assertNotIn("sameAs", organization)
+
+    @patch("pages.company.COMPANY_PROFILES", COMPANY_PROFILES)
+    def test_every_organization_lists_the_company_profiles(self):
+        urls = [url for _label, url in COMPANY_PROFILES]
+        for path in self.pages_with_an_organization():
+            with self.subTest(path=path):
+                for organization in organizations_in(self.client.get(path)):
+                    self.assertEqual(organization["sameAs"], urls)
+
+    @patch("pages.company.COMPANY_PROFILES", COMPANY_PROFILES)
+    def test_footer_links_the_same_profiles(self):
+        # sameAs only says what the page shows
+        footer = self.client.get(
+            reverse("help")).content.decode().split("<footer")[1]
+        for label, url in COMPANY_PROFILES:
+            with self.subTest(profile=label):
+                self.assertIn(
+                    f'<a href="{url}" target="_blank" rel="noopener me">'
+                    f'{label}</a>', footer)
+
+    def test_company_profiles_are_not_the_founders(self):
+        from pages.company import COMPANY_PROFILES as profiles
+        founder_url = get_founder().profile_url
+        for _label, url in profiles:
+            with self.subTest(url=url):
+                self.assertNotEqual(url, founder_url)
+                self.assertTrue(url.startswith("https://"))
 
 
 class ErrorPageTests(PagesTestBase):

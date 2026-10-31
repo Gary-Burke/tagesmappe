@@ -431,7 +431,11 @@
                     <li class="footer-heading">{% trans "Kontakt" %}</li>
                     <li><a href="{{ pricing_url }}">{% trans "Preise" %}</a></li>                      
                     <li><a href="{% url 'help' %}#kontakt">{% trans "Kontakt" %}</a></li>
-                    <li><a href="{% url 'about' %}">{% trans "Über uns" %}</a></li>                                                          
+                    <li><a href="{% url 'about' %}">{% trans "Über uns" %}</a></li>
+                    <!-- The company's own profiles, also sameAs in the structured data (pages/company.py) -->
+                    {% for profile in company_profiles %}
+                    <li><a href="{{ profile.url }}" target="_blank" rel="noopener me">{{ profile.label }}</a></li>
+                    {% endfor %}
                 </ul>
             </div>
 

@@ -2,6 +2,7 @@
 from django.conf import settings
 from django.http import HttpRequest
 
+from .company import CompanyProfile, get_company_profiles
 from .founder import Founder, get_founder
 
 
@@ -22,3 +23,8 @@ def seo(request: HttpRequest) -> dict[str, str]:
 def founder(request: HttpRequest) -> dict[str, Founder]:
     """The founder for the footer and the Über-uns page."""
     return {"founder": get_founder()}
+
+
+def company(request: HttpRequest) -> dict[str, list[CompanyProfile]]:
+    """The company's own profiles (pages/company.py) for the footer."""
+    return {"company_profiles": get_company_profiles()}
