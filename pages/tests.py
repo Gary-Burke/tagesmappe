@@ -15,6 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from datetime import datetime, timedelta
 from decimal import Decimal
+from html import unescape
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -843,7 +844,8 @@ class TwitterCardTests(PagesTestBase):
     def test_page_specific_title_reaches_both_tags(self):
         html = self.client.get(reverse("about")).content.decode()
         self.assertIn(
-            '<meta name="twitter:title" content="Über uns - Tagesmappe">',
+            '<meta name="twitter:title" '
+            'content="Über uns: Gründer, Idee und Kontakt - Tagesmappe">',
             html)
 
 
@@ -951,6 +953,24 @@ class PageTitleAndHeadingTests(PagesTestBase):
         self.assertEqual(len(set(titles.values())), len(titles), titles)
         self.assertEqual(
             len(set(descriptions.values())), len(descriptions), descriptions)
+
+    def test_titles_and_descriptions_fit_search_results(self):
+        # Search results cut titles after about 60 characters and
+        # descriptions after about 160; much shorter ones say too little.
+        # German only: crawlers get the default language.
+        paths = {**public_page_paths(),
+                 "login": reverse("account_login"),
+                 "signup": reverse("account_signup")}
+        for name, path in paths.items():
+            with self.subTest(page=name):
+                html = self.client.get(path).content.decode()
+                title = unescape(" ".join(re.search(
+                    r"<title>(.*?)</title>", html, re.S).group(1).split()))
+                description = unescape(" ".join(re.search(
+                    r'<meta name="description"\s+content="(.*?)">',
+                    html, re.S).group(1).split()))
+                self.assertTrue(30 <= len(title) <= 60, title)
+                self.assertTrue(110 <= len(description) <= 160, description)
 
     def test_public_pages_have_no_empty_links(self):
         for name, path in public_page_paths().items():

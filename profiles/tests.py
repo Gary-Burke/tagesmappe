@@ -3546,8 +3546,12 @@ class AccountPageTitleTests(SignupFlowMixin, TestCase):
         no_password.save()
         pages = [
             # (path, logged-in user, German title, English title)
-            (reverse("account_login"), None, "Anmelden", "Sign In"),
-            (reverse("account_signup"), None, "Registrieren", "Sign Up"),
+            (reverse("account_login"), None,
+             "Anmelden: Zeiterfassung und Urlaub",
+             "Sign in: time tracking and leave"),
+            (reverse("account_signup"), None,
+             "Registrieren: neues Konto erstellen",
+             "Sign up: create a new account"),
             (reverse("account_reset_password"), None,
              "Passwort zurücksetzen", "Password Reset"),
             (reverse("account_reset_password_done"), None,

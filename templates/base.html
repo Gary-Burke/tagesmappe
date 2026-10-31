@@ -36,10 +36,8 @@
     <meta property="og:site_name" content="Tagesmappe">
     <meta property="og:locale" content="{% if LANGUAGE_CODE == 'en' %}en_US{% else %}de_DE{% endif %}">
     <meta property="og:url" content="{{ canonical_url }}">
-    {% capture as share_title %}{% block og_title %}Tagesmappe - Arbeitszeit erfassen und Urlaub
-    verwalten{% endblock %}{% endcapture %}
-    {% capture as share_description %}{% block og_description %}Einfache Arbeitszeiterfassung und Urlaubsverwaltung für
-    kleine Teams.{% endblock %}{% endcapture %}
+    {% capture as share_title %}{% block og_title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}{% endcapture %}
+    {% capture as share_description %}{% block og_description %}Einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams.{% endblock %}{% endcapture %}
     {% capture as share_image %}{{ site_url }}{% static 'images/logo-hero.webp' %}{% endcapture %}
     <meta property="og:title" content="{{ share_title }}">
     <meta property="og:description" content="{{ share_description }}">

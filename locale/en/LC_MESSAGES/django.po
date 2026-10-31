@@ -1869,8 +1869,14 @@ msgid "AGB"
 msgstr "Terms and Conditions"
 
 #: .\pages\templates\pages\agb.html:6
-msgid "Allgemeine Geschäftsbedingungen (AGB) für die Nutzung von Tagesmappe."
-msgstr "General Terms and Conditions for the use of Tagesmappe."
+msgid ""
+"Allgemeine Geschäftsbedingungen von Tagesmappe: Testphase, Vertragsschluss, "
+"Vergütung und Zahlung, Vertragsdauer und Kündigung, Haftung und "
+"Anbieterwechsel."
+msgstr ""
+"General Terms and Conditions of Tagesmappe: free trial, conclusion of "
+"contract, fees and payment, term and termination, liability and switching "
+"providers."
 
 #: .\pages\templates\pages\agb.html:19
 #: .\pages\templates\pages\service_description.html:5
@@ -1901,11 +1907,10 @@ msgstr "Time tracking for small businesses"
 msgid ""
 "Arbeitszeit digital erfassen: Mitarbeiter tragen Beginn, Ende und Pause im "
 "Browser ein, Tagesmappe rechnet Tages- und Wochenstunden aus. Server in der "
-"EU. Kostenlos testen."
+"EU."
 msgstr ""
 "Track working hours digitally: employees enter start, end and break in the "
-"browser, and Tagesmappe calculates daily and weekly hours. Servers in the "
-"EU. Try it for free."
+"browser, and Tagesmappe calculates daily and weekly hours. Servers in the EU."
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:29
 #: .\pages\templates\pages\index.html:220
@@ -2232,9 +2237,13 @@ msgstr "Data export – schema"
 
 #: .\pages\templates\pages\data_schema.html:5
 msgid ""
-"Beschreibung aller Felder des Datenexports von Tagesmappe (CSV und JSON)."
+"Alle Felder des Datenexports von Tagesmappe: Dateien, Feldnamen, Datentypen "
+"und ihre Bedeutung, das Format der CSV-Dateien und was der Export nicht "
+"enthält."
 msgstr ""
-"Description of all fields in the Tagesmappe data export (CSV and JSON)."
+"All fields of the Tagesmappe data export: files, field names, data types and "
+"their meaning, the format of the CSV files and what the export does not "
+"include."
 
 #: .\pages\templates\pages\data_schema.html:12
 msgid "Schema-Version"
@@ -2309,11 +2318,12 @@ msgstr "Help with time tracking and leave management"
 
 #: .\pages\templates\pages\help.html:7 .\pages\templates\pages\help.html:9
 msgid ""
-"Fragen zu Tagesmappe? Hier finden Sie Hilfe zur Arbeitszeiterfassung und "
-"Urlaubsverwaltung."
+"Hilfe zu Tagesmappe: Demo-Video, Sprache ändern, Passwort vergessen, "
+"Elternzeit und Kinderkrankheitstage eintragen. Mit Kontakt für Support und "
+"Feedback."
 msgstr ""
-"Questions about Tagesmappe? Find help here with time tracking and leave "
-"management."
+"Help with Tagesmappe: demo video, changing the language, forgotten password, "
+"parental leave and child sick days. Plus contacts for support and feedback."
 
 #: .\pages\templates\pages\help.html:10 .\pages\templates\pages\help.html:55
 #: .\templates\account\account_inactive.html:16 .\templates\base.html:219
@@ -2893,8 +2903,13 @@ msgid "Impressum"
 msgstr "Legal Notice"
 
 #: .\pages\templates\pages\impressum.html:6
-msgid "Impressum und Kontaktdaten von Tagesmappe."
-msgstr "Legal notice and contact details of Tagesmappe."
+msgid ""
+"Impressum von Tagesmappe: Anbieter, Anschrift, Telefon, E-Mail und "
+"Umsatzsteuer-Identifikationsnummer sowie der Hinweis zur "
+"Verbraucherstreitbeilegung."
+msgstr ""
+"Legal notice of Tagesmappe: provider, address, phone, email and VAT "
+"identification number, plus the note on consumer dispute resolution."
 
 #: .\pages\templates\pages\index.html:21
 msgid "Diese Website befindet sich derzeit im Aufbau."
@@ -3328,17 +3343,21 @@ msgstr "Privacy Policy"
 
 #: .\pages\templates\pages\privacy_policy.html:6
 msgid ""
-"Datenschutzerklärung von Tagesmappe: Wie wir personenbezogene Daten "
-"verarbeiten und schützen."
-msgstr "Tagesmappe Privacy Policy: how we process and protect personal data."
+"Datenschutzerklärung von Tagesmappe: welche Daten wir beim Besuch der "
+"Website und bei der Nutzung verarbeiten, Cookies, Speicherdauer und Ihre "
+"Rechte."
+msgstr ""
+"Tagesmappe privacy policy: which data we process when you visit the website "
+"and use the service, cookies, how long we keep data and your rights."
 
 #: .\pages\templates\pages\service_description.html:6
 msgid ""
-"Leistungsbeschreibung von Tagesmappe: die Funktionen für "
-"Arbeitszeiterfassung und Urlaubsverwaltung."
+"Leistungsbeschreibung von Tagesmappe: Funktionen, Tarife und Preise, "
+"kostenlose Testphase, Laufzeit und Kündigung, Datenexport, Support und "
+"Verfügbarkeit."
 msgstr ""
-"Tagesmappe Service Description: the features for time tracking and leave "
-"management."
+"Tagesmappe service description: features, plans and prices, free trial, term "
+"and cancellation, data export, support and availability."
 
 #: .\pages\templates\pages\ueber_uns.html:6
 #: .\pages\templates\pages\ueber_uns.html:8
@@ -3498,11 +3517,10 @@ msgstr "Leave management for small businesses"
 msgid ""
 "Urlaub verwalten ohne Excel: Mitarbeiter beantragen Urlaub online, Sie "
 "genehmigen oder lehnen ab. Urlaubstage, Resturlaub und Abwesenheiten im "
-"Teamkalender. Kostenlos testen."
+"Teamkalender."
 msgstr ""
 "Manage leave without Excel: employees request leave online, and you approve "
-"or reject it. Leave days, carryover leave and absences in the team calendar. "
-"Try it for free."
+"or reject it. Leave days, carryover leave and absences in the team calendar."
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:30
 msgid ""
@@ -4984,3 +5002,24 @@ msgstr "Please try again later or contact"
 #: .\templates\errors\500.html:21
 msgid "Drei Server-Tower in blauem Licht"
 msgstr "Three tower servers in blue light"
+
+#: .\pages\templates\pages\ueber_uns.html:6
+#: .\pages\templates\pages\ueber_uns.html:8
+msgid "Über uns: Gründer, Idee und Kontakt"
+msgstr "About us: founder, idea and contact"
+
+#: .\pages\templates\pages\agb.html:5
+msgid "AGB: Allgemeine Geschäftsbedingungen"
+msgstr "General Terms and Conditions (AGB)"
+
+#: .\pages\templates\pages\impressum.html:5
+msgid "Impressum: Anbieter und Kontakt"
+msgstr "Legal notice: provider and contact"
+
+#: .\templates\account\login.html:7
+msgid "Anmelden: Zeiterfassung und Urlaub"
+msgstr "Sign in: time tracking and leave"
+
+#: .\templates\account\signup.html:6
+msgid "Registrieren: neues Konto erstellen"
+msgstr "Sign up: create a new account"
