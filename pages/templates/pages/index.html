@@ -301,11 +301,15 @@ transparent, DSGVO-konform.{% endblock %}
         <div class="col-lg-10">
             <h2 id="legal-heading" style="color: var(--primary-color);">
                 {% trans "Ist Arbeitszeiterfassung in Deutschland Pflicht?" %}</h2>
+            <!-- One court decision per paragraph: short paragraphs can be quoted whole -->
             <p class="mt-3">
-                {% blocktrans trimmed with court_url="https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/" %}Ja.
-                Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden (Rs. C-55/18), dass Arbeitgeber ein
-                objektives, verlässliches und zugängliches System zur Erfassung der täglichen Arbeitszeit einrichten
-                müssen. Das Bundesarbeitsgericht hat mit Beschluss vom 13. September 2022 (<a href="{{ court_url }}"
+                {% blocktrans trimmed %}Ja. Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden
+                (Rs. C-55/18), dass Arbeitgeber ein objektives, verlässliches und zugängliches System zur Erfassung
+                der täglichen Arbeitszeit einrichten müssen.{% endblocktrans %}
+            </p>
+            <p>
+                {% blocktrans trimmed with court_url="https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/" %}Das
+                Bundesarbeitsgericht hat mit Beschluss vom 13. September 2022 (<a href="{{ court_url }}"
                     target="_blank" rel="noopener">Az. 1 ABR 22/21</a>)
                 klargestellt, dass diese Pflicht in Deutschland bereits heute gilt.{% endblocktrans %}
             </p>

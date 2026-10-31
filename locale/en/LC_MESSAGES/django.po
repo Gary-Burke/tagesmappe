@@ -3120,22 +3120,17 @@ msgstr[1] "%(counter)s businesses record their working hours with Tagesmappe."
 msgid "Ist Arbeitszeiterfassung in Deutschland Pflicht?"
 msgstr "Is time tracking mandatory in Germany?"
 
-#: .\pages\templates\pages\index.html:305
+#: .\pages\templates\pages\index.html:311
 #, python-format
 msgid ""
-"Ja. Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden (Rs. "
-"C-55/18), dass Arbeitgeber ein objektives, verlässliches und zugängliches "
-"System zur Erfassung der täglichen Arbeitszeit einrichten müssen. Das "
-"Bundesarbeitsgericht hat mit Beschluss vom 13. September 2022 (<a "
-"href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Az. 1 ABR 22/21</"
-"a>) klargestellt, dass diese Pflicht in Deutschland bereits heute gilt."
+"Das Bundesarbeitsgericht hat mit Beschluss vom 13. September 2022 (<a "
+"href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Az. 1 ABR "
+"22/21</a>) klargestellt, dass diese Pflicht in Deutschland bereits heute "
+"gilt."
 msgstr ""
-"Yes. On 14 May 2019, the Court of Justice of the European Union ruled (Case "
-"C-55/18) that employers must set up an objective, reliable and accessible "
-"system for recording daily working time. In its decision of 13 September "
-"2022 (<a href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Ref. 1 "
-"ABR 22/21</a>), the German Federal Labour Court clarified that this "
-"obligation already applies in Germany today."
+"In its decision of 13 September 2022 (<a href=\"%(court_url)s\" "
+"target=\"_blank\" rel=\"noopener\">Ref. 1 ABR 22/21</a>), the German Federal "
+"Labour Court clarified that this obligation already applies in Germany today."
 
 #: .\pages\templates\pages\index.html:313
 msgid ""
@@ -5023,3 +5018,13 @@ msgstr "Sign in: time tracking and leave"
 #: .\templates\account\signup.html:6
 msgid "Registrieren: neues Konto erstellen"
 msgstr "Sign up: create a new account"
+
+#: .\pages\templates\pages\index.html:306
+msgid ""
+"Ja. Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden (Rs. "
+"C-55/18), dass Arbeitgeber ein objektives, verlässliches und zugängliches "
+"System zur Erfassung der täglichen Arbeitszeit einrichten müssen."
+msgstr ""
+"Yes. On 14 May 2019, the Court of Justice of the European Union ruled (Case "
+"C-55/18) that employers must set up an objective, reliable and accessible "
+"system for recording daily working time."
