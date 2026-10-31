@@ -4,9 +4,12 @@ from django.contrib.auth.decorators import login_required
 from django.conf import settings
 from django.http import Http404
 from django.urls import reverse
+from django.utils import translation
 
+from billing.models import SubscriptionPlan
 from business.export import SCHEMA_VERSION, get_schema
 from .guides import GUIDES, get_guide
+from .social_proof import get_social_proof
 from .structured_data import (
     about_structured_data,
     article_structured_data,
@@ -23,6 +26,8 @@ def index(request):
     else:
         context = {
             "structured_data": home_structured_data(),
+            "pricing": SubscriptionPlan.pricing_summary(),
+            "proof": get_social_proof(),
         }
         return render(request, "pages/index.html", context)
 
@@ -115,3 +120,22 @@ def about(request):
         "structured_data": about_structured_data(request.path),
     }
     return render(request, "pages/ueber_uns.html", context)
+
+
+def llms_txt(request):
+    """
+    /llms.txt: what Tagesmappe is, what it costs and where the main pages
+    are, as plain text for AI assistants (https://llmstxt.org). German,
+    like the Ratgeber, and built from the same plans and guides as the
+    site so it cannot drift from it.
+    """
+    context = {
+        "plans": SubscriptionPlan.objects.filter(
+            is_active=True).order_by("price_eur"),
+        "pricing": SubscriptionPlan.pricing_summary(),
+        "guides": GUIDES,
+        "trial_days": settings.TRIAL_DAYS,
+    }
+    with translation.override("de"):
+        return render(request, "llms.txt", context,
+                      content_type="text/plain; charset=utf-8")

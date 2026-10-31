@@ -1,6 +1,7 @@
 {# Base.html #}
 {% load static %}
 {% load i18n %}
+{% load seo_tags %}
 {% get_current_language as LANGUAGE_CODE %}
 
 {% url 'dashboard' as dashboard_url %}
@@ -35,11 +36,18 @@
     <meta property="og:site_name" content="Tagesmappe">
     <meta property="og:locale" content="{% if LANGUAGE_CODE == 'en' %}en_US{% else %}de_DE{% endif %}">
     <meta property="og:url" content="{{ canonical_url }}">
-    <meta property="og:title"
-        content="{% block og_title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}">
-    <meta property="og:description"
-        content="{% block og_description %}Einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams.{% endblock %}">
-    <meta property="og:image" content="{{ site_url }}{% static 'images/logo-hero.webp' %}">
+    {% capture as share_title %}{% block og_title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}{% endcapture %}
+    {% capture as share_description %}{% block og_description %}Einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams.{% endblock %}{% endcapture %}
+    {% capture as share_image %}{{ site_url }}{% static 'images/logo-hero.webp' %}{% endcapture %}
+    <meta property="og:title" content="{{ share_title }}">
+    <meta property="og:description" content="{{ share_description }}">
+    <meta property="og:image" content="{{ share_image }}">
+
+    <!-- Twitter Card (link previews on X): the same title, text and image -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ share_title }}">
+    <meta name="twitter:description" content="{{ share_description }}">
+    <meta name="twitter:image" content="{{ share_image }}">
 
     {% block schema %}{% endblock %}
 
@@ -74,7 +82,7 @@
         <nav class="navbar" data-bs-theme="dark">
             <div class="container">
                 <!-- Logo -->
-                <a class="navbar-brand py-0 me-auto" href="{% url 'index' %}"><img
+                <a class="navbar-brand me-auto" href="{% url 'index' %}"><img
                         src="{% static 'images/logo.webp' %}" alt="Tagesmappe" id="logo" class="d-block" width="511"
                         height="386"></a>
 
@@ -429,9 +437,13 @@
 
             <!-- Bottom Bar -->
             <div class="contains-inline footer-bottom mt-3 pt-3 border-top border-secondary-subtle">
-                <ul class="list-group list-group-horizontal list-unstyled text-secondary-emphasis">
-                    <li class="">&copy; {% now "Y" %} Tagesmappe</li>
-                    <li class=" ms-auto">{% trans "Einfach. Günstig. Sicher" %}</li>
+                <ul class="list-group list-group-horizontal-sm list-unstyled text-secondary-emphasis">
+                    <li class="">&copy; {% now "Y" %} Tagesmappe ·
+                        {% trans "Gründer" %}: <a
+                            href="{% if founder.profile_url %}{{ founder.profile_url }}{% else %}{{ about_url }}{% endif %}"
+                            {% if founder.profile_url %}target="_blank" rel="noopener me"
+                            {% endif %}>{{ founder.name }}</a></li>
+                    <li class="ms-sm-auto">{% trans "Einfach. Günstig. Sicher" %}</li>
                 </ul>
             </div>
 

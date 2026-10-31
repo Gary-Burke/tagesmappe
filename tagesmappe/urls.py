@@ -17,6 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from pages.sitemaps import GuideSitemap, StaticViewSitemap
+from pages.views import llms_txt
 from profiles.views import SignupView, confirm_email_code
 from django.urls import path, re_path, include
 from django.conf import settings
@@ -46,6 +47,7 @@ urlpatterns = [
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
     path("robots.txt", TemplateView.as_view(
         template_name="robots.txt", content_type="text/plain"), name="robots"),
+    path("llms.txt", llms_txt, name="llms_txt"),
 ]
 
 handler404 = "tagesmappe.views.handler404"

@@ -22,7 +22,24 @@
 <section class="container content-page about">
     <div class="col-lg-10 col-xl-8 mx-auto">
         <h1>{% trans "Über Tagesmappe" %}</h1>
-        <p class="fs-5 mt-3">
+
+        <!-- Founder: the photo and profile link appear once set in pages/founder.py -->
+        <div class="founder d-flex align-items-center mt-4">
+            {% if founder.photo %}
+            <img src="{% static founder.photo %}" alt="{{ founder.name }}" width="96" height="96"
+                class="founder-photo rounded-circle me-3">
+            {% endif %}
+            <p class="mb-0">
+                <span class="d-block fw-semibold">{{ founder.name }}</span>
+                <span class="d-block">{% trans "Gründer von Tagesmappe" %}</span>
+                {% if founder.profile_url %}
+                <a href="{{ founder.profile_url }}" target="_blank" rel="noopener me">{{ founder.profile_label }}<i
+                        class="fa-solid fa-up-right-from-square ms-1" aria-hidden="true"></i></a>
+                {% endif %}
+            </p>
+        </div>
+
+        <p class="fs-5 mt-4">
             {% blocktrans trimmed %}Tagesmappe ist eine Anwendung für Arbeitszeiterfassung und Urlaubsverwaltung. Als
             Anwender arbeite ich selbst seit 16 Jahren in der 3D/CAD-Branche und war immer wieder frustriert darüber,
             wie bestimmte Programme und Software funktionieren. Sie sind entweder zu kompliziert, zu teuer oder einfach

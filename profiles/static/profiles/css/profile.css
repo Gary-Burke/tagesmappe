@@ -31,6 +31,55 @@
 .card-body button {
     font-size: 1.1rem;
     padding: 0.4rem 0rem;
+    /* Tap target of at least 44px on phones */
+    min-height: 2.75rem;
+}
+
+/* Value anchor above the plans */
+.pricing-anchor {
+    max-width: 40rem;
+    color: var(--primary-color);
+}
+
+/* The recommended plan: stronger border and a badge on the top edge */
+.card-recommended {
+    border: 2px solid var(--alt-color);
+    box-shadow: 0 0 10px 5px rgba(26, 113, 243, 0.25);
+}
+
+.recommended-badge {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    padding: 0.2rem 0.9rem;
+    border-radius: 5rem;
+    background-color: var(--alt-color);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Comparison table below the plans */
+.pricing-compare {
+    max-width: 48rem;
+}
+
+.pricing-compare .table {
+    --bs-table-bg: transparent;
+}
+
+.pricing-compare th[scope="row"] {
+    text-align: start;
+    font-weight: 500;
+}
+
+/* Keeps the visually hidden cell texts inside the scroll box, so they
+   cannot widen the page */
+.pricing-compare .table-responsive {
+    position: relative;
 }
 
 .edit-button {
@@ -83,6 +132,17 @@
 }
 
 /* ----- Media Queries ----- */
+
+/* Phones - below 576px: all four plan columns fit next to each other */
+@media screen and (max-width: 575.98px) {
+    .pricing-compare .table {
+        font-size: 0.8rem;
+    }
+
+    .pricing-compare .table> :not(caption)>*>* {
+        padding: 0.35rem 0.2rem;
+    }
+}
 
 
 /* XL screen sizes - 1200px up*/

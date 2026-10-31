@@ -1,0 +1,12 @@
+{% load i18n %}
+{# Ratings from review portals, see pages/social_proof.py. Expects "ratings". #}
+<ul class="review-ratings list-unstyled d-flex flex-wrap justify-content-center gap-3 mb-0">
+    {% for review in ratings %}
+    <li>
+        <a href="{{ review.url }}" target="_blank" rel="noopener"><i class="fa-solid fa-star me-1"
+                aria-hidden="true"></i>{% blocktrans trimmed with rating=review.rating|floatformat:1 scale=review.scale portal=review.portal as_of=review.as_of|date:"F Y" count counter=review.count %}{{ rating }}
+            von {{ scale }} auf {{ portal }} ({{ counter }} Bewertung, Stand: {{ as_of }}){% plural %}{{ rating }} von
+            {{ scale }} auf {{ portal }} ({{ counter }} Bewertungen, Stand: {{ as_of }}){% endblocktrans %}</a>
+    </li>
+    {% endfor %}
+</ul>

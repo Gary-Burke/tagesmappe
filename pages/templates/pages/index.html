@@ -37,15 +37,30 @@ transparent, DSGVO-konform.{% endblock %}
 
             <!-- Main heading: the topic of the page for search engines -->
             <h1 class="mt-1 h2">
-                <span class="d-block">{% trans "Arbeitszeit erfassen." %}</span>
-                <span class="d-block" style="color: var(--alt-color);">{% trans "Urlaub verwalten." %}</span>
-                <span class="d-block" style="color: var(--alt-color);">{% trans "Arbeit vereinfachen." %}</span>
+                {% blocktrans trimmed %}<span class="d-block">Arbeitszeit erfassen</span>
+                <span class="d-block" style="color: var(--alt-color);">und Urlaub verwalten.</span>{% endblocktrans %}
             </h1>
 
             <!-- Text Body -->
             <p class="mt-3 fw-medium" style="font-size: 1.25rem;">
-                {% trans "Zeiterfassung und Urlaubsplanung für kleine Unternehmen. DSGVO-konform. Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU gespeichert." %}
+                {% trans "Zeiterfassung und Urlaubsplanung für Inhaber kleiner Unternehmen. DSGVO-konform. Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der EU gespeichert." %}
             </p>
+
+            <!-- Flat price: the figures come from the active plans -->
+            <p class="hero-price mt-3">
+                {% if pricing %}
+                {% blocktrans trimmed with price=pricing.entry_price|floatformat:-2 entry_seats=pricing.entry_seats max_seats=pricing.max_seats %}Festpreis
+                pro Team statt pro Mitarbeiter – ab {{ price }} € im Monat für bis zu {{ entry_seats }} Mitarbeiter,
+                Pläne für bis zu {{ max_seats }} Mitarbeiter (zzgl. USt.).{% endblocktrans %}
+                {% else %}
+                {% trans "Festpreis pro Team statt pro Mitarbeiter." %}
+                {% endif %}
+            </p>
+
+            <!-- Buttons (phones and tablets: right after the offer, well above 600px) -->
+            <div class="d-flex d-lg-none flex-column flex-sm-row text-center mt-4 mb-4 justify-content-evenly">
+                {% include "pages/_hero_buttons.html" %}
+            </div>
             <p class="mt-3" style="font-size: 1.2rem;">
                 {% blocktrans trimmed %}Tagesmappe wurde in Deutschland entwickelt, damit kleine Unternehmen ihre
                 Arbeitszeiterfassung digital einfach, sicher und günstig gestalten können. Ohne Excel-Listen,
@@ -63,35 +78,17 @@ transparent, DSGVO-konform.{% endblock %}
         <!-- Hero Images -->
         <div class="col col-lg-6">
 
-            <!-- Buttons -->
-            <div class="mb-5 d-flex flex-column flex-sm-row text-center mt-3 justify-content-evenly">
-
-                <!-- Button CTA -->
-                <a href="{% url 'pricing' %}"
-                    class="button button-primary fs-5 rounded-pill col-12 col-sm-5">{% trans "Kostenlos testen" %}</a>
-
-                <!-- Button Demo  -->
-                <div class="dropdown mt-3 mt-sm-0 col-12 col-sm-6 col-md-5 col-lg-6 col-xxl-5 dropdown-center">
-                    <button class="button button-primary fs-5 rounded-pill w-100" type="button"
-                        data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fa-solid fa-video me-2"></i>{% trans "Demo ansehen" %}
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-dark">
-                        <li><a class="dropdown-item" href="https://youtu.be/jIJHkxcK8x8" target="_blank"
-                                rel="noopener">{% trans "Deutsch" %}<i
-                                    class="fa-solid fa-up-right-from-square ms-2"></i></a></li>
-                        <li><a class="dropdown-item" href="https://youtu.be/OWk3tinv2t4" target="_blank"
-                                rel="noopener">{% trans "Englisch" %}<i
-                                    class="fa-solid fa-up-right-from-square ms-2"></i></a></li>
-                    </ul>
-                </div>
+            <!-- Buttons (large screens: above the screenshots) -->
+            <div class="mb-5 d-none d-lg-flex flex-row text-center mt-3 justify-content-evenly">
+                {% include "pages/_hero_buttons.html" %}
             </div>
 
             <!-- Carousel -->
             <div id="carouselHero" class="carousel carousel-dark slide">
 
                 <!-- Indicators -->
-                <div class="carousel-indicators">
+                <!-- Hidden on phones: too small to tap, the arrows and swiping remain -->
+                <div class="carousel-indicators d-none d-md-flex">
                     <button type="button" data-bs-target="#carouselHero" data-bs-slide-to="0" class="active"
                         aria-current="true" aria-label="Slide 1"></button>
                     <button type="button" data-bs-target="#carouselHero" data-bs-slide-to="1"
@@ -108,7 +105,8 @@ transparent, DSGVO-konform.{% endblock %}
                         aria-label="Slide 7"></button>
                 </div>
 
-                <!-- Slides -->
+                <!-- Slides: only the first image loads with the page, the others
+                     load when their slide is shown (loading="lazy") -->
                 <div class="carousel-inner">
 
                     <div class="carousel-item active" data-bs-interval="10000">
@@ -122,7 +120,7 @@ transparent, DSGVO-konform.{% endblock %}
 
                     <div class="carousel-item">
                         <img src="{% static 'images/work-hours-mobile.webp' %}" class="d-block w-100 h-auto"
-                            width="1350" height="1050" fetchpriority="low"
+                            width="1350" height="1050" loading="lazy"
                             alt="{% trans "Arbeitszeiterfassung und Abwesenheitsantrag auf dem Smartphone" %}">
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Auch auf dem Smartphone" %}</p>
@@ -131,7 +129,7 @@ transparent, DSGVO-konform.{% endblock %}
 
                     <div class="carousel-item" data-bs-interval="2000">
                         <img src="{% static 'images/leave-record.webp' %}" class="d-block w-100 h-auto" width="1350"
-                            height="1050" fetchpriority="low"
+                            height="1050" loading="lazy"
                             alt="{% trans "Abwesenheitsverlauf eines Mitarbeiters mit Urlaub, Krankmeldungen und verbleibenden Urlaubstagen" %}">
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Abwesenheitsverlauf" %}</p>
@@ -140,7 +138,7 @@ transparent, DSGVO-konform.{% endblock %}
 
                     <div class="carousel-item">
                         <img src="{% static 'images/leave-overview.webp' %}" class="d-block w-100 h-auto" width="1350"
-                            height="1050" fetchpriority="low"
+                            height="1050" loading="lazy"
                             alt="{% trans "Urlaubsübersicht des Teams mit Urlaubsanspruch, Resturlaub und verbleibenden Urlaubstagen je Mitarbeiter" %}">
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Abwesenheit Team-Überblick" %}</p>
@@ -149,7 +147,7 @@ transparent, DSGVO-konform.{% endblock %}
 
                     <div class="carousel-item">
                         <img src="{% static 'images/leave-requests.webp' %}" class="d-block w-100 h-auto" width="1350"
-                            height="1050" fetchpriority="low"
+                            height="1050" loading="lazy"
                             alt="{% trans "Offene Urlaubsanträge von Mitarbeitern, die auf eine Entscheidung warten" %}">
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Abwesenheitsanträge" %}</p>
@@ -158,7 +156,7 @@ transparent, DSGVO-konform.{% endblock %}
 
                     <div class="carousel-item">
                         <img src="{% static 'images/hours-overview.webp' %}" class="d-block w-100 h-auto" width="1350"
-                            height="1050" fetchpriority="low"
+                            height="1050" loading="lazy"
                             alt="{% trans "Übersicht der Wochenarbeitsstunden aller Mitarbeiter nach Kalenderwoche" %}">
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Arbeitszeiterfassung Überblick" %}</p>
@@ -167,7 +165,7 @@ transparent, DSGVO-konform.{% endblock %}
 
                     <div class="carousel-item">
                         <img src="{% static 'images/team-calendar.webp' %}" class="d-block w-100 h-auto" width="1350"
-                            height="1050" fetchpriority="low"
+                            height="1050" loading="lazy"
                             alt="{% trans "Teamkalender mit den Abwesenheiten aller Mitarbeiter" %}">
                         <div class="carousel-caption d-none d-md-block">
                             <p class="h5">{% trans "Teamkalender" %}</p>
@@ -260,6 +258,42 @@ transparent, DSGVO-konform.{% endblock %}
 
     </div>
 </section>
+
+{% if proof %}
+<!-- Customer proof: shown once pages/social_proof.py is filled in -->
+<section class="container mt-5 pt-lg-4 home-proof" aria-labelledby="proof-heading">
+    <h2 id="proof-heading" class="mb-3" style="color: var(--primary-color);">{% trans "Was Kunden sagen" %}</h2>
+    {% if proof.customer_count %}
+    <p class="fs-5 fw-semibold">
+        {% blocktrans trimmed count counter=proof.customer_count %}{{ counter }} Betrieb erfasst seine Arbeitszeit mit
+        Tagesmappe.{% plural %}{{ counter }} Betriebe erfassen ihre Arbeitszeit mit Tagesmappe.{% endblocktrans %}
+    </p>
+    {% endif %}
+    {% if proof.testimonials %}
+    <div class="row g-4 mt-1">
+        {% for testimonial in proof.testimonials %}
+        <figure class="col-12 col-md-6 col-lg-4 mb-0">
+            <div class="testimonial h-100 rounded-4 p-4">
+                <blockquote class="mb-3">
+                    <p class="mb-0">„{{ testimonial.quote }}“</p>
+                </blockquote>
+                <figcaption class="d-flex align-items-center">
+                    <span class="testimonial-avatar me-3" aria-hidden="true">{{ testimonial.initials }}</span>
+                    <span>
+                        <span class="d-block fw-semibold">{{ testimonial.name }}</span>
+                        <span class="d-block small">{{ testimonial.business }}</span>
+                    </span>
+                </figcaption>
+            </div>
+        </figure>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% if proof.ratings %}
+    <div class="mt-4">{% include "pages/_review_ratings.html" with ratings=proof.ratings %}</div>
+    {% endif %}
+</section>
+{% endif %}
 
 <!-- Legal background -->
 <section class="container mt-5 home-legal" aria-labelledby="legal-heading">
@@ -436,8 +470,13 @@ transparent, DSGVO-konform.{% endblock %}
                 </h3>
                 <div id="home-faq-lohn" class="accordion-collapse collapse" data-bs-parent="#home-faq">
                     <div class="accordion-body">
-                        <p class="mb-0">
+                        <p>
                             {% trans "Nein. Tagesmappe ist keine Lohnabrechnungs- oder HR-Software und dient nicht der Leistungskontrolle von Mitarbeitern. Der Schwerpunkt liegt auf der Arbeitszeiterfassung und der Urlaubsverwaltung." %}
+                        </p>
+                        <p class="mb-0">
+                            {% blocktrans trimmed with export_url=time_tracking_url|add:"#daten-fuer-steuerberater" %}Die
+                            erfassten Zeiten und Abwesenheiten exportieren Sie als Datei für Ihren Steuerberater oder
+                            Ihr Lohnbüro. <a href="{{ export_url }}">So funktioniert die Übergabe</a>.{% endblocktrans %}
                         </p>
                     </div>
                 </div>

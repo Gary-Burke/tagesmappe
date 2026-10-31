@@ -260,6 +260,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'attendance.contexts.leave_notify',
                 'pages.contexts.seo',
+                'pages.contexts.founder',
             ],
         },
     },

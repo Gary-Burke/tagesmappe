@@ -317,6 +317,17 @@ nav .burger-icon .leave-notify {
     padding: 0.2rem 0.7rem;
 }
 
+/* ----- Review portal ratings (homepage, pricing) ----- */
+
+.review-ratings a {
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.review-ratings i {
+    color: #f5a623;
+}
+
 /* ----- Footer ----- */
 
 footer {
@@ -367,7 +378,64 @@ footer .container {
     margin-top: 1rem;
 }
 
+/* ----- Tap targets ----- */
+/* At least 44x44px on touch screens. Padding enlarges the clickable
+   area, the negative margin keeps the header layout as it was. */
+
+.navbar-brand {
+    padding: 0.375rem 0.125rem;
+    margin-top: -0.375rem;
+    margin-bottom: -0.375rem;
+}
+
+.navbar-toggler {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin: -0.375rem -0.7rem;
+}
+
+.navbar .btn-group>a {
+    padding: 0.625rem 0;
+    margin: -0.625rem 0;
+}
+
+.language-btn {
+    min-height: 2.75rem;
+    margin: -0.625rem 0;
+}
+
+#scroll-top {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+}
+
 /* ----- Media Queries ----- */
+
+/* Phones - below 576px */
+@media screen and (max-width: 575.98px) {
+
+    /* Footer links one below the other, each 44px high */
+    footer ul li {
+        margin-top: 0;
+    }
+
+    footer ul li a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        min-width: 2.75rem;
+    }
+
+    /* Login, signup and the other account forms */
+    .signup .form-control,
+    .login .form-control,
+    .allauth .form-control,
+    .signup .button,
+    .login .button,
+    .allauth .button {
+        min-height: 2.75rem;
+    }
+}
 
 
 /* Small screen sizes - 360px up*/

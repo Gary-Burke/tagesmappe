@@ -2,6 +2,8 @@
 from django.conf import settings
 from django.http import HttpRequest
 
+from .founder import Founder, get_founder
+
 
 def seo(request: HttpRequest) -> dict[str, str]:
     """
@@ -15,3 +17,8 @@ def seo(request: HttpRequest) -> dict[str, str]:
         "site_url": settings.SITE_URL,
         "canonical_url": f"{settings.SITE_URL}{request.path}",
     }
+
+
+def founder(request: HttpRequest) -> dict[str, Founder]:
+    """The founder for the footer and the Über-uns page."""
+    return {"founder": get_founder()}

@@ -34,12 +34,29 @@
 <section class="pricing">
     <h1 class=" text-center fw-light mb-4 h2">{% trans "Finden Sie Ihren passenden Plan" %}</h1>
 
+    {% if pricing_list %}
+    <!-- Value anchor: one fixed price per plan, not per employee -->
+    <div class="pricing-anchor text-center mx-auto px-3">
+        <p class="fs-5 fw-semibold mb-1">{% trans "Festpreis für das ganze Team – nicht pro Mitarbeiter" %}</p>
+        <p class="mb-0">
+            {% trans "Viele Anbieter rechnen pro Mitarbeiter ab. Bei Tagesmappe zahlen Sie einen festen Monatspreis für Ihr Team: Ein weiterer Mitarbeiter kostet nichts extra, solange Ihr Plan Platz hat." %}
+        </p>
+        {% if review_ratings %}
+        <!-- Ratings from review portals, see pages/social_proof.py -->
+        <div class="mt-3">{% include "pages/_review_ratings.html" with ratings=review_ratings %}</div>
+        {% endif %}
+    </div>
+    {% endif %}
+
     <div class="row mx-auto justify-content-center">
         {% if pricing_list %}
         {% for plan in pricing_list %}
-        <div class="card" id="{{ plan.plan_key }}">
+        <div class="card{% if plan.is_recommended %} card-recommended{% endif %}" id="{{ plan.plan_key }}">
             <div class="card-body">
                 <h2 class="card-title mb-3">{{ plan.display_name }}</h2>
+                {% if plan.is_recommended %}
+                <p class="recommended-badge">{% trans "Empfohlen für die meisten Betriebe" %}</p>
+                {% endif %}
                 <p class="price mb-0">{{ plan.price_eur|floatformat:-2 }}€ <span
                         class="fs-6 fw-normal">{% trans "/ Monat" %}</span></p>
                 <span class="small">{% trans "(zzgl. gesetzlicher USt.)" %}</span>
@@ -95,7 +112,61 @@
         {% endif %}
     </div>
 
-    <p class="text-center small mt-4">* {% trans "Tagesmappe ist derzeit nur in der EU verfügbar." %}</p>
+    {% if pricing_list %}
+    <!-- Comparison table: the same plans as the cards, one column each -->
+    <div class="pricing-compare mx-auto mt-4 px-3">
+        <h2 class="h4 text-center mb-3" id="compare-heading">{% trans "Alle Pläne im Vergleich" %}</h2>
+        <div class="table-responsive">
+            <table class="table table-sm text-center align-middle" aria-labelledby="compare-heading">
+                <thead>
+                    <tr>
+                        <td></td>
+                        {% for plan in pricing_list %}
+                        <th scope="col">{{ plan.display_name }}{% if plan.is_recommended %}<span
+                                class="d-block small fw-normal">{% trans "Empfohlen" %}</span>{% endif %}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">{% trans "Preis pro Monat" %}</th>
+                        {% for plan in pricing_list %}
+                        <td>{{ plan.price_eur|floatformat:-2 }}€</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">{% trans "Mitarbeiter (zusätzlich zu Ihnen)" %}</th>
+                        {% for plan in pricing_list %}
+                        <td>{% blocktrans trimmed with seats=plan.max_seats %}bis {{ seats }}{% endblocktrans %}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">{% trans "Admin-Plätze" %}<sup>1</sup></th>
+                        {% for plan in pricing_list %}
+                        <td>{% if plan.max_admins %}{{ plan.max_admins }}{% else %}<span
+                                aria-hidden="true">–</span><span
+                                class="visually-hidden">{% trans "keine" %}</span>{% endif %}</td>
+                        {% endfor %}
+                    </tr>
+                    {% for feature in features_in_every_plan %}
+                    <tr>
+                        <th scope="row">{{ feature }}</th>
+                        {% for plan in pricing_list %}
+                        <td><span aria-hidden="true">&#10004;</span><span
+                                class="visually-hidden">{% trans "enthalten" %}</span></td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="small mb-1"><sup>1</sup> {% trans "Ein Admin ist ein Mitarbeiter, der Abwesenheitsanträge genehmigt und die Arbeitszeiten und Abwesenheiten des ganzen Teams sieht." %}</p>
+        <p class="small">{% trans "Alle Preise zzgl. gesetzlicher USt." %}</p>
+    </div>
+    {% endif %}
+
+    <p class="text-center small mt-4 mb-1">{% trans "Die Zahlung wickelt der Zahlungsdienstleister Stripe ab." %}</p>
+    <p class="text-center small">* {% trans "Tagesmappe ist derzeit nur in der EU verfügbar." %}</p>
     
     <!-- Change Plan Modal -->
     <div class="modal" tabindex="-1" id="change-modal">

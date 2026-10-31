@@ -14,16 +14,19 @@ from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from datetime import datetime, timedelta
+from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from attendance.models import Leave
 from billing.models import SubscriptionPlan
-from business.export import SCHEMA_VERSION, build_export_zip, get_schema
+from business.export import (
+    CATEGORIES, SCHEMA_VERSION, build_export_zip, get_schema)
 from profiles.models import Account, Invitation, UserProfile
 from pages.guides import GUIDES, get_guide
 from pages.middleware import CanonicalHostMiddleware
 from pages.sitemaps import GuideSitemap, StaticViewSitemap
+from pages.social_proof import ReviewRating, Testimonial
 from pages.structured_data import faq_structured_data, render_json_ld
 
 
@@ -83,11 +86,116 @@ class IndexViewTests(PagesTestBase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "pages/index.html")
 
+    def test_hero_states_the_flat_price_from_the_active_plans(self):
+        for key, price, seats in [("micro", "12.00", 5),
+                                  ("small", "20.00", 10),
+                                  ("premium", "90.00", 50)]:
+            SubscriptionPlan.objects.create(
+                plan_key=key, display_name=key.title(), price_eur=price,
+                max_seats=seats)
+
+        response = self.client.get(reverse("index"))
+
+        self.assertContains(
+            response,
+            "Festpreis pro Team statt pro Mitarbeiter – ab 12 € im Monat "
+            "für bis zu 5 Mitarbeiter, Pläne für bis zu 50 Mitarbeiter "
+            "(zzgl. USt.).", html=False)
+
+    def test_hero_flat_price_without_figures_when_no_plan_is_active(self):
+        response = self.client.get(reverse("index"))
+        self.assertContains(
+            response, "Festpreis pro Team statt pro Mitarbeiter.")
+        self.assertNotContains(response, "€ im Monat")
+
+    def test_hero_names_the_category_and_the_owner(self):
+        html = self.client.get(reverse("index")).content.decode()
+        h1 = re.search(r"<h1.*?</h1>", html, re.S).group(0)
+        self.assertIn("Arbeitszeit erfassen", h1)
+        self.assertIn("und Urlaub verwalten.", h1)
+        self.assertIn(
+            "Zeiterfassung und Urlaubsplanung für Inhaber kleiner "
+            "Unternehmen.", html)
+
+    def test_phones_get_the_hero_buttons_right_after_the_offer(self):
+        # Above 600px on a 375px screen: before the long intro paragraphs
+        html = self.client.get(reverse("index")).content.decode()
+        price = html.index('class="hero-price')
+        mobile_buttons = html.index("d-flex d-lg-none")
+        intro = html.index("Tagesmappe wurde in Deutschland entwickelt")
+        self.assertLess(price, mobile_buttons)
+        self.assertLess(mobile_buttons, intro)
+        self.assertEqual(html.count('href="https://youtu.be/jIJHkxcK8x8"'), 2)
+
+    def test_only_the_first_carousel_image_loads_with_the_page(self):
+        html = self.client.get(reverse("index")).content.decode()
+        carousel = html.split('class="carousel-inner"')[1].split(
+            "carousel-control-prev")[0]
+        images = re.findall(r"<img[^>]*>", carousel)
+        self.assertEqual(len(images), 7)
+        self.assertIn('fetchpriority="high"', images[0])
+        self.assertNotIn('loading="lazy"', images[0])
+        for image in images[1:]:
+            self.assertIn('loading="lazy"', image)
+
     def test_authenticated_user_redirected_to_dashboard(self):
         self.login(self.user)
         response = self.client.get(reverse("index"))
         self.assertRedirects(
             response, reverse("dashboard"), fetch_redirect_response=False)
+
+
+SAMPLE_TESTIMONIALS = [
+    Testimonial(quote="Seit dem Wechsel keine Stundenzettel mehr.",
+                name="Anna K.", business="Malerbetrieb, Köln"),
+]
+SAMPLE_RATINGS = [
+    ReviewRating(portal="OMR Reviews", url="https://example.com/reviews",
+                 rating=Decimal("4.8"), count=12,
+                 as_of=datetime(2026, 11, 1).date()),
+]
+
+
+class SocialProofTests(PagesTestBase):
+    """Proof is only shown once it is real: nothing renders while empty."""
+
+    @patch("pages.social_proof.REVIEW_RATINGS", [])
+    @patch("pages.social_proof.CUSTOMER_COUNT", None)
+    @patch("pages.social_proof.TESTIMONIALS", [])
+    def test_nothing_is_shown_while_empty(self):
+        SubscriptionPlan.objects.create(
+            plan_key="micro", display_name="Mikro", price_eur="1.00",
+            max_seats=3)
+        self.assertNotContains(self.client.get(reverse("index")),
+                               'id="proof-heading"')
+        self.assertNotContains(self.client.get(reverse("pricing")),
+                               "review-ratings")
+
+    @patch("pages.social_proof.REVIEW_RATINGS", SAMPLE_RATINGS)
+    @patch("pages.social_proof.CUSTOMER_COUNT", 40)
+    @patch("pages.social_proof.TESTIMONIALS", SAMPLE_TESTIMONIALS)
+    def test_homepage_shows_testimonials_count_and_dated_ratings(self):
+        response = self.client.get(reverse("index"))
+        self.assertContains(response, 'id="proof-heading"')
+        self.assertContains(
+            response, "„Seit dem Wechsel keine Stundenzettel mehr.“")
+        self.assertContains(response, "Malerbetrieb, Köln")
+        self.assertContains(response, ">AK</span>")
+        self.assertContains(
+            response, "40 Betriebe erfassen ihre Arbeitszeit mit Tagesmappe.")
+        self.assertContains(
+            response, "4,8 von 5 auf OMR Reviews (12 Bewertungen, Stand: "
+                      "November 2026)")
+        # Ratings never go into the structured data
+        self.assertNotContains(response, "aggregateRating")
+
+    @patch("pages.social_proof.REVIEW_RATINGS", SAMPLE_RATINGS)
+    def test_pricing_page_shows_the_ratings_near_the_plans(self):
+        SubscriptionPlan.objects.create(
+            plan_key="micro", display_name="Mikro", price_eur="1.00",
+            max_seats=3)
+        response = self.client.get(reverse("pricing"))
+        self.assertContains(response, 'href="https://example.com/reviews"')
 
 
 class DashboardViewTests(PagesTestBase):
@@ -664,6 +772,81 @@ class RobotsTxtTests(PagesTestBase):
 
 
 @override_settings(SITE_URL=CANONICAL_SITE_URL)
+class LlmsTxtTests(PagesTestBase):
+
+    def test_served_as_plain_text(self):
+        response = self.client.get("/llms.txt")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response["Content-Type"], "text/plain; charset=utf-8")
+        self.assertTrue(response.content.decode().startswith("# Tagesmappe"))
+
+    def test_lists_the_active_plans_and_the_main_pages(self):
+        SubscriptionPlan.objects.create(
+            plan_key="micro", display_name="Mikro", price_eur="12.00",
+            max_seats=5)
+        SubscriptionPlan.objects.create(
+            plan_key="premium", display_name="Premium", price_eur="90.00",
+            max_seats=50, max_admins=2)
+        SubscriptionPlan.objects.create(
+            plan_key="plus", display_name="Alt", price_eur="1.00",
+            max_seats=1, is_active=False)
+
+        content = self.client.get("/llms.txt").content.decode()
+
+        self.assertIn("- Mikro: 12 € pro Monat, bis zu 5 Mitarbeiter\n",
+                      content)
+        self.assertIn("- Premium: 90 € pro Monat, bis zu 50 Mitarbeiter, "
+                      "Admin-Plätze: 2\n", content)
+        self.assertNotIn("Alt:", content)
+        for name in ["pricing", "time_tracking", "leave_management",
+                     "about"]:
+            with self.subTest(page=name):
+                self.assertIn(
+                    f"]({CANONICAL_SITE_URL}{reverse(name)})", content)
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                self.assertIn(f"[{guide.title}]", content)
+
+    def test_german_even_for_an_english_visitor(self):
+        SubscriptionPlan.objects.create(
+            plan_key="small", display_name="Klein", price_eur="20.50",
+            max_seats=10)
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        content = self.client.get("/llms.txt").content.decode()
+        self.assertIn("- Klein: 20,50 € pro Monat", content)
+
+
+class TwitterCardTests(PagesTestBase):
+
+    def test_twitter_tags_mirror_the_open_graph_tags(self):
+        SubscriptionPlan.objects.create(
+            plan_key="micro", display_name="Mikro", price_eur="1.00",
+            max_seats=3)
+        for name in ["index", "pricing", "about"]:
+            with self.subTest(page=name):
+                html = self.client.get(reverse(name)).content.decode()
+                self.assertIn(
+                    '<meta name="twitter:card" content="summary_large_image">',
+                    html)
+                for field in ["title", "description", "image"]:
+                    og = re.search(
+                        rf'<meta property="og:{field}" content="(.*?)">',
+                        html).group(1)
+                    twitter = re.search(
+                        rf'<meta name="twitter:{field}" content="(.*?)">',
+                        html).group(1)
+                    self.assertTrue(og)
+                    self.assertEqual(og, twitter)
+
+    def test_page_specific_title_reaches_both_tags(self):
+        html = self.client.get(reverse("about")).content.decode()
+        self.assertIn(
+            '<meta name="twitter:title" content="Über uns - Tagesmappe">',
+            html)
+
+
+@override_settings(SITE_URL=CANONICAL_SITE_URL)
 class SitemapDomainTests(PagesTestBase):
 
     def test_urls_use_site_url_not_the_sites_framework(self):
@@ -1149,6 +1332,23 @@ class ContentPageTests(PagesTestBase):
         self.assertContains(leave_management, reverse(
             "guide_detail", args=["resturlaub"]))
 
+    def test_time_tracking_explains_the_handoff_to_the_steuerberater(self):
+        response = self.client.get(reverse("time_tracking"))
+        self.assertContains(response, 'id="daten-fuer-steuerberater"')
+        self.assertContains(response, "Daten für Ihren Steuerberater")
+        # The files named on the page are the ones the export writes
+        for name in ["working_hours", "leave", "profiles"]:
+            with self.subTest(file=name):
+                self.assertContains(response, f"{name}.csv")
+                self.assertIn(name, [c.key for c in CATEGORIES])
+        self.assertContains(response, f'href="{reverse("data_schema")}"')
+
+    def test_index_payroll_answer_links_to_the_handoff(self):
+        response = self.client.get(reverse("index"))
+        self.assertContains(
+            response,
+            f'href="{reverse("time_tracking")}#daten-fuer-steuerberater"')
+
     def test_index_links_to_the_new_pages(self):
         response = self.client.get(reverse("index"))
         self.assertContains(response, f'href="{reverse("time_tracking")}"')
@@ -1294,6 +1494,48 @@ class AboutPageTests(PagesTestBase):
             {"@type": "Person", "name": "Gary Lewis Burke"})
         self.assertEqual(
             about["mainEntity"]["@id"], f"{CANONICAL_SITE_URL}/#organization")
+
+    def test_founder_is_named_on_the_page_not_only_in_the_json_ld(self):
+        html = self.client.get(reverse("about")).content.decode()
+        visible = re.sub(r"<script.*?</script>", "", html, flags=re.S)
+        self.assertIn("Gary Lewis Burke", visible.split("<footer")[0])
+        self.assertIn("Gründer von Tagesmappe", visible)
+
+    @patch("pages.founder.FOUNDER_PROFILE_URL", "")
+    @patch("pages.founder.FOUNDER_PHOTO", "")
+    def test_no_photo_or_profile_link_until_they_exist(self):
+        response = self.client.get(reverse("about"))
+        self.assertNotContains(response, "founder-photo")
+        self.assertNotContains(response, 'rel="noopener me"')
+        # The footer links the name to the about page instead
+        footer = response.content.decode().split("<footer")[1]
+        self.assertRegex(
+            footer, rf'href="{reverse("about")}"\s*>Gary Lewis Burke</a>')
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    @patch("pages.founder.FOUNDER_PROFILE_LABEL", "LinkedIn")
+    @patch("pages.founder.FOUNDER_PROFILE_URL",
+           "https://www.linkedin.com/in/example")
+    @patch("pages.founder.FOUNDER_PHOTO", "images/logo.webp")
+    def test_photo_and_profile_link_once_set(self):
+        response = self.client.get(reverse("about"))
+        self.assertContains(response, 'class="founder-photo rounded-circle')
+        self.assertContains(
+            response, 'alt="Gary Lewis Burke"')
+        self.assertContains(
+            response, 'href="https://www.linkedin.com/in/example"', count=2)
+        blocks = json_ld_blocks(response)
+        [about] = [b for b in blocks if b["@type"] == "AboutPage"]
+        founder = about["mainEntity"]["founder"]
+        self.assertEqual(
+            founder["sameAs"], ["https://www.linkedin.com/in/example"])
+        self.assertTrue(founder["image"].startswith(CANONICAL_SITE_URL))
+
+    def test_founder_photo_file_exists_when_set(self):
+        # A missing static file is a 500 error in production
+        from pages.founder import FOUNDER_PHOTO
+        if FOUNDER_PHOTO:
+            self.assertIsNotNone(finders.find(FOUNDER_PHOTO))
 
     def test_home_organization_names_the_founder(self):
         blocks = json_ld_blocks(self.client.get(reverse("index")))
