@@ -1429,6 +1429,26 @@ class GuideTests(PagesTestBase):
                             response,
                             reverse("guide_detail", args=[other.slug]))
 
+    def test_guides_are_not_thin(self):
+        # A guide under 800 words usually answers only part of the
+        # question: extend it with examples, numbers and edge cases.
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                html = self.get(guide).content.decode()
+                article = re.search(
+                    r"<article.*?</article>", html, re.S).group(0)
+                text = re.sub(r"<[^>]+>", " ", article)
+                self.assertGreaterEqual(
+                    len(re.findall(r"\w[\w-]*", text)), 800)
+
+    def test_long_questions_get_a_shorter_page_title(self):
+        guide = get_guide("arbeitszeit-pausen")
+        html = self.get(guide).content.decode()
+        self.assertIn(f"<title>{guide.page_title} - Tagesmappe</title>", html)
+        self.assertNotEqual(guide.page_title, guide.title)
+        # The H1 and the Article headline keep the full question
+        self.assertIn(f"<h1>{guide.title}</h1>", html)
+
     def test_guides_stay_german_for_english_users(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         response = self.get(GUIDES[0])

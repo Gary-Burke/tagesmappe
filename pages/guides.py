@@ -16,14 +16,26 @@ from datetime import date
 @dataclass(frozen=True)
 class Guide:
     slug: str  # URL: /ratgeber/<slug>/
-    title: str  # H1 and <title>: the question the guide answers
+    title: str  # H1: the question the guide answers
     description: str  # meta description and teaser on the overview
     published: date
     modified: date
+    # <title> when the question is too long for it (see page_title)
+    seo_title: str = ""
 
     @property
     def template(self) -> str:
         return f"pages/ratgeber/{self.slug.replace('-', '_')}.html"
+
+    @property
+    def page_title(self) -> str:
+        """
+        The page's own part of the <title>, before " - Tagesmappe".
+        Search results cut titles after about 60 characters, so with the
+        suffix this part should be 17-47 characters long. A test flags
+        guides whose title is too long instead of cutting it here.
+        """
+        return self.seo_title or self.title
 
 
 GUIDES = [
@@ -32,11 +44,11 @@ GUIDES = [
         title="Ist Arbeitszeiterfassung Pflicht?",
         description=(
             "Ja: Arbeitgeber in Deutschland müssen die Arbeitszeit ihrer "
-            "Mitarbeiter erfassen, auch in kleinen Betrieben. Was gilt, was "
-            "Sie erfassen müssen und was geplant ist."
+            "Mitarbeiter erfassen, auch im kleinen Betrieb. Was Sie erfassen "
+            "müssen und was bei Verstößen droht."
         ),
         published=date(2026, 10, 10),
-        modified=date(2026, 10, 10),
+        modified=date(2026, 10, 31),
     ),
     Guide(
         slug="urlaubsanspruch",
@@ -47,7 +59,7 @@ GUIDES = [
             "und im Eintrittsjahr."
         ),
         published=date(2026, 10, 10),
-        modified=date(2026, 10, 10),
+        modified=date(2026, 10, 31),
     ),
     Guide(
         slug="resturlaub",
@@ -55,21 +67,22 @@ GUIDES = [
         description=(
             "Übertragener Urlaub muss meist bis zum 31. März genommen werden. "
             "Er verfällt aber nur, wenn der Arbeitgeber rechtzeitig darauf "
-            "hingewiesen hat. Das müssen Arbeitgeber wissen."
+            "hingewiesen hat."
         ),
         published=date(2026, 10, 10),
-        modified=date(2026, 10, 10),
+        modified=date(2026, 10, 31),
     ),
     Guide(
         slug="arbeitszeit-pausen",
         title="Wie lange darf man am Tag arbeiten und welche Pausen gelten?",
+        seo_title="Arbeitszeit und Pausen: Was gilt pro Tag?",
         description=(
             "8 Stunden am Tag, höchstens 10 Stunden, 30 oder 45 Minuten Pause "
             "und 11 Stunden Ruhezeit: die wichtigsten Regeln des "
             "Arbeitszeitgesetzes einfach erklärt."
         ),
         published=date(2026, 10, 10),
-        modified=date(2026, 10, 10),
+        modified=date(2026, 10, 31),
     ),
 ]
 
