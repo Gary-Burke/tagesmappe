@@ -469,8 +469,13 @@ transparent, DSGVO-konform.{% endblock %}
                 </h3>
                 <div id="home-faq-lohn" class="accordion-collapse collapse" data-bs-parent="#home-faq">
                     <div class="accordion-body">
-                        <p class="mb-0">
+                        <p>
                             {% trans "Nein. Tagesmappe ist keine Lohnabrechnungs- oder HR-Software und dient nicht der Leistungskontrolle von Mitarbeitern. Der Schwerpunkt liegt auf der Arbeitszeiterfassung und der Urlaubsverwaltung." %}
+                        </p>
+                        <p class="mb-0">
+                            {% blocktrans trimmed with export_url=time_tracking_url|add:"#daten-fuer-steuerberater" %}Die
+                            erfassten Zeiten und Abwesenheiten exportieren Sie als Datei für Ihren Steuerberater oder
+                            Ihr Lohnbüro. <a href="{{ export_url }}">So funktioniert die Übergabe</a>.{% endblocktrans %}
                         </p>
                     </div>
                 </div>

@@ -20,7 +20,8 @@ from unittest.mock import patch
 
 from attendance.models import Leave
 from billing.models import SubscriptionPlan
-from business.export import SCHEMA_VERSION, build_export_zip, get_schema
+from business.export import (
+    CATEGORIES, SCHEMA_VERSION, build_export_zip, get_schema)
 from profiles.models import Account, Invitation, UserProfile
 from pages.guides import GUIDES, get_guide
 from pages.middleware import CanonicalHostMiddleware
@@ -1319,6 +1320,23 @@ class ContentPageTests(PagesTestBase):
         self.assertContains(leave_management, reverse("time_tracking"))
         self.assertContains(leave_management, reverse(
             "guide_detail", args=["resturlaub"]))
+
+    def test_time_tracking_explains_the_handoff_to_the_steuerberater(self):
+        response = self.client.get(reverse("time_tracking"))
+        self.assertContains(response, 'id="daten-fuer-steuerberater"')
+        self.assertContains(response, "Daten für Ihren Steuerberater")
+        # The files named on the page are the ones the export writes
+        for name in ["working_hours", "leave", "profiles"]:
+            with self.subTest(file=name):
+                self.assertContains(response, f"{name}.csv")
+                self.assertIn(name, [c.key for c in CATEGORIES])
+        self.assertContains(response, f'href="{reverse("data_schema")}"')
+
+    def test_index_payroll_answer_links_to_the_handoff(self):
+        response = self.client.get(reverse("index"))
+        self.assertContains(
+            response,
+            f'href="{reverse("time_tracking")}#daten-fuer-steuerberater"')
 
     def test_index_links_to_the_new_pages(self):
         response = self.client.get(reverse("index"))

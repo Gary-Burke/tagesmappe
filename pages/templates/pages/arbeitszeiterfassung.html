@@ -97,6 +97,29 @@
     </div>
 </section>
 
+<!-- Handing the data to the Steuerberater or Lohnbüro -->
+<section class="container mt-5 pt-lg-4 content-page links" id="daten-fuer-steuerberater"
+    aria-labelledby="export-heading">
+    <div class="col-lg-10">
+        <h2 id="export-heading" class="mb-3">{% trans "Daten für Ihren Steuerberater" %}</h2>
+        <p>
+            {% trans "Tagesmappe macht keine Lohnabrechnung. Die erfassten Arbeitszeiten und Abwesenheiten geben Sie an Ihren Steuerberater oder Ihr Lohnbüro weiter, zum Beispiel einmal im Monat:" %}
+        </p>
+        <ol class="feature-list">
+            <li>{% trans "Ist der Monat vorbei, sind alle vollständig erfassten Tage gesperrt. Die Zeiten des Monats ändern sich danach nicht mehr." %}
+            </li>
+            <li>{% trans "Als Inhaber laden Sie unter „Mein Konto“ alle Daten Ihres Kontos als ZIP-Datei herunter." %}
+            </li>
+            <li>{% trans "Die Datei working_hours.csv enthält jeden Arbeitstag mit Beginn, Ende und Pause, leave.csv alle Abwesenheiten und profiles.csv die Namen zu den Kennungen. Die CSV-Dateien lassen sich direkt in Excel öffnen." %}
+            </li>
+            <li>{% trans "Filtern Sie in Excel nach dem Monat und schicken Sie die Dateien an Ihren Steuerberater oder Ihr Lohnbüro." %}
+            </li>
+        </ol>
+        <p class="mb-0"><a href="{{ data_schema_url }}">{% trans "Aufbau des Exports: alle Dateien und Felder" %}</a>
+        </p>
+    </div>
+</section>
+
 <!-- Legal background -->
 <section class="container mt-5 content-page links" aria-labelledby="legal-heading">
     <div class="rounded-4 p-4 p-lg-5" style="background-color: var(--secondary-color);">
