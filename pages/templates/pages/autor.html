@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load static %}
+{% load seo_tags %}
+
+{# Author page of the Ratgeber: the founder (pages/founder.py). Every guide links here #}
+{# from its byline. German only, like the guides it lists (see pages/guides.py).      #}
+
+{% block title %}{{ founder.name }}, Autor des Ratgebers - Tagesmappe{% endblock %}
+{% block meta_author %}{{ founder.name }}{% endblock %}
+{% block meta_description %}{{ founder.name }} ist Gründer von Tagesmappe und schreibt den Ratgeber zu Arbeitszeit und Urlaub für Arbeitgeber in kleinen Unternehmen.{% endblock %}
+{% block og_title %}{{ founder.name }}, Autor des Ratgebers - Tagesmappe{% endblock %}
+{% block og_description %}{{ founder.name }} ist Gründer von Tagesmappe und schreibt den Ratgeber zu Arbeitszeit und Urlaub für Arbeitgeber in kleinen Unternehmen.{% endblock %}
+{% block page_schema %}{# a ProfilePage instead #}{% endblock %}
+{% block schema %}{% json_ld structured_data %}{% breadcrumb_json_ld founder.name %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'pages/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+{% language "de" %}
+<section class="container content-page about" lang="de">
+    <div class="col-lg-10 col-xl-8 mx-auto">
+
+        <!-- The photo and profile link appear once set in pages/founder.py -->
+        <div class="founder d-flex align-items-center">
+            {% if founder.photo %}
+            <img src="{% static founder.photo %}" alt="{{ founder.name }}" width="96" height="96"
+                class="founder-photo rounded-circle me-3">
+            {% endif %}
+            <div>
+                <h1 class="mb-1">{{ founder.name }}</h1>
+                <p class="mb-0">Gründer von Tagesmappe · Autor des Ratgebers</p>
+                {% if founder.profile_url %}
+                <a href="{{ founder.profile_url }}" target="_blank" rel="noopener me">{{ founder.profile_label }}<i
+                        class="fa-solid fa-up-right-from-square ms-1" aria-hidden="true"></i></a>
+                {% endif %}
+            </div>
+        </div>
+
+        {# Only facts that the Über-uns page already states: keep the two in sync. #}
+        <h2 class="mt-5">Über den Autor</h2>
+        <p>
+            {{ founder.name }} ist Gründer von Tagesmappe und hat die Anwendung für Arbeitszeiterfassung und
+            Urlaubsverwaltung selbst entwickelt, speziell für kleine Unternehmen (1-50 Mitarbeiter). Der Anstoß dafür:
+            seit 16 Jahren als Anwender in der 3D/CAD-Branche tätig und immer wieder frustriert von Software, die zu
+            kompliziert, zu teuer oder einfach nicht benutzerfreundlich ist.
+        </p>
+        {# Room for the author's own words: e.g. how they came to the topics of working time and leave, #}
+        {# and how they research and update the guides. Add only what they can back up.                 #}
+        <p>
+            Der Ratgeber beantwortet Fragen, die Arbeitgeber in kleinen Unternehmen zu Arbeitszeit und Urlaub
+            haben: ob die Arbeitszeit erfasst werden muss, wie viele Urlaubstage zustehen, wann Resturlaub verfällt
+            und welche Pausen gelten.
+        </p>
+        <p>
+            Jeder Beitrag nennt seine Rechtsgrundlagen mit Link zum Gesetz oder Urteil und zeigt, auf welchem Stand er
+            ist. Die Beiträge geben einen Überblick über die Rechtslage in Deutschland
+            und ersetzen keine Rechtsberatung.
+        </p>
+
+        <h2 class="mt-5">Beiträge von {{ founder.name }}</h2>
+        {% for guide in guides %}
+        <article class="guide-teaser">
+            <h3 class="h5"><a href="{% url 'guide_detail' guide.slug %}">{{ guide.title }}</a></h3>
+            <p class="mb-1">{{ guide.description }}</p>
+            <p class="small guide-date mb-0">
+                Stand: <time datetime="{{ guide.modified|date:'Y-m-d' }}">{{ guide.modified|date:"j. F Y" }}</time>
+            </p>
+        </article>
+        {% endfor %}
+
+        <p class="mt-5">
+            Alle Beiträge im Überblick: <a href="{% url 'guide_index' %}">Ratgeber</a>.
+            Mehr über Tagesmappe und warum es Tagesmappe gibt: <a href="{% url 'about' %}">Über uns</a>.
+        </p>
+    </div>
+</section>
+{% endlanguage %}
+{% endblock %}

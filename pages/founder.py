@@ -1,7 +1,10 @@
 # pages/founder.py
 """
 The founder, shown on the Über-uns page, in the footer and in the
-structured data (pages/structured_data.py).
+structured data (pages/structured_data.py). The founder is also the
+author of the Ratgeber guides: their byline links to the author page
+(/autor/gary-burke/), and the guides' Article JSON-LD names the same
+person with the profile below as sameAs.
 
 The photo and the profile link stay empty until they exist: the pages
 then show the name only, never a placeholder image or a dead link.

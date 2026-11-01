@@ -735,7 +735,7 @@ CANONICAL_SITE_URL = "https://www.tagesmappe.de"
 PUBLIC_PAGES = [
     "index", "pricing", "help", "privacy_policy", "agb", "impressum", "avv",
     "data_schema", "service_description",
-    "time_tracking", "leave_management", "guide_index", "about",
+    "time_tracking", "leave_management", "guide_index", "about", "author",
 ]
 
 
@@ -1256,7 +1256,7 @@ class StructuredDataTests(PagesTestBase):
     def test_every_public_page_says_what_it_is(self):
         # Without a page or entity type, search cannot tell an article
         # from a product page from an app.
-        page_types = {"WebPage", "Article", "Organization"}
+        page_types = {"WebPage", "Article", "Organization", "ProfilePage"}
         for name, path in public_page_paths().items():
             with self.subTest(page=name):
                 types = self.top_level_types(self.client.get(path))
@@ -1277,7 +1277,7 @@ class StructuredDataTests(PagesTestBase):
         self.assertEqual(page["inLanguage"], "de")
 
     def test_pages_with_their_own_type_have_no_extra_webpage(self):
-        for path in [reverse("index"), reverse("about"),
+        for path in [reverse("index"), reverse("about"), reverse("author"),
                      reverse("guide_detail", args=[GUIDES[0].slug])]:
             with self.subTest(path=path):
                 self.assertNotIn(
@@ -1786,6 +1786,101 @@ class AboutPageTests(PagesTestBase):
         [organization] = [n for n in graph["@graph"]
                           if n["@type"] == "Organization"]
         self.assertEqual(organization["founder"]["name"], "Gary Lewis Burke")
+
+
+# ------------------------------------------- Authorship: the guides' author
+
+class AuthorPageTests(PagesTestBase):
+    """
+    The guides name a person as their author (audit a_author_schema) and
+    link to that person's page on this site (audit a_author_page).
+    """
+
+    def guide_html(self, guide):
+        return self.client.get(
+            reverse("guide_detail", args=[guide.slug])).content.decode()
+
+    def test_url_and_template(self):
+        self.assertEqual(reverse("author"), "/autor/gary-burke/")
+        response = self.client.get(reverse("author"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "pages/autor.html")
+
+    def test_bio_profile_and_every_guide(self):
+        founder = get_founder()
+        response = self.client.get(reverse("author"))
+        html = response.content.decode()
+        self.assertIn(f'<h1 class="mb-1">{founder.name}</h1>', html)
+        self.assertContains(response, "Gründer von Tagesmappe")
+        self.assertContains(response, "3D/CAD-Branche")
+        self.assertContains(response, "ersetzen keine Rechtsberatung")
+        if founder.profile_url:
+            self.assertContains(
+                response, f'href="{founder.profile_url}" target="_blank" '
+                'rel="noopener me"')
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                self.assertContains(
+                    response, reverse("guide_detail", args=[guide.slug]))
+                self.assertContains(response, guide.title)
+        self.assertContains(response, f'href="{reverse("about")}"')
+
+    def test_stays_german_for_english_users(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        response = self.client.get(reverse("author"))
+        self.assertContains(response, 'lang="de"')
+        self.assertContains(response, "Beiträge von")
+
+    def test_every_guide_has_a_byline_linking_the_author_page(self):
+        founder = get_founder()
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                html = self.guide_html(guide)
+                self.assertIn(
+                    f'<a href="{reverse("author")}" rel="author" '
+                    f'class="guide-author">{founder.name}</a>', html)
+                self.assertIn(
+                    f'<meta name="author" content="{founder.name}">', html)
+
+    def test_other_pages_keep_the_company_as_meta_author(self):
+        response = self.client.get(reverse("about"))
+        self.assertContains(
+            response, '<meta name="author" content="Tagesmappe">')
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    def test_article_author_is_the_person_of_the_author_page(self):
+        founder = get_founder()
+        author_url = f"{CANONICAL_SITE_URL}/autor/gary-burke/"
+        [profile_page] = [
+            b for b in json_ld_blocks(self.client.get(reverse("author")))
+            if b["@type"] == "ProfilePage"]
+        self.assertEqual(profile_page["url"], author_url)
+        person = profile_page["mainEntity"]
+        self.assertEqual(person["@type"], "Person")
+        self.assertEqual(person["@id"], f"{author_url}#person")
+        self.assertEqual(person["name"], founder.name)
+        self.assertEqual(person["url"], author_url)
+        self.assertEqual(person["jobTitle"], "Gründer von Tagesmappe")
+        self.assertEqual(
+            person["worksFor"]["@id"], f"{CANONICAL_SITE_URL}/#organization")
+        if founder.profile_url:
+            self.assertEqual(person["sameAs"], [founder.profile_url])
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                [article] = [
+                    b for b in json_ld_blocks(self.client.get(
+                        reverse("guide_detail", args=[guide.slug])))
+                    if b["@type"] == "Article"]
+                # The same person, not the company
+                self.assertEqual(article["author"], person)
+                self.assertEqual(
+                    article["publisher"]["@type"], "Organization")
+
+    def test_in_sitemap_and_updated_with_the_guides(self):
+        sitemap = self.client.get(reverse("sitemap")).content.decode()
+        self.assertIn(f"{reverse('author')}</loc>", sitemap)
+        newest = max(guide.modified for guide in GUIDES)
+        self.assertGreaterEqual(StaticViewSitemap().lastmod("author"), newest)
 
 
 # ----------------------------------------- Authorship: company profiles

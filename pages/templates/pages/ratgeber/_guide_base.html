@@ -8,6 +8,8 @@
 
 {# <title> uses page_title, which is shorter than the H1 where the question is long #}
 {% block title %}{{ guide.page_title }} - Tagesmappe{% endblock %}
+{# The guides' author is the founder: byline, author page and Article JSON-LD name the same person #}
+{% block meta_author %}{{ founder.name }}{% endblock %}
 {% block meta_description %}{{ guide.description }}{% endblock %}
 {% block og_title %}{{ guide.page_title }} - Tagesmappe{% endblock %}
 {% block og_description %}{{ guide.description }}{% endblock %}
@@ -33,6 +35,7 @@
 
         <h1>{{ guide.title }}</h1>
         <p class="small guide-date">
+            Von <a href="{% url 'author' %}" rel="author" class="guide-author">{{ founder.name }}</a> ·
             Stand: <time datetime="{{ guide.modified|date:'Y-m-d' }}">{{ guide.modified|date:"j. F Y" }}</time>
         </p>
 

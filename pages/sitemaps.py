@@ -20,6 +20,7 @@ PAGE_MODIFIED = {
     "leave_management": date(2026, 10, 31),
     "guide_index": date(2026, 10, 31),
     "about": date(2026, 10, 31),
+    "author": date(2026, 11, 1),
     "help": date(2026, 10, 31),
     "privacy_policy": date(2026, 10, 31),
     "agb": date(2026, 10, 31),
@@ -52,7 +53,7 @@ class StaticViewSitemap(SiteUrlSitemap):
 
     def items(self):
         return ["index", "pricing", "time_tracking", "leave_management",
-                "guide_index", "about", "help",
+                "guide_index", "about", "author", "help",
                 "privacy_policy", "agb", "impressum", "avv", "data_schema",
                 "service_description"]
 
@@ -64,8 +65,8 @@ class StaticViewSitemap(SiteUrlSitemap):
 
     def lastmod(self, item):
         modified = PAGE_MODIFIED[item]
-        if item == "guide_index":
-            # The overview shows each guide's title and description
+        if item in ("guide_index", "author"):
+            # Both list each guide's title, description and date
             modified = max([modified, *(g.modified for g in GUIDES)])
         return modified
 

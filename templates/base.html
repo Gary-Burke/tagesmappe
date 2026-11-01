@@ -26,7 +26,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
         content="{% block meta_description %}Tagesmappe: einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams | DSGVO-konform, Server in der EU.{% endblock %}">
-    <meta name="author" content="Tagesmappe">
+    <meta name="author" content="{% block meta_author %}Tagesmappe{% endblock %}">
     {% capture as page_title %}{% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}{% endcapture %}
     <title>{{ page_title }}</title>
 
