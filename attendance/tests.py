@@ -30,18 +30,26 @@ from .forms import (
     LeaveRequestForm,
     LeaveSummaryForm,
 )
-from .models import EmployeeLeaveYear, Leave, WorkingHours
+from .models import EmployeeLeaveYear, Leave, LeaveExpiryNotice, WorkingHours
 from .services import (
     annual_leave_days,
     apply_leave_agreement_change,
     calculate_employee_leave_year,
+    carryover_expires,
     carryover_expiry_reached,
     deadline,
     decimal_days,
     empty_leave_year_summary,
     entitlement_for_year,
+    expiry_notice_profiles,
     first_leave_year,
     get_employee_leave_year_summary,
+    informed_on_range,
+    notice_deadline_years,
+    record_expiry_notices,
+    unconfirmed_expiry_notice_profiles,
+    upcoming_deadline,
+    withdraw_expiry_notice,
 )
 from .utils import (
     date_validation,
@@ -159,6 +167,15 @@ class AttendanceTestMixin:
             date_end=end or start,
             status=status,
             leave_type=leave_type,
+        )
+
+    def make_expiry_notice(self, profile, deadline_date, *,
+                           informed_on=None, confirmed_by=None):
+        return LeaveExpiryNotice.objects.create(
+            user_profile=profile,
+            deadline=deadline_date,
+            informed_on=informed_on or date(deadline_date.year, 1, 10),
+            confirmed_by=confirmed_by,
         )
 
     def make_working_hours(
@@ -731,6 +748,7 @@ class LeaveYearServiceTests(AttendanceTestMixin, TestCase):
         )
 
     def test_summary_carries_over_remaining_days_and_expires_unused_balance(self):  # noqa
+        self.make_expiry_notice(self.profile, date(2026, 3, 31))
         self.make_leave(
             self.profile,
             start=date(2026, 1, 5),
@@ -761,6 +779,7 @@ class LeaveYearServiceTests(AttendanceTestMixin, TestCase):
         self.assertEqual(summary.remaining_days, Decimal("50.00"))
 
     def test_leave_across_deadline_uses_carryover_only_until_31_march(self):
+        self.make_expiry_notice(self.profile, date(2026, 3, 31))
         # Mon 30 Mar - Thu 2 Apr: 2 days before the deadline, 2 after.
         self.make_leave(
             self.profile,
@@ -949,12 +968,13 @@ class LeaveYearServiceTests(AttendanceTestMixin, TestCase):
             2025: Decimal("20.00"),  # previous initial days
             2026: Decimal("30.00"),  # previous annual days
         })
-        # The new agreement counts from 2027; 2026's 30 unused days are
-        # carried over (2025's carryover expired on 31 March 2026).
+        # The new agreement counts from 2027. 2026's 30 unused days are
+        # carried over, and so are 2025's 20: without a confirmed notice
+        # they did not expire on 31 March 2026.
         summary = get_employee_leave_year_summary(
             self.profile, 2027, as_of=date(2027, 2, 1))
         self.assertEqual(summary.entitlement_days, Decimal("25.00"))
-        self.assertEqual(summary.carried_over_days, Decimal("30.00"))
+        self.assertEqual(summary.carried_over_days, Decimal("50.00"))
 
     def test_initial_days_change_counts_while_the_first_year_is_current(self):
         EmployeeLeaveYear.objects.create(
@@ -977,6 +997,232 @@ class LeaveYearServiceTests(AttendanceTestMixin, TestCase):
             self.profile, 2026, date(2026, 1, 1), date(2026, 1, 31))
 
         self.assertEqual(total, Decimal("3.00"))
+
+
+@FAST_TEST_SETTINGS
+class LeaveExpiryNoticeServiceTests(AttendanceTestMixin, TestCase):
+    """
+    Carried-over leave only expires on 31 March if the owner or an admin
+    confirmed that the employee was warned (LeaveExpiryNotice).
+    """
+
+    def setUp(self):
+        self.account = self.make_account()
+        created_at = timezone.make_aware(datetime(2025, 6, 1, 12, 0))
+        _, self.owner = self.make_user_profile(
+            "notice-owner", account=self.account,
+            role=UserProfile.Role.OWNER, created_at=created_at)
+        _, self.admin = self.make_user_profile(
+            "notice-admin", account=self.account,
+            role=UserProfile.Role.ADMIN, created_at=created_at)
+        _, self.staff = self.make_user_profile(
+            "notice-staff", account=self.account, created_at=created_at)
+        # 20 days from 2025 carried over into 2026
+        self.deadline_2026 = date(2026, 3, 31)
+
+    def summary(self, profile, year=2026, as_of=date(2026, 4, 1)):
+        # A fresh instance, so no confirmations are cached on it
+        profile = UserProfile.objects.get(pk=profile.pk)
+        return get_employee_leave_year_summary(profile, year, as_of=as_of)
+
+    # ---- the rule ----
+
+    def test_carryover_does_not_expire_without_a_confirmed_notice(self):
+        summary = self.summary(self.staff)
+
+        self.assertEqual(summary.carried_over_days, Decimal("20.00"))
+        self.assertEqual(summary.carryover_expired_days, Decimal("0"))
+        self.assertEqual(summary.remaining_days, Decimal("50.00"))
+        self.assertIsNone(summary.expiry_notice)
+
+    def test_unexpired_carryover_is_carried_into_the_next_year(self):
+        summary = self.summary(self.staff, year=2027, as_of=date(2027, 1, 5))
+
+        # 2026: 30 days + 20 not expired from 2025
+        self.assertEqual(summary.carried_over_days, Decimal("50.00"))
+
+    def test_carryover_expires_with_a_confirmed_notice(self):
+        notice = self.make_expiry_notice(self.staff, self.deadline_2026)
+
+        summary = self.summary(self.staff)
+
+        self.assertEqual(summary.carryover_expired_days, Decimal("20.00"))
+        self.assertEqual(summary.remaining_days, Decimal("30.00"))
+        self.assertEqual(summary.expiry_notice, notice)
+
+    def test_withdrawn_notice_does_not_let_carryover_expire(self):
+        notice = self.make_expiry_notice(self.staff, self.deadline_2026)
+        withdraw_expiry_notice(notice, self.owner)
+
+        summary = self.summary(self.staff)
+
+        self.assertEqual(summary.carryover_expired_days, Decimal("0"))
+        self.assertIsNone(summary.expiry_notice)
+
+    def test_notice_for_another_deadline_does_not_count(self):
+        self.make_expiry_notice(self.staff, date(2027, 3, 31),
+                                informed_on=date(2026, 1, 10))
+
+        summary = self.summary(self.staff)
+
+        self.assertEqual(summary.carryover_expired_days, Decimal("0"))
+
+    def test_owner_carryover_never_expires_even_with_a_notice(self):
+        self.make_expiry_notice(self.owner, self.deadline_2026)
+
+        summary = self.summary(self.owner)
+
+        self.assertFalse(carryover_expires(self.owner, self.deadline_2026))
+        self.assertEqual(summary.carryover_expired_days, Decimal("0"))
+        self.assertEqual(summary.remaining_days, Decimal("50.00"))
+
+    def test_nothing_expires_before_the_deadline_has_passed(self):
+        self.make_expiry_notice(self.staff, self.deadline_2026)
+
+        summary = self.summary(self.staff, as_of=self.deadline_2026)
+
+        self.assertEqual(summary.carryover_expired_days, Decimal("0"))
+
+    def test_only_one_active_notice_per_employee_and_deadline(self):
+        self.make_expiry_notice(self.staff, self.deadline_2026)
+
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.make_expiry_notice(self.staff, self.deadline_2026)
+
+    def test_deadline_can_be_confirmed_again_after_withdrawing(self):
+        notice = self.make_expiry_notice(self.staff, self.deadline_2026)
+        withdraw_expiry_notice(notice, self.owner)
+
+        self.make_expiry_notice(self.staff, self.deadline_2026)
+
+        self.assertEqual(LeaveExpiryNotice.objects.filter(
+            user_profile=self.staff).count(), 2)
+        self.assertEqual(LeaveExpiryNotice.objects.active().filter(
+            user_profile=self.staff).count(), 1)
+
+    # ---- recording and withdrawing ----
+
+    def test_record_saves_one_notice_per_employee(self):
+        saved = record_expiry_notices(
+            self.owner, [self.staff, self.admin], self.deadline_2026,
+            date(2026, 1, 12))
+
+        self.assertEqual(saved, 2)
+        notice = LeaveExpiryNotice.objects.get(user_profile=self.staff)
+        self.assertEqual(notice.deadline, self.deadline_2026)
+        self.assertEqual(notice.informed_on, date(2026, 1, 12))
+        self.assertEqual(notice.confirmed_by, self.owner)
+        self.assertIsNotNone(notice.confirmed_at)
+        self.assertTrue(notice.is_active)
+
+    def test_record_skips_employees_already_confirmed(self):
+        self.make_expiry_notice(self.staff, self.deadline_2026)
+
+        saved = record_expiry_notices(
+            self.owner, [self.staff, self.admin], self.deadline_2026,
+            date(2026, 1, 12))
+
+        self.assertEqual(saved, 1)
+        self.assertEqual(LeaveExpiryNotice.objects.filter(
+            user_profile=self.staff).count(), 1)
+
+    def test_record_updates_a_summary_calculated_before(self):
+        self.assertEqual(
+            get_employee_leave_year_summary(
+                self.staff, 2026, as_of=date(2026, 4, 1)
+            ).carryover_expired_days,
+            Decimal("0"))
+
+        record_expiry_notices(
+            self.owner, [self.staff], self.deadline_2026, date(2026, 1, 12))
+
+        # Same instance: the confirmations cached on it are reloaded
+        self.assertEqual(
+            get_employee_leave_year_summary(
+                self.staff, 2026, as_of=date(2026, 4, 1)
+            ).carryover_expired_days,
+            Decimal("20.00"))
+
+    def test_withdraw_keeps_the_row_with_who_and_when(self):
+        notice = self.make_expiry_notice(self.staff, self.deadline_2026)
+
+        withdraw_expiry_notice(notice, self.admin)
+
+        notice.refresh_from_db()
+        self.assertFalse(notice.is_active)
+        self.assertEqual(notice.withdrawn_by, self.admin)
+        self.assertIsNotNone(notice.withdrawn_at)
+
+    # ---- who can be confirmed ----
+
+    def test_owner_may_confirm_for_all_employees_but_not_themselves(self):
+        self.assertCountEqual(
+            expiry_notice_profiles(self.owner), [self.admin, self.staff])
+
+    def test_admin_may_confirm_for_others_but_not_themselves_or_owner(self):
+        _, other_admin = self.make_user_profile(
+            "notice-admin-2", account=self.account,
+            role=UserProfile.Role.ADMIN)
+
+        self.assertCountEqual(
+            expiry_notice_profiles(self.admin), [self.staff, other_admin])
+
+    def test_staff_may_confirm_for_nobody(self):
+        self.assertFalse(expiry_notice_profiles(self.staff).exists())
+
+    def test_removed_employees_and_other_accounts_are_not_listed(self):
+        _, removed = self.make_user_profile(
+            "notice-removed", account=self.account)
+        removed.is_active = False
+        removed.save()
+        self.make_user_profile("notice-other-account")
+
+        self.assertCountEqual(
+            expiry_notice_profiles(self.owner), [self.admin, self.staff])
+
+    def test_unconfirmed_profiles_leave_out_active_notices_only(self):
+        self.make_expiry_notice(self.admin, self.deadline_2026)
+        withdrawn = self.make_expiry_notice(self.staff, self.deadline_2026)
+        withdraw_expiry_notice(withdrawn, self.owner)
+        # A notice for another deadline doesn't count either
+        self.make_expiry_notice(self.admin, date(2027, 3, 31),
+                                informed_on=date(2026, 10, 1))
+
+        self.assertCountEqual(
+            unconfirmed_expiry_notice_profiles(
+                self.owner, self.deadline_2026),
+            [self.staff])
+
+    # ---- dates ----
+
+    def test_upcoming_deadline(self):
+        self.assertEqual(
+            upcoming_deadline(date(2026, 3, 31)), date(2026, 3, 31))
+        self.assertEqual(
+            upcoming_deadline(date(2026, 4, 1)), date(2027, 3, 31))
+        self.assertEqual(
+            upcoming_deadline(date(2026, 1, 1)), date(2026, 3, 31))
+
+    def test_informed_on_range(self):
+        # From 1 January of the year before, up to today...
+        self.assertEqual(
+            informed_on_range(date(2027, 3, 31), date(2026, 11, 1)),
+            (date(2026, 1, 1), date(2026, 11, 1)))
+        # ...but never after the deadline
+        self.assertEqual(
+            informed_on_range(date(2026, 3, 31), date(2026, 11, 1)),
+            (date(2025, 1, 1), date(2026, 3, 31)))
+
+    def test_notice_deadline_years(self):
+        # After 31 March: the last deadline and the upcoming one
+        self.assertEqual(
+            list(notice_deadline_years(date(2026, 11, 1))), [2026, 2027])
+        # Until 31 March also next year's, for a notice given in January
+        self.assertEqual(
+            list(notice_deadline_years(date(2027, 1, 7))),
+            [2026, 2027, 2028])
+        self.assertEqual(
+            list(notice_deadline_years(date(2027, 4, 1))), [2027, 2028])
 
 
 # --------------------------------------------------------------------------

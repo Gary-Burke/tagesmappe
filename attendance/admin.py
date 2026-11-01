@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import EmployeeLeaveYear, WorkingHours, Leave
+from .models import EmployeeLeaveYear, LeaveExpiryNotice, WorkingHours, Leave
 
 # Register your models here.
 
@@ -97,3 +97,22 @@ class LeaveAdmin(admin.ModelAdmin):
     @admin.display(description="Email", ordering="user_profile__user__email")
     def get_email(self, obj):
         return obj.user_profile.user.email
+
+
+@admin.register(LeaveExpiryNotice)
+class LeaveExpiryNoticeAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "user_profile",
+        "deadline",
+        "informed_on",
+        "confirmed_at",
+        "withdrawn_at",
+    )
+    list_filter = ("deadline",)
+    search_fields = (
+        "user_profile__first_name",
+        "user_profile__last_name",
+        "user_profile__user__email",
+    )
+    raw_id_fields = ("user_profile", "confirmed_by", "withdrawn_by")
