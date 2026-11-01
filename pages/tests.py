@@ -1574,7 +1574,7 @@ class GuideTests(PagesTestBase):
                 self.assertContains(response, 'lang="de"')
                 self.assertContains(response, f"<h1>{guide.title}</h1>",
                                     html=False)
-                self.assertContains(response, "Kurz gesagt")
+                self.assertContains(response, 'class="guide-summary"')
                 self.assertContains(
                     response,
                     f'<time datetime="{guide.modified.isoformat()}">')
@@ -1588,6 +1588,24 @@ class GuideTests(PagesTestBase):
                         self.assertContains(
                             response,
                             reverse("guide_detail", args=[other.slug]))
+
+    def test_answer_comes_first(self):
+        # Search engines and AI assistants quote the top of the page. The
+        # first paragraph after the H1 is the short answer, 40-60 words;
+        # the byline and the context come after it.
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                html = self.get(guide).content.decode()
+                after_h1 = html.split("</h1>", 1)[1]
+                first = re.match(
+                    r'\s*<div class="guide-summary">\s*<p[^>]*>(.*?)</p>',
+                    after_h1, re.S)
+                self.assertIsNotNone(first)
+                text = re.sub(r"<[^>]+>", " ", first.group(1))
+                self.assertGreaterEqual(len(text.split()), 40)
+                self.assertLessEqual(len(text.split()), 60)
+                self.assertLess(after_h1.index('class="guide-summary"'),
+                                after_h1.index('class="small guide-date"'))
 
     def test_guides_are_not_thin(self):
         # A guide under 800 words usually answers only part of the
@@ -1612,9 +1630,10 @@ class GuideTests(PagesTestBase):
     def test_guides_stay_german_for_english_users(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         response = self.get(GUIDES[0])
-        self.assertContains(response, "Kurz gesagt")
-        self.assertContains(
-            response, f"{GUIDES[0].modified.day}. Oktober")
+        self.assertContains(response, "Rechtsgrundlagen")
+        with translation.override("de"):
+            german_date = date_format(GUIDES[0].modified, "j. F Y")
+        self.assertContains(response, german_date)
 
     @override_settings(SITE_URL=CANONICAL_SITE_URL)
     def test_article_and_breadcrumb_structured_data(self):

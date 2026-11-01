@@ -34,16 +34,17 @@
         </nav>
 
         <h1>{{ guide.title }}</h1>
+
+        {# Answer first: the summary is the first paragraph after the H1, a direct answer of 40-60 words. #}
+        {# Search engines and AI assistants quote it. Byline, context and caveats come after it.        #}
+        <div class="guide-summary">
+            {% block summary %}{% endblock %}
+        </div>
+
         <p class="small guide-date">
             Von <a href="{% url 'author' %}" rel="author" class="guide-author">{{ founder.name }}</a> ·
             Stand: <time datetime="{{ guide.modified|date:'Y-m-d' }}">{{ guide.modified|date:"j. F Y" }}</time>
         </p>
-
-        <!-- Short answer first: the part search engines and voice assistants read out -->
-        <div class="guide-summary">
-            <p class="fw-bold mb-2">Kurz gesagt</p>
-            {% block summary %}{% endblock %}
-        </div>
 
         {% block body %}{% endblock %}
 

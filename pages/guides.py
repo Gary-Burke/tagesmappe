@@ -48,7 +48,7 @@ GUIDES = [
             "müssen und was bei Verstößen droht."
         ),
         published=date(2026, 10, 10),
-        modified=date(2026, 10, 31),
+        modified=date(2026, 11, 1),
     ),
     Guide(
         slug="urlaubsanspruch",
@@ -59,7 +59,7 @@ GUIDES = [
             "und im Eintrittsjahr."
         ),
         published=date(2026, 10, 10),
-        modified=date(2026, 10, 31),
+        modified=date(2026, 11, 1),
     ),
     Guide(
         slug="resturlaub",
@@ -70,7 +70,7 @@ GUIDES = [
             "hingewiesen hat."
         ),
         published=date(2026, 10, 10),
-        modified=date(2026, 10, 31),
+        modified=date(2026, 11, 1),
     ),
     Guide(
         slug="arbeitszeit-pausen",
@@ -82,7 +82,7 @@ GUIDES = [
             "Arbeitszeitgesetzes einfach erklärt."
         ),
         published=date(2026, 10, 10),
-        modified=date(2026, 10, 31),
+        modified=date(2026, 11, 1),
     ),
 ]
 
