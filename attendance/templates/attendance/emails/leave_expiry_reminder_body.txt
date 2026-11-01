@@ -1,0 +1,21 @@
+{% load i18n %}{# Plain text: no HTML escaping, or "O'Brien" is sent as "O&#x27;Brien" #}{% autoescape off %}{% blocktrans trimmed with first_name=recipient.first_name %}Hallo {{ first_name }},{% endblocktrans %}
+
+{% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}übertragener Resturlaub verfällt am {{ deadline_date }} nur, wenn Sie Ihre Mitarbeiter rechtzeitig aufgefordert haben, ihren Urlaub zu nehmen, und sie auf den Verfall hingewiesen haben.{% endblocktrans %}
+
+{% trans "Verfall am:" %} {{ carryover_deadline|date:"d.m.Y" }}
+{% trans "Noch nicht bestätigt:" %} {% blocktrans trimmed with unconfirmed=unconfirmed_count total=total_count %}{{ unconfirmed }} von {{ total }} Mitarbeitern{% endblocktrans %}
+
+{% trans "So gehen Sie vor:" %}
+1. {% trans "Schicken Sie jedem Mitarbeiter den Hinweis in Textform, zum Beispiel per E-Mail: wie viele Urlaubstage noch offen sind, die Aufforderung, den Urlaub rechtzeitig zu beantragen, und dass er sonst verfällt. Bewahren Sie einen Nachweis auf." %}
+2. {% trans "Bestätigen Sie in Tagesmappe, wen Sie an welchem Tag hingewiesen haben:" %} {{ notices_url }}
+
+{% trans "Ohne Ihre Bestätigung zieht Tagesmappe den übertragenen Resturlaub nicht ab. Er bleibt erhalten und wird ins nächste Jahr übertragen." %}
+
+{% trans "Tagesmappe verschickt den Hinweis nicht und prüft ihn nicht. Für den Hinweis, seinen Inhalt, den Zeitpunkt und den Nachweis sind Sie verantwortlich." %}
+
+{% trans "Ratgeber: Wann verfällt Resturlaub?" %} {{ guide_url }}
+
+{% trans "Bei Fragen erreichen Sie uns jederzeit unter" %} support@tagesmappe.de
+
+{% trans "Mit freundlichen Grüßen" %}
+{% trans "Ihr Tagesmappe-Team" %}{% endautoescape %}

@@ -186,6 +186,37 @@ class LeaveExpiryNotice(models.Model):
         return f"{self.user_profile} | {self.deadline}"
 
 
+class LeaveExpiryReminder(models.Model):
+    """
+    A reminder email sent to the owner or an admin to warn their
+    employees that carried-over leave expires on `deadline`, and to
+    confirm it in Tagesmappe (send_leave_expiry_reminders). One per
+    recipient and reminder window, which starts on `reminder_date`: the
+    row is saved before sending, so two runs can't both send it.
+    """
+    user_profile = models.ForeignKey(
+        UserProfile, on_delete=models.CASCADE,
+        related_name="leave_expiry_reminders")
+    reminder_date = models.DateField()
+    deadline = models.DateField()
+    # False if nobody was left to confirm, so no email was needed
+    email_sent = models.BooleanField(default=False)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user_profile", "reminder_date"],
+                name="unique_leave_expiry_reminder",
+            ),
+        ]
+        verbose_name = _("Erinnerung an Urlaubsverfall")
+        verbose_name_plural = _("Erinnerungen an Urlaubsverfall")
+
+    def __str__(self):
+        return f"{self.user_profile} | {self.reminder_date}"
+
+
 class WorkingHours(models.Model):
 
     user_profile = models.ForeignKey(

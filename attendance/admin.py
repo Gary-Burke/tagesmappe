@@ -1,5 +1,11 @@
 from django.contrib import admin
-from .models import EmployeeLeaveYear, LeaveExpiryNotice, WorkingHours, Leave
+from .models import (
+    EmployeeLeaveYear,
+    Leave,
+    LeaveExpiryNotice,
+    LeaveExpiryReminder,
+    WorkingHours,
+)
 
 # Register your models here.
 
@@ -116,3 +122,22 @@ class LeaveExpiryNoticeAdmin(admin.ModelAdmin):
         "user_profile__user__email",
     )
     raw_id_fields = ("user_profile", "confirmed_by", "withdrawn_by")
+
+
+@admin.register(LeaveExpiryReminder)
+class LeaveExpiryReminderAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "user_profile",
+        "reminder_date",
+        "deadline",
+        "email_sent",
+        "created_at",
+    )
+    list_filter = ("reminder_date", "email_sent")
+    search_fields = (
+        "user_profile__first_name",
+        "user_profile__last_name",
+        "user_profile__user__email",
+    )
+    raw_id_fields = ("user_profile",)

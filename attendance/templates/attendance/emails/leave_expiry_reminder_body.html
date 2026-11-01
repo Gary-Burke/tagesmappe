@@ -1,0 +1,186 @@
+{% load i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="x-apple-disable-message-reformatting" content="">
+    <title>Tagesmappe</title>
+
+    <style>
+        html,
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+
+        img {
+            -ms-interpolation-mode: bicubic;
+            border: 0;
+            height: auto;
+            line-height: 100%;
+            outline: none;
+            text-decoration: none;
+        }
+
+        p {
+            margin: 0 0 16px 0;
+        }
+
+        @media only screen and (max-width: 600px) {
+            .email-container {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            .content {
+                padding: 24px 20px !important;
+            }
+
+            .header {
+                padding: 20px !important;
+            }
+
+            .footer {
+                padding: 16px 20px !important;
+            }
+
+            .details-table td {
+                font-size: 15px !important;
+                line-height: 22px !important;
+            }
+
+            .logo {
+                width: 140px !important;
+                max-width: 140px !important;
+            }
+        }
+    </style>
+</head>
+
+<body
+    style="margin:0; padding:0; width:100%; background-color:#f4f4f4; font-family:Arial, Helvetica, sans-serif; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%;">
+
+    <!-- Background -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+        style="width:100%; background-color:#f4f4f4; margin:0; padding:0;">
+        <tr>
+            <td align="center" style="padding:20px 10px;">
+
+                <!-- Email container -->
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+                    class="email-container"
+                    style="width:100%; max-width:600px; background-color:#ffffff; border-radius:6px; overflow:hidden;">
+
+                    <!-- Header -->
+                    <tr>
+                        <td align="center" class="header" style="background-color:#133453; padding:24px 20px;">
+                            <img src="{{ site_url }}/static/images/logo-email.png" alt="Tagesmappe" width="160"
+                                class="logo"
+                                style="display:block; width:160px; max-width:160px; height:auto; margin:0 auto;">
+                        </td>
+                    </tr>
+
+                    <!-- Main content -->
+                    <tr>
+                        <td class="content"
+                            style="padding:32px 40px; color:#222222; font-size:16px; line-height:24px; font-family:Arial, Helvetica, sans-serif;">
+
+                            <p style="margin:0 0 16px 0; font-size:16px; line-height:24px; color:#222222;">
+                                {% blocktrans trimmed with first_name=recipient.first_name %}Hallo {{ first_name }},{% endblocktrans %}
+                            </p>
+
+                            <p style="margin:0 0 20px 0; font-size:16px; line-height:24px; color:#222222;">
+                                {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}übertragener Resturlaub verfällt am {{ deadline_date }} nur, wenn Sie Ihre Mitarbeiter rechtzeitig aufgefordert haben, ihren Urlaub zu nehmen, und sie auf den Verfall hingewiesen haben.{% endblocktrans %}
+                            </p>
+
+                            <!-- Deadline and open confirmations -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                                class="details-table"
+                                style="width:100%; margin:0 0 24px 0; border:1px solid #eeeeee; border-radius:4px; border-collapse:separate;">
+                                <tr>
+                                    <td
+                                        style="padding:10px 12px; color:#666666; font-size:16px; line-height:24px; border-bottom:1px solid #eeeeee;">
+                                        {% trans "Verfall am:" %}
+                                    </td>
+                                    <td align="right"
+                                        style="padding:10px 12px; color:#222222; font-size:16px; line-height:24px; font-weight:bold; border-bottom:1px solid #eeeeee;">
+                                        {{ carryover_deadline|date:"d.m.Y" }}
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="padding:10px 12px; color:#666666; font-size:16px; line-height:24px;">
+                                        {% trans "Noch nicht bestätigt:" %}
+                                    </td>
+                                    <td align="right"
+                                        style="padding:10px 12px; color:#222222; font-size:16px; line-height:24px; font-weight:bold;">
+                                        {% blocktrans trimmed with unconfirmed=unconfirmed_count total=total_count %}{{ unconfirmed }} von {{ total }} Mitarbeitern{% endblocktrans %}
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <p style="margin:0 0 8px 0; font-size:16px; line-height:24px; color:#222222; font-weight:bold;">
+                                {% trans "So gehen Sie vor:" %}
+                            </p>
+                            <ol style="margin:0 0 20px 0; padding-left:20px; font-size:16px; line-height:24px; color:#222222;">
+                                <li style="margin:0 0 8px 0;">{% trans "Schicken Sie jedem Mitarbeiter den Hinweis in Textform, zum Beispiel per E-Mail: wie viele Urlaubstage noch offen sind, die Aufforderung, den Urlaub rechtzeitig zu beantragen, und dass er sonst verfällt. Bewahren Sie einen Nachweis auf." %}</li>
+                                <li>{% trans "Bestätigen Sie in Tagesmappe, wen Sie an welchem Tag hingewiesen haben:" %}</li>
+                            </ol>
+
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                                style="margin: 24px 0;">
+                                <tr>
+                                    <td align="center">
+                                        <a href="{{ notices_url }}"
+                                            style="display:inline-block; background-color:#133453; color:#ffffff; padding:12px 24px; border-radius:4px; text-decoration:none; font-weight:bold;">{% trans "Hinweis bestätigen" %}</a>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <p style="margin:0 0 20px 0; font-size:16px; line-height:24px; color:#222222;">
+                                {% trans "Ohne Ihre Bestätigung zieht Tagesmappe den übertragenen Resturlaub nicht ab. Er bleibt erhalten und wird ins nächste Jahr übertragen." %}
+                            </p>
+
+                            <p style="margin:0 0 20px 0; font-size:14px; line-height:22px; color:#666666;">
+                                {% trans "Tagesmappe verschickt den Hinweis nicht und prüft ihn nicht. Für den Hinweis, seinen Inhalt, den Zeitpunkt und den Nachweis sind Sie verantwortlich." %}
+                                <a href="{{ guide_url }}" style="color:#133453; text-decoration:underline;">{% trans "Ratgeber: Wann verfällt Resturlaub?" %}</a>
+                            </p>
+
+                            <p style="margin:0 0 16px 0; font-size:16px; line-height:24px; color:#222222;">
+                                {% trans "Bei Fragen erreichen Sie uns jederzeit unter" %}
+                                <a href="mailto:support@tagesmappe.de"
+                                    style="color:#133453; text-decoration:underline;">support@tagesmappe.de</a>.
+                            </p>
+
+                            <p style="margin:0; font-size:16px; line-height:24px; color:#222222;">
+                                {% trans "Mit freundlichen Grüßen" %}<br>
+                                {% trans "Ihr Tagesmappe-Team" %}
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td align="center" class="footer"
+                            style="background-color:#f4f4f4; padding:16px 20px; color:#999999; font-size:12px; line-height:18px; font-family:Arial, Helvetica, sans-serif;">
+                            Tagesmappe · {{ site_url }}
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+
+</html>
