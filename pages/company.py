@@ -18,7 +18,9 @@ Each entry is (link text, URL), for example:
 from dataclasses import dataclass
 
 COMPANY_PROFILES: list[tuple[str, str]] = [
-    # TODO: add the company's own profiles, at least three
+    ("Youtube", "https://www.youtube.com/@Tagesmappe"),
+    ("X (Twitter)", "https://x.com/Tagesmappe"),
+    ("Instagram", "https://www.instagram.com/tagesmappe/")
 ]
 
 

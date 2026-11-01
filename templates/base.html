@@ -402,12 +402,12 @@
 
     <!-- Footer Section -->
     <footer class="mt-auto">
-        <div class="container py-4">
+        <div class="container pb-4">
             <!-- Footer links -->
-            <div class="d-flex flex-column ms-5 ms-sm-0 flex-sm-row flex-wrap justify-content-between">
+            <div class="footer-links">
 
                 <!-- Legal -->
-                <ul class="list-unstyled d-block col-10 col-sm-3 order-last order-sm-first mt-2 mt-sm-0 ms-sm-2">
+                <ul class="list-unstyled d-block legal">
                     <li class="footer-heading">{% trans "Rechtliches" %}</li>
                     <!-- AGB -->
                     <li><a href="{% url 'agb' %}" target="_blank">{% trans "AGB" %}</a></li>
@@ -421,7 +421,7 @@
                 </ul>
 
                 <!-- Explore -->
-                <ul class="list-unstyled d-block col-10 col-sm-3">
+                <ul class="list-unstyled d-block">
                     <li class="footer-heading">{% trans "Entdecken" %}</li>
                     <li><a href="{% url 'help' %}">{% trans "Hilfe" %}</a></li>
                     <li><a href="{% url 'guide_index' %}">{% trans "Ratgeber" %}</a></li>
@@ -430,11 +430,16 @@
                 </ul>
 
                 <!-- Contact -->
-                <ul class="list-unstyled d-block col-10 col-sm-3 mt-2 mt-sm-0" style="max-width: 5.2rem;">
+                <ul class="list-unstyled d-block">
                     <li class="footer-heading">{% trans "Kontakt" %}</li>
                     <li><a href="{{ pricing_url }}">{% trans "Preise" %}</a></li>                      
                     <li><a href="{% url 'help' %}#kontakt">{% trans "Kontakt" %}</a></li>
                     <li><a href="{% url 'about' %}">{% trans "Über uns" %}</a></li>
+                </ul>
+
+                <!-- Social -->
+                <ul class="list-unstyled d-block">
+                    <li class="footer-heading">{% trans "Folgen" %}</li>
                     <!-- The company's own profiles, also sameAs in the structured data (pages/company.py) -->
                     {% for profile in company_profiles %}
                     <li><a href="{{ profile.url }}" target="_blank" rel="noopener me">{{ profile.label }}</a></li>
@@ -443,7 +448,7 @@
             </div>
 
             <!-- Cookie banner -->
-            <p class="text-start ms-2 mb-3 mt-4">
+            <p class="text-start ms-2 mb-4 mt-5">
                 {% blocktrans trimmed %}
                 <strong>Datenschutz als Erstes:</strong> Wir verwenden ausschließlich notwendige Cookies, die für den
                 sicheren Betrieb

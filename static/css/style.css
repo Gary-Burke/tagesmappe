@@ -343,7 +343,13 @@ footer a:hover {
 }
 
 footer ul li {
-    margin-top: 0.3rem;
+    margin-top: 0;
+}
+
+footer ul li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
 }
 
 .footer-heading {
@@ -361,6 +367,19 @@ footer ul li {
 footer .container {
     max-width: 69rem;
 }
+
+.footer-links {
+    display: flex;
+    flex-flow: column nowrap;
+    justify-content: space-between;
+}
+
+.footer-links ul {
+    margin: 2rem 2rem 0 2rem;
+    width: fit-content;
+    min-width: 9.4rem;
+}
+
 
 /* allauth */
 
@@ -407,21 +426,7 @@ footer .container {
 /* ----- Media Queries ----- */
 
 /* Phones - below 576px */
-@media screen and (max-width: 575.98px) {
-
-    /* Footer links one below the other, each 44px high */
-    footer ul li {
-        margin-top: 0;
-    }
-
-    footer ul li a {
-        display: inline-flex;
-        align-items: center;
-        min-height: 2rem;     
-    }
-
-}
-
+@media screen and (max-width: 575.98px) {}
 
 /* Small screen sizes - 360px up*/
 @media screen and (min-width: 360px) {
@@ -430,12 +435,25 @@ footer .container {
     }
 }
 
-/* Small screen sizes - 420px up*/
-@media screen and (min-width: 420px) {
-    footer ul {
-        display: inline-flex;
+
+/* Small screen sizes - 450px up to*/
+@media screen and (max-width: 450px) {
+    .footer-links .legal {
+        order: 1;
     }
 }
+
+
+/* Small screen sizes - 450px up*/
+@media screen and (min-width: 450px) {
+    .footer-links {
+        display: flex;
+        flex-flow: row wrap;
+        justify-content: space-between;
+    }
+
+}
+
 
 /* Medium screen sizes - 768px up*/
 @media screen and (min-width: 768px) {
@@ -447,6 +465,16 @@ footer .container {
         font-size: 1.5rem;
     }
 }
+
+
+/* Medium screen sizes - 992px up*/
+@media screen and (min-width: 992px) {
+    footer ul li a {
+        min-height: 1.8rem;
+    }
+}
+
+
 
 /* XX-Large screen sizes - 1600px up*/
 @media screen and (min-width: 1600px) {
