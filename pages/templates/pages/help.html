@@ -47,6 +47,7 @@ block are never rendered, so these URLs would be empty.
 {% url 'account_settings' as account_settings_url %}
 {% url 'pricing' as pricing_url %}
 {% url 'guide_detail' 'resturlaub' as guide_carryover_url %}
+{% url 'leave_expiry_notices' as leave_expiry_notices_url %}
 {% url 'userprofile' user.userprofile.id as profile_url %}
 
 <section class="container">
@@ -257,13 +258,12 @@ block are never rendered, so these URLs would be empty.
                 </h3>
                 <div id="resturlaub-body" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        <p>{% trans "Nicht genommener Jahresurlaub wird ins nächste Jahr übertragen. Übertragenen Urlaub, der bis zum 31. März nicht genommen wurde, zeigt Tagesmappe als abgelaufen an und zählt ihn nicht mehr zu den verbleibenden Tagen. Ihre Übersicht im Bereich „Abwesenheit“ zeigt Ihnen Anspruch, übertragene Tage und verbleibende Tage." %}
+                        <p>{% trans "Nicht genommener Jahresurlaub wird ins nächste Jahr übertragen. Übertragenen Urlaub, der bis zum 31. März nicht genommen wurde, zieht Tagesmappe nur ab, wenn Ihr Arbeitgeber in Tagesmappe bestätigt hat, Sie auf den Verfall hingewiesen zu haben. Ohne diese Bestätigung bleibt er erhalten und wird wieder ins nächste Jahr übertragen. Ihre Übersicht im Bereich „Abwesenheit“ zeigt Ihnen Anspruch, übertragene Tage, verbleibende Tage und ob der Hinweis bestätigt wurde." %}
                         </p>
                         <p class="mb-0">{% blocktrans trimmed %}Wichtig: Nach der Rechtsprechung verfällt der
-                            gesetzliche
-                            Urlaub nur, wenn der Arbeitgeber den Mitarbeiter rechtzeitig aufgefordert hat, den Urlaub
-                            zu nehmen, und ihn auf den Verfall hingewiesen hat. Die Anzeige in Tagesmappe ersetzt
-                            diesen Hinweis nicht. Mehr dazu im Ratgeber:
+                            gesetzliche Urlaub nur, wenn der Arbeitgeber den Mitarbeiter rechtzeitig aufgefordert
+                            hat, den Urlaub zu nehmen, und ihn auf den Verfall hingewiesen hat. Tagesmappe verschickt
+                            diesen Hinweis nicht und prüft ihn nicht. Mehr dazu im Ratgeber:
                             <a href="{{ guide_carryover_url }}">Wann verfällt Resturlaub?</a>{% endblocktrans %}</p>
                     </div>
                 </div>
@@ -309,6 +309,29 @@ block are never rendered, so these URLs would be empty.
                         entscheiden Sie über die Anträge der Mitarbeiter und des anderen Admins. Über Ihre eigenen
                         Anträge und die des Inhabers entscheidet der Inhaber. Bei jedem neuen Antrag, über den Sie
                         entscheiden können, erhalten Sie eine E-Mail.{% endblocktrans %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="admin-urlaubsverfall">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#admin-urlaubsverfall-body" aria-expanded="false"
+                        aria-controls="admin-urlaubsverfall-body">{% trans "Wie bestätige ich den Hinweis auf den Urlaubsverfall?" %}</button>
+                </h3>
+                <div id="admin-urlaubsverfall-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>{% blocktrans trimmed %}Übertragener Resturlaub verfällt nur, wenn die Mitarbeiter
+                            rechtzeitig aufgefordert wurden, ihren Urlaub zu nehmen, und auf den Verfall hingewiesen
+                            wurden. Ist das geschehen, bestätigen Sie unter <a
+                                href="{{ leave_expiry_notices_url }}">Urlaubsverfall</a>, wer an welchem Tag
+                            hingewiesen wurde. Sie bestätigen für die Mitarbeiter und den anderen Admin, nicht für
+                            sich selbst und nicht für den Inhaber.{% endblocktrans %}</p>
+                        <p class="mb-0">{% blocktrans trimmed %}Nur bei bestätigten Mitarbeitern zieht Tagesmappe
+                            Resturlaub ab, der bis zum 31. März nicht genommen wurde. Im Januar und im Oktober
+                            erinnert Tagesmappe Sie per E-Mail. Tagesmappe verschickt den Hinweis nicht und prüft ihn
+                            nicht. Mehr dazu im Ratgeber: <a href="{{ guide_carryover_url }}">Wann verfällt
+                                Resturlaub?</a>{% endblocktrans %}</p>
                     </div>
                 </div>
             </div>
@@ -400,6 +423,33 @@ block are never rendered, so these URLs would be empty.
                             href="{{ team_leave_requests_url }}">Urlaubsanträge</a>. Solange Anträge auf Ihre
                         Entscheidung warten, zeigt das Menü neben „Abwesenheit“ einen Hinweispunkt. Sie erhalten
                         außerdem eine E-Mail bei jedem neuen Antrag.{% endblocktrans %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" id="urlaubsverfall">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#urlaubsverfall-body" aria-expanded="false"
+                        aria-controls="urlaubsverfall-body">{% trans "Wann zieht Tagesmappe übertragenen Resturlaub ab?" %}</button>
+                </h3>
+                <div id="urlaubsverfall-body" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>{% blocktrans trimmed %}Übertragener Resturlaub verfällt nur, wenn Sie Ihre Mitarbeiter
+                            rechtzeitig aufgefordert haben, ihren Urlaub zu nehmen, und sie auf den Verfall
+                            hingewiesen haben. Schicken Sie den Hinweis in Textform, zum Beispiel per E-Mail, und
+                            bewahren Sie einen Nachweis auf. Bestätigen Sie danach unter <a
+                                href="{{ leave_expiry_notices_url }}">Urlaubsverfall</a>, wen Sie an welchem Tag
+                            hingewiesen haben. Sie können einzelne Mitarbeiter oder alle auf einmal
+                            auswählen.{% endblocktrans %}</p>
+                        <p>{% blocktrans trimmed %}Nur bei bestätigten Mitarbeitern zieht Tagesmappe Resturlaub ab,
+                            der bis zum 31. März nicht genommen wurde. Bei allen anderen bleibt er erhalten. Ihr
+                            eigener Resturlaub als Inhaber verfällt nicht. Im Januar und im Oktober erinnert
+                            Tagesmappe Sie und Ihre Admins per E-Mail.{% endblocktrans %}</p>
+                        <p class="mb-0">{% blocktrans trimmed %}Tagesmappe verschickt den Hinweis nicht und prüft
+                            nicht, ob, wann und wie Sie hingewiesen haben. Dafür und für die Richtigkeit Ihrer
+                            Bestätigungen sind Sie verantwortlich. Mehr dazu im Ratgeber: <a
+                                href="{{ guide_carryover_url }}">Wann verfällt Resturlaub?</a>{% endblocktrans %}</p>
                     </div>
                 </div>
             </div>

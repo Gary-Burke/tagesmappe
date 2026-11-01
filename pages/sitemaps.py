@@ -17,17 +17,17 @@ PAGE_MODIFIED = {
     "index": date(2026, 10, 31),
     "pricing": date(2026, 10, 31),
     "time_tracking": date(2026, 10, 31),
-    "leave_management": date(2026, 10, 31),
+    "leave_management": date(2026, 11, 1),
     "guide_index": date(2026, 10, 31),
     "about": date(2026, 10, 31),
     "author": date(2026, 11, 1),
-    "help": date(2026, 10, 31),
+    "help": date(2026, 11, 1),
     "privacy_policy": date(2026, 10, 31),
     "agb": date(2026, 10, 31),
     "impressum": date(2026, 10, 31),
-    "avv": date(2026, 10, 31),
+    "avv": date(2026, 11, 1),
     "data_schema": date(2026, 11, 1),
-    "service_description": date(2026, 10, 31),
+    "service_description": date(2026, 11, 1),
 }
 
 

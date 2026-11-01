@@ -4406,6 +4406,17 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
         self.assertContains(response, 'min="2026-01-01"')
         self.assertContains(response, 'max="2026-11-01"')
 
+    def test_page_is_translated(self):
+        self.login(self.owner_user)
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+
+        response = self.client.get(self.url)
+
+        self.assertContains(response, "Leave expiry notice")
+        self.assertContains(response, "Expiry on 31.03.2027")
+        self.assertContains(response, "Select all")
+        self.assertContains(response, "Confirm notice")
+
     def test_leave_dashboard_links_the_page_for_team_admins_only(self):
         for user, expected in ((self.owner_user, True),
                                (self.admin_user, True),
@@ -4763,6 +4774,21 @@ class LeaveExpiryReminderCommandTests(AttendanceTestMixin, TestCase):
         html = email.alternatives[0][0]
         self.assertIn("2 von 2 Mitarbeitern", html)
         self.assertIn("?year=2027", html)
+
+    def test_email_is_written_in_the_recipients_language(self):
+        self.owner.preferred_language = "en"
+        self.owner.save()
+
+        self.run_on(date(2027, 1, 7))
+
+        email = next(message for message in mail.outbox
+                     if message.to == ["reminder-owner@example.com"])
+        self.assertEqual(
+            email.subject,
+            "Reminder: leave expiry notice for 31.03.2027 | Tagesmappe")
+        self.assertIn("2 of 2 employees", email.body)
+        self.assertIn("Tagesmappe neither sends nor checks the notice.",
+                      email.body)
 
     def test_admin_count_leaves_out_themselves(self):
         self.run_on(date(2027, 1, 7))

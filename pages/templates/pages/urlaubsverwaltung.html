@@ -108,6 +108,7 @@
                 <li>{% trans "Feiertage und arbeitsfreie Wochenenden zählen nicht als Urlaubstage" %}</li>
                 <li>{% trans "Anteiliger Urlaubsanspruch im Eintrittsjahr" %}</li>
                 <li>{% trans "Resturlaub wird automatisch ins Folgejahr übertragen" %}</li>
+                <li>{% trans "Bestätigung des Hinweises auf den Urlaubsverfall, mit Erinnerung im Januar und Oktober" %}</li>
                 <li>{% trans "Teamkalender mit allen Abwesenheiten" %}</li>
                 <li>{% trans "Abwesenheitsverlauf und verbleibende Urlaubstage für jeden Mitarbeiter" %}</li>
             </ul>
@@ -139,6 +140,9 @@
             <h2 id="carryover-heading">{% trans "Wann verfällt Resturlaub?" %}</h2>
             <p class="mt-3">
                 {% trans "Übertragener Urlaub muss in der Regel bis zum 31. März des Folgejahres genommen werden. Der gesetzliche Urlaub verfällt aber nur, wenn Sie Ihre Mitarbeiter rechtzeitig aufgefordert haben, den Urlaub zu nehmen, und auf den Verfall hingewiesen haben." %}
+            </p>
+            <p>
+                {% trans "In Tagesmappe bestätigen Sie, wen Sie an welchem Tag hingewiesen haben. Erst dann zieht Tagesmappe Resturlaub ab, der bis zum 31. März nicht genommen wurde. Im Januar und im Oktober erinnert Tagesmappe Sie per E-Mail. Den Hinweis selbst schicken Sie in Textform." %}
             </p>
             <p class="mb-0"><a href="{{ guide_carryover_url }}">{% trans "Ratgeber: Wann verfällt Resturlaub?" %}</a>
             </p>
