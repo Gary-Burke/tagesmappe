@@ -18,7 +18,12 @@ from django.urls import reverse
 from django.utils import timezone, translation
 from django.views import View
 
-from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
+from attendance.models import (
+    EmployeeLeaveYear,
+    Leave,
+    LeaveExpiryNotice,
+    WorkingHours,
+)
 from billing.models import SubscriptionPlan
 from legal.models import ConsentRecord
 from profiles.models import Account, Invitation, UserProfile
@@ -1398,6 +1403,12 @@ class ExportDataTests(BusinessTestMixin, TestCase):
         self.invitation = Invitation.objects.create(
             account=self.account, invited_by=self.owner,
             email="new@example.com")
+        self.notice = LeaveExpiryNotice.objects.create(
+            user_profile=self.staff, deadline=dt.date(2027, 3, 31),
+            informed_on=dt.date(2026, 10, 15), confirmed_by=self.owner)
+        LeaveExpiryNotice.objects.create(
+            user_profile=self.other, deadline=dt.date(2026, 3, 31),
+            informed_on=dt.date(2026, 3, 2))
 
     def download(self, user=None):
         if user is not None:
@@ -1461,6 +1472,18 @@ class ExportDataTests(BusinessTestMixin, TestCase):
             [row["email"] for row in data["invitations"]],
             ["new@example.com"],
         )
+
+    def test_leave_expiry_notices_are_exported(self):
+        files = self.read_zip(self.download(self.owner_user))
+
+        data = json.loads(files["data.json"])["data"]
+        self.assertEqual(len(data["leave_expiry_notices"]), 1)
+        row = data["leave_expiry_notices"][0]
+        self.assertEqual(row["profile_id"], self.staff.pk)
+        self.assertEqual(row["deadline"], "2027-03-31")
+        self.assertEqual(row["informed_on"], "2026-10-15")
+        self.assertEqual(row["confirmed_by_profile_id"], self.owner.pk)
+        self.assertIsNone(row["withdrawn_at"])
 
     def test_formula_prefix_for_text_but_not_for_numbers(self):
         files = self.read_zip(self.download(self.owner_user))

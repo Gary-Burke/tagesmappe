@@ -19,7 +19,12 @@ from typing import Callable
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 
-from attendance.models import EmployeeLeaveYear, Leave, WorkingHours
+from attendance.models import (
+    EmployeeLeaveYear,
+    Leave,
+    LeaveExpiryNotice,
+    WorkingHours,
+)
 from legal.models import ConsentRecord
 from profiles.models import (
     Account,
@@ -31,7 +36,7 @@ from profiles.models import (
 
 from .models import BusinessDetails
 
-SCHEMA_VERSION = "1.2"
+SCHEMA_VERSION = "1.3"
 
 CSV_DELIMITER = ";"  # German Excel opens this directly
 # Cells starting with these characters can be run as formulas by Excel.
@@ -147,8 +152,9 @@ CATEGORIES = (
                                                     "Vorjahr")),
             Field("carryover_used_days", "decimal", _("Genommener "
                                                       "Resturlaub")),
-            Field("carryover_expired_days", "decimal", _("Verfallener "
-                                                         "Resturlaub")),
+            Field("carryover_expired_days", "decimal",
+                  _("Verfallener Resturlaub (nur mit bestätigtem Hinweis, "
+                    "siehe leave_expiry_notices)")),
             Field("annual_leave_taken_days", "decimal",
                   _("Genommener Jahresurlaub gesamt")),
             Field("current_year_used_days", "decimal",
@@ -156,6 +162,34 @@ CATEGORIES = (
             Field("remaining_days", "decimal", _("Verbleibender Urlaub")),
             Field("calculated_at", "datetime", _("Zeitpunkt der "
                                                  "Berechnung")),
+        ),
+    ),
+    Category(
+        key="leave_expiry_notices",
+        description=_("Bestätigungen des Inhabers oder eines Admins, dass "
+                      "ein Mitarbeiter auf den Verfall seines übertragenen "
+                      "Resturlaubs hingewiesen wurde, auch "
+                      "zurückgenommene. Ohne gültige Bestätigung verfällt "
+                      "der Resturlaub in Tagesmappe nicht."),
+        queryset=lambda account: LeaveExpiryNotice.objects.filter(
+            user_profile__account=account).order_by("id"),
+        fields=(
+            Field("profile_id", "integer", _("Kennung des Profils "
+                                             "(siehe profiles)"),
+                  "user_profile_id"),
+            Field("deadline", "date", _("Verfall des übertragenen "
+                                        "Resturlaubs (31. März)")),
+            Field("informed_on", "date", _("Tag des Hinweises an den "
+                                           "Mitarbeiter")),
+            Field("confirmed_by_profile_id", "integer",
+                  _("Kennung des bestätigenden Profils"), "confirmed_by_id"),
+            Field("confirmed_at", "datetime", _("Zeitpunkt der "
+                                                "Bestätigung")),
+            Field("withdrawn_by_profile_id", "integer",
+                  _("Kennung des Profils, das die Bestätigung "
+                    "zurückgenommen hat"), "withdrawn_by_id"),
+            Field("withdrawn_at", "datetime", _("Zeitpunkt der Rücknahme "
+                                                "(leer = gültig)")),
         ),
     ),
     Category(
