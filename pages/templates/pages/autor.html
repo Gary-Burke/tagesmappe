@@ -23,7 +23,7 @@
 <section class="container content-page about" lang="de">
     <div class="col-lg-10 col-xl-8 mx-auto">
 
-        <!-- The photo and profile link appear once set in pages/founder.py -->
+        <!-- The photo and profile links appear once set in pages/founder.py -->
         <div class="founder d-flex align-items-center">
             {% if founder.photo %}
             <img src="{% static founder.photo %}" alt="{{ founder.name }}" width="96" height="96"
@@ -32,10 +32,10 @@
             <div>
                 <h1 class="mb-1">{{ founder.name }}</h1>
                 <p class="mb-0">Gründer von Tagesmappe · Autor des Ratgebers</p>
-                {% if founder.profile_url %}
-                <a href="{{ founder.profile_url }}" target="_blank" rel="noopener me">{{ founder.profile_label }}<i
+                {% for profile in founder.profiles %}
+                <a href="{{ profile.url }}" target="_blank" rel="noopener me" class="me-3">{{ profile.label }}<i
                         class="fa-solid fa-up-right-from-square ms-1" aria-hidden="true"></i></a>
-                {% endif %}
+                {% endfor %}
             </div>
         </div>
 

@@ -119,8 +119,8 @@ def founder_structured_data() -> dict[str, Any]:
     person: dict[str, Any] = {"@type": "Person", "name": founder.name}
     if founder.photo:
         person["image"] = f"{settings.SITE_URL}{static(founder.photo)}"
-    if founder.profile_url:
-        person["sameAs"] = [founder.profile_url]
+    if founder.profiles:
+        person["sameAs"] = [profile.url for profile in founder.profiles]
     return person
 
 
