@@ -2915,23 +2915,22 @@ msgstr "This website is currently under construction."
 msgid "In Kürze verfügbar!"
 msgstr "Coming soon!"
 
-#: .\pages\templates\pages\index.html:40
+#: .\pages\templates\pages\index.html:43
 msgid ""
 "<span class=\"d-block\">Arbeitszeit erfassen</span> <span class=\"d-block\" "
-"style=\"color: var(--alt-color);\">und Urlaub verwalten.</span>"
+"style=\"color: var(--alt-color);\">und Urlaub verwalten</span>"
 msgstr ""
 "<span class=\"d-block\">Track working time</span> <span class=\"d-block\" "
-"style=\"color: var(--alt-color);\">and manage leave.</span>"
+"style=\"color: var(--alt-color);\">and manage leave</span>"
 
-#: .\pages\templates\pages\index.html:46
+#: .\pages\templates\pages\index.html:49
 msgid ""
-"Zeiterfassung und Urlaubsplanung für Inhaber kleiner Unternehmen. DSGVO-"
-"konform. Alle Ihre Daten verbleiben in Europa und werden sicher auf Servern "
-"innerhalb der EU gespeichert."
+"Zeiterfassung und Urlaubsplanung für kleine Unternehmen. DSGVO-konform. Alle "
+"Ihre Daten verbleiben in Europa und werden sicher auf Servern innerhalb der "
+"EU gespeichert."
 msgstr ""
-"Time tracking and vacation planning for small business owners. GDPR-"
-"compliant. All your data remains in Europe and is securely stored on servers "
-"within the EU."
+"Time tracking and vacation planning for small businesses. GDPR-compliant. All "
+"your data remains in Europe and is securely stored on servers within the EU."
 
 #: .\pages\templates\pages\index.html:52
 #, python-format
@@ -3080,14 +3079,6 @@ msgstr "More about leave management"
 msgid "Überblick für Inhaber"
 msgstr "Overview for owners"
 
-#: .\pages\templates\pages\index.html:250
-msgid ""
-"Als Inhaber sehen Sie die Arbeitszeiten und Abwesenheiten Ihres gesamten "
-"Teams auf einen Blick und treffen Entscheidungen ohne Rückfragen."
-msgstr ""
-"As the owner, you see the working hours and absences of your entire team at "
-"a glance and can make decisions without follow-up questions."
-
 #: .\pages\templates\pages\index.html:253
 #: .\pages\templates\pages\urlaubsverwaltung.html:111
 msgid "Teamkalender mit allen Abwesenheiten"
@@ -3096,6 +3087,10 @@ msgstr "Team calendar with all absences"
 #: .\pages\templates\pages\index.html:254
 msgid "Arbeitszeitübersicht für jeden Mitarbeiter"
 msgstr "Working hours overview for every employee"
+
+#: .\pages\templates\pages\index.html:257
+msgid "Urlaubsübersicht für jeden Mitarbeiter"
+msgstr "Leave overview for every employee"
 
 #: .\pages\templates\pages\index.html:255
 msgid "Mitarbeiter per E-Mail einladen und verwalten"
@@ -4151,16 +4146,6 @@ msgstr "Find the Right Plan for You"
 msgid "Festpreis für das ganze Team – nicht pro Mitarbeiter"
 msgstr "A fixed price for the whole team – not per employee"
 
-#: .\profiles\templates\profiles\pricing.html:42
-msgid ""
-"Viele Anbieter rechnen pro Mitarbeiter ab. Bei Tagesmappe zahlen Sie einen "
-"festen Monatspreis für Ihr Team: Ein weiterer Mitarbeiter kostet nichts "
-"extra, solange Ihr Plan Platz hat."
-msgstr ""
-"Many providers charge per employee. With Tagesmappe you pay a fixed monthly "
-"price for your team: another employee costs nothing extra as long as your "
-"plan has room."
-
 #: .\profiles\templates\profiles\pricing.html:58
 msgid "Empfohlen für die meisten Betriebe"
 msgstr "Recommended for most businesses"
@@ -4940,6 +4925,10 @@ msgstr "Discover"
 #: .\templates\base.html:415
 msgid "Ratgeber"
 msgstr "Guides (in German)"
+
+#: .\templates\base.html:442
+msgid "Folgen"
+msgstr "Follow"
 
 #: .\templates\base.html:431
 msgid ""

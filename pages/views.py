@@ -13,6 +13,7 @@ from .social_proof import get_social_proof
 from .structured_data import (
     about_structured_data,
     article_structured_data,
+    author_page_structured_data,
     breadcrumb_structured_data,
     home_structured_data,
 )
@@ -120,6 +121,18 @@ def about(request):
         "structured_data": about_structured_data(request.path),
     }
     return render(request, "pages/ueber_uns.html", context)
+
+
+def author(request):
+    """
+    The author page of the Ratgeber: the founder with a short bio, their
+    profile and every guide. Each guide links here from its byline.
+    """
+    context = {
+        "guides": GUIDES,
+        "structured_data": author_page_structured_data(request.path),
+    }
+    return render(request, "pages/autor.html", context)
 
 
 def indexnow_key(request, key):

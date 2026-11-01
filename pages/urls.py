@@ -21,4 +21,5 @@ urlpatterns = [
     path("ratgeber/", views.guide_index, name="guide_index"),
     path("ratgeber/<slug:slug>/", views.guide_detail, name="guide_detail"),
     path("ueber-uns/", views.about, name="about"),
+    path("autor/gary-burke/", views.author, name="author"),
 ]

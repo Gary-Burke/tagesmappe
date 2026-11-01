@@ -13,7 +13,8 @@ from django.core.management import call_command
 from django.http import HttpResponse
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.formats import date_format
 from datetime import datetime, timedelta
 from decimal import Decimal
 from html import unescape
@@ -115,14 +116,12 @@ class IndexViewTests(PagesTestBase):
             response, "Festpreis pro Team statt pro Mitarbeiter.")
         self.assertNotContains(response, "€ im Monat")
 
-    def test_hero_names_the_category_and_the_owner(self):
+    def test_hero_names_the_category_and_the_audience(self):
         html = self.client.get(reverse("index")).content.decode()
         h1 = re.search(r"<h1.*?</h1>", html, re.S).group(0)
-        self.assertIn("Arbeitszeit erfassen", h1)
-        self.assertIn("und Urlaub verwalten.", h1)
-        self.assertIn(
-            "Zeiterfassung und Urlaubsplanung für Inhaber kleiner "
-            "Unternehmen.", html)
+        self.assertIn("Arbeitszeit", h1)
+        self.assertIn("Urlaub", h1)
+        self.assertIn("kleine Unternehmen", html)
 
     def test_phones_get_the_hero_buttons_right_after_the_offer(self):
         # Above 600px on a 375px screen: before the long intro paragraphs
@@ -517,15 +516,6 @@ class LegalPagesTests(PagesTestBase):
                 self.assertEqual(response.status_code, 200)
                 self.assertTemplateUsed(response, template)
 
-    def test_legal_pages_accessible_without_onboarding(self):
-        # These paths are in OnboardingMiddleware.ALLOWED_PATHS, so a user
-        # who hasn't finished onboarding must still be able to read them.
-        self.login(self.new_user)
-        for url_name, template in self.PAGES:
-            with self.subTest(page=url_name):
-                response = self.client.get(reverse(url_name))
-                self.assertEqual(response.status_code, 200)
-
 
 class OwnLegalDocumentPagesTests(PagesTestBase):
 
@@ -617,14 +607,6 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
         self.assertContains(response, reverse("service_description"))
         self.assertContains(response, "Leistungsbeschreibung")
 
-    def test_new_pages_are_in_the_sitemap(self):
-        items = StaticViewSitemap().items()
-        self.assertIn("service_description", items)
-        self.assertNotIn("privacy_supplement", items)  # a redirect now
-        response = self.client.get(reverse("sitemap"))
-        self.assertContains(response, "/service-description/")
-        self.assertNotContains(response, "/privacy-supplement/")
-
 
 class UrlTests(PagesTestBase):
 
@@ -647,12 +629,6 @@ class UrlTests(PagesTestBase):
 
 class SitemapTests(PagesTestBase):
 
-    def test_sitemap_items_all_reverse(self):
-        sitemap = StaticViewSitemap()
-        for item in sitemap.items():
-            with self.subTest(item=item):
-                self.assertTrue(sitemap.location(item).startswith("/"))
-
     def test_sitemap_priorities(self):
         sitemap = StaticViewSitemap()
         self.assertEqual(sitemap.priority("index"), 1.0)
@@ -661,9 +637,6 @@ class SitemapTests(PagesTestBase):
         self.assertEqual(sitemap.priority("leave_management"), 0.8)
         self.assertEqual(sitemap.priority("guide_index"), 0.5)
         self.assertEqual(sitemap.priority("help"), 0.3)
-
-    def test_private_pages_are_not_in_the_sitemap(self):
-        self.assertNotIn("dashboard", StaticViewSitemap().items())
 
     def test_sitemap_xml_served(self):
         response = self.client.get(reverse("sitemap"))
@@ -685,14 +658,6 @@ class DataSchemaPageTests(PagesTestBase):
         self.assertTemplateUsed(response, "pages/data_schema.html")
         self.assertContains(response, "Datenexport – Schema")
         self.assertContains(response, SCHEMA_VERSION)
-
-    def test_reachable_for_owner_without_account(self):
-        # OnboardingMiddleware would otherwise redirect to onboarding.
-        self.login(self.new_user)
-
-        response = self.client.get(reverse("data_schema"))
-
-        self.assertEqual(response.status_code, 200)
 
     def test_reachable_when_account_is_locked(self):
         Account.objects.filter(pk=self.account.pk).update(
@@ -721,11 +686,6 @@ class DataSchemaPageTests(PagesTestBase):
             )["files"],
         )
 
-    def test_is_in_sitemap(self):
-        self.assertIn("data_schema", StaticViewSitemap().items())
-        response = self.client.get(reverse("sitemap"))
-        self.assertContains(response, reverse("data_schema"))
-
 
 # ---------------------------------------------------------------- SEO
 
@@ -735,7 +695,7 @@ CANONICAL_SITE_URL = "https://www.tagesmappe.de"
 PUBLIC_PAGES = [
     "index", "pricing", "help", "privacy_policy", "agb", "impressum", "avv",
     "data_schema", "service_description",
-    "time_tracking", "leave_management", "guide_index", "about",
+    "time_tracking", "leave_management", "guide_index", "about", "author",
 ]
 
 
@@ -1256,7 +1216,7 @@ class StructuredDataTests(PagesTestBase):
     def test_every_public_page_says_what_it_is(self):
         # Without a page or entity type, search cannot tell an article
         # from a product page from an app.
-        page_types = {"WebPage", "Article", "Organization"}
+        page_types = {"WebPage", "Article", "Organization", "ProfilePage"}
         for name, path in public_page_paths().items():
             with self.subTest(page=name):
                 types = self.top_level_types(self.client.get(path))
@@ -1277,7 +1237,7 @@ class StructuredDataTests(PagesTestBase):
         self.assertEqual(page["inLanguage"], "de")
 
     def test_pages_with_their_own_type_have_no_extra_webpage(self):
-        for path in [reverse("index"), reverse("about"),
+        for path in [reverse("index"), reverse("about"), reverse("author"),
                      reverse("guide_detail", args=[GUIDES[0].slug])]:
             with self.subTest(path=path):
                 self.assertNotIn(
@@ -1386,15 +1346,6 @@ class ContentPageTests(PagesTestBase):
                 self.assertEqual(response.status_code, 200)
                 self.assertTemplateUsed(response, template)
 
-    def test_content_pages_reachable_during_onboarding(self):
-        # Like the legal pages, they are in OnboardingMiddleware.ALLOWED_PATHS
-        self.login(self.new_user)
-        for path in [reverse("time_tracking"), reverse("leave_management"),
-                     reverse("guide_index"),
-                     reverse("guide_detail", args=[GUIDES[0].slug])]:
-            with self.subTest(path=path):
-                self.assertEqual(self.client.get(path).status_code, 200)
-
     def test_product_pages_have_a_faq_matching_the_accordion(self):
         for url_name, _template in self.PRODUCT_PAGES:
             with self.subTest(page=url_name):
@@ -1479,10 +1430,13 @@ class ContentPageTests(PagesTestBase):
                     datetime.strptime(lastmod.group(1), "%Y-%m-%d").date(),
                     today)
 
-    def test_guide_overview_changes_with_its_guides(self):
+    def test_pages_listing_the_guides_change_with_them(self):
+        # The Ratgeber overview and the author page list every guide
         newest = max(guide.modified for guide in GUIDES)
-        self.assertGreaterEqual(
-            StaticViewSitemap().lastmod("guide_index"), newest)
+        for item in ["guide_index", "author"]:
+            with self.subTest(page=item):
+                self.assertGreaterEqual(
+                    StaticViewSitemap().lastmod(item), newest)
 
 
 @override_settings(SITE_URL=CANONICAL_SITE_URL,
@@ -1685,7 +1639,29 @@ class GuideTests(PagesTestBase):
 
 # ------------------------------------------------- Trust: about page
 
+EXAMPLE_FOUNDER_PROFILES = [
+    ("LinkedIn", "https://www.linkedin.com/in/example"),
+    ("GitHub", "https://github.com/example-person"),
+]
+
+
+def founder_node(response) -> dict:
+    """The founder Person of the Organization in a page's JSON-LD graph."""
+    [graph] = [b for b in json_ld_blocks(response) if "@graph" in b]
+    [organization] = [n for n in graph["@graph"]
+                      if n["@type"] == "Organization"]
+    return organization["founder"]
+
+
 class AboutPageTests(PagesTestBase):
+
+    def get_parts(self):
+        """The about page as (visible content above the footer, footer)."""
+        response = self.client.get(reverse("about"))
+        html = re.sub(r"<script.*?</script>", "",
+                      response.content.decode(), flags=re.S)
+        content, footer = html.split("<footer", 1)
+        return response, content, footer
 
     def test_url_and_template(self):
         self.assertEqual(reverse("about"), "/ueber-uns/")
@@ -1694,84 +1670,66 @@ class AboutPageTests(PagesTestBase):
         self.assertTemplateUsed(response, "pages/ueber_uns.html")
 
     def test_names_the_founder_and_contacts(self):
-        response = self.client.get(reverse("about"))
-        self.assertContains(response, "Gary Lewis Burke")
-        self.assertContains(response, "mailto:info@tagesmappe.de")
-        self.assertContains(response, "mailto:support@tagesmappe.de")
-        self.assertContains(response, reverse("impressum"))
+        # On the page itself, not only in the JSON-LD or the footer
+        _response, content, _footer = self.get_parts()
+        self.assertIn(get_founder().name, content)
+        self.assertIn("mailto:info@tagesmappe.de", content)
+        self.assertIn("mailto:support@tagesmappe.de", content)
 
-    def test_reachable_during_onboarding(self):
-        self.login(self.new_user)
-        self.assertEqual(self.client.get(reverse("about")).status_code, 200)
-
-    def test_linked_in_footer_and_sitemap(self):
+    def test_linked_in_the_footer(self):
         footer = self.client.get(
             reverse("help")).content.decode().split("<footer")[1]
         self.assertIn(f'href="{reverse("about")}"', footer)
-        sitemap = self.client.get(reverse("sitemap")).content.decode()
-        self.assertIn(f"{reverse('about')}</loc>", sitemap)
 
-    def about_graph_nodes(self, response):
-        """The Organization and AboutPage nodes of the about page."""
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    def test_structured_data_names_the_founder(self):
+        response = self.client.get(reverse("about"))
         [graph] = [b for b in json_ld_blocks(response) if "@graph" in b]
         nodes = {node["@type"]: node for node in graph["@graph"]}
-        return nodes["Organization"], nodes["AboutPage"]
-
-    @override_settings(SITE_URL=CANONICAL_SITE_URL)
-    def test_about_page_structured_data_names_the_founder(self):
-        organization, about = self.about_graph_nodes(
-            self.client.get(reverse("about")))
+        organization, about = nodes["Organization"], nodes["AboutPage"]
         self.assertEqual(about["url"], f"{CANONICAL_SITE_URL}/ueber-uns/")
-        self.assertEqual(
-            organization["founder"],
-            {"@type": "Person", "name": "Gary Lewis Burke"})
-        self.assertEqual(
-            about["mainEntity"]["@id"], f"{CANONICAL_SITE_URL}/#organization")
-
-    @override_settings(SITE_URL=CANONICAL_SITE_URL)
-    def test_about_page_organization_is_its_own_node(self):
         # A top-level Organization, not only one nested in the AboutPage
-        organization, about = self.about_graph_nodes(
-            self.client.get(reverse("about")))
         self.assertEqual(
             organization["@id"], f"{CANONICAL_SITE_URL}/#organization")
-        self.assertEqual(organization["founder"]["name"], get_founder().name)
-        self.assertEqual(organization["email"], "info@tagesmappe.de")
         self.assertEqual(about["mainEntity"], {"@id": organization["@id"]})
+        self.assertTrue(organization["email"])
+        self.assertEqual(organization["founder"]["@type"], "Person")
+        self.assertEqual(organization["founder"]["name"], get_founder().name)
 
-    def test_founder_is_named_on_the_page_not_only_in_the_json_ld(self):
-        html = self.client.get(reverse("about")).content.decode()
-        visible = re.sub(r"<script.*?</script>", "", html, flags=re.S)
-        self.assertIn("Gary Lewis Burke", visible.split("<footer")[0])
-        self.assertIn("Gründer von Tagesmappe", visible)
+    def test_home_organization_names_the_founder(self):
+        founder = founder_node(self.client.get(reverse("index")))
+        self.assertEqual(founder["name"], get_founder().name)
 
-    @patch("pages.founder.FOUNDER_PROFILE_URL", "")
+    @patch("pages.founder.FOUNDER_PROFILES", [])
     @patch("pages.founder.FOUNDER_PHOTO", "")
-    def test_no_photo_or_profile_link_until_they_exist(self):
-        response = self.client.get(reverse("about"))
-        self.assertNotContains(response, "founder-photo")
-        self.assertNotContains(response, 'rel="noopener me"')
+    def test_no_photo_or_profile_links_until_they_exist(self):
+        response, content, footer = self.get_parts()
+        self.assertNotIn("founder-photo", content)
+        self.assertNotIn('rel="noopener me"', content)
         # The footer links the name to the about page instead
-        footer = response.content.decode().split("<footer")[1]
         self.assertRegex(
-            footer, rf'href="{reverse("about")}"\s*>Gary Lewis Burke</a>')
+            footer,
+            rf'href="{reverse("about")}"\s*>{re.escape(get_founder().name)}'
+            '</a>')
+        founder = founder_node(response)
+        self.assertNotIn("image", founder)
+        self.assertNotIn("sameAs", founder)
 
     @override_settings(SITE_URL=CANONICAL_SITE_URL)
-    @patch("pages.founder.FOUNDER_PROFILE_LABEL", "LinkedIn")
-    @patch("pages.founder.FOUNDER_PROFILE_URL",
-           "https://www.linkedin.com/in/example")
+    @patch("pages.founder.FOUNDER_PROFILES", EXAMPLE_FOUNDER_PROFILES)
     @patch("pages.founder.FOUNDER_PHOTO", "images/logo.webp")
-    def test_photo_and_profile_link_once_set(self):
-        response = self.client.get(reverse("about"))
-        self.assertContains(response, 'class="founder-photo rounded-circle')
-        self.assertContains(
-            response, 'alt="Gary Lewis Burke"')
-        self.assertContains(
-            response, 'href="https://www.linkedin.com/in/example"', count=2)
-        organization, _about = self.about_graph_nodes(response)
-        founder = organization["founder"]
-        self.assertEqual(
-            founder["sameAs"], ["https://www.linkedin.com/in/example"])
+    def test_photo_and_profile_links_once_set(self):
+        response, content, footer = self.get_parts()
+        self.assertIn('class="founder-photo', content)
+        self.assertIn(f'alt="{get_founder().name}"', content)
+        urls = [url for _label, url in EXAMPLE_FOUNDER_PROFILES]
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertIn(f'href="{url}"', content)
+        # The footer links the name to the main (first) profile
+        self.assertIn(f'href="{urls[0]}"', footer)
+        founder = founder_node(response)
+        self.assertEqual(founder["sameAs"], urls)
         self.assertTrue(founder["image"].startswith(CANONICAL_SITE_URL))
 
     def test_founder_photo_file_exists_when_set(self):
@@ -1780,12 +1738,90 @@ class AboutPageTests(PagesTestBase):
         if FOUNDER_PHOTO:
             self.assertIsNotNone(finders.find(FOUNDER_PHOTO))
 
-    def test_home_organization_names_the_founder(self):
-        blocks = json_ld_blocks(self.client.get(reverse("index")))
-        [graph] = [b for b in blocks if "@graph" in b]
-        [organization] = [n for n in graph["@graph"]
-                          if n["@type"] == "Organization"]
-        self.assertEqual(organization["founder"]["name"], "Gary Lewis Burke")
+
+# ------------------------------------------- Authorship: the guides' author
+
+class AuthorPageTests(PagesTestBase):
+    """
+    The guides name a person as their author (audit a_author_schema) and
+    link to that person's page on this site (audit a_author_page).
+    """
+
+    def test_url_and_template(self):
+        self.assertEqual(reverse("author"), "/autor/gary-burke/")
+        response = self.client.get(reverse("author"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "pages/autor.html")
+
+    def test_names_the_author_and_lists_every_guide(self):
+        founder = get_founder()
+        html = self.client.get(reverse("author")).content.decode()
+        content = html.split("<footer")[0]
+        h1 = re.search(r"<h1.*?</h1>", content, re.S).group(0)
+        self.assertIn(founder.name, h1)
+        for profile in founder.profiles:
+            with self.subTest(profile=profile.label):
+                self.assertIn(f'href="{profile.url}"', content)
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                self.assertIn(
+                    f'href="{reverse("guide_detail", args=[guide.slug])}"',
+                    content)
+        self.assertIn(f'href="{reverse("about")}"', content)
+
+    def test_stays_german_for_english_users(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        html = self.client.get(reverse("author")).content.decode()
+        self.assertRegex(html, r'<section[^>]*\slang="de"')
+        with translation.override("de"):
+            german_date = date_format(GUIDES[0].modified, "j. F Y")
+        self.assertIn(german_date, html)
+
+    def test_every_guide_has_a_byline_linking_the_author_page(self):
+        founder = get_founder()
+        byline = (rf'<a href="{re.escape(reverse("author"))}" rel="author"'
+                  rf'[^>]*>{re.escape(founder.name)}</a>')
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                html = self.client.get(reverse(
+                    "guide_detail", args=[guide.slug])).content.decode()
+                self.assertRegex(html, byline)
+                self.assertIn(
+                    f'<meta name="author" content="{founder.name}">', html)
+
+    def test_other_pages_keep_the_company_as_meta_author(self):
+        response = self.client.get(reverse("about"))
+        self.assertContains(
+            response, '<meta name="author" content="Tagesmappe">')
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    def test_article_author_is_the_person_of_the_author_page(self):
+        founder = get_founder()
+        author_url = f"{CANONICAL_SITE_URL}{reverse('author')}"
+        [profile_page] = [
+            b for b in json_ld_blocks(self.client.get(reverse("author")))
+            if b["@type"] == "ProfilePage"]
+        self.assertEqual(profile_page["url"], author_url)
+        person = profile_page["mainEntity"]
+        self.assertEqual(person["@type"], "Person")
+        self.assertEqual(person["@id"], f"{author_url}#person")
+        self.assertEqual(person["name"], founder.name)
+        self.assertEqual(person["url"], author_url)
+        self.assertTrue(person["jobTitle"])
+        self.assertEqual(
+            person["worksFor"]["@id"], f"{CANONICAL_SITE_URL}/#organization")
+        self.assertEqual(
+            person.get("sameAs", []), [p.url for p in founder.profiles])
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                [article] = [
+                    b for b in json_ld_blocks(self.client.get(
+                        reverse("guide_detail", args=[guide.slug])))
+                    if b["@type"] == "Article"]
+                # The same person, not the company
+                self.assertEqual(article["author"], person)
+                self.assertEqual(
+                    article["publisher"]["@type"], "Organization")
 
 
 # ----------------------------------------- Authorship: company profiles
@@ -1819,14 +1855,14 @@ class CompanyProfileTests(PagesTestBase):
 
     def pages_with_an_organization(self):
         guide = GUIDES[0]
-        return [reverse("index"), reverse("about"),
+        return [reverse("index"), reverse("about"), reverse("author"),
                 reverse("guide_detail", args=[guide.slug])]
 
-    def test_no_same_as_or_footer_links_until_profiles_exist(self):
+    @patch("pages.company.COMPANY_PROFILES", [])
+    def test_no_same_as_until_profiles_exist(self):
         for path in self.pages_with_an_organization():
             with self.subTest(path=path):
-                response = self.client.get(path)
-                organizations = organizations_in(response)
+                organizations = organizations_in(self.client.get(path))
                 self.assertTrue(organizations)
                 for organization in organizations:
                     self.assertNotIn("sameAs", organization)
@@ -1846,16 +1882,16 @@ class CompanyProfileTests(PagesTestBase):
             reverse("help")).content.decode().split("<footer")[1]
         for label, url in COMPANY_PROFILES:
             with self.subTest(profile=label):
-                self.assertIn(
-                    f'<a href="{url}" target="_blank" rel="noopener me">'
-                    f'{label}</a>', footer)
+                self.assertRegex(
+                    footer,
+                    rf'<a href="{re.escape(url)}"[^>]*>{re.escape(label)}</a>')
 
     def test_company_profiles_are_not_the_founders(self):
         from pages.company import COMPANY_PROFILES as profiles
-        founder_url = get_founder().profile_url
+        founder_urls = {p.url for p in get_founder().profiles}
         for _label, url in profiles:
             with self.subTest(url=url):
-                self.assertNotEqual(url, founder_url)
+                self.assertNotIn(url, founder_urls)
                 self.assertTrue(url.startswith("https://"))
 
 

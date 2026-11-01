@@ -27,6 +27,9 @@ from .founder import get_founder
 
 SUPPORT_EMAIL = "support@tagesmappe.de"
 INFO_EMAIL = "info@tagesmappe.de"
+# The founder's role as shown on the Über-uns page. German, like the
+# guides and the author page that use it.
+AUTHOR_JOB_TITLE = "Gründer von Tagesmappe"
 
 # Same escapes as Django's json_script filter, so text such as "</script>"
 # inside a value cannot end the <script> tag early.
@@ -116,9 +119,28 @@ def founder_structured_data() -> dict[str, Any]:
     person: dict[str, Any] = {"@type": "Person", "name": founder.name}
     if founder.photo:
         person["image"] = f"{settings.SITE_URL}{static(founder.photo)}"
-    if founder.profile_url:
-        person["sameAs"] = [founder.profile_url]
+    if founder.profiles:
+        person["sameAs"] = [profile.url for profile in founder.profiles]
     return person
+
+
+def author_structured_data() -> dict[str, Any]:
+    """
+    Person: the author of the Ratgeber guides, who is the founder
+    (pages/founder.py). url is the author page on this site, sameAs the
+    founder's own profiles. The guides' Article names it as author and the
+    author page as its mainEntity, both with the same @id, so search
+    engines see one person behind every guide.
+    """
+    url = f"{settings.SITE_URL}{reverse('author')}"
+    return {
+        "@type": "Person",
+        "@id": f"{url}#person",
+        **founder_structured_data(),
+        "url": url,
+        "jobTitle": AUTHOR_JOB_TITLE,
+        "worksFor": organization_structured_data(),
+    }
 
 
 def plan_offers() -> list[dict[str, Any]]:
@@ -198,7 +220,7 @@ def article_structured_data(guide, path: str) -> dict[str, Any]:
         "mainEntityOfPage": url,
         "datePublished": guide.published.isoformat(),
         "dateModified": guide.modified.isoformat(),
-        "author": organization,
+        "author": author_structured_data(),
         "publisher": {
             **organization,
             "logo": {
@@ -206,6 +228,17 @@ def article_structured_data(guide, path: str) -> dict[str, Any]:
                 "url": f"{settings.SITE_URL}{static('images/logo-hero.webp')}",
             },
         },
+    }
+
+
+def author_page_structured_data(path: str) -> dict[str, Any]:
+    """ProfilePage for the author page, about the guides' author."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": f"{settings.SITE_URL}{path}",
+        "inLanguage": "de",
+        "mainEntity": author_structured_data(),
     }
 
 
