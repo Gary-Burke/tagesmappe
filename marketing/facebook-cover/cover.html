@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<!--
+  Facebook cover photo for Tagesmappe, 1640 x 924 px.
+  German by default, English with ?lang=en. See README.md for how to export it.
+  Images and fonts come from the project's static/ folder.
+-->
+<html lang="de">
+
+<head>
+    <meta charset="utf-8">
+    <title>Tagesmappe Facebook Cover</title>
+    <link rel="stylesheet" href="../../static/vendor/fontawesome/css/all.min.css">
+    <style>
+        @font-face {
+            font-family: 'Roboto';
+            font-weight: 100 900;
+            src: url('../../static/fonts/roboto.woff2') format('woff2');
+        }
+
+        @font-face {
+            font-family: 'Manrope';
+            font-weight: 200 800;
+            src: url('../../static/fonts/manrope.woff2') format('woff2');
+        }
+
+        /* Same colours as static/css/style.css */
+        :root {
+            --primary-color: #082841;
+            --primary-offset-color: #407bb3;
+            --secondary-color: #DEF5FF;
+            --alt-color: #1a71f3;
+            --light-color: #FAFAFA;
+            --grey-color: #5f676e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            width: 1640px;
+            height: 924px;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            color: var(--primary-color);
+        }
+
+        .cover {
+            position: relative;
+            width: 1640px;
+            height: 924px;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 12% 18%, var(--secondary-color) 0, rgba(222, 245, 255, 0) 55%),
+                var(--light-color);
+        }
+
+        /* Faint dot grid on the light side */
+        .dots {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(8, 40, 65, 0.09) 2px, transparent 2px);
+            background-size: 34px 34px;
+            -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0) 55%);
+            mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0) 55%);
+        }
+
+        /* Navy panel on the right, colours of .button-primary */
+        .panel {
+            position: absolute;
+            inset: 0;
+            clip-path: polygon(62% 0, 100% 0, 100% 100%, 50% 100%);
+            background: linear-gradient(150deg, var(--primary-color) 0%, #0d3557 50%, var(--primary-offset-color) 100%);
+        }
+
+        .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .ring-1 {
+            width: 760px;
+            height: 760px;
+            right: -220px;
+            top: -300px;
+        }
+
+        .ring-2 {
+            width: 1080px;
+            height: 1080px;
+            right: -380px;
+            top: -460px;
+        }
+
+        /* ----- Text, left ----- */
+        .text {
+            position: absolute;
+            left: 104px;
+            top: 206px;
+            width: 760px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .brand img {
+            height: 80px;
+            width: auto;
+        }
+
+        .wordmark {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 800;
+            font-size: 50px;
+            letter-spacing: -0.5px;
+        }
+
+        .wordmark span,
+        h1 .blue {
+            color: var(--alt-color);
+        }
+
+        h1 {
+            margin-top: 34px;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 800;
+            font-size: 66px;
+            line-height: 1.08;
+            letter-spacing: -1px;
+        }
+
+        h1 span {
+            display: block;
+        }
+
+        .lead {
+            margin-top: 22px;
+            font-size: 28px;
+            font-weight: 500;
+            line-height: 1.3;
+            color: var(--primary-color);
+        }
+
+        .chips {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .chip {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 18px;
+            border-radius: 999px;
+            background: #fff;
+            border: 2px solid rgba(8, 40, 65, 0.12);
+            font-size: 22px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .chip i {
+            color: #13633e;
+        }
+
+        .url {
+            margin-top: 30px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--grey-color);
+        }
+
+        .url b {
+            color: var(--alt-color);
+        }
+
+        /* ----- Screenshots, right ----- */
+        .browser {
+            position: absolute;
+            left: 900px;
+            top: 214px;
+            width: 640px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.38);
+        }
+
+        .browser-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 16px;
+            background: #e9eef3;
+        }
+
+        .browser-bar .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #c3ccd5;
+        }
+
+        .browser-bar .address {
+            margin-left: 18px;
+            flex: 1;
+            height: 24px;
+            border-radius: 12px;
+            background: #fff;
+            font-size: 14px;
+            line-height: 24px;
+            padding-left: 14px;
+            color: var(--grey-color);
+        }
+
+        .browser-bar .address i {
+            font-size: 11px;
+            margin-right: 6px;
+        }
+
+        /* team-calendar.webp is 1350 x 1050; show x 120-1230, y 20-650 */
+        .browser-screen {
+            height: 363px;
+            background: url('../../static/images/team-calendar.webp') no-repeat;
+            background-size: 778px auto;
+            background-position: -69px -12px;
+        }
+
+        /* Left phone of work-hours-mobile.webp (1350 x 1050): x 231-626, y 32-857 */
+        .phone {
+            position: absolute;
+            left: 1342px;
+            top: 254px;
+            width: 240px;
+            height: 500px;
+            border-radius: 36px;
+            background: url('../../static/images/work-hours-mobile.webp') no-repeat;
+            background-size: 818px auto;
+            background-position: -140px -19px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cover">
+        <div class="dots"></div>
+        <div class="panel">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+        </div>
+
+        <div class="text">
+            <div class="brand">
+                <img src="../../static/images/logo.webp" alt="">
+                <div class="wordmark">Tages<span>Mappe</span></div>
+            </div>
+            <h1>
+                <span data-i18n="h1a">Arbeitszeit erfassen</span>
+                <span class="blue" data-i18n="h1b">und Urlaub verwalten</span>
+            </h1>
+            <p class="lead" data-i18n="lead">Zeiterfassung und Urlaubsplanung für kleine Unternehmen</p>
+            <div class="chips">
+                <div class="chip"><i class="fa-solid fa-shield-halved"></i><span data-i18n="c1">DSGVO-konform</span></div>
+                <div class="chip"><i class="fa-solid fa-server"></i><span data-i18n="c2">Server in der EU</span></div>
+                <div class="chip"><i class="fa-solid fa-tag"></i><span data-i18n="c3">Festpreis pro Team</span></div>
+            </div>
+            <p class="url"><span data-i18n="tagline">Einfach. Sicher. Günstig.</span> <b>tagesmappe.de</b></p>
+        </div>
+
+        <div class="browser">
+            <div class="browser-bar">
+                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                <div class="address"><i class="fa-solid fa-lock"></i>tagesmappe.de</div>
+            </div>
+            <div class="browser-screen"></div>
+        </div>
+        <div class="phone"></div>
+    </div>
+
+    <script>
+        // English copy from locale/en/LC_MESSAGES/django.po
+        const en = {
+            h1a: 'Track working time',
+            h1b: 'and manage leave',
+            lead: 'Time tracking and leave planning for small businesses',
+            c1: 'GDPR-compliant',
+            c2: 'Servers in the EU',
+            c3: 'Fixed price per team',
+            tagline: 'Simple. Secure. Affordable.',
+        };
+        if (new URLSearchParams(location.search).get('lang') === 'en') {
+            document.documentElement.lang = 'en';
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                el.textContent = en[el.dataset.i18n];
+            });
+        }
+    </script>
+</body>
+
+</html>
