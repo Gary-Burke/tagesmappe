@@ -1,7 +1,12 @@
 # attendance/forms.py
 from django import forms
+from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
+
+from profiles.models import UserProfile
+
 from .models import Leave
+from .services import informed_on_range
 
 # Format hint shown in the date fields. It is a data attribute because
 # "placeholder" is not valid on type="date" inputs; the flatpickr init
@@ -106,3 +111,69 @@ class EmployeeLeaveRequestUpdateForm(forms.ModelForm):
             (Leave.Status.DENIED, _("Abgelehnt")),
         ]
         self.fields["snapshot"].initial = self.instance.snapshot()
+
+
+class LeaveExpiryNoticeForm(forms.Form):
+    """
+    The owner or an admin confirms that the selected employees were
+    warned that their carried-over leave expires on carryover_deadline.
+
+    employees: the employees who may be selected, i.e. those the user may
+    confirm for and who have no active confirmation for the deadline yet
+    (services.unconfirmed_expiry_notice_profiles). Anybody else sent in
+    the form is rejected.
+    """
+    employees = forms.ModelMultipleChoiceField(
+        queryset=UserProfile.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+        error_messages={
+            "required": _("Bitte wählen Sie mindestens einen Mitarbeiter "
+                          "aus."),
+            "invalid_choice": _("Bitte wählen Sie nur Mitarbeiter aus der "
+                                "Liste aus."),
+        },
+    )
+    informed_on = forms.DateField(
+        label=_("Hingewiesen am"),
+        widget=forms.DateInput(
+            format=ISO_DATE,
+            attrs={"type": "date", "class": "form-control datepicker",
+                   "data-placeholder": DATE_PLACEHOLDER},
+        ),
+    )
+
+    def __init__(self, *args, employees, carryover_deadline, today,
+                 **kwargs):
+        super().__init__(*args, **kwargs)
+        self.carryover_deadline = carryover_deadline
+        self.today = today
+        self.earliest, self.latest = informed_on_range(
+            carryover_deadline, today)
+
+        self.fields["employees"].queryset = employees
+        informed_on = self.fields["informed_on"]
+        informed_on.initial = self.latest
+        informed_on.widget.attrs.update({
+            "min": self.earliest.isoformat(),
+            "max": self.latest.isoformat(),
+        })
+
+    def clean_informed_on(self):
+        informed_on = self.cleaned_data["informed_on"]
+        if informed_on > self.today:
+            raise forms.ValidationError(
+                _("Das Datum darf nicht in der Zukunft liegen."))
+        if informed_on > self.carryover_deadline:
+            raise forms.ValidationError(
+                _("Der Hinweis muss spätestens am %(deadline)s gegeben "
+                  "worden sein.")
+                % {"deadline": date_format(
+                    self.carryover_deadline, "d.m.Y")})
+        if informed_on < self.earliest:
+            raise forms.ValidationError(
+                _("Für den Verfall am %(deadline)s zählt ein Hinweis ab "
+                  "dem %(earliest)s.")
+                % {"deadline": date_format(
+                    self.carryover_deadline, "d.m.Y"),
+                   "earliest": date_format(self.earliest, "d.m.Y")})
+        return informed_on

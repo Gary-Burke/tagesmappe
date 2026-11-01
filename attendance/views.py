@@ -11,7 +11,7 @@ from django.db.models import Prefetch
 
 from django.contrib import messages
 from django.utils import timezone
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, ngettext
 from datetime import date, timedelta, datetime, time
 from django.urls import reverse, reverse_lazy
 from collections import defaultdict
@@ -19,8 +19,15 @@ from collections import defaultdict
 from .services import (
     get_employee_leave_year_summary,
     deadline,
+    expiry_notice_profiles,
+    expiry_notice_rows,
+    notice_deadline_years,
     overlapping_shift_days,
+    record_expiry_notices,
+    unconfirmed_expiry_notice_profiles,
+    upcoming_deadline,
     week_days_for,
+    withdraw_expiry_notice,
     working_week_summary,
 )
 from .utils import (
@@ -32,8 +39,9 @@ from .utils import (
     send_leave_request_email,
     send_leave_request_decision_email,
 )
-from .models import WorkingHours, Leave
+from .models import WorkingHours, Leave, LeaveExpiryNotice
 from .forms import (
+    LeaveExpiryNoticeForm,
     LeaveRequestForm,
     LeaveSummaryForm,
     EmployeeLeaveRequestUpdateForm
@@ -765,6 +773,97 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
         context["max_year"] = self.get_max_year()
 
         return context
+
+
+def _expiry_notice_url(year):
+    return f"{reverse('leave_expiry_notices')}?year={year}"
+
+
+@team_admin_required
+def leave_expiry_notices(request):
+    """
+    The owner or an admin confirms which employees were warned that their
+    carried-over leave expires on 31 March (?year= picks the deadline).
+    Tagesmappe only lets carried-over leave expire for confirmed
+    employees (services.carryover_expires).
+    Model: attendance/LeaveExpiryNotice
+    """
+    profile = request.user.userprofile
+    today = timezone.localdate()
+    years = notice_deadline_years(today)
+
+    try:
+        year = int(request.GET.get("year", ""))
+    except ValueError:
+        year = None
+    if year not in years:
+        year = upcoming_deadline(today).year
+
+    carryover_deadline = deadline(profile, year)
+    form_kwargs = {
+        "employees": unconfirmed_expiry_notice_profiles(
+            profile, carryover_deadline),
+        "carryover_deadline": carryover_deadline,
+        "today": today,
+    }
+
+    if request.method == "POST":
+        form = LeaveExpiryNoticeForm(request.POST, **form_kwargs)
+        if form.is_valid():
+            saved = record_expiry_notices(
+                profile,
+                form.cleaned_data["employees"],
+                carryover_deadline,
+                form.cleaned_data["informed_on"],
+            )
+            if saved:
+                messages.success(request, ngettext(
+                    "Hinweis für %(count)d Mitarbeiter bestätigt.",
+                    "Hinweis für %(count)d Mitarbeiter bestätigt.",
+                    saved,
+                ) % {"count": saved})
+            else:
+                messages.info(request, _(
+                    "Die ausgewählten Mitarbeiter waren bereits "
+                    "bestätigt."))
+            return redirect(_expiry_notice_url(year))
+    else:
+        form = LeaveExpiryNoticeForm(**form_kwargs)
+
+    rows = expiry_notice_rows(profile, carryover_deadline, as_of=today)
+    context = {
+        "form": form,
+        "rows": rows,
+        "has_unconfirmed": any(row.notice is None for row in rows),
+        "selected_employees": request.POST.getlist("employees"),
+        "carryover_deadline": carryover_deadline,
+        "year": year,
+        "prev_year": year - 1 if year - 1 in years else None,
+        "next_year": year + 1 if year + 1 in years else None,
+    }
+    return render(request, "attendance/leave_expiry_notices.html", context)
+
+
+@team_admin_required
+@require_POST
+def leave_expiry_notice_withdraw(request, pk):
+    """
+    Withdraws a confirmation, e.g. one saved by mistake. Only for
+    employees the user may confirm for (services.expiry_notice_profiles).
+    Model: attendance/LeaveExpiryNotice
+    """
+    profile = request.user.userprofile
+    notice = get_object_or_404(
+        LeaveExpiryNotice.objects.active().select_related("user_profile"),
+        pk=pk,
+        user_profile__in=expiry_notice_profiles(profile),
+    )
+    withdraw_expiry_notice(notice, profile)
+    messages.success(request, _(
+        "Die Bestätigung für %(name)s wurde zurückgenommen.") % {
+        "name": f"{notice.user_profile.first_name} "
+                f"{notice.user_profile.last_name}"})
+    return redirect(_expiry_notice_url(notice.deadline.year))
 
 
 class TeamCalendar(TeamAdminRequiredMixin, ListView):

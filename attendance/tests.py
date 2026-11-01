@@ -1638,6 +1638,8 @@ class AttendanceAccessControlTests(AttendanceTestMixin, TestCase):
             reverse("team_calendar"),
             reverse("employee_leave_request", args=[self.leave.pk]),
             reverse("working_hours_detail", args=[self.staff_profile.pk]),
+            reverse("leave_expiry_notices"),
+            reverse("leave_expiry_notice_withdraw", args=[1]),
         ]
         self.login_only_urls = [
             reverse("working_hours"),
@@ -4241,3 +4243,342 @@ class WeekNavigationRangeTests(AttendanceTestMixin, TestCase):
                     self.assertEqual(response.status_code, 200)
                     self.assertEqual(
                         response.context[context_key], self.this_monday)
+
+
+# --------------------------------------------------------------------------
+# Notice on the expiry of carried-over leave (owner / admin)
+# --------------------------------------------------------------------------
+
+@FAST_TEST_SETTINGS
+class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
+    today = date(2026, 11, 1)
+
+    def setUp(self):
+        self.account = self.make_account()
+        created_at = timezone.make_aware(datetime(2025, 6, 1, 12, 0))
+        self.owner_user, self.owner = self.make_user_profile(
+            "expiry-owner", account=self.account,
+            role=UserProfile.Role.OWNER, first_name="Olga",
+            last_name="Owner", created_at=created_at)
+        self.admin_user, self.admin = self.make_user_profile(
+            "expiry-admin", account=self.account,
+            role=UserProfile.Role.ADMIN, first_name="Anna",
+            last_name="Admin", created_at=created_at)
+        self.staff_user, self.staff = self.make_user_profile(
+            "expiry-staff", account=self.account, first_name="Sam",
+            last_name="Staff", created_at=created_at)
+        self.url = reverse("leave_expiry_notices")
+
+        patcher = patch(LOCALDATE_PATH, return_value=self.today)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def post(self, employees, informed_on="2026-10-15", year=2027):
+        return self.client.post(f"{self.url}?year={year}", {
+            "employees": [employee.pk for employee in employees],
+            "informed_on": informed_on,
+        })
+
+    def listed(self, response):
+        return [row.employee for row in response.context["rows"]]
+
+    # ---- page ----
+
+    def test_owner_sees_all_employees_but_not_themselves(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response, "attendance/leave_expiry_notices.html")
+        self.assertEqual(self.listed(response), [self.admin, self.staff])
+
+    def test_admin_sees_neither_themselves_nor_the_owner(self):
+        self.login(self.admin_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(self.listed(response), [self.staff])
+
+    def test_employees_of_other_accounts_are_not_listed(self):
+        self.make_user_profile("expiry-other-account")
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(self.listed(response), [self.admin, self.staff])
+
+    def test_upcoming_deadline_is_shown_by_default(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.context["carryover_deadline"], date(2027, 3, 31))
+        self.assertEqual(response.context["prev_year"], 2026)
+        self.assertIsNone(response.context["next_year"])
+        self.assertContains(response, "Verfall am 31.03.2027")
+
+    def test_year_outside_the_allowed_range_shows_the_upcoming_deadline(self):
+        self.login(self.owner_user)
+
+        for year in ("2025", "2028", "abc"):
+            with self.subTest(year=year):
+                response = self.client.get(self.url, {"year": year})
+
+                self.assertEqual(
+                    response.context["carryover_deadline"],
+                    date(2027, 3, 31))
+
+    def test_last_deadline_can_be_shown(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url, {"year": "2026"})
+
+        self.assertEqual(
+            response.context["carryover_deadline"], date(2026, 3, 31))
+        self.assertIsNone(response.context["prev_year"])
+        self.assertEqual(response.context["next_year"], 2027)
+
+    def test_rows_show_the_open_carried_over_days(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        # 2026: 30 days, plus 2025's 20 that did not expire (no notice)
+        row = response.context["rows"][1]
+        self.assertEqual(row.employee, self.staff)
+        self.assertEqual(row.open_days, Decimal("50.00"))
+        self.assertIsNone(row.notice)
+
+    def test_confirmed_row_shows_the_date_and_a_withdraw_button(self):
+        notice = self.make_expiry_notice(
+            self.staff, date(2027, 3, 31), informed_on=date(2026, 10, 15),
+            confirmed_by=self.owner)
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertContains(response, "Hingewiesen am 15.10.2026")
+        self.assertContains(response, "bestätigt von Olga Owner am")
+        self.assertContains(response, reverse(
+            "leave_expiry_notice_withdraw", args=[notice.pk]))
+        # Only the admin can still be selected
+        self.assertContains(response, 'name="employees"', count=1)
+        self.assertContains(response, f'value="{self.admin.pk}"')
+
+    def test_select_all_button_is_shown_while_someone_is_unconfirmed(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertContains(response, 'id="select-all-employees"')
+        self.assertContains(response, 'name="employees"', count=2)
+
+    def test_no_form_once_everybody_is_confirmed(self):
+        for employee in (self.admin, self.staff):
+            self.make_expiry_notice(
+                employee, date(2027, 3, 31), informed_on=date(2026, 10, 15))
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertNotContains(response, 'id="select-all-employees"')
+        self.assertNotContains(response, 'name="employees"')
+        self.assertContains(response, "Alle Mitarbeiter sind bestätigt.")
+
+    def test_date_field_is_limited_to_the_allowed_days(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertContains(response, 'min="2026-01-01"')
+        self.assertContains(response, 'max="2026-11-01"')
+
+    def test_leave_dashboard_links_the_page_for_team_admins_only(self):
+        for user, expected in ((self.owner_user, True),
+                               (self.admin_user, True),
+                               (self.staff_user, False)):
+            with self.subTest(user=user.username):
+                self.login(user)
+
+                response = self.client.get(reverse("leave_dashboard"))
+
+                if expected:
+                    self.assertContains(response, self.url)
+                else:
+                    self.assertNotContains(response, self.url)
+
+    # ---- confirming ----
+
+    def test_confirm_saves_a_notice_per_selected_employee(self):
+        self.login(self.owner_user)
+
+        response = self.post([self.admin, self.staff])
+
+        self.assertRedirects(
+            response, f"{self.url}?year=2027", fetch_redirect_response=False)
+        notices = LeaveExpiryNotice.objects.order_by("user_profile__pk")
+        self.assertEqual(
+            [notice.user_profile for notice in notices],
+            [self.admin, self.staff])
+        for notice in notices:
+            self.assertEqual(notice.deadline, date(2027, 3, 31))
+            self.assertEqual(notice.informed_on, date(2026, 10, 15))
+            self.assertEqual(notice.confirmed_by, self.owner)
+        self.assertEqual(
+            self.message_levels(response), [messages.SUCCESS])
+
+    def test_admin_can_confirm_for_staff(self):
+        self.login(self.admin_user)
+
+        self.post([self.staff])
+
+        notice = LeaveExpiryNotice.objects.get()
+        self.assertEqual(notice.user_profile, self.staff)
+        self.assertEqual(notice.confirmed_by, self.admin)
+
+    def test_owner_cannot_be_confirmed(self):
+        self.login(self.owner_user)
+
+        response = self.post([self.owner])
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors["employees"])
+        self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_admin_cannot_confirm_for_themselves(self):
+        self.login(self.admin_user)
+
+        self.post([self.admin])
+
+        self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_employee_of_another_account_cannot_be_confirmed(self):
+        _, other = self.make_user_profile("expiry-other")
+        self.login(self.owner_user)
+
+        self.post([other])
+
+        self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_already_confirmed_employee_is_not_confirmed_twice(self):
+        self.make_expiry_notice(self.staff, date(2027, 3, 31),
+                                informed_on=date(2026, 10, 1))
+        self.login(self.owner_user)
+
+        self.post([self.staff])
+
+        self.assertEqual(LeaveExpiryNotice.objects.count(), 1)
+
+    def test_at_least_one_employee_must_be_selected(self):
+        self.login(self.owner_user)
+
+        response = self.post([])
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response, "Bitte wählen Sie mindestens einen Mitarbeiter aus.")
+
+    def test_selection_is_kept_when_the_form_has_errors(self):
+        self.login(self.owner_user)
+
+        response = self.post([self.staff], informed_on="2026-11-02")
+
+        self.assertEqual(
+            response.context["selected_employees"], [str(self.staff.pk)])
+
+    def test_informed_on_must_not_be_in_the_future(self):
+        self.login(self.owner_user)
+
+        response = self.post([self.staff], informed_on="2026-11-02")
+
+        self.assertContains(
+            response, "Das Datum darf nicht in der Zukunft liegen.")
+        self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_informed_on_must_not_be_after_the_deadline(self):
+        self.login(self.owner_user)
+
+        response = self.post(
+            [self.staff], informed_on="2026-04-01", year=2026)
+
+        self.assertContains(
+            response,
+            "Der Hinweis muss spätestens am 31.03.2026 gegeben worden sein.")
+        self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_informed_on_must_not_be_before_the_year_before(self):
+        self.login(self.owner_user)
+
+        response = self.post([self.staff], informed_on="2025-12-31")
+
+        self.assertContains(response, "ab dem 01.01.2026")
+        self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_notice_for_the_last_deadline_lets_its_carryover_expire(self):
+        self.login(self.owner_user)
+
+        self.post([self.staff], informed_on="2026-01-12", year=2026)
+
+        summary = get_employee_leave_year_summary(
+            UserProfile.objects.get(pk=self.staff.pk), 2026,
+            as_of=self.today)
+        self.assertEqual(summary.carryover_expired_days, Decimal("20.00"))
+
+    # ---- withdrawing ----
+
+    def test_withdraw_keeps_the_notice_as_withdrawn(self):
+        notice = self.make_expiry_notice(
+            self.staff, date(2027, 3, 31), informed_on=date(2026, 10, 15))
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse(
+            "leave_expiry_notice_withdraw", args=[notice.pk]))
+
+        self.assertRedirects(
+            response, f"{self.url}?year=2027", fetch_redirect_response=False)
+        notice.refresh_from_db()
+        self.assertFalse(notice.is_active)
+        self.assertEqual(notice.withdrawn_by, self.owner)
+
+    def test_withdraw_needs_post(self):
+        notice = self.make_expiry_notice(self.staff, date(2027, 3, 31))
+        self.login(self.owner_user)
+
+        response = self.client.get(reverse(
+            "leave_expiry_notice_withdraw", args=[notice.pk]))
+
+        self.assertEqual(response.status_code, 405)
+
+    def test_admin_cannot_withdraw_their_own_notice(self):
+        notice = self.make_expiry_notice(self.admin, date(2027, 3, 31))
+        self.login(self.admin_user)
+
+        response = self.client.post(reverse(
+            "leave_expiry_notice_withdraw", args=[notice.pk]))
+
+        self.assertEqual(response.status_code, 404)
+        notice.refresh_from_db()
+        self.assertTrue(notice.is_active)
+
+    def test_notice_of_another_account_cannot_be_withdrawn(self):
+        _, other = self.make_user_profile("expiry-other")
+        notice = self.make_expiry_notice(other, date(2027, 3, 31))
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse(
+            "leave_expiry_notice_withdraw", args=[notice.pk]))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_withdrawn_notice_cannot_be_withdrawn_again(self):
+        notice = self.make_expiry_notice(self.staff, date(2027, 3, 31))
+        withdraw_expiry_notice(notice, self.owner)
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse(
+            "leave_expiry_notice_withdraw", args=[notice.pk]))
+
+        self.assertEqual(response.status_code, 404)

@@ -25,11 +25,16 @@ urlpatterns = [
          name="owner_hours_dashboard"),
     path("team-calendar/", TeamCalendar.as_view(),
          name="team_calendar"),
+    path("leave-expiry-notices/", views.leave_expiry_notices,
+         name="leave_expiry_notices"),
 
     # 2. SPECIFIC DYNAMIC PATHS
     path("leave-withdraw/<int:pk>/", views.leave_withdraw,
          name="leave_withdraw"),
     path("leave-edit/<int:pk>/", views.leave_edit, name="leave_edit"),
+    path("leave-expiry-notice-withdraw/<int:pk>/",
+         views.leave_expiry_notice_withdraw,
+         name="leave_expiry_notice_withdraw"),
     path("employee-leave-request/<int:pk>/",
          EmployeeLeaveRequestUpdate.as_view(), name="employee_leave_request"),
     path("working-hours-detail/<int:pk>/", views.working_hours_detail,

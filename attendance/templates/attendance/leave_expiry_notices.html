@@ -1,0 +1,186 @@
+<!-- attendance/leave_expiry_notices.html -->
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{% trans "Hinweis auf Urlaubsverfall" %} - Tagesmappe{% endblock %}
+
+{% block extra_css %}
+<!-- Flatpickr CSS -->
+<link rel="stylesheet" href="{% static 'vendor/flatpickr/flatpickr.min.css' %}">
+
+<link rel="stylesheet" href="{% static 'attendance/css/attendance.css' %}">
+<style>
+    /* X-Large screen sizes - 1200px up*/
+    @media screen and (min-width: 1200px) {
+
+        .content-wrapper {
+            margin-left: 9rem;
+        }
+
+        .side-nav {
+            display: block;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% url 'guide_detail' 'resturlaub' as guide_carryover_url %}
+
+<section class="container-xl px-lg-3 px-xl-5">
+    <div class="row justify-content-start leave-overview">
+
+        <h1 class="col-12 text-center mb-2 h2">{% trans "Hinweis auf Urlaubsverfall" %}</h1>
+
+        <!-- Deadline navigation -->
+        <div class="d-flex flex-row justify-content-center align-items-center mb-3">
+            <a href="?year={{ prev_year }}" id="prev"
+                class="me-2 me-sm-4 {% if not prev_year %}invisible{% endif %}"
+                aria-label="{% trans 'Vorheriger Verfall' %}"><i class="fa-solid fa-circle-chevron-left"></i></a>
+
+            <h2 class="text-center m-0 h4">
+                {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Verfall am {{ deadline_date }}{% endblocktrans %}
+            </h2>
+
+            <a href="?year={{ next_year }}" id="next"
+                class="ms-2 ms-sm-4 {% if not next_year %}invisible{% endif %}"
+                aria-label="{% trans 'Nächster Verfall' %}"><i class="fa-solid fa-circle-chevron-right"></i></a>
+        </div>
+
+        <!-- How it works -->
+        <div class="col-12 col-lg-10 mx-auto mb-4">
+            <p>{% trans "Übertragener Resturlaub verfällt nur, wenn Sie Ihre Mitarbeiter rechtzeitig aufgefordert haben, ihren Urlaub zu nehmen, und sie auf den Verfall hingewiesen haben. So gehen Sie vor:" %}</p>
+            <ol>
+                <li>{% trans "Schicken Sie jedem Mitarbeiter den Hinweis in Textform, zum Beispiel per E-Mail, und bewahren Sie einen Nachweis auf." %}</li>
+                <li>{% trans "Bestätigen Sie hier, wen Sie an welchem Tag hingewiesen haben." %}</li>
+            </ol>
+            <p class="mb-0">
+                {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Tagesmappe zieht Resturlaub, der bis zum {{ deadline_date }} nicht genommen wurde, nur bei bestätigten Mitarbeitern ab. Bei allen anderen bleibt er erhalten und wird ins nächste Jahr übertragen.{% endblocktrans %}
+                <a href="{{ guide_carryover_url }}" class="links">{% trans "Ratgeber: Wann verfällt Resturlaub?" %}</a>
+            </p>
+        </div>
+
+        {% if rows %}
+        <form method="POST" action="?year={{ year }}" id="expiry-notice-form" class="px-0" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors or form.employees.errors %}
+            <div class="alert alert-danger" role="alert">
+                {{ form.non_field_errors }}
+                {{ form.employees.errors }}
+            </div>
+            {% endif %}
+
+            {% if has_unconfirmed and not request.account_read_only %}
+            <!-- Shown by leave_expiry_notices.js; without JavaScript the boxes are ticked one by one -->
+            <button type="button" id="select-all-employees" class="button button-primary px-2 py-1 mb-2 small" hidden
+                data-label-all="{% trans 'Alle auswählen' %}"
+                data-label-none="{% trans 'Auswahl aufheben' %}">{% trans "Alle auswählen" %}</button>
+            {% endif %}
+
+            <!-- Table Employees -->
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <thead>
+                        <tr>
+                            <th><span class="visually-hidden">{% trans "Auswahl" %}</span></th>
+                            <th>{% trans "Name" %}</th>
+                            <th>{% trans "Offener Resturlaub" %}</th>
+                            <th>{% trans "Status" %}</th>
+                            <th><span class="visually-hidden">{% trans "Aktion" %}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                        <tr>
+                            <td>
+                                {% if not row.notice and not request.account_read_only %}
+                                <input type="checkbox" class="form-check-input" name="employees"
+                                    value="{{ row.employee.pk }}" id="employee-{{ row.employee.pk }}"
+                                    {% if row.employee.pk|stringformat:"s" in selected_employees %}checked{% endif %}>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <label for="employee-{{ row.employee.pk }}">{{ row.employee.first_name }} {{ row.employee.last_name }}</label>
+                            </td>
+                            <td>{{ row.open_days|floatformat:"-1" }}</td>
+                            <td data-id="notice-status">
+                                {% if row.notice %}
+                                <span class="text-success fw-semibold">
+                                    {% blocktrans trimmed with informed_on=row.notice.informed_on|date:"d.m.Y" %}Hingewiesen am {{ informed_on }}{% endblocktrans %}
+                                </span>
+                                <br>
+                                <small class="text-body-secondary">
+                                    {% if row.notice.confirmed_by %}
+                                    {% blocktrans trimmed with first_name=row.notice.confirmed_by.first_name last_name=row.notice.confirmed_by.last_name confirmed_at=row.notice.confirmed_at|date:"d.m.Y" %}bestätigt von {{ first_name }} {{ last_name }} am {{ confirmed_at }}{% endblocktrans %}
+                                    {% else %}
+                                    {% blocktrans trimmed with confirmed_at=row.notice.confirmed_at|date:"d.m.Y" %}bestätigt am {{ confirmed_at }}{% endblocktrans %}
+                                    {% endif %}
+                                </small>
+                                {% else %}
+                                <span class="text-danger fw-semibold">{% trans "Nicht bestätigt" %}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if row.notice and not request.account_read_only %}
+                                <button type="submit" class="button button-cancel px-2 py-1 small"
+                                    formaction="{% url 'leave_expiry_notice_withdraw' row.notice.pk %}"
+                                    formnovalidate>{% trans "Zurücknehmen" %}</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-body-secondary">
+                {% trans "Offener Resturlaub: übertragene Tage, die nicht bis zum Verfall genommen werden. Vor Beginn des Jahres eine Vorschau mit dem heute verbleibenden und genehmigten Urlaub." %}
+            </p>
+
+            {% if has_unconfirmed and not request.account_read_only %}
+            <!-- Confirm -->
+            <div class="col-12 col-lg-10 mx-auto mt-4">
+                <div class="mb-3" style="max-width: 16rem;">
+                    <label for="{{ form.informed_on.id_for_label }}" class="form-label">{{ form.informed_on.label }}</label>
+                    {{ form.informed_on }}
+                    {% if form.informed_on.errors %}
+                    <div class="text-danger small mt-1">{{ form.informed_on.errors|join:" " }}</div>
+                    {% endif %}
+                </div>
+
+                <p class="fw-semibold" id="expiry-notice-statement">
+                    {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Ich bestätige, dass die ausgewählten Mitarbeiter am angegebenen Tag in Textform aufgefordert wurden, ihren Urlaub zu nehmen, und darauf hingewiesen wurden, dass nicht genommener Resturlaub am {{ deadline_date }} verfällt.{% endblocktrans %}
+                </p>
+                <p class="small">
+                    {% trans "Tagesmappe prüft nicht, ob, wann und wie Sie hingewiesen haben, und verschickt den Hinweis nicht. Für den Hinweis, seinen Inhalt, den Zeitpunkt und den Nachweis sind Sie verantwortlich." %}
+                </p>
+
+                <button type="submit" class="button button-save" aria-describedby="expiry-notice-statement">{% trans "Hinweis bestätigen" %}</button>
+            </div>
+            {% elif not has_unconfirmed %}
+            <p class="text-success fw-semibold">{% trans "Alle Mitarbeiter sind bestätigt." %}</p>
+            {% endif %}
+        </form>
+        {% else %}
+        <p class="text-primary-emphasis my-3 text-center">
+            {% trans "Es gibt keine Mitarbeiter, für die Sie einen Hinweis bestätigen können." %}</p>
+        {% endif %}
+
+        <div class="col-12 text-center mt-5">
+            <a href="{% url 'employee_overview' %}?year={{ year }}" class="button button-cancel mx-2">{% trans "Zurück" %}</a>
+            <a href="{% url 'dashboard' %}" class="button button-primary mx-2">{% trans "Dashboard" %}</a>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extras %}
+<!-- Flatpickr JS -->
+<script src="{% static 'vendor/flatpickr/flatpickr.min.js' %}"></script>
+<script src="{% static 'vendor/flatpickr/l10n/de.js' %}"></script>
+<script src="{% static 'js/flatpickr_locale.js' %}"></script>
+
+<script src="{% static 'attendance/js/leave_expiry_notices.js' %}" defer></script>
+{% endblock %}

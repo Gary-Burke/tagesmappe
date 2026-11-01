@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from django.db import IntegrityError, transaction
+from django.db.models import Prefetch
 from django.utils import timezone
 
 from profiles.models import UserProfile
@@ -361,6 +362,46 @@ def get_employee_leave_year_summary(profile, year, as_of=None,
         previous_summary = summary
 
     return summary
+
+
+@dataclass
+class ExpiryNoticeRow:
+    employee: UserProfile
+    # Carried-over days not taken before the deadline: the days that
+    # expire on it if the notice is confirmed. Before the deadline year
+    # has started this is a forecast from today's remaining leave.
+    open_days: Decimal
+    notice: object = None
+
+
+def expiry_notice_rows(profile, carryover_deadline, as_of=None):
+    """
+    One row per employee the profile may confirm a notice for
+    (expiry_notice_profiles), with the open carried-over days and the
+    active confirmation for the deadline, if any.
+    """
+    employees = (
+        expiry_notice_profiles(profile)
+        .prefetch_related(Prefetch(
+            "leave_expiry_notices",
+            queryset=LeaveExpiryNotice.objects.active().select_related(
+                "confirmed_by"),
+            to_attr="active_expiry_notices",
+        ))
+        .order_by("first_name", "last_name")
+    )
+    rows = []
+    for employee in employees:
+        summary = get_employee_leave_year_summary(
+            employee, carryover_deadline.year, as_of=as_of)
+        rows.append(ExpiryNoticeRow(
+            employee=employee,
+            open_days=max(
+                summary.carried_over_days - summary.carryover_used_days,
+                ZERO),
+            notice=summary.expiry_notice,
+        ))
+    return rows
 
 
 def apply_leave_agreement_change(previous_profile, profile, as_of=None):
