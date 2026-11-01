@@ -18,8 +18,8 @@ Each entry is (link text, URL), for example:
 from dataclasses import dataclass
 
 COMPANY_PROFILES: list[tuple[str, str]] = [
-    ("Youtube", "https://www.youtube.com/@Tagesmappe"),
-    ("X (Twitter)", "https://x.com/Tagesmappe"),
+    ("Youtube", "https://www.youtube.com/@Tagesmappe/"),
+    ("Facebook", "https://www.facebook.com/people/Tagesmappe/61595812724082/"),
     ("Instagram", "https://www.instagram.com/tagesmappe/")
 ]
 
