@@ -147,6 +147,19 @@
                     </tbody>
                 </table>
             </div>
+
+            {% if carryover_deadline and leave_year_summary.carried_over_days or leave_year_summary.expiry_notice %}
+            <!-- Notice on the expiry of carried-over leave -->
+            <p class="small" data-id="notice-status">
+                {% if request.user.userprofile.is_owner %}
+                {% trans "Ihr eigener übertragener Resturlaub verfällt in Tagesmappe nicht." %}
+                {% elif leave_year_summary.expiry_notice %}
+                {% blocktrans trimmed with informed_on=leave_year_summary.expiry_notice.informed_on|date:"d.m.Y" deadline_date=carryover_deadline|date:"d.m.Y" %}Ihr Arbeitgeber hat bestätigt, Sie am {{ informed_on }} darauf hingewiesen zu haben, dass Ihr Resturlaub am {{ deadline_date }} verfällt, wenn Sie ihn bis dahin nicht nehmen.{% endblocktrans %}
+                {% else %}
+                {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Ihr Arbeitgeber hat noch nicht bestätigt, Sie auf den Verfall Ihres Resturlaubs am {{ deadline_date }} hingewiesen zu haben. Ohne diese Bestätigung zieht Tagesmappe Ihren übertragenen Resturlaub nicht ab.{% endblocktrans %}
+                {% endif %}
+            </p>
+            {% endif %}
         </div>
 
         <div class="col-12 text-center my-5">

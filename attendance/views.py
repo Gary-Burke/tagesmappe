@@ -748,7 +748,14 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
                     "leaves",
                     queryset=leave_qs,
                     to_attr="selected_year_leaves",
-                )
+                ),
+                # Read by the leave-year calculation (carryover_expires)
+                # and shown per employee
+                Prefetch(
+                    "leave_expiry_notices",
+                    queryset=LeaveExpiryNotice.objects.active(),
+                    to_attr="active_expiry_notices",
+                ),
             )
             .order_by("first_name", "last_name")
         )
@@ -766,6 +773,11 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
         carryover_deadline = deadline(self.request.user.userprofile, year)
 
         context["carryover_deadline"] = carryover_deadline
+        # The notice page only offers the deadlines that can be confirmed
+        context["notice_year"] = (
+            year if year in notice_deadline_years(timezone.localdate())
+            else None
+        )
         context["this_year"] = this_year
         context["year"] = year
         context["prev_year"] = year - 1

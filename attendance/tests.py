@@ -10,9 +10,10 @@ from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.messages import get_messages
 from django.core import mail
 from django.core.mail import EmailMultiAlternatives
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models.query import QuerySet
 from django.test import RequestFactory, TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone, translation
 
@@ -4582,3 +4583,109 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
             "leave_expiry_notice_withdraw", args=[notice.pk]))
 
         self.assertEqual(response.status_code, 404)
+
+
+@FAST_TEST_SETTINGS
+class LeaveExpiryNoticeOverviewTests(AttendanceTestMixin, TestCase):
+    """The notice status in the team overview and the employee summary."""
+
+    def setUp(self):
+        self.year = date.today().year
+        self.deadline = date(self.year, 3, 31)
+        # Created last year, so this year has carried-over days
+        created_at = timezone.make_aware(datetime(self.year - 1, 1, 2, 12))
+        self.account = self.make_account()
+        self.owner_user, self.owner = self.make_user_profile(
+            "overview-owner", account=self.account,
+            role=UserProfile.Role.OWNER, created_at=created_at)
+        self.staff_user, self.staff = self.make_user_profile(
+            "overview-staff", account=self.account, first_name="Sam",
+            created_at=created_at)
+        _, self.confirmed = self.make_user_profile(
+            "overview-confirmed", account=self.account, first_name="Cleo",
+            created_at=created_at)
+        self.make_expiry_notice(
+            self.confirmed, self.deadline,
+            informed_on=date(self.year, 1, 12))
+
+    def statuses(self, response):
+        html = response.content.decode()
+        cells = re.findall(
+            r'data-id="notice-status">(.*?)</td>', html, re.S)
+        return [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", cell)).strip()
+                for cell in cells]
+
+    def test_team_overview_shows_the_status_per_employee(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(
+            reverse("employee_overview"), {"year": self.year})
+
+        # Ordered by first name: Cleo, Sam, Test (the owner)
+        self.assertEqual(self.statuses(response), [
+            f"Hingewiesen am 12.01.{self.year}",
+            "Nicht bestätigt",
+            "Verfällt nicht",
+        ])
+
+    def test_team_overview_links_the_notice_page(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(
+            reverse("employee_overview"), {"year": self.year})
+
+        self.assertContains(response, reverse("leave_expiry_notices"))
+
+    def test_team_overview_uses_the_prefetched_notices(self):
+        self.login(self.owner_user)
+        url = reverse("employee_overview")
+        # Warm up the leave-year rows, so both requests do the same work
+        self.client.get(url, {"year": self.year})
+
+        with CaptureQueriesContext(connection) as queries:
+            self.client.get(url, {"year": self.year})
+
+        notice_queries = [
+            query["sql"] for query in queries.captured_queries
+            if "attendance_leaveexpirynotice" in query["sql"]]
+        self.assertEqual(len(notice_queries), 1)
+
+    def test_employee_without_confirmation_is_told_nothing_is_deducted(self):
+        self.login(self.staff_user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        self.assertContains(
+            response,
+            "Ihr Arbeitgeber hat noch nicht bestätigt, Sie auf den Verfall "
+            f"Ihres Resturlaubs am 31.03.{self.year} hingewiesen zu haben.")
+
+    def test_employee_with_confirmation_sees_the_date(self):
+        user = self.confirmed.user
+        self.login(user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        self.assertContains(
+            response,
+            f"Ihr Arbeitgeber hat bestätigt, Sie am 12.01.{self.year} "
+            "darauf hingewiesen zu haben")
+
+    def test_owner_is_told_their_carryover_does_not_expire(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        self.assertContains(
+            response,
+            "Ihr eigener übertragener Resturlaub verfällt in Tagesmappe "
+            "nicht.")
+
+    def test_no_note_without_carried_over_days(self):
+        user, _ = self.make_user_profile(
+            "overview-new", account=self.account)
+        self.login(user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        self.assertNotContains(response, 'data-id="notice-status"')
