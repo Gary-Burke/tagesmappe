@@ -261,6 +261,7 @@ TEMPLATES = [
                 'attendance.contexts.leave_notify',
                 'pages.contexts.seo',
                 'pages.contexts.founder',
+                'pages.contexts.company',
             ],
         },
     },
@@ -382,6 +383,11 @@ if DEVELOPMENT:
     SITE_URL = 'http://localhost:8000'
 else:
     SITE_URL = 'https://www.tagesmappe.de'
+
+# IndexNow (pages/indexnow.py): reports changed pages to search engines
+# after each deployment. Any 8-128 letters, digits or dashes; it is public
+# at SITE_URL/<key>.txt. Empty = IndexNow is off.
+INDEXNOW_KEY = os.environ.get('INDEXNOW_KEY', '')
 
 # Stripe
 STRIPE_CURRENCY = 'eur'

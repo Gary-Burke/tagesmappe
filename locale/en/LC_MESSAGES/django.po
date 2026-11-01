@@ -1869,8 +1869,14 @@ msgid "AGB"
 msgstr "Terms and Conditions"
 
 #: .\pages\templates\pages\agb.html:6
-msgid "Allgemeine Geschäftsbedingungen (AGB) für die Nutzung von Tagesmappe."
-msgstr "General Terms and Conditions for the use of Tagesmappe."
+msgid ""
+"Allgemeine Geschäftsbedingungen von Tagesmappe: Testphase, Vertragsschluss, "
+"Vergütung und Zahlung, Vertragsdauer und Kündigung, Haftung und "
+"Anbieterwechsel."
+msgstr ""
+"General Terms and Conditions of Tagesmappe: free trial, conclusion of "
+"contract, fees and payment, term and termination, liability and switching "
+"providers."
 
 #: .\pages\templates\pages\agb.html:19
 #: .\pages\templates\pages\service_description.html:5
@@ -1901,11 +1907,10 @@ msgstr "Time tracking for small businesses"
 msgid ""
 "Arbeitszeit digital erfassen: Mitarbeiter tragen Beginn, Ende und Pause im "
 "Browser ein, Tagesmappe rechnet Tages- und Wochenstunden aus. Server in der "
-"EU. Kostenlos testen."
+"EU."
 msgstr ""
 "Track working hours digitally: employees enter start, end and break in the "
-"browser, and Tagesmappe calculates daily and weekly hours. Servers in the "
-"EU. Try it for free."
+"browser, and Tagesmappe calculates daily and weekly hours. Servers in the EU."
 
 #: .\pages\templates\pages\arbeitszeiterfassung.html:29
 #: .\pages\templates\pages\index.html:220
@@ -2232,9 +2237,13 @@ msgstr "Data export – schema"
 
 #: .\pages\templates\pages\data_schema.html:5
 msgid ""
-"Beschreibung aller Felder des Datenexports von Tagesmappe (CSV und JSON)."
+"Alle Felder des Datenexports von Tagesmappe: Dateien, Feldnamen, Datentypen "
+"und ihre Bedeutung, das Format der CSV-Dateien und was der Export nicht "
+"enthält."
 msgstr ""
-"Description of all fields in the Tagesmappe data export (CSV and JSON)."
+"All fields of the Tagesmappe data export: files, field names, data types and "
+"their meaning, the format of the CSV files and what the export does not "
+"include."
 
 #: .\pages\templates\pages\data_schema.html:12
 msgid "Schema-Version"
@@ -2243,14 +2252,10 @@ msgstr "Schema version"
 #: .\pages\templates\pages\data_schema.html:14
 msgid ""
 "Der Kontoinhaber kann unter „Mein Konto“ alle Daten des Kontos als ZIP-Datei "
-"herunterladen. Die ZIP-Datei enthält eine README.txt, je Datenkategorie eine "
-"CSV-Datei, die Datei data.json mit allen Kategorien sowie die Datei "
-"schema.json mit der Beschreibung der Felder."
+"herunterladen. Die ZIP-Datei enthält:"
 msgstr ""
 "The account owner can download all data of the account as a ZIP file under "
-"“My Account”. The ZIP file contains a README.txt, one CSV file per data "
-"category, the file data.json with all categories, and the file schema.json "
-"with the description of the fields."
+"“My Account”. The ZIP file contains:"
 
 #: .\pages\templates\pages\data_schema.html:16
 msgid "CSV: UTF-8 mit BOM, Trennzeichen Semikolon (;)."
@@ -2309,11 +2314,12 @@ msgstr "Help with time tracking and leave management"
 
 #: .\pages\templates\pages\help.html:7 .\pages\templates\pages\help.html:9
 msgid ""
-"Fragen zu Tagesmappe? Hier finden Sie Hilfe zur Arbeitszeiterfassung und "
-"Urlaubsverwaltung."
+"Hilfe zu Tagesmappe: Demo-Video, Sprache ändern, Passwort vergessen, "
+"Elternzeit und Kinderkrankheitstage eintragen. Mit Kontakt für Support und "
+"Feedback."
 msgstr ""
-"Questions about Tagesmappe? Find help here with time tracking and leave "
-"management."
+"Help with Tagesmappe: demo video, changing the language, forgotten password, "
+"parental leave and child sick days. Plus contacts for support and feedback."
 
 #: .\pages\templates\pages\help.html:10 .\pages\templates\pages\help.html:55
 #: .\templates\account\account_inactive.html:16 .\templates\base.html:219
@@ -2893,8 +2899,13 @@ msgid "Impressum"
 msgstr "Legal Notice"
 
 #: .\pages\templates\pages\impressum.html:6
-msgid "Impressum und Kontaktdaten von Tagesmappe."
-msgstr "Legal notice and contact details of Tagesmappe."
+msgid ""
+"Impressum von Tagesmappe: Anbieter, Anschrift, Telefon, E-Mail und "
+"Umsatzsteuer-Identifikationsnummer sowie der Hinweis zur "
+"Verbraucherstreitbeilegung."
+msgstr ""
+"Legal notice of Tagesmappe: provider, address, phone, email and VAT "
+"identification number, plus the note on consumer dispute resolution."
 
 #: .\pages\templates\pages\index.html:21
 msgid "Diese Website befindet sich derzeit im Aufbau."
@@ -3105,22 +3116,17 @@ msgstr[1] "%(counter)s businesses record their working hours with Tagesmappe."
 msgid "Ist Arbeitszeiterfassung in Deutschland Pflicht?"
 msgstr "Is time tracking mandatory in Germany?"
 
-#: .\pages\templates\pages\index.html:305
+#: .\pages\templates\pages\index.html:311
 #, python-format
 msgid ""
-"Ja. Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden (Rs. "
-"C-55/18), dass Arbeitgeber ein objektives, verlässliches und zugängliches "
-"System zur Erfassung der täglichen Arbeitszeit einrichten müssen. Das "
-"Bundesarbeitsgericht hat mit Beschluss vom 13. September 2022 (<a "
-"href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Az. 1 ABR 22/21</"
-"a>) klargestellt, dass diese Pflicht in Deutschland bereits heute gilt."
+"Das Bundesarbeitsgericht hat mit Beschluss vom 13. September 2022 (<a "
+"href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Az. 1 ABR "
+"22/21</a>) klargestellt, dass diese Pflicht in Deutschland bereits heute "
+"gilt."
 msgstr ""
-"Yes. On 14 May 2019, the Court of Justice of the European Union ruled (Case "
-"C-55/18) that employers must set up an objective, reliable and accessible "
-"system for recording daily working time. In its decision of 13 September "
-"2022 (<a href=\"%(court_url)s\" target=\"_blank\" rel=\"noopener\">Ref. 1 "
-"ABR 22/21</a>), the German Federal Labour Court clarified that this "
-"obligation already applies in Germany today."
+"In its decision of 13 September 2022 (<a href=\"%(court_url)s\" "
+"target=\"_blank\" rel=\"noopener\">Ref. 1 ABR 22/21</a>), the German Federal "
+"Labour Court clarified that this obligation already applies in Germany today."
 
 #: .\pages\templates\pages\index.html:313
 msgid ""
@@ -3328,17 +3334,21 @@ msgstr "Privacy Policy"
 
 #: .\pages\templates\pages\privacy_policy.html:6
 msgid ""
-"Datenschutzerklärung von Tagesmappe: Wie wir personenbezogene Daten "
-"verarbeiten und schützen."
-msgstr "Tagesmappe Privacy Policy: how we process and protect personal data."
+"Datenschutzerklärung von Tagesmappe: welche Daten wir beim Besuch der "
+"Website und bei der Nutzung verarbeiten, Cookies, Speicherdauer und Ihre "
+"Rechte."
+msgstr ""
+"Tagesmappe privacy policy: which data we process when you visit the website "
+"and use the service, cookies, how long we keep data and your rights."
 
 #: .\pages\templates\pages\service_description.html:6
 msgid ""
-"Leistungsbeschreibung von Tagesmappe: die Funktionen für "
-"Arbeitszeiterfassung und Urlaubsverwaltung."
+"Leistungsbeschreibung von Tagesmappe: Funktionen, Tarife und Preise, "
+"kostenlose Testphase, Laufzeit und Kündigung, Datenexport, Support und "
+"Verfügbarkeit."
 msgstr ""
-"Tagesmappe Service Description: the features for time tracking and leave "
-"management."
+"Tagesmappe service description: features, plans and prices, free trial, term "
+"and cancellation, data export, support and availability."
 
 #: .\pages\templates\pages\ueber_uns.html:6
 #: .\pages\templates\pages\ueber_uns.html:8
@@ -3498,11 +3508,10 @@ msgstr "Leave management for small businesses"
 msgid ""
 "Urlaub verwalten ohne Excel: Mitarbeiter beantragen Urlaub online, Sie "
 "genehmigen oder lehnen ab. Urlaubstage, Resturlaub und Abwesenheiten im "
-"Teamkalender. Kostenlos testen."
+"Teamkalender."
 msgstr ""
 "Manage leave without Excel: employees request leave online, and you approve "
-"or reject it. Leave days, carryover leave and absences in the team calendar. "
-"Try it for free."
+"or reject it. Leave days, carryover leave and absences in the team calendar."
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:30
 msgid ""
@@ -4984,3 +4993,58 @@ msgstr "Please try again later or contact"
 #: .\templates\errors\500.html:21
 msgid "Drei Server-Tower in blauem Licht"
 msgstr "Three tower servers in blue light"
+
+#: .\pages\templates\pages\ueber_uns.html:6
+#: .\pages\templates\pages\ueber_uns.html:8
+msgid "Über uns: Gründer, Idee und Kontakt"
+msgstr "About us: founder, idea and contact"
+
+#: .\pages\templates\pages\agb.html:5
+msgid "AGB: Allgemeine Geschäftsbedingungen"
+msgstr "General Terms and Conditions (AGB)"
+
+#: .\pages\templates\pages\impressum.html:5
+msgid "Impressum: Anbieter und Kontakt"
+msgstr "Legal notice: provider and contact"
+
+#: .\templates\account\login.html:7
+msgid "Anmelden: Zeiterfassung und Urlaub"
+msgstr "Sign in: time tracking and leave"
+
+#: .\templates\account\signup.html:6
+msgid "Registrieren: neues Konto erstellen"
+msgstr "Sign up: create a new account"
+
+#: .\pages\templates\pages\index.html:306
+msgid ""
+"Ja. Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden (Rs. "
+"C-55/18), dass Arbeitgeber ein objektives, verlässliches und zugängliches "
+"System zur Erfassung der täglichen Arbeitszeit einrichten müssen."
+msgstr ""
+"Yes. On 14 May 2019, the Court of Justice of the European Union ruled (Case "
+"C-55/18) that employers must set up an objective, reliable and accessible "
+"system for recording daily working time."
+
+#: .\pages\templates\pages\data_schema.html:16
+msgid ""
+"README.txt: Zeitpunkt des Exports, Schema-Version, Inhalt und Format der "
+"Dateien."
+msgstr ""
+"README.txt: time of the export, schema version, contents and format of the "
+"files."
+
+#: .\pages\templates\pages\data_schema.html:17
+msgid "Eine CSV-Datei je Datenkategorie."
+msgstr "One CSV file per data category."
+
+#: .\pages\templates\pages\data_schema.html:18
+msgid "data.json: alle Kategorien in einer Datei."
+msgstr "data.json: all categories in one file."
+
+#: .\pages\templates\pages\data_schema.html:19
+msgid "schema.json: die Beschreibung aller Felder."
+msgstr "schema.json: the description of all fields."
+
+#: .\pages\templates\pages\data_schema.html:21
+msgid "Format der Dateien:"
+msgstr "File format:"

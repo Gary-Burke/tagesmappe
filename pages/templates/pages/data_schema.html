@@ -2,7 +2,7 @@
 {% load i18n %}
 {% load seo_tags %}
 {% block title %}{% trans "Datenexport – Schema" %} - Tagesmappe{% endblock %}
-{% block meta_description %}{% trans "Beschreibung aller Felder des Datenexports von Tagesmappe (CSV und JSON)." %}{% endblock %}
+{% block meta_description %}{% trans "Alle Felder des Datenexports von Tagesmappe: Dateien, Feldnamen, Datentypen und ihre Bedeutung, das Format der CSV-Dateien und was der Export nicht enthält." %}{% endblock %}
 {% block schema %}{% breadcrumb_json_ld _("Datenexport – Schema") %}{% endblock %}
 
 {% block content %}
@@ -11,7 +11,14 @@
         <h1 class="h2">{% trans "Datenexport – Schema" %}</h1>
         <p class="text-muted">{% trans "Schema-Version" %}: {{ schema_version }}</p>
 
-        <p>{% trans "Der Kontoinhaber kann unter „Mein Konto“ alle Daten des Kontos als ZIP-Datei herunterladen. Die ZIP-Datei enthält eine README.txt, je Datenkategorie eine CSV-Datei, die Datei data.json mit allen Kategorien sowie die Datei schema.json mit der Beschreibung der Felder." %}</p>
+        <p>{% trans "Der Kontoinhaber kann unter „Mein Konto“ alle Daten des Kontos als ZIP-Datei herunterladen. Die ZIP-Datei enthält:" %}</p>
+        <ul>
+            <li>{% trans "README.txt: Zeitpunkt des Exports, Schema-Version, Inhalt und Format der Dateien." %}</li>
+            <li>{% trans "Eine CSV-Datei je Datenkategorie." %}</li>
+            <li>{% trans "data.json: alle Kategorien in einer Datei." %}</li>
+            <li>{% trans "schema.json: die Beschreibung aller Felder." %}</li>
+        </ul>
+        <p>{% trans "Format der Dateien:" %}</p>
         <ul>
             <li>{% trans "CSV: UTF-8 mit BOM, Trennzeichen Semikolon (;)." %}</li>
             <li>{% trans "Datum: JJJJ-MM-TT, Uhrzeit: HH:MM, Zeitstempel: ISO 8601 (Europe/Berlin)." %}</li>

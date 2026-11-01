@@ -2,7 +2,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.urls import reverse
 from django.utils import translation
 
@@ -120,6 +120,16 @@ def about(request):
         "structured_data": about_structured_data(request.path),
     }
     return render(request, "pages/ueber_uns.html", context)
+
+
+def indexnow_key(request, key):
+    """
+    /<key>.txt: the IndexNow key file. Search engines load it to check
+    that a report really comes from this site (pages/indexnow.py).
+    """
+    if not settings.INDEXNOW_KEY or key != settings.INDEXNOW_KEY:
+        raise Http404("Unknown key")
+    return HttpResponse(key, content_type="text/plain; charset=utf-8")
 
 
 def llms_txt(request):

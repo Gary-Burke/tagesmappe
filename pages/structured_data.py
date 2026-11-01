@@ -22,6 +22,7 @@ from django.utils.translation import get_language, gettext as _
 
 from billing.models import SubscriptionPlan
 
+from .company import get_company_profiles
 from .founder import get_founder
 
 SUPPORT_EMAIL = "support@tagesmappe.de"
@@ -47,25 +48,39 @@ def render_json_ld(data: dict[str, Any] | None) -> SafeString:
         '<script type="application/ld+json">{}</script>', mark_safe(payload))
 
 
+def organization_structured_data(**fields: Any) -> dict[str, Any]:
+    """
+    The company Tagesmappe as an Organization, plus the given fields.
+    sameAs lists the company's own profiles (pages/company.py) and is left
+    out while there are none.
+    """
+    organization: dict[str, Any] = {
+        "@type": "Organization",
+        "@id": f"{settings.SITE_URL}/#organization",
+        "name": "Tagesmappe",
+        "url": f"{settings.SITE_URL}/",
+        **fields,
+    }
+    same_as = [profile.url for profile in get_company_profiles()]
+    if same_as:
+        organization["sameAs"] = same_as
+    return organization
+
+
 def home_structured_data() -> dict[str, Any]:
     """Organization, WebSite and SoftwareApplication for the landing page."""
     home_url = f"{settings.SITE_URL}/"
-    organization_id = f"{home_url}#organization"
-
-    organization = {
-        "@type": "Organization",
-        "@id": organization_id,
-        "name": "Tagesmappe",
-        "url": home_url,
-        "logo": f"{settings.SITE_URL}{static('images/logo-hero.webp')}",
-        "founder": founder_structured_data(),
-        "contactPoint": {
+    organization = organization_structured_data(
+        logo=f"{settings.SITE_URL}{static('images/logo-hero.webp')}",
+        founder=founder_structured_data(),
+        contactPoint={
             "@type": "ContactPoint",
             "contactType": "customer support",
             "email": SUPPORT_EMAIL,
             "availableLanguage": ["de", "en"],
         },
-    }
+    )
+    organization_id = organization["@id"]
     website = {
         "@type": "WebSite",
         "@id": f"{home_url}#website",
@@ -132,6 +147,22 @@ def plan_offers() -> list[dict[str, Any]]:
     return offers
 
 
+def webpage_structured_data(title: str, url: str) -> dict[str, Any]:
+    """
+    WebPage for a page without a more specific type (Article, AboutPage,
+    the landing page's Organization). base.html builds it from the
+    page's own <title> and canonical URL, so it cannot drift from them.
+    """
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "headline": title,
+        "url": url,
+        "mainEntityOfPage": url,
+        "inLanguage": get_language(),
+    }
+
+
 def breadcrumb_structured_data(*crumbs: tuple[str, str]) -> dict[str, Any]:
     """
     BreadcrumbList from the landing page down to the current page.
@@ -156,11 +187,7 @@ def breadcrumb_structured_data(*crumbs: tuple[str, str]) -> dict[str, Any]:
 def article_structured_data(guide, path: str) -> dict[str, Any]:
     """Article for a Ratgeber guide (see pages/guides.py)."""
     url = f"{settings.SITE_URL}{path}"
-    organization = {
-        "@type": "Organization",
-        "name": "Tagesmappe",
-        "url": f"{settings.SITE_URL}/",
-    }
+    organization = organization_structured_data()
     return {
         "@context": "https://schema.org",
         "@type": "Article",
@@ -183,21 +210,23 @@ def article_structured_data(guide, path: str) -> dict[str, Any]:
 
 
 def about_structured_data(path: str) -> dict[str, Any]:
-    """AboutPage for /ueber-uns/, naming the founder."""
-    home_url = f"{settings.SITE_URL}/"
-    return {
-        "@context": "https://schema.org",
+    """
+    Organization and AboutPage for /ueber-uns/. The Organization is a node
+    of its own (with the founder and sameAs), the AboutPage points to it.
+    """
+    organization = organization_structured_data(
+        email=INFO_EMAIL,
+        founder=founder_structured_data(),
+    )
+    about_page = {
         "@type": "AboutPage",
         "url": f"{settings.SITE_URL}{path}",
         "inLanguage": get_language(),
-        "mainEntity": {
-            "@type": "Organization",
-            "@id": f"{home_url}#organization",
-            "name": "Tagesmappe",
-            "url": home_url,
-            "email": INFO_EMAIL,
-            "founder": founder_structured_data(),
-        },
+        "mainEntity": {"@id": organization["@id"]},
+    }
+    return {
+        "@context": "https://schema.org",
+        "@graph": [organization, about_page],
     }
 
 

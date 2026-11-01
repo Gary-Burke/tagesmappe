@@ -9,23 +9,30 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.staticfiles import finders
+from django.core.management import call_command
 from django.http import HttpResponse
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from datetime import datetime, timedelta
 from decimal import Decimal
+from html import unescape
 from types import SimpleNamespace
 from unittest.mock import patch
+
+import requests
 
 from attendance.models import Leave
 from billing.models import SubscriptionPlan
 from business.export import (
     CATEGORIES, SCHEMA_VERSION, build_export_zip, get_schema)
 from profiles.models import Account, Invitation, UserProfile
+from pages.founder import get_founder
 from pages.guides import GUIDES, get_guide
 from pages.middleware import CanonicalHostMiddleware
-from pages.sitemaps import GuideSitemap, StaticViewSitemap
+from pages import indexnow
+from pages.models import IndexNowSubmission
+from pages.sitemaps import PAGE_MODIFIED, GuideSitemap, StaticViewSitemap
 from pages.social_proof import ReviewRating, Testimonial
 from pages.structured_data import faq_structured_data, render_json_ld
 
@@ -842,7 +849,8 @@ class TwitterCardTests(PagesTestBase):
     def test_page_specific_title_reaches_both_tags(self):
         html = self.client.get(reverse("about")).content.decode()
         self.assertIn(
-            '<meta name="twitter:title" content="Über uns - Tagesmappe">',
+            '<meta name="twitter:title" '
+            'content="Über uns: Gründer, Idee und Kontakt - Tagesmappe">',
             html)
 
 
@@ -950,6 +958,39 @@ class PageTitleAndHeadingTests(PagesTestBase):
         self.assertEqual(len(set(titles.values())), len(titles), titles)
         self.assertEqual(
             len(set(descriptions.values())), len(descriptions), descriptions)
+
+    def test_titles_and_descriptions_fit_search_results(self):
+        # Search results cut titles after about 60 characters and
+        # descriptions after about 160; much shorter ones say too little.
+        # German only: crawlers get the default language.
+        paths = {**public_page_paths(),
+                 "login": reverse("account_login"),
+                 "signup": reverse("account_signup")}
+        for name, path in paths.items():
+            with self.subTest(page=name):
+                html = self.client.get(path).content.decode()
+                title = unescape(" ".join(re.search(
+                    r"<title>(.*?)</title>", html, re.S).group(1).split()))
+                description = unescape(" ".join(re.search(
+                    r'<meta name="description"\s+content="(.*?)">',
+                    html, re.S).group(1).split()))
+                self.assertTrue(30 <= len(title) <= 60, title)
+                self.assertTrue(110 <= len(description) <= 160, description)
+
+    def test_images_declare_their_size_and_are_webp(self):
+        # Width and height let the browser reserve the space (no layout
+        # shift); WebP is a third to a half the size of PNG or JPEG.
+        # The copyright logo of the IT-Recht Kanzlei is part of their
+        # legal text and loaded from their server, so it is left as is.
+        for name, path in public_page_paths().items():
+            html = self.client.get(path).content.decode()
+            for img in re.findall(r"<img\b[^>]*>", html):
+                if 'id="itkanzlei_img_copyright"' in img:
+                    continue
+                with self.subTest(page=name, img=img):
+                    self.assertRegex(img, r'\swidth="\d+"')
+                    self.assertRegex(img, r'\sheight="\d+"')
+                    self.assertRegex(img, r'src="[^"]+\.(webp|avif)"')
 
     def test_public_pages_have_no_empty_links(self):
         for name, path in public_page_paths().items():
@@ -1204,6 +1245,49 @@ class StructuredDataTests(PagesTestBase):
                     page["item"], f"{CANONICAL_SITE_URL}{reverse(url_name)}")
                 self.assertEqual(page["position"], 2)
 
+    def top_level_types(self, response):
+        types = []
+        for block in json_ld_blocks(response):
+            nodes = block.get("@graph", [block])
+            types += [node["@type"] for node in nodes]
+        return types
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    def test_every_public_page_says_what_it_is(self):
+        # Without a page or entity type, search cannot tell an article
+        # from a product page from an app.
+        page_types = {"WebPage", "Article", "Organization"}
+        for name, path in public_page_paths().items():
+            with self.subTest(page=name):
+                types = self.top_level_types(self.client.get(path))
+                self.assertTrue(page_types & set(types), types)
+                # One page node per page, never two
+                self.assertLessEqual(types.count("WebPage"), 1)
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    def test_webpage_is_built_from_the_title_and_canonical_url(self):
+        response = self.client.get(reverse("pricing"))
+        [page] = self.blocks_of_type(response, "WebPage")
+        html = response.content.decode()
+        title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+        self.assertEqual(page["headline"], unescape(title.strip()))
+        url = f"{CANONICAL_SITE_URL}{reverse('pricing')}"
+        self.assertEqual(page["url"], url)
+        self.assertEqual(page["mainEntityOfPage"], url)
+        self.assertEqual(page["inLanguage"], "de")
+
+    def test_pages_with_their_own_type_have_no_extra_webpage(self):
+        for path in [reverse("index"), reverse("about"),
+                     reverse("guide_detail", args=[GUIDES[0].slug])]:
+            with self.subTest(path=path):
+                self.assertNotIn(
+                    "WebPage", self.top_level_types(self.client.get(path)))
+
+    def test_error_pages_have_no_webpage(self):
+        response = self.client.get("/does-not-exist/")
+        self.assertEqual(response.status_code, 404)
+        self.assertNotIn("WebPage", self.top_level_types(response))
+
     @override_settings(MAINTENANCE_MODE=True)
     def test_no_structured_data_in_maintenance_mode(self):
         response = self.client.get(reverse("index"))
@@ -1376,6 +1460,129 @@ class ContentPageTests(PagesTestBase):
                     f"{path}</loc><lastmod>{guide.modified.isoformat()}"
                     "</lastmod>", content)
 
+    def test_every_sitemap_url_has_a_lastmod(self):
+        # Without <lastmod>, crawlers re-read old pages and find changed
+        # ones late. Every page in the sitemap needs a date in
+        # PAGE_MODIFIED (or in pages/guides.py).
+        self.assertEqual(
+            set(StaticViewSitemap().items()), set(PAGE_MODIFIED))
+        content = self.client.get(reverse("sitemap")).content.decode()
+        urls = re.findall(r"<url>(.*?)</url>", content, re.S)
+        self.assertEqual(len(urls), len(PAGE_MODIFIED) + len(GUIDES))
+        today = timezone.localdate()
+        for url in urls:
+            with self.subTest(url=url):
+                lastmod = re.search(r"<lastmod>(.*?)</lastmod>", url)
+                self.assertIsNotNone(lastmod)
+                # A real change date, never one in the future
+                self.assertLessEqual(
+                    datetime.strptime(lastmod.group(1), "%Y-%m-%d").date(),
+                    today)
+
+    def test_guide_overview_changes_with_its_guides(self):
+        newest = max(guide.modified for guide in GUIDES)
+        self.assertGreaterEqual(
+            StaticViewSitemap().lastmod("guide_index"), newest)
+
+
+@override_settings(SITE_URL=CANONICAL_SITE_URL,
+                   INDEXNOW_KEY="test-key-1234")
+class IndexNowTests(PagesTestBase):
+
+    def ping(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        call_command("indexnow_ping", *args, stdout=out, stderr=err)
+        return out.getvalue(), err.getvalue()
+
+    def all_urls(self):
+        return list(indexnow.sitemap_lastmods())
+
+    def test_key_file_is_served_at_the_root(self):
+        response = self.client.get("/test-key-1234.txt")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content.decode(), "test-key-1234")
+        self.assertTrue(response["Content-Type"].startswith("text/plain"))
+
+    def test_other_keys_are_not_found(self):
+        self.assertEqual(
+            self.client.get("/wrong-key-1234.txt").status_code, 404)
+
+    @override_settings(INDEXNOW_KEY="")
+    def test_no_key_file_and_no_report_without_a_key(self):
+        self.assertEqual(
+            self.client.get("/test-key-1234.txt").status_code, 404)
+        with patch("pages.indexnow.requests.post") as post:
+            out, _err = self.ping()
+        post.assert_not_called()
+        self.assertIn("INDEXNOW_KEY is not set", out)
+
+    def test_robots_and_llms_txt_still_work(self):
+        self.assertEqual(self.client.get("/robots.txt").status_code, 200)
+        self.assertEqual(self.client.get("/llms.txt").status_code, 200)
+
+    @override_settings(SITE_URL="http://localhost:8000")
+    def test_nothing_is_reported_from_a_development_site(self):
+        with patch("pages.indexnow.requests.post") as post:
+            self.ping()
+        post.assert_not_called()
+
+    def test_first_run_reports_every_page_in_one_post(self):
+        with patch("pages.indexnow.requests.post") as post:
+            post.return_value.status_code = 200
+            out, _err = self.ping()
+        post.assert_called_once()
+        payload = post.call_args.kwargs["json"]
+        self.assertEqual(payload["host"], "www.tagesmappe.de")
+        self.assertEqual(payload["key"], "test-key-1234")
+        self.assertEqual(payload["keyLocation"],
+                         f"{CANONICAL_SITE_URL}/test-key-1234.txt")
+        self.assertEqual(sorted(payload["urlList"]), sorted(self.all_urls()))
+        self.assertIn(f"{CANONICAL_SITE_URL}/ratgeber/resturlaub/",
+                      payload["urlList"])
+        self.assertIn("Reported", out)
+
+    def test_unchanged_pages_are_not_reported_again(self):
+        with patch("pages.indexnow.requests.post") as post:
+            post.return_value.status_code = 202
+            self.ping()
+            post.reset_mock()
+            out, _err = self.ping()
+        post.assert_not_called()
+        self.assertIn("No page changed", out)
+
+    def test_only_the_changed_page_is_reported(self):
+        with patch("pages.indexnow.requests.post") as post:
+            post.return_value.status_code = 200
+            self.ping()
+            post.reset_mock()
+            changed = dict(PAGE_MODIFIED, help=timezone.localdate()
+                           + timedelta(days=1))
+            with patch.dict("pages.sitemaps.PAGE_MODIFIED", changed):
+                self.ping()
+        self.assertEqual(post.call_args.kwargs["json"]["urlList"],
+                         [f"{CANONICAL_SITE_URL}{reverse('help')}"])
+
+    def test_failed_report_is_retried_on_the_next_run(self):
+        with patch("pages.indexnow.requests.post") as post:
+            post.side_effect = requests.ConnectionError("offline")
+            _out, err = self.ping()  # must not raise
+            self.assertIn("not reachable", err)
+            post.side_effect = None
+            post.return_value.status_code = 429
+            self.ping()
+            self.assertFalse(IndexNowSubmission.objects.exists())
+            post.return_value.status_code = 200
+            self.ping()
+        self.assertEqual(IndexNowSubmission.objects.count(),
+                         len(self.all_urls()))
+
+    def test_dry_run_lists_pages_without_reporting(self):
+        with patch("pages.indexnow.requests.post") as post:
+            out, _err = self.ping("--dry-run")
+        post.assert_not_called()
+        self.assertIn(f"{CANONICAL_SITE_URL}/", out)
+        self.assertFalse(IndexNowSubmission.objects.exists())
+
 
 class GuideTests(PagesTestBase):
 
@@ -1427,6 +1634,26 @@ class GuideTests(PagesTestBase):
                         self.assertContains(
                             response,
                             reverse("guide_detail", args=[other.slug]))
+
+    def test_guides_are_not_thin(self):
+        # A guide under 800 words usually answers only part of the
+        # question: extend it with examples, numbers and edge cases.
+        for guide in GUIDES:
+            with self.subTest(guide=guide.slug):
+                html = self.get(guide).content.decode()
+                article = re.search(
+                    r"<article.*?</article>", html, re.S).group(0)
+                text = re.sub(r"<[^>]+>", " ", article)
+                self.assertGreaterEqual(
+                    len(re.findall(r"\w[\w-]*", text)), 800)
+
+    def test_long_questions_get_a_shorter_page_title(self):
+        guide = get_guide("arbeitszeit-pausen")
+        html = self.get(guide).content.decode()
+        self.assertIn(f"<title>{guide.page_title} - Tagesmappe</title>", html)
+        self.assertNotEqual(guide.page_title, guide.title)
+        # The H1 and the Article headline keep the full question
+        self.assertIn(f"<h1>{guide.title}</h1>", html)
 
     def test_guides_stay_german_for_english_users(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
@@ -1484,16 +1711,33 @@ class AboutPageTests(PagesTestBase):
         sitemap = self.client.get(reverse("sitemap")).content.decode()
         self.assertIn(f"{reverse('about')}</loc>", sitemap)
 
+    def about_graph_nodes(self, response):
+        """The Organization and AboutPage nodes of the about page."""
+        [graph] = [b for b in json_ld_blocks(response) if "@graph" in b]
+        nodes = {node["@type"]: node for node in graph["@graph"]}
+        return nodes["Organization"], nodes["AboutPage"]
+
     @override_settings(SITE_URL=CANONICAL_SITE_URL)
     def test_about_page_structured_data_names_the_founder(self):
-        blocks = json_ld_blocks(self.client.get(reverse("about")))
-        [about] = [b for b in blocks if b["@type"] == "AboutPage"]
+        organization, about = self.about_graph_nodes(
+            self.client.get(reverse("about")))
         self.assertEqual(about["url"], f"{CANONICAL_SITE_URL}/ueber-uns/")
         self.assertEqual(
-            about["mainEntity"]["founder"],
+            organization["founder"],
             {"@type": "Person", "name": "Gary Lewis Burke"})
         self.assertEqual(
             about["mainEntity"]["@id"], f"{CANONICAL_SITE_URL}/#organization")
+
+    @override_settings(SITE_URL=CANONICAL_SITE_URL)
+    def test_about_page_organization_is_its_own_node(self):
+        # A top-level Organization, not only one nested in the AboutPage
+        organization, about = self.about_graph_nodes(
+            self.client.get(reverse("about")))
+        self.assertEqual(
+            organization["@id"], f"{CANONICAL_SITE_URL}/#organization")
+        self.assertEqual(organization["founder"]["name"], get_founder().name)
+        self.assertEqual(organization["email"], "info@tagesmappe.de")
+        self.assertEqual(about["mainEntity"], {"@id": organization["@id"]})
 
     def test_founder_is_named_on_the_page_not_only_in_the_json_ld(self):
         html = self.client.get(reverse("about")).content.decode()
@@ -1524,9 +1768,8 @@ class AboutPageTests(PagesTestBase):
             response, 'alt="Gary Lewis Burke"')
         self.assertContains(
             response, 'href="https://www.linkedin.com/in/example"', count=2)
-        blocks = json_ld_blocks(response)
-        [about] = [b for b in blocks if b["@type"] == "AboutPage"]
-        founder = about["mainEntity"]["founder"]
+        organization, _about = self.about_graph_nodes(response)
+        founder = organization["founder"]
         self.assertEqual(
             founder["sameAs"], ["https://www.linkedin.com/in/example"])
         self.assertTrue(founder["image"].startswith(CANONICAL_SITE_URL))
@@ -1543,6 +1786,77 @@ class AboutPageTests(PagesTestBase):
         [organization] = [n for n in graph["@graph"]
                           if n["@type"] == "Organization"]
         self.assertEqual(organization["founder"]["name"], "Gary Lewis Burke")
+
+
+# ----------------------------------------- Authorship: company profiles
+
+COMPANY_PROFILES = [
+    ("LinkedIn", "https://www.linkedin.com/company/example"),
+    ("GitHub", "https://github.com/example"),
+    ("X", "https://x.com/example"),
+]
+
+
+def organizations_in(response) -> list[dict]:
+    """Every Organization node of a page's JSON-LD, nested ones too."""
+    found = []
+
+    def walk(value):
+        if isinstance(value, dict):
+            if value.get("@type") == "Organization":
+                found.append(value)
+            for item in value.values():
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    walk(json_ld_blocks(response))
+    return found
+
+
+class CompanyProfileTests(PagesTestBase):
+
+    def pages_with_an_organization(self):
+        guide = GUIDES[0]
+        return [reverse("index"), reverse("about"),
+                reverse("guide_detail", args=[guide.slug])]
+
+    def test_no_same_as_or_footer_links_until_profiles_exist(self):
+        for path in self.pages_with_an_organization():
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                organizations = organizations_in(response)
+                self.assertTrue(organizations)
+                for organization in organizations:
+                    self.assertNotIn("sameAs", organization)
+
+    @patch("pages.company.COMPANY_PROFILES", COMPANY_PROFILES)
+    def test_every_organization_lists_the_company_profiles(self):
+        urls = [url for _label, url in COMPANY_PROFILES]
+        for path in self.pages_with_an_organization():
+            with self.subTest(path=path):
+                for organization in organizations_in(self.client.get(path)):
+                    self.assertEqual(organization["sameAs"], urls)
+
+    @patch("pages.company.COMPANY_PROFILES", COMPANY_PROFILES)
+    def test_footer_links_the_same_profiles(self):
+        # sameAs only says what the page shows
+        footer = self.client.get(
+            reverse("help")).content.decode().split("<footer")[1]
+        for label, url in COMPANY_PROFILES:
+            with self.subTest(profile=label):
+                self.assertIn(
+                    f'<a href="{url}" target="_blank" rel="noopener me">'
+                    f'{label}</a>', footer)
+
+    def test_company_profiles_are_not_the_founders(self):
+        from pages.company import COMPANY_PROFILES as profiles
+        founder_url = get_founder().profile_url
+        for _label, url in profiles:
+            with self.subTest(url=url):
+                self.assertNotEqual(url, founder_url)
+                self.assertTrue(url.startswith("https://"))
 
 
 class ErrorPageTests(PagesTestBase):

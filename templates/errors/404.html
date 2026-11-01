@@ -5,6 +5,8 @@
 {% block title %}404 - Tagesmappe{% endblock %}
 {% block meta_description %}404 - {% trans "Seite nicht gefunden." %}{% endblock %}
 
+{% block page_schema %}{% endblock %}
+
 {% block content %}
 <h1 class="text-center col mb-3 h2">404 - {% trans "Seite nicht gefunden." %}</h1>
 
@@ -17,7 +19,7 @@
 </div>
 
 <div class="col col-md-10 col-lg-6 col-xl-5 mb-5 mx-auto">
-    <img src="{% static 'images/404-pexels-miriam-alonso.jpg' %}" alt="{% trans 'Eine Hand schaltet einen goldenen Wecker aus' %}" style="width: 100%;">
+    <img src="{% static 'images/404-pexels-miriam-alonso.webp' %}" alt="{% trans 'Eine Hand schaltet einen goldenen Wecker aus' %}" width="1024" height="797" style="width: 100%; height: auto;">
 </div>
 
 {% endblock %}

@@ -5,6 +5,8 @@
 {% block title %}500 - Tagesmappe{% endblock %}
 {% block meta_description %}500 - {% trans "Interner Serverfehler." %}{% endblock %}
 
+{% block page_schema %}{% endblock %}
+
 {% block content %}
 <h1 class="text-center col mb-3 h2">500 - {% trans "Interner Serverfehler." %}</h1>
 
@@ -18,7 +20,7 @@
 </div>
 
 <div class="col col-md-10 col-lg-6 col-xl-5 mb-5 mx-auto">
-    <img src="{% static 'images/500-pexels-cookiecutter.jpg' %}" alt="{% trans 'Drei Server-Tower in blauem Licht' %}" style="width: 100%;">
+    <img src="{% static 'images/500-pexels-cookiecutter.webp' %}" alt="{% trans 'Drei Server-Tower in blauem Licht' %}" width="1024" height="681" style="width: 100%; height: auto;">
 </div>
 
 {% endblock %}

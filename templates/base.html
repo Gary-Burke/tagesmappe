@@ -27,7 +27,8 @@
     <meta name="description"
         content="{% block meta_description %}Tagesmappe: einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams | DSGVO-konform, Server in der EU.{% endblock %}">
     <meta name="author" content="Tagesmappe">
-    <title>{% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}</title>
+    {% capture as page_title %}{% block title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}{% endcapture %}
+    <title>{{ page_title }}</title>
 
     <link rel="canonical" href="{{ canonical_url }}">
 
@@ -36,10 +37,8 @@
     <meta property="og:site_name" content="Tagesmappe">
     <meta property="og:locale" content="{% if LANGUAGE_CODE == 'en' %}en_US{% else %}de_DE{% endif %}">
     <meta property="og:url" content="{{ canonical_url }}">
-    {% capture as share_title %}{% block og_title %}Tagesmappe - Arbeitszeit erfassen und Urlaub
-    verwalten{% endblock %}{% endcapture %}
-    {% capture as share_description %}{% block og_description %}Einfache Arbeitszeiterfassung und Urlaubsverwaltung für
-    kleine Teams.{% endblock %}{% endcapture %}
+    {% capture as share_title %}{% block og_title %}Tagesmappe - Arbeitszeit erfassen und Urlaub verwalten{% endblock %}{% endcapture %}
+    {% capture as share_description %}{% block og_description %}Einfache Arbeitszeiterfassung und Urlaubsverwaltung für kleine Teams.{% endblock %}{% endcapture %}
     {% capture as share_image %}{{ site_url }}{% static 'images/logo-hero.webp' %}{% endcapture %}
     <meta property="og:title" content="{{ share_title }}">
     <meta property="og:description" content="{{ share_description }}">
@@ -51,6 +50,10 @@
     <meta name="twitter:description" content="{{ share_description }}">
     <meta name="twitter:image" content="{{ share_image }}">
 
+    <!-- Structured data: a WebPage built from this page's <title> and canonical URL.
+         Pages with a more specific type (Organization, Article, AboutPage) or no
+         public content (error pages) override page_schema. -->
+    {% block page_schema %}{% webpage_json_ld page_title %}{% endblock %}
     {% block schema %}{% endblock %}
 
     <!-- Fav icon -->
@@ -266,10 +269,10 @@
                             <button class="language-btn py-0 px-2 rounded-pill dropdown-toggle" type="button"
                                 data-bs-toggle="dropdown" aria-expanded="false">
                                 {% if LANGUAGE_CODE == "de" %}
-                                <img src="{% static 'images/flag-de.png' %}" alt="German flag">
+                                <img src="{% static 'images/flag-de.webp' %}" alt="German flag" width="24" height="24">
                                 <span>DE</span>
                                 {% else %}
-                                <img src="{% static 'images/flag-en.png' %}" alt="UK flag">
+                                <img src="{% static 'images/flag-en.webp' %}" alt="UK flag" width="24" height="24">
                                 <span>EN</span>
                                 {% endif %}
                             </button>
@@ -431,7 +434,11 @@
                     <li class="footer-heading">{% trans "Kontakt" %}</li>
                     <li><a href="{{ pricing_url }}">{% trans "Preise" %}</a></li>                      
                     <li><a href="{% url 'help' %}#kontakt">{% trans "Kontakt" %}</a></li>
-                    <li><a href="{% url 'about' %}">{% trans "Über uns" %}</a></li>                                                          
+                    <li><a href="{% url 'about' %}">{% trans "Über uns" %}</a></li>
+                    <!-- The company's own profiles, also sameAs in the structured data (pages/company.py) -->
+                    {% for profile in company_profiles %}
+                    <li><a href="{{ profile.url }}" target="_blank" rel="noopener me">{{ profile.label }}</a></li>
+                    {% endfor %}
                 </ul>
             </div>
 

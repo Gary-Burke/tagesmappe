@@ -3,10 +3,12 @@
 {% load static %}
 {% load seo_tags %}
 
-{% block title %}Tagesmappe - Arbeitszeiterfassung und Urlaubsverwaltung | DSGVO-konform{% endblock %}
+{% block title %}Arbeitszeiterfassung und Urlaubsverwaltung - Tagesmappe{% endblock %}
 {% block meta_description %}Tagesmappe hilft Teams, Arbeitszeit zu erfassen und Urlaub zu verwalten - einfach,
 transparent, DSGVO-konform.{% endblock %}
 
+{# Organization, WebSite and SoftwareApplication instead of base.html's WebPage #}
+{% block page_schema %}{% endblock %}
 {% block schema %}
 {% if not maintenance_mode %}{% json_ld structured_data %}{% endif %}
 {% endblock %}
@@ -21,7 +23,8 @@ transparent, DSGVO-konform.{% endblock %}
 <h1 class="text-center col mb-3 h2">{% trans "Diese Website befindet sich derzeit im Aufbau." %}</h1>
 <h2 class="text-center col mb-3 h3">{% trans "In Kürze verfügbar!" %}</h2>
 <div class="col col-md-10 col-lg-6 mb-5 mx-auto">
-    <img src="{% static 'images/freepik-index.jpg' %}" alt="Image of website under construction" style="width: 100%;">
+    <img src="{% static 'images/freepik-index.webp' %}" alt="Image of website under construction" width="2000"
+        height="1440" style="width: 100%; height: auto;">
 </div>
 
 {% else %}
@@ -301,11 +304,15 @@ transparent, DSGVO-konform.{% endblock %}
         <div class="col-lg-10">
             <h2 id="legal-heading" style="color: var(--primary-color);">
                 {% trans "Ist Arbeitszeiterfassung in Deutschland Pflicht?" %}</h2>
+            <!-- One court decision per paragraph: short paragraphs can be quoted whole -->
             <p class="mt-3">
-                {% blocktrans trimmed with court_url="https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/" %}Ja.
-                Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden (Rs. C-55/18), dass Arbeitgeber ein
-                objektives, verlässliches und zugängliches System zur Erfassung der täglichen Arbeitszeit einrichten
-                müssen. Das Bundesarbeitsgericht hat mit Beschluss vom 13. September 2022 (<a href="{{ court_url }}"
+                {% blocktrans trimmed %}Ja. Der Europäische Gerichtshof hat am 14. Mai 2019 entschieden
+                (Rs. C-55/18), dass Arbeitgeber ein objektives, verlässliches und zugängliches System zur Erfassung
+                der täglichen Arbeitszeit einrichten müssen.{% endblocktrans %}
+            </p>
+            <p>
+                {% blocktrans trimmed with court_url="https://www.bundesarbeitsgericht.de/entscheidung/1-abr-22-21/" %}Das
+                Bundesarbeitsgericht hat mit Beschluss vom 13. September 2022 (<a href="{{ court_url }}"
                     target="_blank" rel="noopener">Az. 1 ABR 22/21</a>)
                 klargestellt, dass diese Pflicht in Deutschland bereits heute gilt.{% endblocktrans %}
             </p>

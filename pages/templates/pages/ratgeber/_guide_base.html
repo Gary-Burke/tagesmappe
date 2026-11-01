@@ -6,10 +6,12 @@
 {# Layout for one Ratgeber guide. Guides are German only (they explain German law), #}
 {# so the content is marked lang="de" and not translated. See pages/guides.py.      #}
 
-{% block title %}{{ guide.title }} - Tagesmappe{% endblock %}
+{# <title> uses page_title, which is shorter than the H1 where the question is long #}
+{% block title %}{{ guide.page_title }} - Tagesmappe{% endblock %}
 {% block meta_description %}{{ guide.description }}{% endblock %}
-{% block og_title %}{{ guide.title }} - Tagesmappe{% endblock %}
+{% block og_title %}{{ guide.page_title }} - Tagesmappe{% endblock %}
 {% block og_description %}{{ guide.description }}{% endblock %}
+{% block page_schema %}{# an Article instead #}{% endblock %}
 {% block schema %}{% json_ld breadcrumbs %}{% json_ld article %}{% endblock %}
 
 {% block extra_css %}
