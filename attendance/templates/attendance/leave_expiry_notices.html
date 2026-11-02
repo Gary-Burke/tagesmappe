@@ -101,8 +101,13 @@
                                 {% endif %}
                             </td>
                             <td>
+                                {# A label only where there is a checkbox for it #}
+                                {% if not row.notice and not request.account_read_only %}
                                 <label for="employee-{{ row.employee.pk }}">{{ row.employee.first_name }}
                                     {{ row.employee.last_name }}</label>
+                                {% else %}
+                                {{ row.employee.first_name }} {{ row.employee.last_name }}
+                                {% endif %}
                             </td>
                             <td>{{ row.open_days|floatformat:"-1" }}</td>
                             <td data-id="notice-status">
