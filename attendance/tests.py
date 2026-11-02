@@ -4548,13 +4548,19 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
         self.assertContains(response, 'name="employees"', count=1)
         self.assertContains(response, f'value="{self.admin.pk}"')
 
-    def test_select_all_button_is_shown_while_someone_is_unconfirmed(self):
+    def test_select_all_checkbox_is_shown_while_someone_is_unconfirmed(self):
         self.login(self.owner_user)
 
         response = self.client.get(self.url)
 
         self.assertContains(response, 'id="select-all-employees"')
         self.assertContains(response, 'name="employees"', count=2)
+        # Labelled, and hidden until leave_expiry_notices.js shows it:
+        # without JavaScript it would do nothing
+        self.assertContains(
+            response, '<label for="select-all-employees">Alle</label>',
+            html=True)
+        self.assertContains(response, '<div id="select-all-wrapper" hidden>')
 
     def test_no_form_once_everybody_is_confirmed(self):
         for employee in (self.admin, self.staff):
@@ -4584,7 +4590,9 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
 
         self.assertContains(response, "Leave expiry notice")
         self.assertContains(response, "Expiry on 31.03.2027")
-        self.assertContains(response, "Select all")
+        self.assertContains(
+            response, '<label for="select-all-employees">All</label>',
+            html=True)
         self.assertContains(response, "Confirm notice")
 
     def test_leave_dashboard_links_the_page_for_team_admins_only(self):

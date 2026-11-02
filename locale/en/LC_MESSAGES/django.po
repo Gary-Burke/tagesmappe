@@ -646,6 +646,10 @@ msgstr ""
 "for confirmed employees. For everyone else it is kept and carried over into "
 "the next year."
 
+#: .\attendance\templates\attendance\leave_expiry_notices.html:92
+msgid "Alle"
+msgstr "All"
+
 #: .\attendance\templates\attendance\leave_expiry_notices.html:84
 #: .\attendance\templates\attendance\leave_expiry_notices.html:85
 msgid "Alle auswählen"

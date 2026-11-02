@@ -5,34 +5,33 @@ document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("expiry-notice-form");
     if (!form) return;
 
-    // "Alle auswählen": hidden in the HTML, so without JavaScript the
-    // employees are ticked one by one. Selects all, or clears all once
-    // every box is ticked.
+    // "Alle" checkbox: hidden in the HTML, so without JavaScript the
+    // employees are ticked one by one. Ticking it ticks every employee,
+    // clearing it clears them. It shows as ticked when every employee is,
+    // and as mixed (indeterminate) when only some are.
     const selectAll = document.getElementById("select-all-employees");
+    const selectAllWrapper = document.getElementById("select-all-wrapper");
     const boxes = [...form.querySelectorAll("input[name='employees']")];
 
-    if (selectAll && boxes.length) {
-        const allChecked = () => boxes.every(box => box.checked);
-
-        const updateButton = () => {
-            const checked = allChecked();
-            selectAll.textContent = checked ?
-                selectAll.dataset.labelNone :
-                selectAll.dataset.labelAll;
-            selectAll.setAttribute("aria-pressed", String(checked));
+    if (selectAll && selectAllWrapper && boxes.length) {
+        const updateSelectAll = () => {
+            const checkedCount = boxes.filter(box => box.checked).length;
+            selectAll.checked = checkedCount === boxes.length;
+            selectAll.indeterminate = checkedCount > 0 &&
+                checkedCount < boxes.length;
         };
 
         selectAll.addEventListener("change", () => {
-            const check = !allChecked();
             boxes.forEach(box => {
-                box.checked = check;
+                box.checked = selectAll.checked;
             });
-            updateButton();
+            updateSelectAll();
         });
-        boxes.forEach(box => box.addEventListener("change", updateButton));
+        boxes.forEach(box => box.addEventListener("change", updateSelectAll));
 
-        selectAll.hidden = false;
-        updateButton();
+        selectAllWrapper.hidden = false;
+        // Also for boxes ticked before, e.g. after a form error
+        updateSelectAll();
     }
 
     // Same date picker as the leave request form: the input holds the ISO
