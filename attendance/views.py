@@ -578,11 +578,54 @@ def leave_request(request):
     return render(request, template, context)
 
 
-class LeaveList(LoginRequiredMixin, ListView):
+class YearNavigationMixin:
+    """
+    ?year= picks the year a page shows, from 1 up to next year; anything
+    else shows the current year. get_year_navigation_context() holds what
+    attendance/_year_navigation.html needs.
+    """
+
+    def get_max_year(self):
+        # Same limit as the "next year" arrow in the template
+        return date.today().year + 1
+
+    def get_selected_year(self):
+        this_year = date.today().year
+
+        try:
+            year_selected = int(self.request.GET.get("year", this_year))
+        except ValueError:
+            return this_year
+
+        # date() only accepts years 1-9999, and the leave-year summary
+        # creates a row per employee for every year up to the selected
+        # one, so ?year=9999 would write thousands of rows.
+        if not 1 <= year_selected <= self.get_max_year():
+            return this_year
+        return year_selected
+
+    def get_year_range(self):
+        year = self.get_selected_year()
+        return date(year, 1, 1), date(year, 12, 31)
+
+    def get_year_navigation_context(self):
+        year = self.get_selected_year()
+        return {
+            "year": year,
+            "this_year": date.today().year,
+            "prev_year": year - 1,
+            "next_year": year + 1,
+            "max_year": self.get_max_year(),
+        }
+
+
+class LeaveList(LoginRequiredMixin, YearNavigationMixin, ListView):
     """
     List View to display leave history of current user.
     Filter available in template for user to use.
-    Displays current period leave summary.
+    Displays the leave summary of the year chosen with the year
+    navigation (?year=, default: current year); without a date filter the
+    list shows that year too.
     Model: attendance/Leave
     """
     template_name = "attendance/leave_summary.html"
@@ -621,9 +664,8 @@ class LeaveList(LoginRequiredMixin, ListView):
     def get_queryset(self):
         qs = Leave.objects.filter(user_profile__user=self.request.user)
 
-        # Defaults: current calendar year
-        self.date_start = date(date.today().year, 1, 1)
-        self.date_end = date(date.today().year, 12, 31)
+        # Defaults: the year of the year navigation
+        self.date_start, self.date_end = self.get_year_range()
 
         # Filter used by user
         self.summary_form = LeaveSummaryForm(self.request.GET or None)
@@ -663,15 +705,22 @@ class LeaveList(LoginRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         employee = UserProfile.objects.get(user=self.request.user)
-        year = date.today().year
+        year = self.get_selected_year()
 
         carryover_deadline = deadline(self.request.user.userprofile, year)
 
+        context.update(self.get_year_navigation_context())
         context["carryover_deadline"] = carryover_deadline
-        context["year"] = year
         # The summary is not affected by the list filters
         context["leave_year_summary"] = get_employee_leave_year_summary(
             employee, year)
+
+        # The year links keep the list filters, but not the dates: the
+        # year sets those.
+        year_params = self.request.GET.copy()
+        for key in ("year", "date_start", "date_end", "limit", "page"):
+            year_params.pop(key, None)
+        context["year_nav_query"] = year_params.urlencode()
 
         # Guaranteed to be date objects and always match what was filtered.
         context['start_date'] = self.date_start
@@ -685,7 +734,8 @@ class LeaveList(LoginRequiredMixin, ListView):
         return context
 
 
-class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
+class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, YearNavigationMixin,
+                                ListView):
     """
     Displays a list to the owner with an overview of all employee leave.
     Also calculates and siaplys the remaining days of leave per employee.
@@ -695,29 +745,6 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
     """
     template_name = "attendance/team_leave_overview.html"
     context_object_name = "employee_overview"
-
-    def get_max_year(self):
-        # Same limit as the "next year" arrow in the template
-        return date.today().year + 1
-
-    def get_selected_year(self):
-        this_year = date.today().year
-
-        try:
-            year_selected = int(self.request.GET.get("year", this_year))
-        except ValueError:
-            return this_year
-
-        # date() only accepts years 1-9999, and the leave-year summary
-        # creates a row per employee for every year up to the selected
-        # one, so ?year=9999 would write thousands of rows.
-        if not 1 <= year_selected <= self.get_max_year():
-            return this_year
-        return year_selected
-
-    def get_year_range(self):
-        year = self.get_selected_year()
-        return date(year, 1, 1), date(year, 12, 31)
 
     def get_queryset(self):
         year_start, year_end = self.get_year_range()
@@ -763,7 +790,6 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        this_year = date.today().year
         year = self.get_selected_year()
 
         for employee in context["employee_overview"]:
@@ -772,17 +798,13 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
 
         carryover_deadline = deadline(self.request.user.userprofile, year)
 
+        context.update(self.get_year_navigation_context())
         context["carryover_deadline"] = carryover_deadline
         # The notice page only offers the deadlines that can be confirmed
         context["notice_year"] = (
             year if year in notice_deadline_years(timezone.localdate())
             else None
         )
-        context["this_year"] = this_year
-        context["year"] = year
-        context["prev_year"] = year - 1
-        context["next_year"] = year + 1
-        context["max_year"] = self.get_max_year()
 
         return context
 

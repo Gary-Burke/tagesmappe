@@ -5288,10 +5288,6 @@ msgstr ""
 "your carried-over leave on %(deadline_date)s. Without this confirmation, "
 "Tagesmappe does not deduct your carried-over leave."
 
-#: .\attendance\templates\attendance\team_leave_overview.html:70
-msgid "Hinweis auf Verfall"
-msgstr "Expiry notice"
-
 #: .\attendance\templates\attendance\team_leave_overview.html:92
 msgid "Verfällt nicht"
 msgstr "Does not expire"
@@ -5503,6 +5499,30 @@ msgstr ""
 "Tagesmappe deduct carried-over leave not taken by 31 March. In January and "
 "October, Tagesmappe reminds you by email. You send the notice itself in text "
 "form."
+
+#: .\attendance\templates\attendance\_notice_status_cell.html:13
+msgid "Hinweis bestätigt"
+msgstr "Notice confirmed"
+
+#: .\attendance\templates\attendance\leave_summary.html:129
+#: .\attendance\templates\attendance\team_leave_overview.html:43
+msgid "Resturlaub Hinweis"
+msgstr "Carryover leave notice"
+
+#: .\attendance\templates\attendance\team_leave_overview.html:79
+msgid "Resturlaub Hinweis:"
+msgstr "Carryover leave notice:"
+
+#: .\attendance\templates\attendance\team_leave_overview.html:81
+msgid "bestätigt, mit dem Tag des Hinweises"
+msgstr "confirmed, with the day of the notice"
+
+#: .\attendance\templates\attendance\team_leave_overview.html:83
+msgid "nicht bestätigt"
+msgstr "not confirmed"
+
+#~ msgid "Hinweis auf Verfall"
+#~ msgstr "Expiry notice"
 
 #~ msgid "Verfallener Resturlaub"
 #~ msgstr "Expired carryover leave"

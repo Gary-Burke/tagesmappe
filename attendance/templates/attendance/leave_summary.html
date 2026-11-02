@@ -37,6 +37,9 @@
 
         <h1 class="col-12 text-center mb-2 h2">{% trans "Mein Abwesenheitsverlauf" %}</h1>
 
+        <!-- Year navigation -->
+        {% include "attendance/_year_navigation.html" with heading="h2" %}
+
         <!-- Filter Section -->
         <div class="" id="filter-section" style="width: fit-content;">
 
@@ -46,8 +49,10 @@
             <!-- Filter Options -->
             <form method="get" class="p-3 fade-element" id="filter-leave-form">
                 {{ summary_form|crispy }}
+                {# Keeps the year of the year navigation #}
+                <input type="hidden" name="year" value="{{ year }}">
                 <div class="d-flex flex-row justify-content-end my-4">
-                    <a href="{% url 'leave_summary' %}" class="button button-cancel px-3">{% trans "Zurücksetzen" %}</a>
+                    <a href="{% url 'leave_summary' %}?year={{ year }}" class="button button-cancel px-3">{% trans "Zurücksetzen" %}</a>
                     <button type="submit" class="button button-save px-3 ms-2">{% trans "Anwenden" %}</button>
                 </div>
             </form>
@@ -121,6 +126,7 @@
                             <th>{% trans "Resturlaub Anfang" %}</th>
                             <th>{% trans "Resturlaub Genommen" %}</th>
                             {% if carryover_deadline %}
+                            <th>{% trans "Resturlaub Hinweis" %}</th>
                             <th>
                                 {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen
                                 (nach dem {{ deadline_date }}){% endblocktrans %}
@@ -138,6 +144,7 @@
                             <td>{{ leave_year_summary.carried_over_days|floatformat:"-1" }}</td>
                             <td>{{ leave_year_summary.carryover_used_days|floatformat:"-1" }}</td>
                             {% if carryover_deadline %}
+                            {% include "attendance/_notice_status_cell.html" with summary=leave_year_summary is_owner=request.user.userprofile.is_owner %}
                             <td>{{ leave_year_summary.carryover_expired_days|floatformat:"-1" }}</td>
                             {% endif %}
                             <td class="bg-body-secondary">
@@ -150,7 +157,7 @@
 
             {% if carryover_deadline and leave_year_summary.carried_over_days or leave_year_summary.expiry_notice %}
             <!-- Notice on the expiry of carried-over leave -->
-            <p class="small" data-id="notice-status">
+            <p class="small" data-id="notice-note">
                 {% if request.user.userprofile.is_owner %}
                 {% trans "Ihr eigener übertragener Resturlaub verfällt in Tagesmappe nicht." %}
                 {% elif leave_year_summary.expiry_notice %}

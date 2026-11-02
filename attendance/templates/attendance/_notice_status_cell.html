@@ -1,0 +1,21 @@
+{% load i18n %}
+{% comment %}
+The "Resturlaub Hinweis" cell: a filled check with the day of the notice
+once the owner or an admin confirmed it, an empty check while it is not
+confirmed, a dash for the owner, whose carried-over leave never expires.
+Context: summary (LeaveYearSummary), is_owner.
+{% endcomment %}
+{# position-relative: keeps the visually-hidden text inside the table's scroll box, or it widens the page on phones #}
+<td data-id="notice-status" class="text-nowrap position-relative">
+    {% if is_owner %}
+    <span title="{% trans 'Verfällt nicht' %}" aria-hidden="true">–</span>
+    <span class="visually-hidden">{% trans "Verfällt nicht" %}</span>
+    {% elif summary.expiry_notice %}
+    <i class="fa-solid fa-circle-check text-success" title="{% trans 'Hinweis bestätigt' %}" aria-hidden="true"></i>
+    <span class="visually-hidden">{% trans "Hingewiesen am" %}</span>
+    {{ summary.expiry_notice.informed_on|date:"d.m.Y" }}
+    {% else %}
+    <i class="fa-regular fa-circle-check text-body-secondary" title="{% trans 'Nicht bestätigt' %}" aria-hidden="true"></i>
+    <span class="visually-hidden">{% trans "Nicht bestätigt" %}</span>
+    {% endif %}
+</td>
