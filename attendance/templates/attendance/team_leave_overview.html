@@ -27,28 +27,8 @@
 <section class="container-xl px-lg-3 px-xl-5">
     <div class="row justify-content-start leave-overview">
 
-        <!-- Week navigation -->
-        <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-2">
-
-            <!-- Prev Button -->
-            <a href="?year={{ prev_year }}" id="prev" class="me-2 me-sm-4"><i
-                    class="fa-solid fa-circle-chevron-left"></i></a>
-
-            <h1 class="text-center m-0">
-                {{ year }}
-            </h1>
-
-            <!-- Next Button -->
-            <a href="?year={{ next_year }}" id="next"
-                class="ms-2 ms-sm-4 {% if year == max_year %}invisible{% endif %}"><i
-                    class="fa-solid fa-circle-chevron-right"></i></a>
-
-            <!-- Today Button -->
-            <div class="col-12 text-center">
-                <a href="?year={{ this_year }}"
-                    class="button button-primary px-2 py-1 my-2 small {% if year == this_year %}invisible{% endif %}">{{ this_year }}</a>
-            </div>
-        </div>
+        <!-- Year navigation -->
+        {% include "attendance/_year_navigation.html" %}
 
         <!-- Table Employee Overview -->
         <div class="table-responsive px-0">
@@ -60,6 +40,7 @@
                         <th>{% trans "Resturlaub Anfang" %}</th>
                         <th>{% trans "Resturlaub Genommen" %}</th>
                         {% if carryover_deadline %}
+                        <th>{% trans "Resturlaub Hinweis" %}</th>
                         <th>
                             {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen (nach dem {{ deadline_date }}){% endblocktrans %}
                         </th>
@@ -77,6 +58,7 @@
                         <td>{{ employee.leave_year_summary.carried_over_days|floatformat:"-1" }}</td>
                         <td>{{ employee.leave_year_summary.carryover_used_days|floatformat:"-1" }}</td>
                         {% if carryover_deadline %}
+                        {% include "attendance/_notice_status_cell.html" with summary=employee.leave_year_summary is_owner=employee.is_owner %}
                         <td>{{ employee.leave_year_summary.carryover_expired_days|floatformat:"-1" }}</td>
                         {% endif %}
                         <td class="bg-body-secondary">
@@ -89,6 +71,24 @@
             </table>
 
         </div>
+
+        {% if carryover_deadline %}
+        <!-- Notice on the expiry of carried-over leave -->
+        <div class="col-12 px-0 mt-2">
+            <p class="small mb-1">
+                {% trans "Resturlaub Hinweis:" %}
+                <i class="fa-regular fa-circle-check text-success ms-1" aria-hidden="true"></i>
+                {% trans "bestätigt, mit dem Tag des Hinweises" %}
+                <i class="fa-regular fa-circle-xmark text-danger ms-2" aria-hidden="true"></i>
+                {% trans "nicht bestätigt" %}
+            </p>
+            <p class="small mb-2">
+                {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub, der bis zum {{ deadline_date }} nicht genommen wurde, zieht Tagesmappe nur ab, wenn Sie bestätigt haben, dass Sie den Mitarbeiter auf den Verfall hingewiesen haben. Ihr eigener Resturlaub als Inhaber verfällt nicht.{% endblocktrans %}
+            </p>
+            <a href="{% url 'leave_expiry_notices' %}{% if notice_year %}?year={{ notice_year }}{% endif %}"
+                class="button button-primary px-2 py-1 small">{% trans "Hinweis auf Urlaubsverfall bestätigen" %}</a>
+        </div>
+        {% endif %}
 
         <div class="col-12 text-center mt-5">
             <a href="{% url 'leave_dashboard' %}" class="button button-cancel mx-2">{% trans "Zurück" %}</a>

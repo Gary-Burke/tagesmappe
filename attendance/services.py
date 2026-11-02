@@ -3,9 +3,14 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 
+from django.conf import settings
+from django.db import IntegrityError, transaction
+from django.db.models import Prefetch
 from django.utils import timezone
 
-from .models import EmployeeLeaveYear, Leave, WorkingHours
+from profiles.models import UserProfile
+
+from .models import EmployeeLeaveYear, Leave, LeaveExpiryNotice, WorkingHours
 from .utils import leave_days_in_period
 
 
@@ -29,6 +34,8 @@ class LeaveYearSummary:
     annual_leave_taken_days: Decimal = ZERO
     current_year_used_days: Decimal = ZERO
     remaining_days: Decimal = ZERO
+    # The active confirmation for this year's carryover deadline, if any
+    expiry_notice: object = None
 
     @property
     def available_days(self):
@@ -92,6 +99,151 @@ def carryover_expiry_reached(year, as_of, carryover_deadline):
         carryover_deadline + timedelta(days=1))
 
 
+def upcoming_deadline(today):
+    """The next carryover deadline (31 March) on or after today."""
+    this_year = date(
+        today.year, LEAVE_EXPIRE_DEADLINE.month, LEAVE_EXPIRE_DEADLINE.day)
+    if today <= this_year:
+        return this_year
+    return date(
+        today.year + 1, LEAVE_EXPIRE_DEADLINE.month, LEAVE_EXPIRE_DEADLINE.day)
+
+
+def informed_on_range(carryover_deadline, today):
+    """
+    The first and last day a notice for carryover_deadline can have been
+    given on: from 1 January of the year before (a notice at the start
+    of a year can already name the following 31 March) up to the
+    deadline, and never after today.
+    """
+    return date(carryover_deadline.year - 1, 1, 1), min(
+        carryover_deadline, today)
+
+
+def notice_deadline_years(today):
+    """
+    The years whose deadline can be confirmed on the notice page: the
+    last deadline (a notice given in time but confirmed late), the
+    upcoming one and, from January to March, also next year's. Each of
+    them has at least one possible informed_on day up to today.
+    """
+    return range(upcoming_deadline(today).year - 1, today.year + 2)
+
+
+def due_expiry_reminder_date(today):
+    """
+    The first day of the reminder window (settings.
+    LEAVE_EXPIRY_REMINDER_DATES plus the catch-up days) that today falls
+    in, or None outside the windows.
+    """
+    catch_up = timedelta(days=settings.LEAVE_EXPIRY_REMINDER_CATCH_UP_DAYS)
+    for month, day in settings.LEAVE_EXPIRY_REMINDER_DATES:
+        start = date(today.year, month, day)
+        if start <= today <= start + catch_up:
+            return start
+    return None
+
+
+def expiry_notice_profiles(profile):
+    """
+    The active employees for whom the profile may confirm or withdraw a
+    notice: the owner for all of them, an admin for all except
+    themselves, as with leave decisions (Leave.objects.decidable_by).
+    The owner is never included: their own carried-over leave does not
+    expire (carryover_expires).
+    """
+    if not profile.account_id or not profile.is_team_admin:
+        return UserProfile.objects.none()
+    profiles = UserProfile.objects.filter(
+        account_id=profile.account_id,
+        is_active=True,
+        role__in=UserProfile.EMPLOYEE_ROLES,
+    )
+    if profile.is_admin:
+        profiles = profiles.exclude(pk=profile.pk)
+    return profiles
+
+
+def unconfirmed_expiry_notice_profiles(profile, carryover_deadline):
+    """expiry_notice_profiles() without an active notice for the deadline"""
+    confirmed = LeaveExpiryNotice.objects.active().filter(
+        deadline=carryover_deadline).values("user_profile_id")
+    return expiry_notice_profiles(profile).exclude(pk__in=confirmed)
+
+
+def _active_expiry_notices(profile):
+    """
+    The profile's active confirmations. The team overview prefetches them
+    as profile.active_expiry_notices; otherwise they are loaded once and
+    kept on the instance, because the leave-year calculation asks once
+    per year.
+    """
+    if not hasattr(profile, "active_expiry_notices"):
+        profile.active_expiry_notices = list(
+            LeaveExpiryNotice.objects.active().filter(user_profile=profile))
+    return profile.active_expiry_notices
+
+
+def _forget_expiry_notices(profile):
+    if hasattr(profile, "active_expiry_notices"):
+        del profile.active_expiry_notices
+
+
+def active_expiry_notice(profile, carryover_deadline):
+    return next(
+        (notice for notice in _active_expiry_notices(profile)
+         if notice.deadline == carryover_deadline),
+        None,
+    )
+
+
+def carryover_expires(profile, carryover_deadline):
+    """
+    Whether carried-over leave expires on carryover_deadline. By law it
+    only expires if the employer asked the employee in time to take it
+    and warned that it would expire otherwise. Tagesmappe can't know
+    that, so it relies on a confirmation by the owner or an admin
+    (LeaveExpiryNotice). The owner's own carried-over leave never
+    expires: nobody confirms a notice for them.
+    """
+    if profile.is_owner:
+        return False
+    return active_expiry_notice(profile, carryover_deadline) is not None
+
+
+def record_expiry_notices(confirmed_by, employees, carryover_deadline,
+                          informed_on):
+    """
+    Saves a confirmation for each employee who has no active one for the
+    deadline yet, and returns how many were saved. The caller checks
+    who may be confirmed and the date (LeaveExpiryNoticeForm).
+    """
+    saved = 0
+    for employee in employees:
+        try:
+            with transaction.atomic():
+                LeaveExpiryNotice.objects.create(
+                    user_profile=employee,
+                    deadline=carryover_deadline,
+                    informed_on=informed_on,
+                    confirmed_by=confirmed_by,
+                )
+        except IntegrityError:
+            # Confirmed in the meantime, e.g. by another admin
+            continue
+        _forget_expiry_notices(employee)
+        saved += 1
+    return saved
+
+
+def withdraw_expiry_notice(notice, withdrawn_by):
+    """Withdraws a confirmation; the row is kept for the history."""
+    notice.withdrawn_by = withdrawn_by
+    notice.withdrawn_at = timezone.now()
+    notice.save(update_fields=["withdrawn_by", "withdrawn_at"])
+    _forget_expiry_notices(notice.user_profile)
+
+
 def empty_leave_year_summary(year):
     return LeaveYearSummary(year=year)
 
@@ -147,7 +299,10 @@ def calculate_employee_leave_year(
         carried_over_annual_taken = annual_leave_days(
             profile, year, year_start, carryover_deadline, leaves=year_leaves)
         carryover_used = min(carried_over, carried_over_annual_taken)
-        if carryover_expiry_reached(year, as_of, carryover_deadline):
+        # Without a confirmed notice the days stay and are carried over
+        # into the next year again.
+        if (carryover_expiry_reached(year, as_of, carryover_deadline)
+                and carryover_expires(profile, carryover_deadline)):
             carryover_expired = carried_over - carryover_used
     else:
         carried_over_annual_taken = 0
@@ -189,6 +344,10 @@ def calculate_employee_leave_year(
         annual_leave_taken_days=balance.annual_leave_taken_days,
         current_year_used_days=balance.current_year_used_days,
         remaining_days=balance.remaining_days,
+        expiry_notice=(
+            active_expiry_notice(profile, carryover_deadline)
+            if carryover_deadline else None
+        ),
     )
 
 
@@ -218,6 +377,46 @@ def get_employee_leave_year_summary(profile, year, as_of=None,
         previous_summary = summary
 
     return summary
+
+
+@dataclass
+class ExpiryNoticeRow:
+    employee: UserProfile
+    # Carried-over days not taken before the deadline: the days that
+    # expire on it if the notice is confirmed. Before the deadline year
+    # has started this is a forecast from today's remaining leave.
+    open_days: Decimal
+    notice: object = None
+
+
+def expiry_notice_rows(profile, carryover_deadline, as_of=None):
+    """
+    One row per employee the profile may confirm a notice for
+    (expiry_notice_profiles), with the open carried-over days and the
+    active confirmation for the deadline, if any.
+    """
+    employees = (
+        expiry_notice_profiles(profile)
+        .prefetch_related(Prefetch(
+            "leave_expiry_notices",
+            queryset=LeaveExpiryNotice.objects.active().select_related(
+                "confirmed_by"),
+            to_attr="active_expiry_notices",
+        ))
+        .order_by("first_name", "last_name")
+    )
+    rows = []
+    for employee in employees:
+        summary = get_employee_leave_year_summary(
+            employee, carryover_deadline.year, as_of=as_of)
+        rows.append(ExpiryNoticeRow(
+            employee=employee,
+            open_days=max(
+                summary.carried_over_days - summary.carryover_used_days,
+                ZERO),
+            notice=summary.expiry_notice,
+        ))
+    return rows
 
 
 def apply_leave_agreement_change(previous_profile, profile, as_of=None):

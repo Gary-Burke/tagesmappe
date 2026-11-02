@@ -228,6 +228,24 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
         self.assertIn(
             f"Nach Ablauf der {settings.LOCKED_PERIOD_DAYS} Tage", text)
 
+    def test_service_description_names_the_leave_expiry_reminders(self):
+        text = self.text("legal/service_description_text.html")
+        months = {1: "Januar", 10: "Oktober"}
+        self.assertEqual(
+            [month for month, _day in settings.LEAVE_EXPIRY_REMINDER_DATES],
+            list(months))
+        self.assertIn(
+            f"Im {months[1]} und im {months[10]} erinnert Tagesmappe", text)
+
+    def test_service_description_says_who_answers_for_the_notice(self):
+        text = self.text("legal/service_description_text.html")
+        self.assertIn(
+            "zieht Tagesmappe nur ab, wenn der Inhaber oder ein Admin für die "
+            "betroffene Person bestätigt hat", text)
+        self.assertIn("Resturlaub des Inhabers selbst verfällt in "
+                      "Tagesmappe nicht", text)
+        self.assertIn("allein der Kunde verantwortlich", text)
+
     def test_privacy_supplement_matches_retention_settings(self):
         text = self.text(utils.LOCAL_DOCS["gdpr"])
         self.assertIn(

@@ -1,0 +1,32 @@
+{% load i18n %}
+{% comment %}
+Year navigation: arrows to the previous and next year, and a button back
+to the current year. Context from YearNavigationMixin (year, prev_year,
+next_year, this_year, max_year). Optional: year_nav_query, other GET
+parameters the links keep (urlencoded); year_nav_anchor, the id the page
+jumps to after a click; heading="none" when the year is not a heading,
+e.g. below the table it belongs to (default: h1).
+{% endcomment %}
+<div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-2">
+
+    <!-- Prev Button -->
+    <a href="?year={{ prev_year }}{% if year_nav_query %}&amp;{{ year_nav_query }}{% endif %}{% if year_nav_anchor %}#{{ year_nav_anchor }}{% endif %}" id="prev" data-year-link
+        class="me-2 me-sm-4"><i class="fa-solid fa-circle-chevron-left"></i></a>
+
+    {% if heading == "none" %}
+    <p class="text-center m-0 h1">{{ year }}</p>
+    {% else %}
+    <h1 class="text-center m-0">{{ year }}</h1>
+    {% endif %}
+
+    <!-- Next Button -->
+    <a href="?year={{ next_year }}{% if year_nav_query %}&amp;{{ year_nav_query }}{% endif %}{% if year_nav_anchor %}#{{ year_nav_anchor }}{% endif %}" id="next" data-year-link
+        class="ms-2 ms-sm-4 {% if year == max_year %}invisible{% endif %}"><i
+            class="fa-solid fa-circle-chevron-right"></i></a>
+
+    <!-- Today Button -->
+    <div class="col-12 text-center">
+        <a href="?year={{ this_year }}{% if year_nav_query %}&amp;{{ year_nav_query }}{% endif %}{% if year_nav_anchor %}#{{ year_nav_anchor }}{% endif %}"
+            class="button button-primary px-2 py-1 my-2 small {% if year == this_year %}invisible{% endif %}" data-year-link>{{ this_year }}</a>
+    </div>
+</div>

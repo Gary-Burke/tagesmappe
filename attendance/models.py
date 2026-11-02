@@ -130,6 +130,93 @@ class EmployeeLeaveYear(models.Model):
         return f"{self.user_profile} | {self.year}"
 
 
+class LeaveExpiryNoticeQuerySet(models.QuerySet):
+    def active(self):
+        """Confirmations that have not been withdrawn."""
+        return self.filter(withdrawn_at__isnull=True)
+
+
+class LeaveExpiryNotice(models.Model):
+    """
+    The owner's or an admin's confirmation that an employee was asked to
+    take their leave and told that carried-over leave otherwise expires
+    on `deadline` (31 March). Tagesmappe neither sends nor checks that
+    notice: carried-over leave only expires on a deadline for which the
+    employee has an active confirmation (services.carryover_expires).
+
+    A withdrawn confirmation is kept, with who withdrew it and when, so
+    the history of what was confirmed stays visible.
+    """
+    user_profile = models.ForeignKey(
+        UserProfile, on_delete=models.CASCADE,
+        related_name="leave_expiry_notices")
+    deadline = models.DateField()
+    # The day the employee was informed, as entered by the owner or admin
+    informed_on = models.DateField()
+    confirmed_by = models.ForeignKey(
+        UserProfile, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="+")
+    confirmed_at = models.DateTimeField(default=timezone.now)
+    withdrawn_by = models.ForeignKey(
+        UserProfile, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="+")
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
+
+    objects = LeaveExpiryNoticeQuerySet.as_manager()
+
+    class Meta:
+        constraints = [
+            # One active confirmation per employee and deadline; withdrawn
+            # ones don't count, so a deadline can be confirmed again.
+            models.UniqueConstraint(
+                fields=["user_profile", "deadline"],
+                condition=models.Q(withdrawn_at__isnull=True),
+                name="unique_active_leave_expiry_notice",
+            ),
+        ]
+        ordering = ["-deadline", "-confirmed_at"]
+        verbose_name = _("Hinweis auf Urlaubsverfall")
+        verbose_name_plural = _("Hinweise auf Urlaubsverfall")
+
+    @property
+    def is_active(self):
+        return self.withdrawn_at is None
+
+    def __str__(self):
+        return f"{self.user_profile} | {self.deadline}"
+
+
+class LeaveExpiryReminder(models.Model):
+    """
+    A reminder email sent to the owner or an admin to warn their
+    employees that carried-over leave expires on `deadline`, and to
+    confirm it in Tagesmappe (send_leave_expiry_reminders). One per
+    recipient and reminder window, which starts on `reminder_date`: the
+    row is saved before sending, so two runs can't both send it.
+    """
+    user_profile = models.ForeignKey(
+        UserProfile, on_delete=models.CASCADE,
+        related_name="leave_expiry_reminders")
+    reminder_date = models.DateField()
+    deadline = models.DateField()
+    # False if nobody was left to confirm, so no email was needed
+    email_sent = models.BooleanField(default=False)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user_profile", "reminder_date"],
+                name="unique_leave_expiry_reminder",
+            ),
+        ]
+        verbose_name = _("Erinnerung an Urlaubsverfall")
+        verbose_name_plural = _("Erinnerungen an Urlaubsverfall")
+
+    def __str__(self):
+        return f"{self.user_profile} | {self.reminder_date}"
+
+
 class WorkingHours(models.Model):
 
     user_profile = models.ForeignKey(

@@ -390,13 +390,19 @@ class HelpViewTests(PagesTestBase):
         self.assertEqual(response.status_code, 200)
 
     def test_carryover_answer_links_to_the_legal_guide(self):
-        # The app shows carryover as expired after 31 March; the law only
-        # lets it expire if the employer gave notice. The help must say so.
+        # Carryover only expires in the app once the employer confirmed
+        # the notice; the law only lets it expire after that notice. The
+        # help must say both, and that the app neither sends nor checks it.
         self.login(self.user)
         response = self.client.get(reverse("help"))
         self.assertContains(
             response,
-            "Die Anzeige in Tagesmappe ersetzt diesen Hinweis nicht.")
+            "zieht Tagesmappe nur ab, wenn Ihr Arbeitgeber in Tagesmappe "
+            "bestätigt hat")
+        self.assertContains(
+            response,
+            "Tagesmappe verschickt diesen Hinweis nicht und prüft ihn nicht.")
+        self.assertNotContains(response, "als abgelaufen an")
         self.assertContains(
             response, reverse("guide_detail", args=["resturlaub"]))
         self.assertNotContains(response, "danach verfällt der Rest")
@@ -482,6 +488,26 @@ class AdminTemplateTests(PagesTestBase):
         response = self.client.get(reverse("help"))
         self.assertNotContains(response, "Für Admins")
         self.assertContains(response, "Wie ernenne ich einen Admin?")
+
+    def test_help_explains_the_notice_page_to_owners_and_admins(self):
+        # The months come from settings.LEAVE_EXPIRY_REMINDER_DATES
+        self.assertEqual(
+            [month for month, _day in settings.LEAVE_EXPIRY_REMINDER_DATES],
+            [1, 10])
+        for user, question in (
+                (self.user, "Wann zieht Tagesmappe übertragenen Resturlaub "
+                            "ab?"),
+                (self.admin, "Wie bestätige ich den Hinweis auf den "
+                             "Urlaubsverfall?")):
+            with self.subTest(user=user.username):
+                self.login(user)
+
+                response = self.client.get(reverse("help"))
+
+                self.assertContains(response, question)
+                self.assertContains(
+                    response, f'href="{reverse("leave_expiry_notices")}"')
+                self.assertContains(response, "Im Januar und im Oktober")
 
     def test_pricing_lists_the_admin_seats_of_a_plan(self):
         SubscriptionPlan.objects.create(

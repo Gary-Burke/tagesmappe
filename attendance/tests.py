@@ -1,6 +1,7 @@
 # attendance/tests.py
 import re
 from datetime import date, datetime, time, timedelta
+from io import StringIO
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -9,10 +10,13 @@ from django.contrib import messages
 from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.messages import get_messages
 from django.core import mail
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.core.mail import EmailMultiAlternatives
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models.query import QuerySet
 from django.test import RequestFactory, TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone, translation
 
@@ -30,18 +34,32 @@ from .forms import (
     LeaveRequestForm,
     LeaveSummaryForm,
 )
-from .models import EmployeeLeaveYear, Leave, WorkingHours
+from .models import (
+    EmployeeLeaveYear,
+    Leave,
+    LeaveExpiryNotice,
+    LeaveExpiryReminder,
+    WorkingHours,
+)
 from .services import (
     annual_leave_days,
     apply_leave_agreement_change,
     calculate_employee_leave_year,
+    carryover_expires,
     carryover_expiry_reached,
     deadline,
     decimal_days,
     empty_leave_year_summary,
     entitlement_for_year,
+    expiry_notice_profiles,
     first_leave_year,
     get_employee_leave_year_summary,
+    informed_on_range,
+    notice_deadline_years,
+    record_expiry_notices,
+    unconfirmed_expiry_notice_profiles,
+    upcoming_deadline,
+    withdraw_expiry_notice,
 )
 from .utils import (
     date_validation,
@@ -159,6 +177,15 @@ class AttendanceTestMixin:
             date_end=end or start,
             status=status,
             leave_type=leave_type,
+        )
+
+    def make_expiry_notice(self, profile, deadline_date, *,
+                           informed_on=None, confirmed_by=None):
+        return LeaveExpiryNotice.objects.create(
+            user_profile=profile,
+            deadline=deadline_date,
+            informed_on=informed_on or date(deadline_date.year, 1, 10),
+            confirmed_by=confirmed_by,
         )
 
     def make_working_hours(
@@ -731,6 +758,7 @@ class LeaveYearServiceTests(AttendanceTestMixin, TestCase):
         )
 
     def test_summary_carries_over_remaining_days_and_expires_unused_balance(self):  # noqa
+        self.make_expiry_notice(self.profile, date(2026, 3, 31))
         self.make_leave(
             self.profile,
             start=date(2026, 1, 5),
@@ -761,6 +789,7 @@ class LeaveYearServiceTests(AttendanceTestMixin, TestCase):
         self.assertEqual(summary.remaining_days, Decimal("50.00"))
 
     def test_leave_across_deadline_uses_carryover_only_until_31_march(self):
+        self.make_expiry_notice(self.profile, date(2026, 3, 31))
         # Mon 30 Mar - Thu 2 Apr: 2 days before the deadline, 2 after.
         self.make_leave(
             self.profile,
@@ -949,12 +978,13 @@ class LeaveYearServiceTests(AttendanceTestMixin, TestCase):
             2025: Decimal("20.00"),  # previous initial days
             2026: Decimal("30.00"),  # previous annual days
         })
-        # The new agreement counts from 2027; 2026's 30 unused days are
-        # carried over (2025's carryover expired on 31 March 2026).
+        # The new agreement counts from 2027. 2026's 30 unused days are
+        # carried over, and so are 2025's 20: without a confirmed notice
+        # they did not expire on 31 March 2026.
         summary = get_employee_leave_year_summary(
             self.profile, 2027, as_of=date(2027, 2, 1))
         self.assertEqual(summary.entitlement_days, Decimal("25.00"))
-        self.assertEqual(summary.carried_over_days, Decimal("30.00"))
+        self.assertEqual(summary.carried_over_days, Decimal("50.00"))
 
     def test_initial_days_change_counts_while_the_first_year_is_current(self):
         EmployeeLeaveYear.objects.create(
@@ -977,6 +1007,232 @@ class LeaveYearServiceTests(AttendanceTestMixin, TestCase):
             self.profile, 2026, date(2026, 1, 1), date(2026, 1, 31))
 
         self.assertEqual(total, Decimal("3.00"))
+
+
+@FAST_TEST_SETTINGS
+class LeaveExpiryNoticeServiceTests(AttendanceTestMixin, TestCase):
+    """
+    Carried-over leave only expires on 31 March if the owner or an admin
+    confirmed that the employee was warned (LeaveExpiryNotice).
+    """
+
+    def setUp(self):
+        self.account = self.make_account()
+        created_at = timezone.make_aware(datetime(2025, 6, 1, 12, 0))
+        _, self.owner = self.make_user_profile(
+            "notice-owner", account=self.account,
+            role=UserProfile.Role.OWNER, created_at=created_at)
+        _, self.admin = self.make_user_profile(
+            "notice-admin", account=self.account,
+            role=UserProfile.Role.ADMIN, created_at=created_at)
+        _, self.staff = self.make_user_profile(
+            "notice-staff", account=self.account, created_at=created_at)
+        # 20 days from 2025 carried over into 2026
+        self.deadline_2026 = date(2026, 3, 31)
+
+    def summary(self, profile, year=2026, as_of=date(2026, 4, 1)):
+        # A fresh instance, so no confirmations are cached on it
+        profile = UserProfile.objects.get(pk=profile.pk)
+        return get_employee_leave_year_summary(profile, year, as_of=as_of)
+
+    # ---- the rule ----
+
+    def test_carryover_does_not_expire_without_a_confirmed_notice(self):
+        summary = self.summary(self.staff)
+
+        self.assertEqual(summary.carried_over_days, Decimal("20.00"))
+        self.assertEqual(summary.carryover_expired_days, Decimal("0"))
+        self.assertEqual(summary.remaining_days, Decimal("50.00"))
+        self.assertIsNone(summary.expiry_notice)
+
+    def test_unexpired_carryover_is_carried_into_the_next_year(self):
+        summary = self.summary(self.staff, year=2027, as_of=date(2027, 1, 5))
+
+        # 2026: 30 days + 20 not expired from 2025
+        self.assertEqual(summary.carried_over_days, Decimal("50.00"))
+
+    def test_carryover_expires_with_a_confirmed_notice(self):
+        notice = self.make_expiry_notice(self.staff, self.deadline_2026)
+
+        summary = self.summary(self.staff)
+
+        self.assertEqual(summary.carryover_expired_days, Decimal("20.00"))
+        self.assertEqual(summary.remaining_days, Decimal("30.00"))
+        self.assertEqual(summary.expiry_notice, notice)
+
+    def test_withdrawn_notice_does_not_let_carryover_expire(self):
+        notice = self.make_expiry_notice(self.staff, self.deadline_2026)
+        withdraw_expiry_notice(notice, self.owner)
+
+        summary = self.summary(self.staff)
+
+        self.assertEqual(summary.carryover_expired_days, Decimal("0"))
+        self.assertIsNone(summary.expiry_notice)
+
+    def test_notice_for_another_deadline_does_not_count(self):
+        self.make_expiry_notice(self.staff, date(2027, 3, 31),
+                                informed_on=date(2026, 1, 10))
+
+        summary = self.summary(self.staff)
+
+        self.assertEqual(summary.carryover_expired_days, Decimal("0"))
+
+    def test_owner_carryover_never_expires_even_with_a_notice(self):
+        self.make_expiry_notice(self.owner, self.deadline_2026)
+
+        summary = self.summary(self.owner)
+
+        self.assertFalse(carryover_expires(self.owner, self.deadline_2026))
+        self.assertEqual(summary.carryover_expired_days, Decimal("0"))
+        self.assertEqual(summary.remaining_days, Decimal("50.00"))
+
+    def test_nothing_expires_before_the_deadline_has_passed(self):
+        self.make_expiry_notice(self.staff, self.deadline_2026)
+
+        summary = self.summary(self.staff, as_of=self.deadline_2026)
+
+        self.assertEqual(summary.carryover_expired_days, Decimal("0"))
+
+    def test_only_one_active_notice_per_employee_and_deadline(self):
+        self.make_expiry_notice(self.staff, self.deadline_2026)
+
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.make_expiry_notice(self.staff, self.deadline_2026)
+
+    def test_deadline_can_be_confirmed_again_after_withdrawing(self):
+        notice = self.make_expiry_notice(self.staff, self.deadline_2026)
+        withdraw_expiry_notice(notice, self.owner)
+
+        self.make_expiry_notice(self.staff, self.deadline_2026)
+
+        self.assertEqual(LeaveExpiryNotice.objects.filter(
+            user_profile=self.staff).count(), 2)
+        self.assertEqual(LeaveExpiryNotice.objects.active().filter(
+            user_profile=self.staff).count(), 1)
+
+    # ---- recording and withdrawing ----
+
+    def test_record_saves_one_notice_per_employee(self):
+        saved = record_expiry_notices(
+            self.owner, [self.staff, self.admin], self.deadline_2026,
+            date(2026, 1, 12))
+
+        self.assertEqual(saved, 2)
+        notice = LeaveExpiryNotice.objects.get(user_profile=self.staff)
+        self.assertEqual(notice.deadline, self.deadline_2026)
+        self.assertEqual(notice.informed_on, date(2026, 1, 12))
+        self.assertEqual(notice.confirmed_by, self.owner)
+        self.assertIsNotNone(notice.confirmed_at)
+        self.assertTrue(notice.is_active)
+
+    def test_record_skips_employees_already_confirmed(self):
+        self.make_expiry_notice(self.staff, self.deadline_2026)
+
+        saved = record_expiry_notices(
+            self.owner, [self.staff, self.admin], self.deadline_2026,
+            date(2026, 1, 12))
+
+        self.assertEqual(saved, 1)
+        self.assertEqual(LeaveExpiryNotice.objects.filter(
+            user_profile=self.staff).count(), 1)
+
+    def test_record_updates_a_summary_calculated_before(self):
+        self.assertEqual(
+            get_employee_leave_year_summary(
+                self.staff, 2026, as_of=date(2026, 4, 1)
+            ).carryover_expired_days,
+            Decimal("0"))
+
+        record_expiry_notices(
+            self.owner, [self.staff], self.deadline_2026, date(2026, 1, 12))
+
+        # Same instance: the confirmations cached on it are reloaded
+        self.assertEqual(
+            get_employee_leave_year_summary(
+                self.staff, 2026, as_of=date(2026, 4, 1)
+            ).carryover_expired_days,
+            Decimal("20.00"))
+
+    def test_withdraw_keeps_the_row_with_who_and_when(self):
+        notice = self.make_expiry_notice(self.staff, self.deadline_2026)
+
+        withdraw_expiry_notice(notice, self.admin)
+
+        notice.refresh_from_db()
+        self.assertFalse(notice.is_active)
+        self.assertEqual(notice.withdrawn_by, self.admin)
+        self.assertIsNotNone(notice.withdrawn_at)
+
+    # ---- who can be confirmed ----
+
+    def test_owner_may_confirm_for_all_employees_but_not_themselves(self):
+        self.assertCountEqual(
+            expiry_notice_profiles(self.owner), [self.admin, self.staff])
+
+    def test_admin_may_confirm_for_others_but_not_themselves_or_owner(self):
+        _, other_admin = self.make_user_profile(
+            "notice-admin-2", account=self.account,
+            role=UserProfile.Role.ADMIN)
+
+        self.assertCountEqual(
+            expiry_notice_profiles(self.admin), [self.staff, other_admin])
+
+    def test_staff_may_confirm_for_nobody(self):
+        self.assertFalse(expiry_notice_profiles(self.staff).exists())
+
+    def test_removed_employees_and_other_accounts_are_not_listed(self):
+        _, removed = self.make_user_profile(
+            "notice-removed", account=self.account)
+        removed.is_active = False
+        removed.save()
+        self.make_user_profile("notice-other-account")
+
+        self.assertCountEqual(
+            expiry_notice_profiles(self.owner), [self.admin, self.staff])
+
+    def test_unconfirmed_profiles_leave_out_active_notices_only(self):
+        self.make_expiry_notice(self.admin, self.deadline_2026)
+        withdrawn = self.make_expiry_notice(self.staff, self.deadline_2026)
+        withdraw_expiry_notice(withdrawn, self.owner)
+        # A notice for another deadline doesn't count either
+        self.make_expiry_notice(self.admin, date(2027, 3, 31),
+                                informed_on=date(2026, 10, 1))
+
+        self.assertCountEqual(
+            unconfirmed_expiry_notice_profiles(
+                self.owner, self.deadline_2026),
+            [self.staff])
+
+    # ---- dates ----
+
+    def test_upcoming_deadline(self):
+        self.assertEqual(
+            upcoming_deadline(date(2026, 3, 31)), date(2026, 3, 31))
+        self.assertEqual(
+            upcoming_deadline(date(2026, 4, 1)), date(2027, 3, 31))
+        self.assertEqual(
+            upcoming_deadline(date(2026, 1, 1)), date(2026, 3, 31))
+
+    def test_informed_on_range(self):
+        # From 1 January of the year before, up to today...
+        self.assertEqual(
+            informed_on_range(date(2027, 3, 31), date(2026, 11, 1)),
+            (date(2026, 1, 1), date(2026, 11, 1)))
+        # ...but never after the deadline
+        self.assertEqual(
+            informed_on_range(date(2026, 3, 31), date(2026, 11, 1)),
+            (date(2025, 1, 1), date(2026, 3, 31)))
+
+    def test_notice_deadline_years(self):
+        # After 31 March: the last deadline and the upcoming one
+        self.assertEqual(
+            list(notice_deadline_years(date(2026, 11, 1))), [2026, 2027])
+        # Until 31 March also next year's, for a notice given in January
+        self.assertEqual(
+            list(notice_deadline_years(date(2027, 1, 7))),
+            [2026, 2027, 2028])
+        self.assertEqual(
+            list(notice_deadline_years(date(2027, 4, 1))), [2027, 2028])
 
 
 # --------------------------------------------------------------------------
@@ -1392,12 +1648,15 @@ class AttendanceAccessControlTests(AttendanceTestMixin, TestCase):
             reverse("team_calendar"),
             reverse("employee_leave_request", args=[self.leave.pk]),
             reverse("working_hours_detail", args=[self.staff_profile.pk]),
+            reverse("leave_expiry_notices"),
+            reverse("leave_expiry_notice_withdraw", args=[1]),
         ]
         self.login_only_urls = [
             reverse("working_hours"),
             reverse("leave_dashboard"),
             reverse("leave_request"),
             reverse("leave_summary"),
+            reverse("leave_year_summary"),
             reverse("leave_edit", args=[self.leave.pk]),
             reverse("leave_withdraw", args=[self.leave.pk]),
         ]
@@ -2042,6 +2301,175 @@ class LeaveSummaryViewTests(AttendanceTestMixin, TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["paginator"].per_page, 1000)
+
+    # ---- year navigation, as in the team overview ----
+
+    def test_leave_summary_year_navigation_context(self):
+        self.login(self.user)
+
+        response = self.client.get(
+            reverse("leave_summary"), {"year": self.year - 1})
+
+        self.assertEqual(response.context["year"], self.year - 1)
+        self.assertEqual(response.context["prev_year"], self.year - 2)
+        self.assertEqual(response.context["next_year"], self.year)
+        self.assertEqual(response.context["this_year"], self.year)
+        self.assertEqual(response.context["max_year"], self.year + 1)
+        self.assertTemplateUsed(response, "attendance/_year_navigation.html")
+
+    def test_year_changes_the_summary_table_but_not_the_list(self):
+        self.make_leave(self.profile, start=date(self.year - 1, 6, 1))
+        this_year = self.make_leave(
+            self.profile, start=date(self.year, 6, 1))
+        self.login(self.user)
+
+        response = self.client.get(
+            reverse("leave_summary"), {"year": self.year - 1})
+
+        # The list keeps the current year, which its filter can change
+        self.assertEqual(list(response.context["leave_list"]), [this_year])
+        self.assertEqual(
+            response.context["start_date"], date(self.year, 1, 1))
+        self.assertEqual(
+            response.context["end_date"], date(self.year, 12, 31))
+        self.assertEqual(
+            response.context["leave_year_summary"].year, self.year - 1)
+        self.assertEqual(
+            response.context["carryover_deadline"],
+            date(self.year - 1, 3, 31))
+
+    def test_leave_summary_date_filter_sets_the_list_range(self):
+        self.login(self.user)
+
+        response = self.client.get(reverse("leave_summary"), {
+            "year": self.year - 1,
+            "date_start": f"{self.year}-03-01",
+        })
+
+        self.assertEqual(
+            response.context["start_date"], date(self.year, 3, 1))
+        self.assertEqual(
+            response.context["leave_year_summary"].year, self.year - 1)
+
+    def test_leave_summary_falls_back_to_this_year_on_bad_input(self):
+        self.login(self.user)
+
+        for year in ("abc", "0", "-3", "10000", str(self.year + 2)):
+            with self.subTest(year=year):
+                response = self.client.get(
+                    reverse("leave_summary"), {"year": year})
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.context["year"], self.year)
+
+        self.assertFalse(EmployeeLeaveYear.objects.filter(
+            year__gt=self.year + 1).exists())
+
+    def test_leave_summary_year_links_keep_the_list_as_it_is(self):
+        self.login(self.user)
+
+        response = self.client.get(reverse("leave_summary"), {
+            "year": self.year,
+            "category": Leave.Category.ANNUAL,
+            "date_start": f"{self.year}-03-01",
+            "limit": "20",
+        })
+
+        query = f"category=annual&date_start={self.year}-03-01&limit=20"
+        self.assertEqual(response.context["year_nav_query"], query)
+        # ...and jump back to the summary table
+        self.assertContains(
+            response,
+            f'href="?year={self.year - 1}&amp;'
+            f'{query.replace("&", "&amp;")}#leave-year-summary"')
+
+    def test_leave_summary_year_navigation_is_below_the_summary_table(self):
+        self.login(self.user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        html = response.content.decode()
+        table = html.index('id="leave-year-summary"')
+        self.assertGreater(html.index('id="prev"'), table)
+        self.assertGreater(html.index('id="next"'), table)
+        # The year is no heading there: the page has its own h1
+        self.assertNotIn(f"<h1 class=\"text-center m-0\">{self.year}", html)
+
+    def test_leave_summary_table_can_be_swapped_without_reloading(self):
+        self.login(self.user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        # leave_summary.js loads another year into this container
+        self.assertContains(
+            response,
+            f'<div id="leave-year-summary" class="mt-5" '
+            f'data-partial-url="{reverse("leave_year_summary")}">')
+        self.assertTemplateUsed(
+            response, "attendance/_leave_year_summary.html")
+        self.assertContains(response, "data-year-link", count=3)
+        # ...and updates the year these carry
+        self.assertContains(response, "data-keeps-year", count=2)
+
+    def test_leave_year_summary_partial_holds_only_the_table(self):
+        self.login(self.user)
+
+        response = self.client.get(reverse("leave_year_summary"), {
+            "year": self.year - 1,
+            "category": Leave.Category.ANNUAL,
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response, "attendance/_leave_year_summary.html")
+        self.assertTemplateNotUsed(response, "base.html")
+        self.assertEqual(
+            response.context["leave_year_summary"].year, self.year - 1)
+        html = response.content.decode()
+        self.assertNotIn("<html", html)
+        self.assertNotIn('id="leave-year-summary"', html)
+        self.assertIn(f"<td>{self.year - 1}</td>", html)
+        # The links point at the page, keeping the list's filters
+        self.assertIn(
+            f'href="?year={self.year - 2}&amp;category=annual'
+            '#leave-year-summary"', html)
+
+    def test_leave_year_summary_partial_shows_only_the_users_own_year(self):
+        EmployeeLeaveYear.objects.create(
+            user_profile=self.other_profile, year=self.year,
+            entitlement_days=Decimal("99"))
+        self.login(self.user)
+
+        response = self.client.get(reverse("leave_year_summary"))
+
+        # The user's first year: their initial days, not the other's 99
+        self.assertEqual(
+            response.context["leave_year_summary"].entitlement_days,
+            Decimal("20.00"))
+        self.assertNotContains(response, ">99<")
+
+    def test_leave_year_summary_partial_falls_back_to_this_year(self):
+        self.login(self.user)
+
+        response = self.client.get(
+            reverse("leave_year_summary"), {"year": "10000"})
+
+        self.assertEqual(response.context["year"], self.year)
+
+    def test_leave_summary_filter_form_keeps_the_year(self):
+        self.login(self.user)
+
+        response = self.client.get(
+            reverse("leave_summary"), {"year": self.year - 1})
+
+        self.assertContains(
+            response,
+            f'<input type="hidden" name="year" value="{self.year - 1}" '
+            'data-keeps-year>',
+            html=True)
+        self.assertContains(
+            response,
+            f'href="{reverse("leave_summary")}?year={self.year - 1}"')
 
 
 # --------------------------------------------------------------------------
@@ -3995,3 +4423,729 @@ class WeekNavigationRangeTests(AttendanceTestMixin, TestCase):
                     self.assertEqual(response.status_code, 200)
                     self.assertEqual(
                         response.context[context_key], self.this_monday)
+
+
+# --------------------------------------------------------------------------
+# Notice on the expiry of carried-over leave (owner / admin)
+# --------------------------------------------------------------------------
+
+@FAST_TEST_SETTINGS
+class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
+    today = date(2026, 11, 1)
+
+    def setUp(self):
+        self.account = self.make_account()
+        created_at = timezone.make_aware(datetime(2025, 6, 1, 12, 0))
+        self.owner_user, self.owner = self.make_user_profile(
+            "expiry-owner", account=self.account,
+            role=UserProfile.Role.OWNER, first_name="Olga",
+            last_name="Owner", created_at=created_at)
+        self.admin_user, self.admin = self.make_user_profile(
+            "expiry-admin", account=self.account,
+            role=UserProfile.Role.ADMIN, first_name="Anna",
+            last_name="Admin", created_at=created_at)
+        self.staff_user, self.staff = self.make_user_profile(
+            "expiry-staff", account=self.account, first_name="Sam",
+            last_name="Staff", created_at=created_at)
+        self.url = reverse("leave_expiry_notices")
+
+        patcher = patch(LOCALDATE_PATH, return_value=self.today)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def post(self, employees, informed_on="2026-10-15", year=2027):
+        return self.client.post(f"{self.url}?year={year}", {
+            "employees": [employee.pk for employee in employees],
+            "informed_on": informed_on,
+        })
+
+    def listed(self, response):
+        return [row.employee for row in response.context["rows"]]
+
+    # ---- page ----
+
+    def test_owner_sees_all_employees_but_not_themselves(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response, "attendance/leave_expiry_notices.html")
+        self.assertEqual(self.listed(response), [self.admin, self.staff])
+
+    def test_admin_sees_neither_themselves_nor_the_owner(self):
+        self.login(self.admin_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(self.listed(response), [self.staff])
+
+    def test_employees_of_other_accounts_are_not_listed(self):
+        self.make_user_profile("expiry-other-account")
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(self.listed(response), [self.admin, self.staff])
+
+    def test_upcoming_deadline_is_shown_by_default(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.context["carryover_deadline"], date(2027, 3, 31))
+        self.assertEqual(response.context["prev_year"], 2026)
+        self.assertIsNone(response.context["next_year"])
+        self.assertContains(response, "Verfall am 31.03.2027")
+
+    def test_year_outside_the_allowed_range_shows_the_upcoming_deadline(self):
+        self.login(self.owner_user)
+
+        for year in ("2025", "2028", "abc"):
+            with self.subTest(year=year):
+                response = self.client.get(self.url, {"year": year})
+
+                self.assertEqual(
+                    response.context["carryover_deadline"],
+                    date(2027, 3, 31))
+
+    def test_last_deadline_can_be_shown(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url, {"year": "2026"})
+
+        self.assertEqual(
+            response.context["carryover_deadline"], date(2026, 3, 31))
+        self.assertIsNone(response.context["prev_year"])
+        self.assertEqual(response.context["next_year"], 2027)
+
+    def test_rows_show_the_open_carried_over_days(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        # 2026: 30 days, plus 2025's 20 that did not expire (no notice)
+        row = response.context["rows"][1]
+        self.assertEqual(row.employee, self.staff)
+        self.assertEqual(row.open_days, Decimal("50.00"))
+        self.assertIsNone(row.notice)
+
+    def test_confirmed_row_shows_the_date_and_a_withdraw_button(self):
+        notice = self.make_expiry_notice(
+            self.staff, date(2027, 3, 31), informed_on=date(2026, 10, 15),
+            confirmed_by=self.owner)
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertContains(response, "Hingewiesen am 15.10.2026")
+        self.assertContains(response, "bestätigt von Olga Owner am")
+        self.assertContains(response, reverse(
+            "leave_expiry_notice_withdraw", args=[notice.pk]))
+        # Only the admin can still be selected
+        self.assertContains(response, 'name="employees"', count=1)
+        self.assertContains(response, f'value="{self.admin.pk}"')
+
+    def test_select_all_button_is_shown_while_someone_is_unconfirmed(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertContains(response, 'id="select-all-employees"')
+        self.assertContains(response, 'name="employees"', count=2)
+
+    def test_no_form_once_everybody_is_confirmed(self):
+        for employee in (self.admin, self.staff):
+            self.make_expiry_notice(
+                employee, date(2027, 3, 31), informed_on=date(2026, 10, 15))
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertNotContains(response, 'id="select-all-employees"')
+        self.assertNotContains(response, 'name="employees"')
+        self.assertContains(response, "Alle Mitarbeiter sind bestätigt.")
+
+    def test_date_field_is_limited_to_the_allowed_days(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertContains(response, 'min="2026-01-01"')
+        self.assertContains(response, 'max="2026-11-01"')
+
+    def test_page_is_translated(self):
+        self.login(self.owner_user)
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+
+        response = self.client.get(self.url)
+
+        self.assertContains(response, "Leave expiry notice")
+        self.assertContains(response, "Expiry on 31.03.2027")
+        self.assertContains(response, "Select all")
+        self.assertContains(response, "Confirm notice")
+
+    def test_leave_dashboard_links_the_page_for_team_admins_only(self):
+        for user, expected in ((self.owner_user, True),
+                               (self.admin_user, True),
+                               (self.staff_user, False)):
+            with self.subTest(user=user.username):
+                self.login(user)
+
+                response = self.client.get(reverse("leave_dashboard"))
+
+                if expected:
+                    self.assertContains(response, self.url)
+                else:
+                    self.assertNotContains(response, self.url)
+
+    # ---- confirming ----
+
+    def test_confirm_saves_a_notice_per_selected_employee(self):
+        self.login(self.owner_user)
+
+        response = self.post([self.admin, self.staff])
+
+        self.assertRedirects(
+            response, f"{self.url}?year=2027", fetch_redirect_response=False)
+        notices = LeaveExpiryNotice.objects.order_by("user_profile__pk")
+        self.assertEqual(
+            [notice.user_profile for notice in notices],
+            [self.admin, self.staff])
+        for notice in notices:
+            self.assertEqual(notice.deadline, date(2027, 3, 31))
+            self.assertEqual(notice.informed_on, date(2026, 10, 15))
+            self.assertEqual(notice.confirmed_by, self.owner)
+        self.assertEqual(
+            self.message_levels(response), [messages.SUCCESS])
+
+    def test_admin_can_confirm_for_staff(self):
+        self.login(self.admin_user)
+
+        self.post([self.staff])
+
+        notice = LeaveExpiryNotice.objects.get()
+        self.assertEqual(notice.user_profile, self.staff)
+        self.assertEqual(notice.confirmed_by, self.admin)
+
+    def test_owner_cannot_be_confirmed(self):
+        self.login(self.owner_user)
+
+        response = self.post([self.owner])
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors["employees"])
+        self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_admin_cannot_confirm_for_themselves(self):
+        self.login(self.admin_user)
+
+        self.post([self.admin])
+
+        self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_employee_of_another_account_cannot_be_confirmed(self):
+        _, other = self.make_user_profile("expiry-other")
+        self.login(self.owner_user)
+
+        self.post([other])
+
+        self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_already_confirmed_employee_is_not_confirmed_twice(self):
+        self.make_expiry_notice(self.staff, date(2027, 3, 31),
+                                informed_on=date(2026, 10, 1))
+        self.login(self.owner_user)
+
+        self.post([self.staff])
+
+        self.assertEqual(LeaveExpiryNotice.objects.count(), 1)
+
+    def test_at_least_one_employee_must_be_selected(self):
+        self.login(self.owner_user)
+
+        response = self.post([])
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response, "Bitte wählen Sie mindestens einen Mitarbeiter aus.")
+
+    def test_selection_is_kept_when_the_form_has_errors(self):
+        self.login(self.owner_user)
+
+        response = self.post([self.staff], informed_on="2026-11-02")
+
+        self.assertEqual(
+            response.context["selected_employees"], [str(self.staff.pk)])
+
+    def test_informed_on_must_not_be_in_the_future(self):
+        self.login(self.owner_user)
+
+        response = self.post([self.staff], informed_on="2026-11-02")
+
+        self.assertContains(
+            response, "Das Datum darf nicht in der Zukunft liegen.")
+        self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_informed_on_must_not_be_after_the_deadline(self):
+        self.login(self.owner_user)
+
+        response = self.post(
+            [self.staff], informed_on="2026-04-01", year=2026)
+
+        self.assertContains(
+            response,
+            "Der Hinweis muss spätestens am 31.03.2026 gegeben worden sein.")
+        self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_informed_on_must_not_be_before_the_year_before(self):
+        self.login(self.owner_user)
+
+        response = self.post([self.staff], informed_on="2025-12-31")
+
+        self.assertContains(response, "ab dem 01.01.2026")
+        self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_notice_for_the_last_deadline_lets_its_carryover_expire(self):
+        self.login(self.owner_user)
+
+        self.post([self.staff], informed_on="2026-01-12", year=2026)
+
+        summary = get_employee_leave_year_summary(
+            UserProfile.objects.get(pk=self.staff.pk), 2026,
+            as_of=self.today)
+        self.assertEqual(summary.carryover_expired_days, Decimal("20.00"))
+
+    # ---- withdrawing ----
+
+    def test_withdraw_keeps_the_notice_as_withdrawn(self):
+        notice = self.make_expiry_notice(
+            self.staff, date(2027, 3, 31), informed_on=date(2026, 10, 15))
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse(
+            "leave_expiry_notice_withdraw", args=[notice.pk]))
+
+        self.assertRedirects(
+            response, f"{self.url}?year=2027", fetch_redirect_response=False)
+        notice.refresh_from_db()
+        self.assertFalse(notice.is_active)
+        self.assertEqual(notice.withdrawn_by, self.owner)
+
+    def test_withdraw_needs_post(self):
+        notice = self.make_expiry_notice(self.staff, date(2027, 3, 31))
+        self.login(self.owner_user)
+
+        response = self.client.get(reverse(
+            "leave_expiry_notice_withdraw", args=[notice.pk]))
+
+        self.assertEqual(response.status_code, 405)
+
+    def test_admin_cannot_withdraw_their_own_notice(self):
+        notice = self.make_expiry_notice(self.admin, date(2027, 3, 31))
+        self.login(self.admin_user)
+
+        response = self.client.post(reverse(
+            "leave_expiry_notice_withdraw", args=[notice.pk]))
+
+        self.assertEqual(response.status_code, 404)
+        notice.refresh_from_db()
+        self.assertTrue(notice.is_active)
+
+    def test_notice_of_another_account_cannot_be_withdrawn(self):
+        _, other = self.make_user_profile("expiry-other")
+        notice = self.make_expiry_notice(other, date(2027, 3, 31))
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse(
+            "leave_expiry_notice_withdraw", args=[notice.pk]))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_withdrawn_notice_cannot_be_withdrawn_again(self):
+        notice = self.make_expiry_notice(self.staff, date(2027, 3, 31))
+        withdraw_expiry_notice(notice, self.owner)
+        self.login(self.owner_user)
+
+        response = self.client.post(reverse(
+            "leave_expiry_notice_withdraw", args=[notice.pk]))
+
+        self.assertEqual(response.status_code, 404)
+
+
+@FAST_TEST_SETTINGS
+class LeaveExpiryNoticeOverviewTests(AttendanceTestMixin, TestCase):
+    """The notice status in the team overview and the employee summary."""
+
+    def setUp(self):
+        self.year = date.today().year
+        self.deadline = date(self.year, 3, 31)
+        # Created last year, so this year has carried-over days
+        created_at = timezone.make_aware(datetime(self.year - 1, 1, 2, 12))
+        self.account = self.make_account()
+        self.owner_user, self.owner = self.make_user_profile(
+            "overview-owner", account=self.account,
+            role=UserProfile.Role.OWNER, created_at=created_at)
+        self.staff_user, self.staff = self.make_user_profile(
+            "overview-staff", account=self.account, first_name="Sam",
+            created_at=created_at)
+        _, self.confirmed = self.make_user_profile(
+            "overview-confirmed", account=self.account, first_name="Cleo",
+            created_at=created_at)
+        self.make_expiry_notice(
+            self.confirmed, self.deadline,
+            informed_on=date(self.year, 1, 12))
+
+    def status_cells(self, response):
+        return re.findall(
+            r'data-id="notice-status"[^>]*>(.*?)</td>',
+            response.content.decode(), re.S)
+
+    def statuses(self, response):
+        """The cells' text, including the text for screen readers"""
+        return [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", cell)).strip()
+                for cell in self.status_cells(response)]
+
+    def headers(self, response):
+        html = response.content.decode()
+        return [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", header)).strip()
+                for header in re.findall(r"<th[^>]*>(.*?)</th>", html, re.S)]
+
+    def test_team_overview_shows_the_status_per_employee(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(
+            reverse("employee_overview"), {"year": self.year})
+
+        # Ordered by first name: Cleo, Sam, Test (the owner)
+        self.assertEqual(self.statuses(response), [
+            f"Hingewiesen am 12.01.{self.year}",
+            "Nicht bestätigt",
+            "– Verfällt nicht",
+        ])
+        confirmed, unconfirmed, owner = self.status_cells(response)
+        self.assertIn('class="fa-regular fa-circle-check text-success',
+                      confirmed)
+        self.assertIn('class="fa-regular fa-circle-xmark text-danger',
+                      unconfirmed)
+        self.assertNotIn("fa-circle-", owner)
+
+    def test_team_overview_shows_the_column_after_carryover_taken(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(
+            reverse("employee_overview"), {"year": self.year})
+
+        headers = self.headers(response)
+        position = headers.index("Resturlaub Genommen")
+        self.assertEqual(headers[position + 1], "Resturlaub Hinweis")
+        self.assertTrue(
+            headers[position + 2].startswith("Resturlaub Abgelaufen"))
+        self.assertNotIn("Hinweis auf Verfall", headers)
+
+    def test_team_overview_links_the_notice_page(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(
+            reverse("employee_overview"), {"year": self.year})
+
+        self.assertContains(response, reverse("leave_expiry_notices"))
+
+    def test_team_overview_uses_the_prefetched_notices(self):
+        self.login(self.owner_user)
+        url = reverse("employee_overview")
+        # Warm up the leave-year rows, so both requests do the same work
+        self.client.get(url, {"year": self.year})
+
+        with CaptureQueriesContext(connection) as queries:
+            self.client.get(url, {"year": self.year})
+
+        notice_queries = [
+            query["sql"] for query in queries.captured_queries
+            if "attendance_leaveexpirynotice" in query["sql"]]
+        self.assertEqual(len(notice_queries), 1)
+
+    def test_employee_without_confirmation_is_told_nothing_is_deducted(self):
+        self.login(self.staff_user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        self.assertContains(
+            response,
+            "Ihr Arbeitgeber hat noch nicht bestätigt, Sie auf den Verfall "
+            f"Ihres Resturlaubs am 31.03.{self.year} hingewiesen zu haben.")
+
+    def test_employee_with_confirmation_sees_the_date(self):
+        user = self.confirmed.user
+        self.login(user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        self.assertContains(
+            response,
+            f"Ihr Arbeitgeber hat bestätigt, Sie am 12.01.{self.year} "
+            "darauf hingewiesen zu haben")
+
+    def test_owner_is_told_their_carryover_does_not_expire(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        self.assertContains(
+            response,
+            "Ihr eigener übertragener Resturlaub verfällt in Tagesmappe "
+            "nicht.")
+
+    def test_no_note_without_carried_over_days(self):
+        user, _ = self.make_user_profile(
+            "overview-new", account=self.account)
+        self.login(user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        self.assertNotContains(response, 'data-id="notice-note"')
+
+    def test_leave_summary_shows_the_column_after_carryover_taken(self):
+        self.login(self.confirmed.user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        headers = self.headers(response)
+        position = headers.index("Resturlaub Genommen")
+        self.assertEqual(headers[position + 1], "Resturlaub Hinweis")
+        self.assertEqual(
+            self.statuses(response), [f"Hingewiesen am 12.01.{self.year}"])
+        self.assertIn('class="fa-regular fa-circle-check text-success',
+                      self.status_cells(response)[0])
+
+    def test_leave_summary_column_without_confirmation(self):
+        self.login(self.staff_user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        self.assertEqual(self.statuses(response), ["Nicht bestätigt"])
+        self.assertIn('class="fa-regular fa-circle-xmark text-danger',
+                      self.status_cells(response)[0])
+
+    def test_leave_summary_column_for_the_owner(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        self.assertEqual(self.statuses(response), ["– Verfällt nicht"])
+
+    def test_leave_summary_column_follows_the_selected_year(self):
+        # Last year's deadline has no confirmation
+        self.login(self.confirmed.user)
+
+        response = self.client.get(
+            reverse("leave_summary"), {"year": self.year + 1})
+
+        self.assertEqual(self.statuses(response), ["Nicht bestätigt"])
+
+
+@FAST_TEST_SETTINGS
+class LeaveExpiryReminderCommandTests(AttendanceTestMixin, TestCase):
+    """send_leave_expiry_reminders: January and October reminders."""
+
+    def setUp(self):
+        self.account = self.make_account()
+        self.owner_user, self.owner = self.make_user_profile(
+            "reminder-owner", account=self.account,
+            role=UserProfile.Role.OWNER, first_name="Olga")
+        self.admin_user, self.admin = self.make_user_profile(
+            "reminder-admin", account=self.account,
+            role=UserProfile.Role.ADMIN, first_name="Anna")
+        _, self.staff = self.make_user_profile(
+            "reminder-staff", account=self.account)
+
+    def run_on(self, today):
+        out = StringIO()
+        with patch(LOCALDATE_PATH, return_value=today):
+            call_command("send_leave_expiry_reminders", stdout=out)
+        return out.getvalue()
+
+    def recipients(self):
+        return sorted(message.to[0] for message in mail.outbox)
+
+    def test_nothing_is_sent_outside_the_reminder_windows(self):
+        output = self.run_on(date(2027, 2, 1))
+
+        self.assertEqual(mail.outbox, [])
+        self.assertIn("No leave expiry reminder due today.", output)
+
+    def test_january_reminder_goes_to_owner_and_admins(self):
+        self.run_on(date(2027, 1, 7))
+
+        self.assertEqual(self.recipients(), [
+            "reminder-admin@example.com", "reminder-owner@example.com"])
+        reminders = LeaveExpiryReminder.objects.all()
+        self.assertEqual(len(reminders), 2)
+        for reminder in reminders:
+            self.assertEqual(reminder.reminder_date, date(2027, 1, 7))
+            self.assertEqual(reminder.deadline, date(2027, 3, 31))
+            self.assertTrue(reminder.email_sent)
+
+    def test_email_names_the_deadline_the_open_count_and_the_page(self):
+        self.run_on(date(2027, 1, 7))
+
+        email = next(message for message in mail.outbox
+                     if message.to == ["reminder-owner@example.com"])
+        self.assertEqual(
+            email.subject,
+            "Erinnerung: Hinweis auf Urlaubsverfall am 31.03.2027 | "
+            "Tagesmappe")
+        self.assertIn("Hallo Olga,", email.body)
+        # The owner confirms for the admin and the staff member
+        self.assertIn("2 von 2 Mitarbeitern", email.body)
+        self.assertIn(
+            f"{settings.SITE_URL}{reverse('leave_expiry_notices')}"
+            "?year=2027", email.body)
+        self.assertIn(
+            "Tagesmappe verschickt den Hinweis nicht und prüft ihn nicht.",
+            email.body)
+        html = email.alternatives[0][0]
+        self.assertIn("2 von 2 Mitarbeitern", html)
+        self.assertIn("?year=2027", html)
+
+    def test_email_is_written_in_the_recipients_language(self):
+        self.owner.preferred_language = "en"
+        self.owner.save()
+
+        self.run_on(date(2027, 1, 7))
+
+        email = next(message for message in mail.outbox
+                     if message.to == ["reminder-owner@example.com"])
+        self.assertEqual(
+            email.subject,
+            "Reminder: leave expiry notice for 31.03.2027 | Tagesmappe")
+        self.assertIn("2 of 2 employees", email.body)
+        self.assertIn("Tagesmappe neither sends nor checks the notice.",
+                      email.body)
+
+    def test_admin_count_leaves_out_themselves(self):
+        self.run_on(date(2027, 1, 7))
+
+        email = next(message for message in mail.outbox
+                     if message.to == ["reminder-admin@example.com"])
+        self.assertIn("1 von 1 Mitarbeitern", email.body)
+
+    def test_email_holds_no_employee_names(self):
+        self.staff.first_name = "Zacharias"
+        self.staff.save()
+
+        self.run_on(date(2027, 1, 7))
+
+        for email in mail.outbox:
+            self.assertNotIn("Zacharias", email.body)
+
+    def test_october_reminder_is_about_next_years_deadline(self):
+        self.run_on(date(2026, 10, 1))
+
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertIn("31.03.2027", mail.outbox[0].subject)
+
+    def test_each_reminder_is_sent_once(self):
+        self.run_on(date(2027, 1, 7))
+        self.run_on(date(2027, 1, 8))
+
+        self.assertEqual(len(mail.outbox), 2)
+
+    def test_october_and_january_are_separate_reminders(self):
+        self.run_on(date(2026, 10, 1))
+        self.run_on(date(2027, 1, 7))
+
+        self.assertEqual(len(mail.outbox), 4)
+
+    def test_missed_runs_are_caught_up_for_seven_days(self):
+        self.run_on(date(2027, 1, 14))
+        self.assertEqual(len(mail.outbox), 2)
+
+    def test_no_reminder_after_the_catch_up_days(self):
+        self.run_on(date(2027, 1, 15))
+        self.assertEqual(mail.outbox, [])
+
+    def test_nobody_left_to_confirm_means_no_email(self):
+        for employee in (self.admin, self.staff):
+            self.make_expiry_notice(employee, date(2027, 3, 31),
+                                    informed_on=date(2026, 10, 10))
+
+        self.run_on(date(2027, 1, 7))
+
+        self.assertEqual(mail.outbox, [])
+        # Claimed anyway, so later runs in the window don't check again
+        self.assertEqual(
+            LeaveExpiryReminder.objects.filter(email_sent=False).count(), 2)
+
+    def test_account_without_employees_gets_no_email(self):
+        account = self.make_account()
+        self.make_user_profile(
+            "reminder-solo", account=account, role=UserProfile.Role.OWNER)
+
+        self.run_on(date(2027, 1, 7))
+
+        self.assertNotIn("reminder-solo@example.com", self.recipients())
+
+    def test_staff_and_removed_admins_get_no_email(self):
+        self.admin.is_active = False
+        self.admin.save()
+
+        self.run_on(date(2027, 1, 7))
+
+        self.assertEqual(self.recipients(), ["reminder-owner@example.com"])
+
+    def test_read_only_accounts_get_no_email(self):
+        cases = {
+            "locked": {"account_status": Account.Status.LOCKED},
+            "trial ended": {
+                "account_status": Account.Status.TRIAL,
+                "trial_end_date": timezone.now() - timedelta(days=1),
+            },
+        }
+        for name, fields in cases.items():
+            with self.subTest(name):
+                mail.outbox = []
+                LeaveExpiryReminder.objects.all().delete()
+                Account.objects.filter(pk=self.account.pk).update(**fields)
+
+                self.run_on(date(2027, 1, 7))
+
+                self.assertEqual(mail.outbox, [])
+
+    def test_running_trial_gets_the_reminder(self):
+        Account.objects.filter(pk=self.account.pk).update(
+            account_status=Account.Status.TRIAL,
+            trial_end_date=timezone.now() + timedelta(days=10))
+
+        self.run_on(date(2027, 1, 7))
+
+        self.assertEqual(len(mail.outbox), 2)
+
+    def test_failed_email_is_retried_and_the_others_are_sent(self):
+        original_send = EmailMultiAlternatives.send
+
+        def fail_for_owner(message, *args, **kwargs):
+            if message.to == ["reminder-owner@example.com"]:
+                raise ConnectionError("Brevo down")
+            return original_send(message, *args, **kwargs)
+
+        with patch.object(EmailMultiAlternatives, "send", fail_for_owner), \
+                self.assertLogs(
+                    "attendance.management.commands."
+                    "send_leave_expiry_reminders", level="ERROR") as logs:
+            with self.assertRaises(CommandError):
+                self.run_on(date(2027, 1, 7))
+
+        self.assertIn(f"profile {self.owner.pk}", logs.output[0])
+
+        self.assertEqual(self.recipients(), ["reminder-admin@example.com"])
+        # The owner's claim was released, so the next run sends it
+        self.assertFalse(LeaveExpiryReminder.objects.filter(
+            user_profile=self.owner).exists())
+
+        self.run_on(date(2027, 1, 8))
+
+        self.assertEqual(self.recipients(), [
+            "reminder-admin@example.com", "reminder-owner@example.com"])

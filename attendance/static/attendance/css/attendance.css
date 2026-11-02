@@ -283,6 +283,12 @@ input.datepicker {
     position: relative;
 }
 
+/* The year links jump to the summary table (#leave-year-summary) when the
+   page reloads without JavaScript; keep it clear of the fixed header. */
+#leave-year-summary {
+    scroll-margin-top: 7rem;
+}
+
 #filter-icon {
     font-size: 1.6rem;
     color: var(--primary-color);

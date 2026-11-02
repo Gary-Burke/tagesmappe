@@ -4,14 +4,14 @@ import logging
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import ListView, UpdateView
+from django.views.generic import ListView, TemplateView, UpdateView
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from django.db.models import Prefetch
 
 from django.contrib import messages
 from django.utils import timezone
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, ngettext
 from datetime import date, timedelta, datetime, time
 from django.urls import reverse, reverse_lazy
 from collections import defaultdict
@@ -19,8 +19,15 @@ from collections import defaultdict
 from .services import (
     get_employee_leave_year_summary,
     deadline,
+    expiry_notice_profiles,
+    expiry_notice_rows,
+    notice_deadline_years,
     overlapping_shift_days,
+    record_expiry_notices,
+    unconfirmed_expiry_notice_profiles,
+    upcoming_deadline,
     week_days_for,
+    withdraw_expiry_notice,
     working_week_summary,
 )
 from .utils import (
@@ -32,8 +39,9 @@ from .utils import (
     send_leave_request_email,
     send_leave_request_decision_email,
 )
-from .models import WorkingHours, Leave
+from .models import WorkingHours, Leave, LeaveExpiryNotice
 from .forms import (
+    LeaveExpiryNoticeForm,
     LeaveRequestForm,
     LeaveSummaryForm,
     EmployeeLeaveRequestUpdateForm
@@ -570,11 +578,81 @@ def leave_request(request):
     return render(request, template, context)
 
 
-class LeaveList(LoginRequiredMixin, ListView):
+class YearNavigationMixin:
+    """
+    ?year= picks the year a page shows, from 1 up to next year; anything
+    else shows the current year. get_year_navigation_context() holds what
+    attendance/_year_navigation.html needs.
+    """
+
+    def get_max_year(self):
+        # Same limit as the "next year" arrow in the template
+        return date.today().year + 1
+
+    def get_selected_year(self):
+        this_year = date.today().year
+
+        try:
+            year_selected = int(self.request.GET.get("year", this_year))
+        except ValueError:
+            return this_year
+
+        # date() only accepts years 1-9999, and the leave-year summary
+        # creates a row per employee for every year up to the selected
+        # one, so ?year=9999 would write thousands of rows.
+        if not 1 <= year_selected <= self.get_max_year():
+            return this_year
+        return year_selected
+
+    def get_year_range(self):
+        year = self.get_selected_year()
+        return date(year, 1, 1), date(year, 12, 31)
+
+    def get_year_navigation_context(self):
+        year = self.get_selected_year()
+        return {
+            "year": year,
+            "this_year": date.today().year,
+            "prev_year": year - 1,
+            "next_year": year + 1,
+            "max_year": self.get_max_year(),
+        }
+
+
+class LeaveYearSummaryMixin(YearNavigationMixin):
+    """
+    The summary table of the leave summary page: the user's leave year
+    chosen with the year navigation below it (?year=), and the note on
+    the expiry of carried-over leave. Rendered with the page (LeaveList)
+    and on its own (LeaveYearSummaryPartial), so the year can change
+    without reloading the page.
+    """
+
+    def get_leave_year_summary_context(self):
+        profile = UserProfile.objects.get(user=self.request.user)
+        year = self.get_selected_year()
+
+        context = self.get_year_navigation_context()
+        context["carryover_deadline"] = deadline(profile, year)
+        # The summary is not affected by the list filters
+        context["leave_year_summary"] = get_employee_leave_year_summary(
+            profile, year)
+
+        # The year links keep the list's filters and length as they are
+        year_params = self.request.GET.copy()
+        year_params.pop("year", None)
+        context["year_nav_query"] = year_params.urlencode()
+        return context
+
+
+class LeaveList(LoginRequiredMixin, LeaveYearSummaryMixin, ListView):
     """
     List View to display leave history of current user.
-    Filter available in template for user to use.
-    Displays current period leave summary.
+    Filter available in template for user to use; without date filters
+    the list shows the current year.
+    Below it, the leave summary table of the year chosen with its year
+    navigation (?year=, default: current year). The year only changes
+    that table, not the list.
     Model: attendance/Leave
     """
     template_name = "attendance/leave_summary.html"
@@ -613,7 +691,8 @@ class LeaveList(LoginRequiredMixin, ListView):
     def get_queryset(self):
         qs = Leave.objects.filter(user_profile__user=self.request.user)
 
-        # Defaults: current calendar year
+        # Defaults: current calendar year. The year navigation only
+        # changes the summary table, not the list.
         self.date_start = date(date.today().year, 1, 1)
         self.date_end = date(date.today().year, 12, 31)
 
@@ -654,16 +733,7 @@ class LeaveList(LoginRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        employee = UserProfile.objects.get(user=self.request.user)
-        year = date.today().year
-
-        carryover_deadline = deadline(self.request.user.userprofile, year)
-
-        context["carryover_deadline"] = carryover_deadline
-        context["year"] = year
-        # The summary is not affected by the list filters
-        context["leave_year_summary"] = get_employee_leave_year_summary(
-            employee, year)
+        context.update(self.get_leave_year_summary_context())
 
         # Guaranteed to be date objects and always match what was filtered.
         context['start_date'] = self.date_start
@@ -677,7 +747,23 @@ class LeaveList(LoginRequiredMixin, ListView):
         return context
 
 
-class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
+class LeaveYearSummaryPartial(LoginRequiredMixin, LeaveYearSummaryMixin,
+                              TemplateView):
+    """
+    Only the summary table of the leave summary page, for another year.
+    leave_summary.js loads it when a year link is clicked and swaps it
+    in, so the page neither reloads nor jumps to the top.
+    """
+    template_name = "attendance/_leave_year_summary.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.get_leave_year_summary_context())
+        return context
+
+
+class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, YearNavigationMixin,
+                                ListView):
     """
     Displays a list to the owner with an overview of all employee leave.
     Also calculates and siaplys the remaining days of leave per employee.
@@ -687,29 +773,6 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
     """
     template_name = "attendance/team_leave_overview.html"
     context_object_name = "employee_overview"
-
-    def get_max_year(self):
-        # Same limit as the "next year" arrow in the template
-        return date.today().year + 1
-
-    def get_selected_year(self):
-        this_year = date.today().year
-
-        try:
-            year_selected = int(self.request.GET.get("year", this_year))
-        except ValueError:
-            return this_year
-
-        # date() only accepts years 1-9999, and the leave-year summary
-        # creates a row per employee for every year up to the selected
-        # one, so ?year=9999 would write thousands of rows.
-        if not 1 <= year_selected <= self.get_max_year():
-            return this_year
-        return year_selected
-
-    def get_year_range(self):
-        year = self.get_selected_year()
-        return date(year, 1, 1), date(year, 12, 31)
 
     def get_queryset(self):
         year_start, year_end = self.get_year_range()
@@ -740,7 +803,14 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
                     "leaves",
                     queryset=leave_qs,
                     to_attr="selected_year_leaves",
-                )
+                ),
+                # Read by the leave-year calculation (carryover_expires)
+                # and shown per employee
+                Prefetch(
+                    "leave_expiry_notices",
+                    queryset=LeaveExpiryNotice.objects.active(),
+                    to_attr="active_expiry_notices",
+                ),
             )
             .order_by("first_name", "last_name")
         )
@@ -748,7 +818,6 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        this_year = date.today().year
         year = self.get_selected_year()
 
         for employee in context["employee_overview"]:
@@ -757,14 +826,106 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, ListView):
 
         carryover_deadline = deadline(self.request.user.userprofile, year)
 
+        context.update(self.get_year_navigation_context())
         context["carryover_deadline"] = carryover_deadline
-        context["this_year"] = this_year
-        context["year"] = year
-        context["prev_year"] = year - 1
-        context["next_year"] = year + 1
-        context["max_year"] = self.get_max_year()
+        # The notice page only offers the deadlines that can be confirmed
+        context["notice_year"] = (
+            year if year in notice_deadline_years(timezone.localdate())
+            else None
+        )
 
         return context
+
+
+def _expiry_notice_url(year):
+    return f"{reverse('leave_expiry_notices')}?year={year}"
+
+
+@team_admin_required
+def leave_expiry_notices(request):
+    """
+    The owner or an admin confirms which employees were warned that their
+    carried-over leave expires on 31 March (?year= picks the deadline).
+    Tagesmappe only lets carried-over leave expire for confirmed
+    employees (services.carryover_expires).
+    Model: attendance/LeaveExpiryNotice
+    """
+    profile = request.user.userprofile
+    today = timezone.localdate()
+    years = notice_deadline_years(today)
+
+    try:
+        year = int(request.GET.get("year", ""))
+    except ValueError:
+        year = None
+    if year not in years:
+        year = upcoming_deadline(today).year
+
+    carryover_deadline = deadline(profile, year)
+    form_kwargs = {
+        "employees": unconfirmed_expiry_notice_profiles(
+            profile, carryover_deadline),
+        "carryover_deadline": carryover_deadline,
+        "today": today,
+    }
+
+    if request.method == "POST":
+        form = LeaveExpiryNoticeForm(request.POST, **form_kwargs)
+        if form.is_valid():
+            saved = record_expiry_notices(
+                profile,
+                form.cleaned_data["employees"],
+                carryover_deadline,
+                form.cleaned_data["informed_on"],
+            )
+            if saved:
+                messages.success(request, ngettext(
+                    "Hinweis für %(count)d Mitarbeiter bestätigt.",
+                    "Hinweis für %(count)d Mitarbeiter bestätigt.",
+                    saved,
+                ) % {"count": saved})
+            else:
+                messages.info(request, _(
+                    "Die ausgewählten Mitarbeiter waren bereits "
+                    "bestätigt."))
+            return redirect(_expiry_notice_url(year))
+    else:
+        form = LeaveExpiryNoticeForm(**form_kwargs)
+
+    rows = expiry_notice_rows(profile, carryover_deadline, as_of=today)
+    context = {
+        "form": form,
+        "rows": rows,
+        "has_unconfirmed": any(row.notice is None for row in rows),
+        "selected_employees": request.POST.getlist("employees"),
+        "carryover_deadline": carryover_deadline,
+        "year": year,
+        "prev_year": year - 1 if year - 1 in years else None,
+        "next_year": year + 1 if year + 1 in years else None,
+    }
+    return render(request, "attendance/leave_expiry_notices.html", context)
+
+
+@team_admin_required
+@require_POST
+def leave_expiry_notice_withdraw(request, pk):
+    """
+    Withdraws a confirmation, e.g. one saved by mistake. Only for
+    employees the user may confirm for (services.expiry_notice_profiles).
+    Model: attendance/LeaveExpiryNotice
+    """
+    profile = request.user.userprofile
+    notice = get_object_or_404(
+        LeaveExpiryNotice.objects.active().select_related("user_profile"),
+        pk=pk,
+        user_profile__in=expiry_notice_profiles(profile),
+    )
+    withdraw_expiry_notice(notice, profile)
+    messages.success(request, _(
+        "Die Bestätigung für %(name)s wurde zurückgenommen.") % {
+        "name": f"{notice.user_profile.first_name} "
+                f"{notice.user_profile.last_name}"})
+    return redirect(_expiry_notice_url(notice.deadline.year))
 
 
 class TeamCalendar(TeamAdminRequiredMixin, ListView):
