@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 12:31+0100\n"
+"POT-Creation-Date: 2026-11-02 17:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -42,7 +42,7 @@ msgstr "Type"
 #: .\attendance\forms.py:72
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:131
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.txt:7
-#: .\attendance\templates\attendance\leave_expiry_notices.html:96
+#: .\attendance\templates\attendance\leave_expiry_notices.html:100
 #: .\attendance\templates\attendance\leave_summary.html:70
 msgid "Status"
 msgstr "Status"
@@ -121,7 +121,7 @@ msgid "Ganztägig"
 msgstr "Full day"
 
 #: .\attendance\models.py:45
-#: .\attendance\templates\attendance\team_calendar.html:103
+#: .\attendance\templates\attendance\team_calendar.html:124
 msgid "Halbtägig"
 msgstr "Half day"
 
@@ -238,7 +238,7 @@ msgstr "Notice confirmed"
 
 #: .\attendance\templates\attendance\_notice_status_cell.html:18
 #: .\attendance\templates\attendance\_notice_status_cell.html:19
-#: .\attendance\templates\attendance\leave_expiry_notices.html:132
+#: .\attendance\templates\attendance\leave_expiry_notices.html:141
 msgid "Nicht bestätigt"
 msgstr "Not confirmed"
 
@@ -321,7 +321,7 @@ msgid "Bestätigen Sie in Tagesmappe, wen Sie an welchem Tag hingewiesen haben:"
 msgstr "Confirm in Tagesmappe whom you informed and on which day:"
 
 #: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:142
-#: .\attendance\templates\attendance\leave_expiry_notices.html:171
+#: .\attendance\templates\attendance\leave_expiry_notices.html:180
 msgid "Hinweis bestätigen"
 msgstr "Confirm notice"
 
@@ -511,10 +511,10 @@ msgid "Abwesenheitsantrag prüfen"
 msgstr "Review Absence Request"
 
 #: .\attendance\templates\attendance\employee_leave_request.html:44
-#: .\attendance\templates\attendance\leave_expiry_notices.html:184
+#: .\attendance\templates\attendance\leave_expiry_notices.html:193
 #: .\attendance\templates\attendance\leave_request.html:55
 #: .\attendance\templates\attendance\leave_summary.html:124
-#: .\attendance\templates\attendance\team_calendar.html:130
+#: .\attendance\templates\attendance\team_calendar.html:133
 #: .\attendance\templates\attendance\team_hours_overview.html:123
 #: .\attendance\templates\attendance\team_leave_overview.html:94
 #: .\attendance\templates\attendance\team_leave_requests.html:48
@@ -583,10 +583,10 @@ msgid "Urlaubsvereinbarungen"
 msgstr "Leave agreements"
 
 #: .\attendance\templates\attendance\leave_dashboard.html:100
-#: .\attendance\templates\attendance\leave_expiry_notices.html:185
+#: .\attendance\templates\attendance\leave_expiry_notices.html:194
 #: .\attendance\templates\attendance\leave_summary.html:125
 #: .\attendance\templates\attendance\owner_hours_dashboard.html:50
-#: .\attendance\templates\attendance\team_calendar.html:131
+#: .\attendance\templates\attendance\team_calendar.html:134
 #: .\attendance\templates\attendance\team_hours_overview.html:124
 #: .\attendance\templates\attendance\team_leave_overview.html:95
 #: .\attendance\templates\attendance\team_leave_requests.html:49
@@ -650,20 +650,7 @@ msgstr ""
 msgid "Alle"
 msgstr "All"
 
-#: .\attendance\templates\attendance\leave_expiry_notices.html:84
-#: .\attendance\templates\attendance\leave_expiry_notices.html:85
-msgid "Alle auswählen"
-msgstr "Select all"
-
-#: .\attendance\templates\attendance\leave_expiry_notices.html:85
-msgid "Auswahl aufheben"
-msgstr "Clear selection"
-
-#: .\attendance\templates\attendance\leave_expiry_notices.html:93
-msgid "Auswahl"
-msgstr "Selection"
-
-#: .\attendance\templates\attendance\leave_expiry_notices.html:94
+#: .\attendance\templates\attendance\leave_expiry_notices.html:98
 #: .\attendance\templates\attendance\team_leave_overview.html:38
 #: .\business\templates\business\leave_agreements.html:39
 #: .\business\templates\business\seat_management.html:137
@@ -671,44 +658,45 @@ msgstr "Selection"
 msgid "Name"
 msgstr "Name"
 
-#: .\attendance\templates\attendance\leave_expiry_notices.html:95
+#: .\attendance\templates\attendance\leave_expiry_notices.html:99
 msgid "Aktueller Resturlaub"
 msgstr "Remaining Leave Days"
 
-#: .\attendance\templates\attendance\leave_expiry_notices.html:97
+#: .\attendance\templates\attendance\leave_expiry_notices.html:101
 msgid "Aktion"
 msgstr "Action"
 
-#: .\attendance\templates\attendance\leave_expiry_notices.html:118
+#: .\attendance\templates\attendance\leave_expiry_notices.html:127
 #, python-format
 msgid "Hingewiesen am %(informed_on)s"
 msgstr "Informed on %(informed_on)s"
 
-#: .\attendance\templates\attendance\leave_expiry_notices.html:124
+#: .\attendance\templates\attendance\leave_expiry_notices.html:133
 #, python-format
 msgid "bestätigt von %(first_name)s %(last_name)s am %(confirmed_at)s"
 msgstr "confirmed by %(first_name)s %(last_name)s on %(confirmed_at)s"
 
-#: .\attendance\templates\attendance\leave_expiry_notices.html:127
+#: .\attendance\templates\attendance\leave_expiry_notices.html:136
 #, python-format
 msgid "bestätigt am %(confirmed_at)s"
 msgstr "confirmed on %(confirmed_at)s"
 
-#: .\attendance\templates\attendance\leave_expiry_notices.html:139
+#: .\attendance\templates\attendance\leave_expiry_notices.html:148
 msgid "Zurücknehmen"
 msgstr "Withdraw"
 
-#: .\attendance\templates\attendance\leave_expiry_notices.html:161
+#: .\attendance\templates\attendance\leave_expiry_notices.html:170
+#, python-format
 msgid ""
 "Ich bestätige, dass die ausgewählten Mitarbeiter am angegebenen Tag in "
 "Textform aufgefordert wurden, ihren Urlaub zu nehmen. Sie wurden darauf "
 "hingewiesen, dass nicht genommener Resturlaub am %(deadline_date)s verfällt."
 msgstr ""
-"I confirm that the selected employees were notified in writing on the specified date "
-"to take their vacation. They were informed that any remaining unused "
-"vacation days will expire on %(deadline_date)s."
+"I confirm that the selected employees were notified in writing on the "
+"specified date to take their vacation. They were informed that any remaining "
+"unused vacation days will expire on %(deadline_date)s."
 
-#: .\attendance\templates\attendance\leave_expiry_notices.html:167
+#: .\attendance\templates\attendance\leave_expiry_notices.html:176
 msgid ""
 "Tagesmappe prüft nicht, ob, wann und wie Sie hingewiesen haben, und "
 "verschickt den Hinweis nicht. Für den Hinweis, seinen Inhalt, den Zeitpunkt "
@@ -718,11 +706,11 @@ msgstr ""
 "not send the notice. You are responsible for the notice, its content, its "
 "timing and the proof."
 
-#: .\attendance\templates\attendance\leave_expiry_notices.html:174
+#: .\attendance\templates\attendance\leave_expiry_notices.html:183
 msgid "Alle Mitarbeiter sind bestätigt."
 msgstr "All employees are confirmed."
 
-#: .\attendance\templates\attendance\leave_expiry_notices.html:179
+#: .\attendance\templates\attendance\leave_expiry_notices.html:188
 msgid "Es gibt keine Mitarbeiter, für die Sie einen Hinweis bestätigen können."
 msgstr "There are no employees for whom you can confirm a notice."
 
@@ -835,6 +823,15 @@ msgstr "Employees"
 msgid "Keine aktiven Mitarbeiter gefunden."
 msgstr "No active employees found."
 
+#: .\attendance\templates\attendance\team_calendar.html:103
+#: .\attendance\views.py:1002
+msgid "U"
+msgstr "L"
+
+#: .\attendance\templates\attendance\team_calendar.html:103
+msgid "Urlaub"
+msgstr "Leave"
+
 #: .\attendance\templates\attendance\team_calendar.html:106
 #: .\attendance\views.py:1031
 msgid "F"
@@ -873,12 +870,12 @@ msgstr "C"
 msgid "Kindkrank"
 msgstr "Child sick leave"
 
-#: .\attendance\templates\attendance\team_calendar.html:124
+#: .\attendance\templates\attendance\team_calendar.html:127
 #: .\attendance\views.py:1049
 msgid "W"
 msgstr "W"
 
-#: .\attendance\templates\attendance\team_calendar.html:124
+#: .\attendance\templates\attendance\team_calendar.html:127
 msgid "Wochenende (nicht arbeitend)"
 msgstr "Weekend (not working)"
 
@@ -1091,10 +1088,6 @@ msgstr "The selected employees were already confirmed."
 #, python-format
 msgid "Die Bestätigung für %(name)s wurde zurückgenommen."
 msgstr "The confirmation for %(name)s was withdrawn."
-
-#: .\attendance\views.py:1002
-msgid "U"
-msgstr "L"
 
 #: .\attendance\views.py:1002
 msgid "U½"
