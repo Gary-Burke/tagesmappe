@@ -47,9 +47,9 @@
             <form method="get" class="p-3 fade-element" id="filter-leave-form">
                 {{ summary_form|crispy }}
                 {# Keeps the year of the year navigation #}
-                <input type="hidden" name="year" value="{{ year }}">
+                <input type="hidden" name="year" value="{{ year }}" data-keeps-year>
                 <div class="d-flex flex-row justify-content-end my-4">
-                    <a href="{% url 'leave_summary' %}?year={{ year }}" class="button button-cancel px-3">{% trans "Zurücksetzen" %}</a>
+                    <a href="{% url 'leave_summary' %}?year={{ year }}" class="button button-cancel px-3" data-keeps-year>{% trans "Zurücksetzen" %}</a>
                     <button type="submit" class="button button-save px-3 ms-2">{% trans "Anwenden" %}</button>
                 </div>
             </form>
@@ -107,68 +107,17 @@
 
             <!-- Pagination Load More Line -->
                 {% if page_obj.has_next %}
-                <a href="?{{ query_string }}&limit={{ page_obj.paginator.per_page|add:10 }}" class="text-primary links ms-1">
+                <a href="?{{ query_string }}&limit={{ page_obj.paginator.per_page|add:10 }}" class="text-primary links ms-1" data-keeps-year>
                     {% blocktrans trimmed with shown=leave_list|length total=page_obj.paginator.count %}Mehr anzeigen
                     ({{ shown }} vom {{ total }}){% endblocktrans %}
                 </a>
                 {% endif %}
 
-            <!-- Table Employee Overview -->
-            <div class="table-responsive mt-5" id="leave-year-summary">
-                <table class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <th>{% trans "Zeitraum" %}</th>
-                            <th class="bg-body-secondary">{% trans "Jahresurlaub Anspruch" %}</th>
-                            <th>{% trans "Resturlaub Anfang" %}</th>
-                            <th>{% trans "Resturlaub Genommen" %}</th>
-                            {% if carryover_deadline %}
-                            <th>{% trans "Resturlaub Hinweis" %}</th>
-                            <th>
-                                {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen
-                                (nach dem {{ deadline_date }}){% endblocktrans %}
-                            </th>
-                            {% endif %}
-                            <th class="bg-body-secondary">{% trans "Jahresurlaub Genommen" %}</th>
-                            <th>{% trans "Jahresurlaub Übrig" %}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>{{ year }}</td>
-                            <td class="bg-body-secondary">{{ leave_year_summary.entitlement_days|floatformat:"-1" }}
-                            </td>
-                            <td>{{ leave_year_summary.carried_over_days|floatformat:"-1" }}</td>
-                            <td>{{ leave_year_summary.carryover_used_days|floatformat:"-1" }}</td>
-                            {% if carryover_deadline %}
-                            {% include "attendance/_notice_status_cell.html" with summary=leave_year_summary is_owner=request.user.userprofile.is_owner %}
-                            <td>{{ leave_year_summary.carryover_expired_days|floatformat:"-1" }}</td>
-                            {% endif %}
-                            <td class="bg-body-secondary">
-                                {{ leave_year_summary.current_year_used_days|floatformat:"-1" }}</td>
-                            <td data-id="remaining-days">{{ leave_year_summary.remaining_days|floatformat:"-1" }}</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Summary table with its year navigation. leave_summary.js swaps
+                 in another year from data-partial-url without reloading. -->
+            <div id="leave-year-summary" class="mt-5" data-partial-url="{% url 'leave_year_summary' %}">
+                {% include "attendance/_leave_year_summary.html" %}
             </div>
-
-            <!-- Year navigation for the table above only; jumps back to it -->
-            <div class="mt-3">
-                {% include "attendance/_year_navigation.html" with heading="none" year_nav_anchor="leave-year-summary" %}
-            </div>
-
-            {% if carryover_deadline and leave_year_summary.carried_over_days or leave_year_summary.expiry_notice %}
-            <!-- Notice on the expiry of carried-over leave -->
-            <p class="small" data-id="notice-note">
-                {% if request.user.userprofile.is_owner %}
-                {% trans "Ihr eigener übertragener Resturlaub verfällt in Tagesmappe nicht." %}
-                {% elif leave_year_summary.expiry_notice %}
-                {% blocktrans trimmed with informed_on=leave_year_summary.expiry_notice.informed_on|date:"d.m.Y" deadline_date=carryover_deadline|date:"d.m.Y" %}Ihr Arbeitgeber hat bestätigt, Sie am {{ informed_on }} darauf hingewiesen zu haben, dass Ihr Resturlaub am {{ deadline_date }} verfällt, wenn Sie ihn bis dahin nicht nehmen.{% endblocktrans %}
-                {% else %}
-                {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Ihr Arbeitgeber hat noch nicht bestätigt, Sie auf den Verfall Ihres Resturlaubs am {{ deadline_date }} hingewiesen zu haben. Ohne diese Bestätigung zieht Tagesmappe Ihren übertragenen Resturlaub nicht ab.{% endblocktrans %}
-                {% endif %}
-            </p>
-            {% endif %}
         </div>
 
         <div class="col-12 text-center my-5">

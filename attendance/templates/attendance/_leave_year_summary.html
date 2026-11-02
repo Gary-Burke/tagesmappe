@@ -1,0 +1,66 @@
+{% load i18n %}
+{% comment %}
+The summary table of the leave summary page, its year navigation and the
+note on the expiry of carried-over leave. Rendered inside
+#leave-year-summary of leave_summary.html, and on its own by
+LeaveYearSummaryPartial, whose HTML leave_summary.js swaps in when the
+year changes. Context: LeaveYearSummaryMixin.
+{% endcomment %}
+<!-- Table Employee Overview -->
+<div class="table-responsive">
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>{% trans "Zeitraum" %}</th>
+                <th class="bg-body-secondary">{% trans "Jahresurlaub Anspruch" %}</th>
+                <th>{% trans "Resturlaub Anfang" %}</th>
+                <th>{% trans "Resturlaub Genommen" %}</th>
+                {% if carryover_deadline %}
+                <th>{% trans "Resturlaub Hinweis" %}</th>
+                <th>
+                    {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen
+                    (nach dem {{ deadline_date }}){% endblocktrans %}
+                </th>
+                {% endif %}
+                <th class="bg-body-secondary">{% trans "Jahresurlaub Genommen" %}</th>
+                <th>{% trans "Jahresurlaub Übrig" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ year }}</td>
+                <td class="bg-body-secondary">{{ leave_year_summary.entitlement_days|floatformat:"-1" }}
+                </td>
+                <td>{{ leave_year_summary.carried_over_days|floatformat:"-1" }}</td>
+                <td>{{ leave_year_summary.carryover_used_days|floatformat:"-1" }}</td>
+                {% if carryover_deadline %}
+                {% include "attendance/_notice_status_cell.html" with summary=leave_year_summary is_owner=request.user.userprofile.is_owner %}
+                <td>{{ leave_year_summary.carryover_expired_days|floatformat:"-1" }}</td>
+                {% endif %}
+                <td class="bg-body-secondary">
+                    {{ leave_year_summary.current_year_used_days|floatformat:"-1" }}</td>
+                <td data-id="remaining-days">{{ leave_year_summary.remaining_days|floatformat:"-1" }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Year navigation for the table above only. leave_summary.js loads
+     the other year in place; without JavaScript the link reloads the page
+     and jumps back here. -->
+<div class="mt-3">
+    {% include "attendance/_year_navigation.html" with heading="none" year_nav_anchor="leave-year-summary" %}
+</div>
+
+{% if carryover_deadline and leave_year_summary.carried_over_days or leave_year_summary.expiry_notice %}
+<!-- Notice on the expiry of carried-over leave -->
+<p class="small" data-id="notice-note">
+    {% if request.user.userprofile.is_owner %}
+    {% trans "Ihr eigener übertragener Resturlaub verfällt in Tagesmappe nicht." %}
+    {% elif leave_year_summary.expiry_notice %}
+    {% blocktrans trimmed with informed_on=leave_year_summary.expiry_notice.informed_on|date:"d.m.Y" deadline_date=carryover_deadline|date:"d.m.Y" %}Ihr Arbeitgeber hat bestätigt, Sie am {{ informed_on }} darauf hingewiesen zu haben, dass Ihr Resturlaub am {{ deadline_date }} verfällt, wenn Sie ihn bis dahin nicht nehmen.{% endblocktrans %}
+    {% else %}
+    {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Ihr Arbeitgeber hat noch nicht bestätigt, Sie auf den Verfall Ihres Resturlaubs am {{ deadline_date }} hingewiesen zu haben. Ohne diese Bestätigung zieht Tagesmappe Ihren übertragenen Resturlaub nicht ab.{% endblocktrans %}
+    {% endif %}
+</p>
+{% endif %}

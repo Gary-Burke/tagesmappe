@@ -4,7 +4,7 @@ import logging
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import ListView, UpdateView
+from django.views.generic import ListView, TemplateView, UpdateView
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from django.db.models import Prefetch
@@ -619,7 +619,33 @@ class YearNavigationMixin:
         }
 
 
-class LeaveList(LoginRequiredMixin, YearNavigationMixin, ListView):
+class LeaveYearSummaryMixin(YearNavigationMixin):
+    """
+    The summary table of the leave summary page: the user's leave year
+    chosen with the year navigation below it (?year=), and the note on
+    the expiry of carried-over leave. Rendered with the page (LeaveList)
+    and on its own (LeaveYearSummaryPartial), so the year can change
+    without reloading the page.
+    """
+
+    def get_leave_year_summary_context(self):
+        profile = UserProfile.objects.get(user=self.request.user)
+        year = self.get_selected_year()
+
+        context = self.get_year_navigation_context()
+        context["carryover_deadline"] = deadline(profile, year)
+        # The summary is not affected by the list filters
+        context["leave_year_summary"] = get_employee_leave_year_summary(
+            profile, year)
+
+        # The year links keep the list's filters and length as they are
+        year_params = self.request.GET.copy()
+        year_params.pop("year", None)
+        context["year_nav_query"] = year_params.urlencode()
+        return context
+
+
+class LeaveList(LoginRequiredMixin, LeaveYearSummaryMixin, ListView):
     """
     List View to display leave history of current user.
     Filter available in template for user to use; without date filters
@@ -707,21 +733,7 @@ class LeaveList(LoginRequiredMixin, YearNavigationMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        employee = UserProfile.objects.get(user=self.request.user)
-        year = self.get_selected_year()
-
-        carryover_deadline = deadline(self.request.user.userprofile, year)
-
-        context.update(self.get_year_navigation_context())
-        context["carryover_deadline"] = carryover_deadline
-        # The summary is not affected by the list filters
-        context["leave_year_summary"] = get_employee_leave_year_summary(
-            employee, year)
-
-        # The year links keep the list's filters and length as they are
-        year_params = self.request.GET.copy()
-        year_params.pop("year", None)
-        context["year_nav_query"] = year_params.urlencode()
+        context.update(self.get_leave_year_summary_context())
 
         # Guaranteed to be date objects and always match what was filtered.
         context['start_date'] = self.date_start
@@ -732,6 +744,21 @@ class LeaveList(LoginRequiredMixin, YearNavigationMixin, ListView):
         query_params = self.request.GET.copy()
         query_params.pop("limit", None)
         context["query_string"] = query_params.urlencode()
+        return context
+
+
+class LeaveYearSummaryPartial(LoginRequiredMixin, LeaveYearSummaryMixin,
+                              TemplateView):
+    """
+    Only the summary table of the leave summary page, for another year.
+    leave_summary.js loads it when a year link is clicked and swaps it
+    in, so the page neither reloads nor jumps to the top.
+    """
+    template_name = "attendance/_leave_year_summary.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.get_leave_year_summary_context())
         return context
 
 

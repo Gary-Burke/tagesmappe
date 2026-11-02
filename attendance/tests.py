@@ -1656,6 +1656,7 @@ class AttendanceAccessControlTests(AttendanceTestMixin, TestCase):
             reverse("leave_dashboard"),
             reverse("leave_request"),
             reverse("leave_summary"),
+            reverse("leave_year_summary"),
             reverse("leave_edit", args=[self.leave.pk]),
             reverse("leave_withdraw", args=[self.leave.pk]),
         ]
@@ -2394,6 +2395,67 @@ class LeaveSummaryViewTests(AttendanceTestMixin, TestCase):
         # The year is no heading there: the page has its own h1
         self.assertNotIn(f"<h1 class=\"text-center m-0\">{self.year}", html)
 
+    def test_leave_summary_table_can_be_swapped_without_reloading(self):
+        self.login(self.user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        # leave_summary.js loads another year into this container
+        self.assertContains(
+            response,
+            f'<div id="leave-year-summary" class="mt-5" '
+            f'data-partial-url="{reverse("leave_year_summary")}">')
+        self.assertTemplateUsed(
+            response, "attendance/_leave_year_summary.html")
+        self.assertContains(response, "data-year-link", count=3)
+        # ...and updates the year these carry
+        self.assertContains(response, "data-keeps-year", count=2)
+
+    def test_leave_year_summary_partial_holds_only_the_table(self):
+        self.login(self.user)
+
+        response = self.client.get(reverse("leave_year_summary"), {
+            "year": self.year - 1,
+            "category": Leave.Category.ANNUAL,
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response, "attendance/_leave_year_summary.html")
+        self.assertTemplateNotUsed(response, "base.html")
+        self.assertEqual(
+            response.context["leave_year_summary"].year, self.year - 1)
+        html = response.content.decode()
+        self.assertNotIn("<html", html)
+        self.assertNotIn('id="leave-year-summary"', html)
+        self.assertIn(f"<td>{self.year - 1}</td>", html)
+        # The links point at the page, keeping the list's filters
+        self.assertIn(
+            f'href="?year={self.year - 2}&amp;category=annual'
+            '#leave-year-summary"', html)
+
+    def test_leave_year_summary_partial_shows_only_the_users_own_year(self):
+        EmployeeLeaveYear.objects.create(
+            user_profile=self.other_profile, year=self.year,
+            entitlement_days=Decimal("99"))
+        self.login(self.user)
+
+        response = self.client.get(reverse("leave_year_summary"))
+
+        # The user's first year: their initial days, not the other's 99
+        self.assertEqual(
+            response.context["leave_year_summary"].entitlement_days,
+            Decimal("20.00"))
+        self.assertNotContains(response, ">99<")
+
+    def test_leave_year_summary_partial_falls_back_to_this_year(self):
+        self.login(self.user)
+
+        response = self.client.get(
+            reverse("leave_year_summary"), {"year": "10000"})
+
+        self.assertEqual(response.context["year"], self.year)
+
     def test_leave_summary_filter_form_keeps_the_year(self):
         self.login(self.user)
 
@@ -2402,7 +2464,8 @@ class LeaveSummaryViewTests(AttendanceTestMixin, TestCase):
 
         self.assertContains(
             response,
-            f'<input type="hidden" name="year" value="{self.year - 1}">',
+            f'<input type="hidden" name="year" value="{self.year - 1}" '
+            'data-keeps-year>',
             html=True)
         self.assertContains(
             response,

@@ -10,7 +10,7 @@ e.g. below the table it belongs to (default: h1).
 <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-2">
 
     <!-- Prev Button -->
-    <a href="?year={{ prev_year }}{% if year_nav_query %}&amp;{{ year_nav_query }}{% endif %}{% if year_nav_anchor %}#{{ year_nav_anchor }}{% endif %}" id="prev"
+    <a href="?year={{ prev_year }}{% if year_nav_query %}&amp;{{ year_nav_query }}{% endif %}{% if year_nav_anchor %}#{{ year_nav_anchor }}{% endif %}" id="prev" data-year-link
         class="me-2 me-sm-4"><i class="fa-solid fa-circle-chevron-left"></i></a>
 
     {% if heading == "none" %}
@@ -20,13 +20,13 @@ e.g. below the table it belongs to (default: h1).
     {% endif %}
 
     <!-- Next Button -->
-    <a href="?year={{ next_year }}{% if year_nav_query %}&amp;{{ year_nav_query }}{% endif %}{% if year_nav_anchor %}#{{ year_nav_anchor }}{% endif %}" id="next"
+    <a href="?year={{ next_year }}{% if year_nav_query %}&amp;{{ year_nav_query }}{% endif %}{% if year_nav_anchor %}#{{ year_nav_anchor }}{% endif %}" id="next" data-year-link
         class="ms-2 ms-sm-4 {% if year == max_year %}invisible{% endif %}"><i
             class="fa-solid fa-circle-chevron-right"></i></a>
 
     <!-- Today Button -->
     <div class="col-12 text-center">
         <a href="?year={{ this_year }}{% if year_nav_query %}&amp;{{ year_nav_query }}{% endif %}{% if year_nav_anchor %}#{{ year_nav_anchor }}{% endif %}"
-            class="button button-primary px-2 py-1 my-2 small {% if year == this_year %}invisible{% endif %}">{{ this_year }}</a>
+            class="button button-primary px-2 py-1 my-2 small {% if year == this_year %}invisible{% endif %}" data-year-link>{{ this_year }}</a>
     </div>
 </div>
