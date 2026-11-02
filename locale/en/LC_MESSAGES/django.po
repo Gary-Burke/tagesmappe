@@ -933,7 +933,7 @@ msgid "Abwesenheitsanträge"
 msgstr "Absence requests"
 
 #: .\attendance\templates\attendance\team_leave_requests.html:43
-msgid "Es liegt aktuell keine Abwesenheitsanträge vor"
+msgid "Es liegen aktuell keine Abwesenheitsanträge vor"
 msgstr "There are currently no absence requests"
 
 #: .\attendance\templates\attendance\working_hours.html:6
