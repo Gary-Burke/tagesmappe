@@ -1,4 +1,5 @@
 /* jshint esversion: 11 */
+/* global flatpickr */
 
 document.addEventListener("DOMContentLoaded", function () {
     // Date range selector - navigation

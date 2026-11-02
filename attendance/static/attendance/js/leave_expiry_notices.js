@@ -1,4 +1,5 @@
 /* jshint esversion: 11 */
+/* global flatpickr */
 
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("expiry-notice-form");
@@ -15,9 +16,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const updateButton = () => {
             const checked = allChecked();
-            selectAll.textContent = checked
-                ? selectAll.dataset.labelNone
-                : selectAll.dataset.labelAll;
+            selectAll.textContent = checked ?
+                selectAll.dataset.labelNone :
+                selectAll.dataset.labelAll;
             selectAll.setAttribute("aria-pressed", String(checked));
         };
 
