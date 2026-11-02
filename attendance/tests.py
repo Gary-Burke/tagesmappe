@@ -2316,28 +2316,28 @@ class LeaveSummaryViewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(response.context["max_year"], self.year + 1)
         self.assertTemplateUsed(response, "attendance/_year_navigation.html")
 
-    def test_leave_summary_shows_the_selected_year(self):
-        last_year = self.make_leave(
-            self.profile, start=date(self.year - 1, 6, 1))
-        self.make_leave(self.profile, start=date(self.year, 6, 1))
+    def test_year_changes_the_summary_table_but_not_the_list(self):
+        self.make_leave(self.profile, start=date(self.year - 1, 6, 1))
+        this_year = self.make_leave(
+            self.profile, start=date(self.year, 6, 1))
         self.login(self.user)
 
         response = self.client.get(
             reverse("leave_summary"), {"year": self.year - 1})
 
-        # The list without a date filter and the summary follow the year
-        self.assertEqual(list(response.context["leave_list"]), [last_year])
+        # The list keeps the current year, which its filter can change
+        self.assertEqual(list(response.context["leave_list"]), [this_year])
         self.assertEqual(
-            response.context["start_date"], date(self.year - 1, 1, 1))
+            response.context["start_date"], date(self.year, 1, 1))
         self.assertEqual(
-            response.context["end_date"], date(self.year - 1, 12, 31))
+            response.context["end_date"], date(self.year, 12, 31))
         self.assertEqual(
             response.context["leave_year_summary"].year, self.year - 1)
         self.assertEqual(
             response.context["carryover_deadline"],
             date(self.year - 1, 3, 31))
 
-    def test_leave_summary_date_filter_still_sets_the_list_range(self):
+    def test_leave_summary_date_filter_sets_the_list_range(self):
         self.login(self.user)
 
         response = self.client.get(reverse("leave_summary"), {
@@ -2364,7 +2364,7 @@ class LeaveSummaryViewTests(AttendanceTestMixin, TestCase):
         self.assertFalse(EmployeeLeaveYear.objects.filter(
             year__gt=self.year + 1).exists())
 
-    def test_leave_summary_year_links_keep_filters_but_not_dates(self):
+    def test_leave_summary_year_links_keep_the_list_as_it_is(self):
         self.login(self.user)
 
         response = self.client.get(reverse("leave_summary"), {
@@ -2374,10 +2374,25 @@ class LeaveSummaryViewTests(AttendanceTestMixin, TestCase):
             "limit": "20",
         })
 
-        self.assertEqual(response.context["year_nav_query"],
-                         "category=annual")
+        query = f"category=annual&date_start={self.year}-03-01&limit=20"
+        self.assertEqual(response.context["year_nav_query"], query)
+        # ...and jump back to the summary table
         self.assertContains(
-            response, f'href="?year={self.year - 1}&amp;category=annual"')
+            response,
+            f'href="?year={self.year - 1}&amp;'
+            f'{query.replace("&", "&amp;")}#leave-year-summary"')
+
+    def test_leave_summary_year_navigation_is_below_the_summary_table(self):
+        self.login(self.user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        html = response.content.decode()
+        table = html.index('id="leave-year-summary"')
+        self.assertGreater(html.index('id="prev"'), table)
+        self.assertGreater(html.index('id="next"'), table)
+        # The year is no heading there: the page has its own h1
+        self.assertNotIn(f"<h1 class=\"text-center m-0\">{self.year}", html)
 
     def test_leave_summary_filter_form_keeps_the_year(self):
         self.login(self.user)
@@ -4748,9 +4763,11 @@ class LeaveExpiryNoticeOverviewTests(AttendanceTestMixin, TestCase):
             "– Verfällt nicht",
         ])
         confirmed, unconfirmed, owner = self.status_cells(response)
-        self.assertIn('class="fa-solid fa-circle-check', confirmed)
-        self.assertIn('class="fa-regular fa-circle-check', unconfirmed)
-        self.assertNotIn("fa-circle-check", owner)
+        self.assertIn('class="fa-regular fa-circle-check text-success',
+                      confirmed)
+        self.assertIn('class="fa-regular fa-circle-xmark text-danger',
+                      unconfirmed)
+        self.assertNotIn("fa-circle-", owner)
 
     def test_team_overview_shows_the_column_after_carryover_taken(self):
         self.login(self.owner_user)
@@ -4837,7 +4854,7 @@ class LeaveExpiryNoticeOverviewTests(AttendanceTestMixin, TestCase):
         self.assertEqual(headers[position + 1], "Resturlaub Hinweis")
         self.assertEqual(
             self.statuses(response), [f"Hingewiesen am 12.01.{self.year}"])
-        self.assertIn('class="fa-solid fa-circle-check',
+        self.assertIn('class="fa-regular fa-circle-check text-success',
                       self.status_cells(response)[0])
 
     def test_leave_summary_column_without_confirmation(self):
@@ -4846,7 +4863,7 @@ class LeaveExpiryNoticeOverviewTests(AttendanceTestMixin, TestCase):
         response = self.client.get(reverse("leave_summary"))
 
         self.assertEqual(self.statuses(response), ["Nicht bestätigt"])
-        self.assertIn('class="fa-regular fa-circle-check',
+        self.assertIn('class="fa-regular fa-circle-xmark text-danger',
                       self.status_cells(response)[0])
 
     def test_leave_summary_column_for_the_owner(self):

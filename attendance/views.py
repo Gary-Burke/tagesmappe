@@ -622,10 +622,11 @@ class YearNavigationMixin:
 class LeaveList(LoginRequiredMixin, YearNavigationMixin, ListView):
     """
     List View to display leave history of current user.
-    Filter available in template for user to use.
-    Displays the leave summary of the year chosen with the year
-    navigation (?year=, default: current year); without a date filter the
-    list shows that year too.
+    Filter available in template for user to use; without date filters
+    the list shows the current year.
+    Below it, the leave summary table of the year chosen with its year
+    navigation (?year=, default: current year). The year only changes
+    that table, not the list.
     Model: attendance/Leave
     """
     template_name = "attendance/leave_summary.html"
@@ -664,8 +665,10 @@ class LeaveList(LoginRequiredMixin, YearNavigationMixin, ListView):
     def get_queryset(self):
         qs = Leave.objects.filter(user_profile__user=self.request.user)
 
-        # Defaults: the year of the year navigation
-        self.date_start, self.date_end = self.get_year_range()
+        # Defaults: current calendar year. The year navigation only
+        # changes the summary table, not the list.
+        self.date_start = date(date.today().year, 1, 1)
+        self.date_end = date(date.today().year, 12, 31)
 
         # Filter used by user
         self.summary_form = LeaveSummaryForm(self.request.GET or None)
@@ -715,11 +718,9 @@ class LeaveList(LoginRequiredMixin, YearNavigationMixin, ListView):
         context["leave_year_summary"] = get_employee_leave_year_summary(
             employee, year)
 
-        # The year links keep the list filters, but not the dates: the
-        # year sets those.
+        # The year links keep the list's filters and length as they are
         year_params = self.request.GET.copy()
-        for key in ("year", "date_start", "date_end", "limit", "page"):
-            year_params.pop(key, None)
+        year_params.pop("year", None)
         context["year_nav_query"] = year_params.urlencode()
 
         # Guaranteed to be date objects and always match what was filtered.
