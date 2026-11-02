@@ -83,7 +83,18 @@
                 <table class="table table-hover table-bordered">
                     <thead>
                         <tr>
-                            <th {% if has_unconfirmed and not request.account_read_only %}class="d-flex flex-row flex-wrap justify-content-evenly"{% endif %}>{% if has_unconfirmed and not request.account_read_only %}<input type="checkbox" id="select-all-employees" class="form-check-input order-last"><span>{% trans "Alle" %}</span>{% endif %}</th>
+                            <th>
+                                {% if has_unconfirmed and not request.account_read_only %}
+                                {# Shown by leave_expiry_notices.js; without JavaScript the boxes are ticked one by one. #}
+                                {# hidden is on the wrapper: d-flex would override it. #}
+                                <div id="select-all-wrapper" hidden>
+                                    <div class="d-flex flex-row flex-wrap justify-content-evenly">
+                                        <label for="select-all-employees">{% trans "Alle" %}</label>
+                                        <input type="checkbox" id="select-all-employees" class="form-check-input">
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </th>
                             <th>{% trans "Name" %}</th>
                             <th>{% trans "Aktueller Resturlaub" %}</th>
                             <th>{% trans "Status" %}</th>
@@ -101,8 +112,13 @@
                                 {% endif %}
                             </td>
                             <td>
+                                {# A label only where there is a checkbox for it #}
+                                {% if not row.notice and not request.account_read_only %}
                                 <label for="employee-{{ row.employee.pk }}">{{ row.employee.first_name }}
                                     {{ row.employee.last_name }}</label>
+                                {% else %}
+                                {{ row.employee.first_name }} {{ row.employee.last_name }}
+                                {% endif %}
                             </td>
                             <td>{{ row.open_days|floatformat:"-1" }}</td>
                             <td data-id="notice-status">

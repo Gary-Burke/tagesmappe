@@ -1,5 +1,6 @@
 // attendance/leave_summary.js
 /* jshint esversion: 11 */
+/* global bootstrap, flatpickr */
 document.addEventListener("DOMContentLoaded", function () {
     const cancelModal = new bootstrap.Modal(document.getElementById("cancel-modal"));
     const cancelForm = document.getElementById("cancel-form");

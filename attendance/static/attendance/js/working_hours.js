@@ -1,4 +1,5 @@
 /* jshint esversion: 11 */
+/* global flatpickr */
 
 document.addEventListener("DOMContentLoaded", function () {
     function timeToMinutes(timeStr) {
@@ -70,14 +71,14 @@ document.addEventListener("DOMContentLoaded", function () {
             const arrivedMins = timeToMinutes(arrivedInput.value);
             const departedMins = timeToMinutes(departedInput.value);
 
-            const startsTooEarly = nightshiftEnd !== null && arrivedMins !== null
-                && arrivedMins < nightshiftEnd;
+            const startsTooEarly = nightshiftEnd !== null && arrivedMins !== null &&
+                arrivedMins < nightshiftEnd;
             arrivedInput.classList.toggle('shift-overlap-warning', startsTooEarly);
             arrivedInput.title = startsTooEarly ? overlapLabel : '';
 
             // Nightshift: ends on the next day, at the departure time
-            const isNightshift = arrivedMins !== null && departedMins !== null
-                && departedMins < arrivedMins;
+            const isNightshift = arrivedMins !== null && departedMins !== null &&
+                departedMins < arrivedMins;
             nightshiftEnd = isNightshift ? departedMins : null;
         });
     }
@@ -110,8 +111,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById('working-hours-form');
     const nowLabel = form?.dataset.nowLabel || 'Jetzt';
     const clearLabel = form?.dataset.clearLabel || 'Löschen';
-    const overlapLabel = form?.dataset.overlapLabel
-        || 'Beginnt vor dem Ende der Nachtschicht des Vortags';
+    const overlapLabel = form?.dataset.overlapLabel ||
+        'Beginnt vor dem Ende der Nachtschicht des Vortags';
 
     function createButton(className, text, onClick, ariaLabel) {
         const button = document.createElement('button');

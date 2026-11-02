@@ -1,4 +1,5 @@
 /* jshint esversion: 11 */
+/* global flatpickr */
 
 document.addEventListener("DOMContentLoaded", function () {
     const dateStart = document.getElementById("id_date_start");
