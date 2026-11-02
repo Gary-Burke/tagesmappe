@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
             selectAll.setAttribute("aria-pressed", String(checked));
         };
 
-        selectAll.addEventListener("click", () => {
+        selectAll.addEventListener("change", () => {
             const check = !allChecked();
             boxes.forEach(box => {
                 box.checked = check;
