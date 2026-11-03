@@ -35,8 +35,8 @@
 {% block content %}
 <!-- The form spans the full width next to the side nav, so the save bar at its
      end does too. The page content is centred in the container inside it. -->
-<form method="POST" id="working-hours-form"
-    data-now-label="{% trans 'Jetzt' %}" data-clear-label="{% trans 'Löschen' %}"
+<form method="POST" id="working-hours-form" data-now-label="{% trans 'Jetzt' %}"
+    data-clear-label="{% trans 'Löschen' %}"
     data-overlap-label="{% trans 'Beginnt vor dem Ende der Nachtschicht des Vortags' %}">
     {% csrf_token %}
 
@@ -99,7 +99,7 @@
                          holidays and weekends (set in the view). wh-locked-day: grey text for
                          locked days (month over, start and end recorded), and for every day of a
                          read-only account. -->
-                        <tr class="{% if day.date == today %}wh-today{% else %}{{ day.css_class }}{% endif %}
+                        <tr class="{% if day.date == today %}wh-today{% else %}wh-{{ day.css_class }}{% endif %}
                         {% if request.account_read_only or day.record.locked %}wh-locked-day
                         {% endif %}">
                             <td class="wh-weekday">{{ day.date|date:"D" }}</td>
@@ -134,13 +134,11 @@
                                     {% if day.record.locked %}disabled{% endif %}>
                             </td>
                             <td class="wh-field">
-                                <label for="lunch_{{ date_str }}"
-                                    class="wh-label">{% trans "Pause (Min.)" %}</label>
+                                <label for="lunch_{{ date_str }}" class="wh-label">{% trans "Pause (Min.)" %}</label>
                                 <input type="number" id="lunch_{{ date_str }}" name="lunch_{{ date_str }}"
                                     inputmode="numeric"
                                     value="{% if day.record.lunch_duration_minutes %}{{ day.record.lunch_duration_minutes }}{% else %}0{% endif %}"
-                                    min="0" step="15"
-                                    {% if day.record.locked %}disabled{% endif %}
+                                    min="0" step="15" {% if day.record.locked %}disabled{% endif %}
                                     class="lunch-break-input">
                             </td>
                             <td class="total-hours wh-total" data-minutes="{{ day.record.total_minutes }}">
@@ -151,14 +149,15 @@
                                 {% endif %}
                             </td>
                             <td
-                                class="wh-absence{% if not day.public_holidays and not day.leave %} wh-no-absence{% endif %}">
+                                class="wh-absence {{ day.css_class }}{% if not day.public_holidays and not day.leave %} wh-no-absence{% endif %}">
                                 <!-- Order of if/elif is important because leave gets ignored on public holidays -->
                                 {% if day.public_holidays %}
-                                {% blocktrans trimmed with holiday_name=day.public_holidays %}Feiertag:
+                                {% blocktrans trimmed with holiday_name=day.public_holidays %}
                                 {{ holiday_name }} (8H){% endblocktrans %}
                                 {% elif day.leave %}
                                 {{ day.leave.get_category_display }}:
-                                {{ day.leave.get_leave_type_display }}{% if day.leave.leave_type == 'half_day' %} (4H){% else %} (8H){% endif %}
+                                {{ day.leave.get_leave_type_display }}{% if day.leave.leave_type == 'half_day' %}
+                                (4H){% else %} (8H){% endif %}
                                 {% else %}
                                 ---
                                 {% endif %}

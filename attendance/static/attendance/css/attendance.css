@@ -1,13 +1,13 @@
 /* ----- CSS Variables ----- */
 
 :root {
-    --public-color: #dccef3d2;
-    --leave-color: #dbe7fae7;
-    --sick-color: #fdf1cdd3;
-    --special-color: #d3e6ddc9;
-    --parental-color: #f7d0e2de;
+    --public-color: #d3c2f0e8;
+    --leave-color: #b6ccf1e0;
+    --sick-color: #ffe69cec;
+    --special-color: #cbe7dae8;
+    --parental-color: #f8c9dfe8;
     --child-color: #fecba1de;
-    --weekend-color: #efeff0;
+    --weekend-color: #e2e2e2;
 }
 
 /* ----- Flatpickr ----- */
@@ -359,22 +359,7 @@ input.datepicker {
     color: var(--primary-color);
 }
 
-/* team-hours-overview */
-thead>tr>th.calendar-today {
-    box-shadow: inset 0 0.25rem var(--alt-color);
-}
-
-/* Today and saved days are marked with text/icon too, not only by colour.
-   Badge and icon are moved up slightly to line up with the date. */
-.wh-badge-today {
-    margin-left: 0.2rem;
-    padding: 0.15rem 0.4rem;
-    border-radius: 3rem;
-    background-color: var(--primary-color);
-    font-weight: 400;
-    position: relative;
-    bottom: 0.15rem;
-}
+/* ------ team-hours-overview ------ */
 
 .wh-lock {
     font-size: 0.95rem;
@@ -454,6 +439,79 @@ thead>tr>th.calendar-today {
     border-left: 0.35rem solid var(--primary-color);
 }
 
+.wh-badge-today {
+    margin-left: 0.2rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 3rem;
+    background-color: var(--primary-color);
+    font-weight: 400;
+    position: relative;
+    bottom: 0.15rem;
+}
+
+.wh-table>tbody>tr.wh-public-holiday-class {
+    border-left: 0.35rem solid var(--public-color);
+}
+
+.wh-absence.wh-public-holiday-class {
+    background-color: var(--public-color);
+    color: var(--dark-color);
+}
+
+.wh-table>tbody>tr.wh-sick-class {
+    border-left: 0.35rem solid var(--sick-color);
+}
+
+.wh-absence.wh-sick-class {
+    background-color: var(--sick-color);
+    color: var(--dark-color);
+}
+
+.wh-table>tbody>tr.wh-special-class {
+    border-left: 0.35rem solid var(--special-color);
+}
+
+.wh-absence.wh-special-class {
+    background-color: var(--special-color);
+    color: var(--dark-color);
+}
+
+.wh-table>tbody>tr.wh-leave-class {
+    border-left: 0.35rem solid var(--leave-color);
+}
+
+.wh-absence.wh-leave-class {
+    background-color: var(--leave-color);
+    color: var(--dark-color);
+}
+
+.wh-table>tbody>tr.wh-parental-class {
+    border-left: 0.35rem solid var(--parental-color);
+}
+
+.wh-absence.wh-parental-class {
+    background-color: var(--parental-color);
+    color: var(--dark-color);
+}
+
+.wh-table>tbody>tr.wh-child-class {
+    border-left: 0.35rem solid var(--child-color);
+}
+
+.wh-absence.wh-child-class {
+    background-color: var(--child-color);
+    color: var(--dark-color);
+}
+
+.wh-table>tbody>tr.wh-weekend-class {
+    border-left: 0.35rem solid var(--weekend-color);
+}
+
+.wh-absence.wh-weekend-class {
+    background-color: var(--weekend-color);
+    color: var(--dark-color);
+}
+
 /* Line break after the card header (day, date, working time): the
    absence and the fields go below it */
 .wh-table>tbody>tr::after {
@@ -489,6 +547,9 @@ thead>tr>th.calendar-today {
     margin-top: 0.5rem;
     margin-bottom: 0.3rem;
     font-weight: 500;
+    border-radius: 2rem;
+    padding: 0.2rem 0.75rem;
+    font-size: 0.95rem;
 }
 
 /* "---" when there is no absence */
@@ -630,10 +691,6 @@ thead>tr>th.calendar-today {
 
 /* ----- Team Calendar ----- */
 
-.team-cal-cell.calendar-today {
-    box-shadow: inset 0 0.25rem var(--alt-color);
-}
-
 .team-cal-cell {
     width: 3rem;
     min-width: 2.75rem;
@@ -647,7 +704,11 @@ thead>tr>th.calendar-today {
     border-left: 2px solid var(--primary-color);
 }
 
-/* Leave colour schema */
+/* Calendar Leave colour schema */
+
+.team-cal-cell.calendar-today {
+    box-shadow: inset 0 0.25rem var(--alt-color);
+}
 
 .public-holiday-class {
     background-color: var(--public-color) !important;
@@ -717,6 +778,11 @@ thead>tr>th.calendar-today {
         padding: 0.9rem 0.9rem;
         column-gap: 0.75rem;
     }
+
+    .wh-table .wh-absence {
+        padding: 0.2rem 1rem;
+        font-size: 1rem;
+    }
 }
 
 /* Small screen sizes - 576px down*/
@@ -777,8 +843,7 @@ thead>tr>th.calendar-today {
 /* X-Large screen sizes - 1200px up*/
 @media screen and (min-width: 1200px) {
 
-    .leave-requests,
-    .leave-dashboard {
+    .leave-requests {
         padding-right: 9rem;
     }
 }
@@ -789,5 +854,13 @@ thead>tr>th.calendar-today {
 
     .wh-actions {
         margin-top: 6rem;
+    }
+}
+
+/* XXX-Large screen sizes - 1500px up*/
+@media screen and (min-width: 1500px) {
+
+    .leave-dashboard {
+        width: 50%;
     }
 }

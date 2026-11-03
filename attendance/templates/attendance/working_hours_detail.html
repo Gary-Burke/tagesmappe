@@ -84,8 +84,7 @@
                          holidays and weekends (set in the view). wh-locked-day: grey text for locked
                          days (month over, start and end recorded), and for every day of a read-only
                          account. Same as on the employee's own page. -->
-                    <tr
-                        class="{% if day.date == today %}wh-today{% else %}{{ day.css_class }}{% endif %}
+                    <tr class="{% if day.date == today %}wh-today{% else %}wh-{{ day.css_class }}{% endif %}
                         {% if request.account_read_only or day.record.locked %}wh-locked-day{% endif %}">
                         <td class="wh-weekday">{{ day.date|date:"D" }}</td>
                         <td class="wh-date">
@@ -122,14 +121,15 @@
                         </td>
 
                         <td
-                            class="wh-absence{% if not day.public_holidays and not day.leave %} wh-no-absence{% endif %}">
+                            class="wh-absence wh-{{ day.css_class }}{% if not day.public_holidays and not day.leave %} wh-no-absence{% endif %}">
                             <!-- Order of if/elif is important because leave gets ignored on public holidays -->
                             {% if day.public_holidays %}
-                            {% blocktrans trimmed with holiday_name=day.public_holidays %}Feiertag:
+                            {% blocktrans trimmed with holiday_name=day.public_holidays %}
                             {{ holiday_name }}{% endblocktrans %}
                             {% elif day.leave %}
                             {{ day.leave.get_category_display }}:
-                            {{ day.leave.get_leave_type_display }}{% if day.leave.leave_type == 'half_day' %} (4H){% else %} (8H){% endif %}
+                            {{ day.leave.get_leave_type_display }}{% if day.leave.leave_type == 'half_day' %}
+                            (4H){% else %} (8H){% endif %}
                             {% else %}
                             ---
                             {% endif %}

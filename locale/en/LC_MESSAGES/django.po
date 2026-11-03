@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 17:05+0100\n"
+"POT-Creation-Date: 2026-11-03 12:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -518,8 +518,8 @@ msgstr "Review Absence Request"
 #: .\attendance\templates\attendance\team_hours_overview.html:123
 #: .\attendance\templates\attendance\team_leave_overview.html:94
 #: .\attendance\templates\attendance\team_leave_requests.html:48
-#: .\attendance\templates\attendance\working_hours.html:198
-#: .\attendance\templates\attendance\working_hours.html:200
+#: .\attendance\templates\attendance\working_hours.html:197
+#: .\attendance\templates\attendance\working_hours.html:199
 #: .\attendance\templates\attendance\working_hours_detail.html:153
 #: .\business\templates\business\business_details.html:41
 #: .\business\templates\business\employee_leave_agreement.html:37
@@ -532,7 +532,7 @@ msgid "Zurück"
 msgstr "Back"
 
 #: .\attendance\templates\attendance\employee_leave_request.html:46
-#: .\attendance\templates\attendance\working_hours.html:203
+#: .\attendance\templates\attendance\working_hours.html:202
 #: .\business\templates\business\business_details.html:43
 #: .\business\templates\business\employee_leave_agreement.html:39
 #: .\profiles\templates\profiles\userprofile.html:39
@@ -808,7 +808,7 @@ msgstr "Working hours"
 #: .\attendance\templates\attendance\working_hours.html:67
 #: .\attendance\templates\attendance\working_hours.html:114
 #: .\attendance\templates\attendance\working_hours_detail.html:59
-#: .\attendance\templates\attendance\working_hours_detail.html:99
+#: .\attendance\templates\attendance\working_hours_detail.html:98
 msgid "Heute"
 msgstr "Today"
 
@@ -937,7 +937,7 @@ msgstr "There are currently no absence requests"
 msgid "Meine Arbeitszeit"
 msgstr "My Working Hours"
 
-#: .\attendance\templates\attendance\working_hours.html:39
+#: .\attendance\templates\attendance\working_hours.html:38
 msgid "Jetzt"
 msgstr "Now"
 
@@ -981,37 +981,36 @@ msgstr "Lunch break (minutes)"
 
 #: .\attendance\templates\attendance\working_hours.html:110
 #: .\attendance\templates\attendance\working_hours.html:111
+#: .\attendance\templates\attendance\working_hours_detail.html:94
 #: .\attendance\templates\attendance\working_hours_detail.html:95
-#: .\attendance\templates\attendance\working_hours_detail.html:96
 msgid "Gespeichert, nicht mehr änderbar"
 msgstr "Saved, can no longer be changed"
 
 #: .\attendance\templates\attendance\working_hours.html:122
-#: .\attendance\templates\attendance\working_hours_detail.html:104
+#: .\attendance\templates\attendance\working_hours_detail.html:103
 msgid "Beginn"
 msgstr "Start"
 
 #: .\attendance\templates\attendance\working_hours.html:131
-#: .\attendance\templates\attendance\working_hours_detail.html:108
+#: .\attendance\templates\attendance\working_hours_detail.html:107
 msgid "Ende"
 msgstr "End"
 
-#: .\attendance\templates\attendance\working_hours.html:138
-#: .\attendance\templates\attendance\working_hours_detail.html:112
+#: .\attendance\templates\attendance\working_hours.html:137
+#: .\attendance\templates\attendance\working_hours_detail.html:111
 msgid "Pause (Min.)"
 msgstr "Break (Min.)"
 
-#: .\attendance\templates\attendance\working_hours.html:157
-#, python-format
-msgid "Feiertag: %(holiday_name)s (8H)"
-msgstr "Public holiday: %(holiday_name)s (8H)"
+#: .\attendance\templates\attendance\working_hours.html:155
+msgid "%(holiday_name)s (8H)"
+msgstr ""
 
-#: .\attendance\templates\attendance\working_hours.html:172
+#: .\attendance\templates\attendance\working_hours.html:171
 #: .\attendance\templates\attendance\working_hours_detail.html:141
 msgid "Wochenstunden"
 msgstr "Week Total"
 
-#: .\attendance\templates\attendance\working_hours.html:193
+#: .\attendance\templates\attendance\working_hours.html:192
 msgid "Woche"
 msgstr "Week"
 
@@ -1019,10 +1018,9 @@ msgstr "Week"
 msgid "Arbeitszeit des Mitarbeiters"
 msgstr "Employee Working Hours"
 
-#: .\attendance\templates\attendance\working_hours_detail.html:128
-#, python-format
-msgid "Feiertag: %(holiday_name)s"
-msgstr "Public holiday: %(holiday_name)s"
+#: .\attendance\templates\attendance\working_hours_detail.html:127
+msgid "%(holiday_name)s"
+msgstr ""
 
 #: .\attendance\utils.py:119
 msgid "Diese Woche"
@@ -2209,6 +2207,7 @@ msgstr "Time tracking and leave management for small businesses"
 #: .\pages\structured_data.py:193 .\pages\templates\pages\impressum.html:18
 #: .\pages\templates\pages\ratgeber\_guide_base.html:74
 #: .\templates\errors\404.html:18 .\templates\errors\500.html:19
+#: .\templates\errors\500_plain.html:120
 msgid "Startseite"
 msgstr "Home"
 
@@ -5503,17 +5502,18 @@ msgid "Eine Hand schaltet einen goldenen Wecker aus"
 msgstr "A hand switching off a gold alarm clock"
 
 #: .\templates\errors\500.html:6 .\templates\errors\500.html:11
+#: .\templates\errors\500_plain.html:113
 msgid "Interner Serverfehler."
 msgstr "Internal server error."
 
-#: .\templates\errors\500.html:13
+#: .\templates\errors\500.html:13 .\templates\errors\500_plain.html:115
 msgid ""
 "Die angeforderte Seite kann aufgrund eines internen Serverproblems nicht "
 "angezeigt werden."
 msgstr ""
 "The requested page cannot be displayed due to an internal server problem."
 
-#: .\templates\errors\500.html:15
+#: .\templates\errors\500.html:15 .\templates\errors\500_plain.html:117
 msgid "Bitte versuchen Sie es später erneut oder wenden Sie sich an"
 msgstr "Please try again later or contact"
 
