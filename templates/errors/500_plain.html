@@ -1,0 +1,124 @@
+{% load i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+{% comment %}
+    Fallback 500 page, used when errors/500.html itself fails (e.g. the
+    database is unreachable). Standalone on purpose: it does not extend
+    base.html and uses no request, user, session, static files or context
+    processors, so it can render without the database. It reuses the
+    msgids from errors/500.html, so the English text needs no new
+    translations.
+{% endcomment %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>500 - Tagesmappe</title>
+    <style>
+        :root {
+            --primary-color: #082841;
+            --primary-offset-color: #407bb3;
+            --light-color: #FAFAFA;
+            --dark-color: #070707;
+            --grey-color: #5f676e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: "Roboto", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+            color: var(--dark-color);
+            background-color: var(--light-color);
+        }
+
+        header {
+            padding: 1rem;
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            text-align: center;
+        }
+
+        .brand {
+            font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--light-color);
+            text-decoration: none;
+        }
+
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 40rem;
+            margin: 0 auto;
+            padding: 3rem 1rem;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 1rem;
+            font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        h2 {
+            margin: 0 0 1rem;
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+
+        p {
+            margin: 0 0 2rem;
+            font-size: 1.125rem;
+            color: var(--grey-color);
+        }
+
+        a {
+            color: var(--primary-offset-color);
+        }
+
+        .button {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            border: 2px solid var(--primary-color);
+            border-radius: 5rem;
+            background: linear-gradient(0deg, var(--primary-color), var(--primary-offset-color));
+            color: var(--light-color);
+            text-decoration: none;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            background: var(--light-color);
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a class="brand" href="/">Tagesmappe</a>
+    </header>
+
+    <main>
+        <h1>500 - {% trans "Interner Serverfehler." %}</h1>
+
+        <h2>{% trans "Die angeforderte Seite kann aufgrund eines internen Serverproblems nicht angezeigt werden." %}</h2>
+
+        <p>{% trans "Bitte versuchen Sie es später erneut oder wenden Sie sich an" %}
+            <a href="mailto:support@tagesmappe.de">support@tagesmappe.de</a></p>
+
+        <a class="button" href="/">{% trans "Startseite" %}</a>
+    </main>
+</body>
+
+</html>

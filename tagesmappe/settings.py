@@ -274,7 +274,11 @@ WSGI_APPLICATION = 'tagesmappe.wsgi.application'
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 DATABASES = {
-    'default': dj_database_url.parse(os.environ.get("DATABASE_URL"))
+    'default': dj_database_url.parse(
+        os.environ.get("DATABASE_URL"),
+        conn_max_age=60,
+        conn_health_checks=True,
+    )
 }
 
 # Redis cache — currently inactive (no Redis addon provisioned).
