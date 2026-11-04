@@ -177,10 +177,12 @@
 
                                             {% for i in week %}
                                             {% with date_str=i.date|date:'Y-m-d' %}
+                                            {% if not i.public_holidays and not i.leave %}
                                             <li>
                                                 <input type="checkbox" class="form-check-input ms-3 me-2" data-date="{{ date_str }}">
                                                 <label>{{ i.date|date:"D" }}</label>
                                             </li>
+                                            {% endif %}
                                             {% endwith %}
                                             {% endfor %}
                                             
@@ -193,14 +195,16 @@
                                     <div class="dropdown">
                                         <button class="dropdown-toggle btn-copy d-flex flex-row align-items-center" type="button" data-bs-toggle="dropdown"
                                             aria-expanded="false">
-                                            <i class="fa-solid fa-right-from-bracket copy"
+                                            <i class="fa-solid fa-right-from-bracket"
                                                 style=" transform: scaleX(-1);"></i>
                                         </button>
                                         <ul class="dropdown-menu" data-action="copy-from">
                                             <li><p class="dropdown-header">Copy time from day</p></li>
                                             {% for i in week %}
                                             {% with date_str=i.date|date:'Y-m-d' %}
+                                            {% if not i.public_holidays and not i.leave %}
                                             <li><button class="dropdown-item" type="button" data-date="{{ date_str }}">{{ i.date|date:"D" }}</button></li>                            
+                                            {% endif %}
                                             {% endwith %}
                                             {% endfor %}
                                         </ul>

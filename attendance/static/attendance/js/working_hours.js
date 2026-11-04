@@ -214,9 +214,22 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    
+    // Add disabled attribute to buttons where only one day is avaialble
+    // or when a day is locked
+    let copyBtns = document.querySelectorAll(`.btn-copy`);
+    let dayNums = document.querySelectorAll(`ul[data-action=copy-to] input`);    
+    if (dayNums.length <= 2) {
+        copyBtns.forEach(btn => btn.disabled = true)
+    }
+    document.querySelectorAll("tr").forEach(tr => {
+        if (tr.classList.contains("wh-locked-day")) {
+            tr.querySelectorAll(`.btn-copy`).forEach(btn => btn.disabled = true);
+        }
+    });
+    
     // Function to copy time entries from another date
-    document.querySelectorAll("ul[data-action='copy-from'] button").forEach(btn => {
-        
+    document.querySelectorAll(`ul[data-action=copy-from] button`).forEach(btn => {
         btn.addEventListener("click", function (e) {
             e.preventDefault();
             let dateTargetEL = this.closest("tr[data-date]");
@@ -232,8 +245,6 @@ document.addEventListener("DOMContentLoaded", function () {
             const row = this.closest('tr');
             updateTotalHours(row);
         });
-
-        
     });
 
 });

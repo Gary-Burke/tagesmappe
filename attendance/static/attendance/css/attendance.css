@@ -565,17 +565,24 @@ input.datepicker {
     background-color: var(--light-color);
 }
 
-.btn-copy:active {
-     transform: translateY(0.1rem);
-}
-
 .btn-copy.dropdown-toggle::after {
     color: var(--alt-color);
 }
 
-i.copy {
+.btn-copy:active {
+     transform: translateY(0.1rem);
+}
+
+.btn-copy:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+    transform: none;
+}
+
+.btn-copy i {
     font-size: 1.4rem;              
     color: var(--alt-color);
+    transform: none;
 }
 
 
