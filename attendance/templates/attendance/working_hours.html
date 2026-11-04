@@ -166,12 +166,12 @@
                                             data-bs-auto-close="outside" aria-expanded="false">
                                             <i class="fa-solid fa-right-from-bracket copy"></i>
                                         </button>
-                                        <ul class="dropdown-menu" data-action="copy-to">
+                                        <ul class="dropdown-menu py-0" data-action="copy-to">
                                             <li>
-                                                <p class="dropdown-header">Copy time to days</p>
+                                                <p class="dropdown-header rounded-top border-bottom py-2">Copy time to days</p>
                                             </li>
-                                            <li>
-                                                <input type="checkbox" class="form-check-input ms-3 me-2">
+                                            <li class="mt-2">
+                                                <input type="checkbox" class="form-check-input ms-3 me-2" data-id="all-days">
                                                 <label>All Days</label>
                                             </li>
 
@@ -185,9 +185,8 @@
                                             {% endif %}
                                             {% endwith %}
                                             {% endfor %}
-                                            
-                                            <li><hr class="dropdown-divider"></li>
-                                            <li><button class="dropdown-item text-center fw-bold text-uppercase" type="button" data-id="copy" data-date="{{ date_str }}">Apply</button></li>
+                                                                                        
+                                            <li><button class="rounded-bottom border-top dropdown-item dropdown-header text-center fw-bold text-uppercase mt-2" type="button" data-id="copy" data-date="{{ date_str }}">Apply</button></li>
                                         </ul>
                                     </div>
 
@@ -198,8 +197,8 @@
                                             <i class="fa-solid fa-right-from-bracket"
                                                 style=" transform: scaleX(-1);"></i>
                                         </button>
-                                        <ul class="dropdown-menu" data-action="copy-from">
-                                            <li><p class="dropdown-header">Copy time from day</p></li>
+                                        <ul class="dropdown-menu py-0" data-action="copy-from">
+                                            <li><p class="dropdown-header border-bottom rounded-top py-2">Copy time from day</p></li>
                                             {% for i in week %}
                                             {% with date_str=i.date|date:'Y-m-d' %}
                                             {% if not i.public_holidays and not i.leave %}

@@ -220,7 +220,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let copyBtns = document.querySelectorAll(`.btn-copy`);
     let dayNums = document.querySelectorAll(`ul[data-action=copy-to] input`);    
     if (dayNums.length <= 2) {
-        copyBtns.forEach(btn => btn.disabled = true)
+        copyBtns.forEach(btn => btn.disabled = true);
     }
     document.querySelectorAll("tr").forEach(tr => {
         if (tr.classList.contains("wh-locked-day")) {
@@ -252,8 +252,8 @@ document.addEventListener("DOMContentLoaded", function () {
         btn.addEventListener("click", function (e) {
             e.preventDefault();
             let checkedDates = this.closest(`ul[data-action=copy-to]`).querySelectorAll(`input[data-date]:checked`);
-            let datesUpdate = []
-            checkedDates.forEach(day => datesUpdate.push(day.dataset.date))        
+            let datesUpdate = [];
+            checkedDates.forEach(day => datesUpdate.push(day.dataset.date));       
                         
             let dateTargetEL = this.closest("tr[data-date]");
             let timeStart = dateTargetEL.querySelector(`#arrived_${this.dataset.date}`).value;
@@ -267,10 +267,43 @@ document.addEventListener("DOMContentLoaded", function () {
                 
                 const row = document.querySelector(`tr[data-date="${datesUpdate[i]}"]`);
                 updateTotalHours(row);
-            };
+            }
             
         });
     });
 
-    
+    // Good UX to allow checkbox selection by clicking the entire element containg checkbox
+    document.querySelectorAll('ul[data-action=copy-to]').forEach(ul => {
+        ul.addEventListener('click', function (e) {
+            let checkbox = e.target;
+
+            if (!checkbox.matches('input')) {
+                checkbox = checkbox.closest('li')?.querySelector('input');
+            }
+
+            if (!checkbox) return;
+
+            // Only toggle when clicking outside the checkbox itself
+            if (e.target !== checkbox) {
+                checkbox.checked = !checkbox.checked;
+            }
+
+            // Handle all-days checkbox
+            if (checkbox.dataset.id === "all-days") {
+                const all = checkbox.checked;
+
+                this.querySelectorAll('input[data-date]').forEach(box => {
+                    box.checked = all;
+                });
+            }
+        });
+    });
+
+    // Close Bootstrap dropdown menu when click apply - stays open for checkbox selections
+    document.querySelectorAll(`button[data-id=copy]`).forEach(btn => {
+        btn.addEventListener("click", function () {
+            btn.closest("ul").classList.toggle("show");
+        });
+    });
+
 });

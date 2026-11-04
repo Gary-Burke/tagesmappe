@@ -585,6 +585,11 @@ input.datepicker {
     transform: none;
 }
 
+.wh-absence .dropdown .dropdown-menu .dropdown-header {
+    background-color: var(--secondary-color);
+    color: var(--dark-color);
+}
+
 
 /* Start, end and break side by side, each label above its value. The
    same minimum height puts the values on one line, also when a label
