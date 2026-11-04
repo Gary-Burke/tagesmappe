@@ -84,7 +84,7 @@
                          holidays and weekends (set in the view). wh-locked-day: grey text for locked
                          days (month over, start and end recorded), and for every day of a read-only
                          account. Same as on the employee's own page. -->
-                    <tr class="{% if day.date == today %}wh-today{% else %}wh-{{ day.css_class }}{% endif %}
+                    <tr class="{% if day.date == today %}wh-today{% elif day.css_class %}wh-{{ day.css_class }}{% else %}wh-normal-day{% endif %}
                         {% if request.account_read_only or day.record.locked %}wh-locked-day{% endif %}">
                         <td class="wh-weekday">{{ day.date|date:"D" }}</td>
                         <td class="wh-date">

@@ -432,19 +432,19 @@ input.datepicker {
     border-radius: 0.5rem;
     box-shadow: 0 0 8px 2px rgba(0, 0, 0, 0.05);
     flex-basis: var(--wh-card-width);
-    min-height: 11.785rem;
+    min-height: 12.6rem;
     background-color: var(--bs-table-bg);
 }
 
 .wh-table>tbody>tr.wh-today {
-    border-left: 0.35rem solid var(--primary-color);
+    border-left: 0.35rem solid var(--alt-color);
 }
 
 .wh-badge-today {
     margin-left: 0.2rem;
     padding: 0.15rem 0.4rem;
     border-radius: 3rem;
-    background-color: var(--primary-color);
+    background-color: var(--alt-color);
     font-weight: 400;
     position: relative;
     bottom: 0.15rem;
@@ -505,12 +505,11 @@ input.datepicker {
 }
 
 .wh-table>tbody>tr.wh-weekend-class {
-    border-left: 0.35rem solid var(--weekend-color);
+    border-left: 0.35rem solid var(--grey-offset-color);
 }
 
-.wh-absence.wh-weekend-class {
-    background-color: var(--weekend-color);
-    color: var(--dark-color);
+.wh-table>tbody>tr.wh-normal-day {
+    border-left: 0.35rem solid var(--primary-color);
 }
 
 /* Line break after the card header (day, date, working time): the
@@ -566,7 +565,7 @@ input.datepicker {
 }
 
 .btn-copy.dropdown-toggle::after {
-    color: var(--alt-color);
+    color: var(--priamry-color);
 }
 
 .btn-copy:active {
@@ -581,7 +580,7 @@ input.datepicker {
 
 .btn-copy i {
     font-size: 1.4rem;              
-    color: var(--alt-color);
+    color: var(--primary-color);
     transform: none;
 }
 
@@ -720,8 +719,8 @@ input.datepicker {
     z-index: 10;
     background-color: var(--light-color);
     box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.08);
-    padding-top: 1rem;
-    padding-bottom: 1rem;
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
     margin-top: 3.5rem;
 }
 
@@ -784,7 +783,7 @@ input.datepicker {
     background-color: var(--child-color) !important;
 }
 
-.weekend-class {
+.team-calendar .weekend-class {
     background-color: var(--weekend-color) !important;
 }
 

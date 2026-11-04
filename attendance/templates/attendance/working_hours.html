@@ -99,7 +99,7 @@
                          holidays and weekends (set in the view). wh-locked-day: grey text for
                          locked days (month over, start and end recorded), and for every day of a
                          read-only account. -->
-                        <tr class="{% if day.date == today %}wh-today{% elif day.css_class %}wh-{{ day.css_class }}{% endif %}
+                        <tr class="{% if day.date == today %}wh-today{% elif day.css_class %}wh-{{ day.css_class }}{% else %}wh-normal-day{% endif %}
                         {% if request.account_read_only or day.record.locked %}wh-locked-day
                         {% endif %}" data-date="{{ date_str }}">
                             <td class="wh-weekday">{{ day.date|date:"D" }}</td>
@@ -167,7 +167,7 @@
                                             <i class="fa-solid fa-right-from-bracket copy"></i>
                                         </button>
                                         <ul class="dropdown-menu py-0" data-action="copy-to">
-                                            <li>
+                                            <li class="py-0">
                                                 <p class="dropdown-header rounded-top border-bottom py-2 mb-1 text-center">{% trans "Kopieren Zeiteinträge nach" %}</p>
                                             </li>
                                             <li>
@@ -187,7 +187,7 @@
                                             {% endwith %}
                                             {% endfor %}
                                                                                         
-                                            <li><button class="rounded-bottom border-top dropdown-item dropdown-header text-center text-uppercase mt-2" type="button" data-id="copy" data-date="{{ date_str }}">{% trans "Anwenden" %}</button></li>
+                                            <li class="py-0"><button class="rounded-bottom border-top dropdown-item dropdown-header text-center text-uppercase mt-2" type="button" data-id="copy" data-date="{{ date_str }}">{% trans "Anwenden" %}</button></li>
                                         </ul>
                                     </div>
 
@@ -199,7 +199,7 @@
                                                 style=" transform: scaleX(-1);"></i>
                                         </button>
                                         <ul class="dropdown-menu py-0" data-action="copy-from">
-                                            <li><p class="dropdown-header border-bottom rounded-top py-2 text-center">{% trans "Kopieren Zeiteinträge von" %}</p></li>
+                                            <li class="py-0"><p class="dropdown-header border-bottom rounded-top py-2 text-center">{% trans "Kopieren Zeiteinträge von" %}</p></li>
                                             {% for i in week %}
                                             {% with date_str=i.date|date:'Y-m-d' %}
                                             {% if not i.public_holidays and not i.leave %}
