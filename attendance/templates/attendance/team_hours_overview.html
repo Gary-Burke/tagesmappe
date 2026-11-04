@@ -30,7 +30,7 @@
             <div class="d-flex flex-row flex-wrap justify-content-center align-content-center align-items-center mb-2">
 
                 <!-- Prev button -->
-                <a href="?anchor={{ prev_anchor|date:'Y-m-d' }}" id="prev" class="me-2 me-sm-4">
+                <a href="?anchor={{ prev_anchor|date:'Y-m-d' }}" id="prev" class="me-sm-4">
                     <i class="fa-solid fa-circle-chevron-left"></i>
                 </a>
 
@@ -40,7 +40,7 @@
 
                 <!-- Next Button -->
                 <a href="?anchor={{ next_anchor|date:'Y-m-d' }}" id="next"
-                    class="ms-2 ms-sm-4 {% if anchor == current_monday %}invisible{% endif %}">
+                    class="ms-sm-4 {% if anchor == current_monday %}invisible{% endif %}">
                     <i class="fa-solid fa-circle-chevron-right"></i>
                 </a>
 

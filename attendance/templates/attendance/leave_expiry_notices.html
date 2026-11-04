@@ -34,8 +34,8 @@
         <h1 class="col-12 text-center mb-2 h2">{% trans "Hinweis auf Urlaubsverfall" %}</h1>
 
         <!-- Deadline navigation -->
-        <div class="d-flex flex-row justify-content-center align-items-center mb-3">
-            <a href="?year={{ prev_year }}" id="prev" class="me-2 me-sm-4 {% if not prev_year %}invisible{% endif %}"
+        <div class="col-10 d-flex flex-row justify-content-center align-items-center mb-3">
+            <a href="?year={{ prev_year }}" id="prev" class="me-sm-4 {% if not prev_year %}invisible{% endif %}"
                 aria-label="{% trans 'Vorheriger Verfall' %}"><i class="fa-solid fa-circle-chevron-left"></i></a>
 
             <h2 class="text-center m-0 h4">
@@ -43,7 +43,7 @@
                 {{ deadline_date }}{% endblocktrans %}
             </h2>
 
-            <a href="?year={{ next_year }}" id="next" class="ms-2 ms-sm-4 {% if not next_year %}invisible{% endif %}"
+            <a href="?year={{ next_year }}" id="next" class="ms-sm-4 {% if not next_year %}invisible{% endif %}"
                 aria-label="{% trans 'Nächster Verfall' %}"><i class="fa-solid fa-circle-chevron-right"></i></a>
         </div>
 

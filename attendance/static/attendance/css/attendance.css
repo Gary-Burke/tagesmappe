@@ -339,7 +339,7 @@ input.datepicker {
 #prev,
 #next {
     color: var(--primary-color);
-    font-size: 1.1rem;
+    font-size: 1.3rem;
 }
 
 /* Tap area of at least 44px around the small icons */
