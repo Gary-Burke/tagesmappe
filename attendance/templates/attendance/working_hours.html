@@ -163,7 +163,7 @@
                                     <!-- Copy To Button -->
                                     <div class="dropdown">
                                         <button class="dropdown-toggle btn-copy d-flex flex-row align-items-center" type="button" data-bs-toggle="dropdown"
-                                            aria-expanded="false">
+                                            data-bs-auto-close="outside" aria-expanded="false">
                                             <i class="fa-solid fa-right-from-bracket copy"></i>
                                         </button>
                                         <ul class="dropdown-menu" data-action="copy-to">
@@ -187,7 +187,7 @@
                                             {% endfor %}
                                             
                                             <li><hr class="dropdown-divider"></li>
-                                            <li><button class="dropdown-item text-center fw-bold text-uppercase" type="button" data-id="apply-copy">Apply</button></li>
+                                            <li><button class="dropdown-item text-center fw-bold text-uppercase" type="button" data-id="copy" data-date="{{ date_str }}">Apply</button></li>
                                         </ul>
                                     </div>
 

@@ -247,4 +247,30 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+    // Function to copy time entries to other days
+    document.querySelectorAll(`button[data-id=copy]`).forEach(btn => {
+        btn.addEventListener("click", function (e) {
+            e.preventDefault();
+            let checkedDates = this.closest(`ul[data-action=copy-to]`).querySelectorAll(`input[data-date]:checked`);
+            let datesUpdate = []
+            checkedDates.forEach(day => datesUpdate.push(day.dataset.date))        
+                        
+            let dateTargetEL = this.closest("tr[data-date]");
+            let timeStart = dateTargetEL.querySelector(`#arrived_${this.dataset.date}`).value;
+            let timeEnd = dateTargetEL.querySelector(`#departed_${this.dataset.date}`).value;
+            let timeLunch = dateTargetEL.querySelector(`#lunch_${this.dataset.date}`).value;
+
+            for (let i = 0; i < datesUpdate.length; i++ ) {
+                document.querySelector(`#arrived_${datesUpdate[i]}`).value = timeStart;
+                document.querySelector(`#departed_${datesUpdate[i]}`).value = timeEnd;
+                document.querySelector(`#lunch_${datesUpdate[i]}`).value = timeLunch;
+                
+                const row = document.querySelector(`tr[data-date="${datesUpdate[i]}"]`);
+                updateTotalHours(row);
+            };
+            
+        });
+    });
+
+    
 });
