@@ -379,6 +379,7 @@ input.datepicker {
     border: 1px solid #767676;
 }
 
+
 /* Future and saved (locked) days, and every day of a read-only account:
    grey text on the card. --grey-color keeps a contrast of at least 4.4:1
    on all row colours. */
@@ -552,11 +553,31 @@ input.datepicker {
     font-size: 0.95rem;
 }
 
-/* "---" when there is no absence */
-.wh-table .wh-no-absence {
-    visibility: hidden;
-    margin-top: 0.5rem;
+.btn-copy {
+    display: inline-block;
+    padding: 0.2rem 0.8rem;
+    text-decoration: none;
+    box-sizing: border-box;
+    margin: 0;
+    border: 1px solid var(--grey-offset-color);
+    border-radius: 5rem;
+    box-shadow: 0px 0px 3px 0px rgba(0, 0, 0, 0.4);
+    background-color: var(--light-color);
 }
+
+.btn-copy:active {
+     transform: translateY(0.1rem);
+}
+
+.btn-copy.dropdown-toggle::after {
+    color: var(--alt-color);
+}
+
+i.copy {
+    font-size: 1.4rem;              
+    color: var(--alt-color);
+}
+
 
 /* Start, end and break side by side, each label above its value. The
    same minimum height puts the values on one line, also when a label
