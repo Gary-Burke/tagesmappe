@@ -585,9 +585,26 @@ input.datepicker {
     transform: none;
 }
 
-.wh-absence .dropdown .dropdown-menu .dropdown-header {
+.wh-table .dropdown-header {
     background-color: var(--secondary-color);
     color: var(--dark-color);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.wh-table .dropdown-menu {
+    --bs-dropdown-border-color: #9ba3ac;
+    box-shadow: 0px 0px 8px 0px rgba(0, 0, 0, 0.4);
+}
+
+.wh-table .dropdown-menu li {
+    padding: 2px 0;
+}
+
+.wh-table .dropdown-menu li input {
+    min-height: 18px;
+    min-width: 18px;    
+    margin-top: 3px
 }
 
 

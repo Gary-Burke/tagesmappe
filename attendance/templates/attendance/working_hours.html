@@ -168,25 +168,26 @@
                                         </button>
                                         <ul class="dropdown-menu py-0" data-action="copy-to">
                                             <li>
-                                                <p class="dropdown-header rounded-top border-bottom py-2">Copy time to days</p>
+                                                <p class="dropdown-header rounded-top border-bottom py-2 mb-1 text-center">{% trans "Kopieren Zeiteinträge nach" %}</p>
                                             </li>
-                                            <li class="mt-2">
+                                            <li>
                                                 <input type="checkbox" class="form-check-input ms-3 me-2" data-id="all-days">
-                                                <label>All Days</label>
+                                                <label>{% trans "Alle" %}</label>
                                             </li>
+                                            
 
                                             {% for i in week %}
                                             {% with date_str=i.date|date:'Y-m-d' %}
                                             {% if not i.public_holidays and not i.leave %}
                                             <li>
                                                 <input type="checkbox" class="form-check-input ms-3 me-2" data-date="{{ date_str }}">
-                                                <label>{{ i.date|date:"D" }}</label>
+                                                <label>{{ i.date|date:"D" }}</label> 
                                             </li>
                                             {% endif %}
                                             {% endwith %}
                                             {% endfor %}
                                                                                         
-                                            <li><button class="rounded-bottom border-top dropdown-item dropdown-header text-center fw-bold text-uppercase mt-2" type="button" data-id="copy" data-date="{{ date_str }}">Apply</button></li>
+                                            <li><button class="rounded-bottom border-top dropdown-item dropdown-header text-center text-uppercase mt-2" type="button" data-id="copy" data-date="{{ date_str }}">{% trans "Anwenden" %}</button></li>
                                         </ul>
                                     </div>
 
@@ -198,7 +199,7 @@
                                                 style=" transform: scaleX(-1);"></i>
                                         </button>
                                         <ul class="dropdown-menu py-0" data-action="copy-from">
-                                            <li><p class="dropdown-header border-bottom rounded-top py-2">Copy time from day</p></li>
+                                            <li><p class="dropdown-header border-bottom rounded-top py-2 text-center">{% trans "Kopieren Zeiteinträge von" %}</p></li>
                                             {% for i in week %}
                                             {% with date_str=i.date|date:'Y-m-d' %}
                                             {% if not i.public_holidays and not i.leave %}

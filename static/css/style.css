@@ -78,6 +78,12 @@ main {
     color: var(--alt-color);
 }
 
+input[type="checkbox"] {
+    min-height: 18px;
+    min-width: 18px;    
+    margin-top: 2px
+}
+
 /* ----- General Buttons ----- */
 
 .button {

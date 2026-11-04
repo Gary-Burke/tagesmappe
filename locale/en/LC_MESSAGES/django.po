@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-03 12:23+0100\n"
+"POT-Creation-Date: 2026-11-04 20:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -518,8 +518,8 @@ msgstr "Review Absence Request"
 #: .\attendance\templates\attendance\team_hours_overview.html:123
 #: .\attendance\templates\attendance\team_leave_overview.html:94
 #: .\attendance\templates\attendance\team_leave_requests.html:48
-#: .\attendance\templates\attendance\working_hours.html:197
-#: .\attendance\templates\attendance\working_hours.html:199
+#: .\attendance\templates\attendance\working_hours.html:247
+#: .\attendance\templates\attendance\working_hours.html:249
 #: .\attendance\templates\attendance\working_hours_detail.html:153
 #: .\business\templates\business\business_details.html:41
 #: .\business\templates\business\employee_leave_agreement.html:37
@@ -532,7 +532,7 @@ msgid "Zurück"
 msgstr "Back"
 
 #: .\attendance\templates\attendance\employee_leave_request.html:46
-#: .\attendance\templates\attendance\working_hours.html:202
+#: .\attendance\templates\attendance\working_hours.html:252
 #: .\business\templates\business\business_details.html:43
 #: .\business\templates\business\employee_leave_agreement.html:39
 #: .\profiles\templates\profiles\userprofile.html:39
@@ -647,6 +647,7 @@ msgstr ""
 "the next year."
 
 #: .\attendance\templates\attendance\leave_expiry_notices.html:92
+#: .\attendance\templates\attendance\working_hours.html:175
 msgid "Alle"
 msgstr "All"
 
@@ -745,6 +746,7 @@ msgid "Zurücksetzen"
 msgstr "Reset"
 
 #: .\attendance\templates\attendance\leave_summary.html:53
+#: .\attendance\templates\attendance\working_hours.html:190
 msgid "Anwenden"
 msgstr "Apply"
 
@@ -1001,16 +1003,25 @@ msgstr "End"
 msgid "Pause (Min.)"
 msgstr "Break (Min.)"
 
-#: .\attendance\templates\attendance\working_hours.html:155
+#: .\attendance\templates\attendance\working_hours.html:154
+#, python-format
 msgid "%(holiday_name)s (8H)"
 msgstr ""
 
 #: .\attendance\templates\attendance\working_hours.html:171
+msgid "Kopieren Zeiteinträge nach"
+msgstr "Copy time entries to"
+
+#: .\attendance\templates\attendance\working_hours.html:202
+msgid "Kopieren Zeiteinträge von"
+msgstr "Copy time entries from"
+
+#: .\attendance\templates\attendance\working_hours.html:221
 #: .\attendance\templates\attendance\working_hours_detail.html:141
 msgid "Wochenstunden"
 msgstr "Week Total"
 
-#: .\attendance\templates\attendance\working_hours.html:192
+#: .\attendance\templates\attendance\working_hours.html:242
 msgid "Woche"
 msgstr "Week"
 
@@ -1019,6 +1030,7 @@ msgid "Arbeitszeit des Mitarbeiters"
 msgstr "Employee Working Hours"
 
 #: .\attendance\templates\attendance\working_hours_detail.html:127
+#, python-format
 msgid "%(holiday_name)s"
 msgstr ""
 
