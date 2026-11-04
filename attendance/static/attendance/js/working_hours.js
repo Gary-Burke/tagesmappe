@@ -199,7 +199,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // Also for the saved times, so an overlap saved before is shown
     updateOverlapWarnings();
 
-
     // Date range selector - navigation
     flatpickr("#week-nav", {
         clickOpens: true,
@@ -214,4 +213,27 @@ document.addEventListener("DOMContentLoaded", function () {
             window.location.href = `?week=${dateStr}`;
         }
     });
+
+    // Function to copy time entries from another date
+    document.querySelectorAll("ul[data-action='copy-from'] button").forEach(btn => {
+        
+        btn.addEventListener("click", function (e) {
+            e.preventDefault();
+            let dateTargetEL = this.closest("tr[data-date]");
+            let dateTarget = dateTargetEL.dataset.date;
+            let startTarget = dateTargetEL.querySelector(`#arrived_${dateTarget}`);
+            let endTarget = dateTargetEL.querySelector(`#departed_${dateTarget}`);
+            let lunchTarget = dateTargetEL.querySelector(`#lunch_${dateTarget}`);
+                        
+            startTarget.value = document.querySelector(`#arrived_${this.dataset.date}`).value;
+            endTarget.value = document.querySelector(`#departed_${this.dataset.date}`).value;
+            lunchTarget.value = document.querySelector(`#lunch_${this.dataset.date}`).value;
+
+            const row = this.closest('tr');
+            updateTotalHours(row);
+        });
+
+        
+    });
+
 });
