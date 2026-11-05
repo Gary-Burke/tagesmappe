@@ -73,6 +73,18 @@ GUIDES = [
         modified=date(2026, 11, 1),
     ),
     Guide(
+        slug="urlaubsverfall-hinweis",
+        title="Wie weise ich Mitarbeiter auf den Urlaubsverfall hin?",
+        seo_title="Hinweis auf Urlaubsverfall: Muster und Fristen",
+        description=(
+            "Urlaub verfällt nur nach einem Hinweis des Arbeitgebers. Was "
+            "darin stehen muss, wann er kommen sollte und zwei Mustertexte "
+            "zum Übernehmen."
+        ),
+        published=date(2026, 11, 5),
+        modified=date(2026, 11, 5),
+    ),
+    Guide(
         slug="arbeitszeit-pausen",
         title="Wie lange darf man am Tag arbeiten und welche Pausen gelten?",
         seo_title="Arbeitszeit und Pausen: Was gilt pro Tag?",
