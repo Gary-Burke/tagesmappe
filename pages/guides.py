@@ -70,7 +70,7 @@ GUIDES = [
             "hingewiesen hat."
         ),
         published=date(2026, 10, 10),
-        modified=date(2026, 11, 1),
+        modified=date(2026, 11, 5),
     ),
     Guide(
         slug="urlaubsverfall-hinweis",
