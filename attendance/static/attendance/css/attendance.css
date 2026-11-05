@@ -111,25 +111,25 @@
 
 .time-now-button {
     padding: 0.15rem 0.6rem;
-    border: 1px solid var(--alt-color);
+    border: 1px solid var(--primary-color);
     border-radius: 0.25rem;
-    background: var(--alt-color);
+    background: var(--primary-color);
     color: var(--light-color);
     font-size: 0.875rem;
     vertical-align: middle;
 }
 
 .time-now-button:active {
-    background-color: var(--secondary-color);
+    background-color: var(--alt-color);
 }
 
 /* "×" empties the time (an empty Beginn deletes the day) */
 .time-clear-button {
     padding: 0 0.5rem;
-    border: 1px solid var(--alt-color);
+    border: 1px solid var(--primary-color);
     border-radius: 0.25rem;
     background: transparent;
-    color: var(--alt-color);
+    color: var(--primary-color);
     font-size: 0.875rem;
     vertical-align: middle;
 }
