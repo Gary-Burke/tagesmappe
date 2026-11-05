@@ -298,9 +298,9 @@
 
     {% if messages %}
     <!-- Alert Messages -->
-    <div class="col-11 col-lg-10 col-xl-9 col-xxl-8 text-center" id="messages">
+    <div class="container text-center" id="messages">
         {% for message in messages %}
-        <div class="alert {{ message.tags }} alert-dismissible fade show ps-2 pe-5" role="alert"
+        <div class="alert {{ message.tags }} fade show d-flex flex-row justify-content-center align-items-center gap-3 mx-auto" role="alert"
             {% if message.level == 40 or message.level == 25 %}data-bs-theme="dark" {% endif %}>
             {% with message.level as level %}
             <!-- Error -->

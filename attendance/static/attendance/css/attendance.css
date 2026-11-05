@@ -565,7 +565,7 @@ input.datepicker {
 }
 
 .btn-copy.dropdown-toggle::after {
-    color: var(--priamry-color);
+    color: var(--primary-color);
 }
 
 .btn-copy:active {

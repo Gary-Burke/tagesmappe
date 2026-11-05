@@ -290,6 +290,10 @@ nav .burger-icon .leave-notify {
     font-size: 1rem;
 }
 
+#messages i {
+        font-size: 1.25rem;
+    }
+
 .alert-success {
     background-color: #198754;
     color: var(--light-color);
@@ -315,9 +319,7 @@ nav .burger-icon .leave-notify {
 }
 
 #messages .alert {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: fit-content;
 }
 
 /* ----- Crispy Forms ----- */
@@ -478,6 +480,11 @@ footer .container {
     #messages i {
         font-size: 1.5rem;
     }
+
+    #messages .alert {
+    padding-left: 4rem;
+    padding-right: 4rem;
+}
 }
 
 
