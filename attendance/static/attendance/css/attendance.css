@@ -154,14 +154,20 @@ input.datepicker {
     width: 5rem;
 }
 
-/* Touch screens: as tall as the time inputs and "Jetzt" buttons */
+/* Touch screens: same box as the native time inputs. iOS Safari draws
+   its own, very light border on a field that has none. */
 @media (pointer: coarse) {
-    #working-hours-form .lunch-break-input {
+    #working-hours-form .lunch-break-input:enabled {
+        -webkit-appearance: none;
+        appearance: none;
+        box-sizing: border-box;
         min-height: 2rem;
-    }
-
-    #working-hours-form .lunch-break-input:disabled {
-        min-height: 0;
+        padding: 0.25rem 0.5rem;
+        border: 1px solid #767676;
+        border-radius: 0.25rem;
+        background-color: #fff;
+        color: inherit;
+        font-size: 16px;
     }
 }
 
