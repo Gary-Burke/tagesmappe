@@ -70,7 +70,7 @@ GUIDES = [
             "hingewiesen hat."
         ),
         published=date(2026, 10, 10),
-        modified=date(2026, 11, 5),
+        modified=date(2026, 11, 6),
     ),
     Guide(
         slug="urlaubsverfall-hinweis",
@@ -82,7 +82,7 @@ GUIDES = [
             "zum Übernehmen."
         ),
         published=date(2026, 11, 5),
-        modified=date(2026, 11, 5),
+        modified=date(2026, 11, 6),
     ),
     Guide(
         slug="arbeitszeit-pausen",

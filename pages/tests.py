@@ -490,12 +490,8 @@ class AdminTemplateTests(PagesTestBase):
         self.assertContains(response, "Wie ernenne ich einen Admin?")
 
     def test_help_explains_the_notice_page_to_owners_and_admins(self):
-        # The months come from settings.LEAVE_EXPIRY_REMINDER_DATES
-        self.assertEqual(
-            [month for month, _day in settings.LEAVE_EXPIRY_REMINDER_DATES],
-            [1, 10])
         for user, question in (
-                (self.user, "Wann zieht Tagesmappe übertragenen Resturlaub "
+                (self.user, "Wann zieht Tagesmappe nicht genommenen Urlaub "
                             "ab?"),
                 (self.admin, "Wie bestätige ich den Hinweis auf den "
                              "Urlaubsverfall?")):
@@ -507,7 +503,13 @@ class AdminTemplateTests(PagesTestBase):
                 self.assertContains(response, question)
                 self.assertContains(
                     response, f'href="{reverse("leave_expiry_notices")}"')
-                self.assertContains(response, "Im Januar und im Oktober")
+                # Both periods, and no reminder emails (they were removed)
+                self.assertContains(response, "Q1 (Januar bis März):")
+                self.assertContains(response, "Q2–Q4 (April bis Dezember):")
+                self.assertContains(
+                    response, "Nach dem Verfallstag können Sie die "
+                    "Bestätigungen nicht mehr ändern.")
+                self.assertNotContains(response, "erinnert Tagesmappe")
 
     def test_pricing_lists_the_admin_seats_of_a_plan(self):
         SubscriptionPlan.objects.create(
@@ -1392,6 +1394,21 @@ class ContentPageTests(PagesTestBase):
         self.assertContains(leave_management, reverse("time_tracking"))
         self.assertContains(leave_management, reverse(
             "guide_detail", args=["resturlaub"]))
+
+    def test_leave_pages_describe_both_expiry_deadlines(self):
+        # Q1 notice: carried-over leave expires after 31 March; Q2-Q4
+        # notice: the leave left expires on 31 December. The reminder
+        # emails were removed, so no page may promise them.
+        for url in (reverse("leave_management"),
+                    reverse("guide_detail", args=["resturlaub"]),
+                    reverse("guide_detail", args=["urlaubsverfall-hinweis"])):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+
+                self.assertContains(response, "von April bis Dezember")
+                self.assertContains(response, "bis zum 31. Dezember nicht "
+                                    "genommen wurde")
+                self.assertNotContains(response, "erinnert Tagesmappe")
 
     def test_time_tracking_explains_the_handoff_to_the_steuerberater(self):
         response = self.client.get(reverse("time_tracking"))
