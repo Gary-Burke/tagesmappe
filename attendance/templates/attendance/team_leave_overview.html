@@ -40,17 +40,15 @@
                         <th>{% trans "Resturlaub Anfang" %}</th>
                         <th>{% trans "Resturlaub Genommen" %}</th>
                         {% if carryover_deadline %}
-                        <th>{% trans "Resturlaub Hinweis" %}</th>
                         <th>
-                            {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen (nach dem {{ deadline_date }}){% endblocktrans %}
+                            {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub
+                            Abgelaufen ({{ deadline_date }}){% endblocktrans %}
                         </th>
+                        <th>{% trans "Resturlaub Hinweis" %}</th>
                         {% endif %}
                         <th class="bg-body-secondary">{% trans "Jahresurlaub Genommen" %}</th>
-                        <th>{% trans "Jahresurlaub Hinweis" %}</th>
-                        <th>
-                            {% blocktrans trimmed with deadline_date=year_end_deadline|date:"d.m.Y" %}Jahresurlaub Abgelaufen (nach dem {{ deadline_date }}){% endblocktrans %}
-                        </th>
                         <th>{% trans "Jahresurlaub Übrig" %}</th>
+                        <th>{% trans "Jahresurlaub Hinweis" %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -62,15 +60,14 @@
                         <td>{{ employee.leave_year_summary.carried_over_days|floatformat:"-1" }}</td>
                         <td>{{ employee.leave_year_summary.carryover_used_days|floatformat:"-1" }}</td>
                         {% if carryover_deadline %}
-                        {% include "attendance/_notice_status_cell.html" with notice=employee.leave_year_summary.expiry_notice is_owner=employee.is_owner %}
                         <td>{{ employee.leave_year_summary.carryover_expired_days|floatformat:"-1" }}</td>
+                        {% include "attendance/_notice_status_cell.html" with notice=employee.leave_year_summary.expiry_notice is_owner=employee.is_owner %}
                         {% endif %}
                         <td class="bg-body-secondary">
                             {{ employee.leave_year_summary.current_year_used_days|floatformat:"-1" }}</td>
-                        {% include "attendance/_notice_status_cell.html" with notice=employee.leave_year_summary.year_end_notice is_owner=employee.is_owner cell_id="year-end-notice-status" %}
-                        <td>{{ employee.leave_year_summary.year_end_expired_days|floatformat:"-1" }}</td>
                         <td data-id="remaining-days">{{ employee.leave_year_summary.remaining_days|floatformat:"-1" }}
                         </td>
+                        {% include "attendance/_notice_status_cell.html" with notice=employee.leave_year_summary.year_end_notice is_owner=employee.is_owner cell_id="year-end-notice-status" %}
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -89,10 +86,16 @@
                 {% trans "nicht bestätigt" %}
             </p>
             <p class="small mb-3">
-                {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub, der bis zum {{ deadline_date }} nicht genommen wurde, zieht Tagesmappe nur ab, wenn Sie bestätigt haben, dass Sie den Mitarbeiter auf den Verfall hingewiesen haben. Ihr eigener Resturlaub als Inhaber verfällt nicht.{% endblocktrans %}
+                {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub, der bis zum
+                {{ deadline_date }} nicht genommen wurde, zieht Tagesmappe nur ab, wenn Sie bestätigt haben, dass Sie
+                den Mitarbeiter auf den Verfall hingewiesen haben. Ihr eigener Resturlaub als Inhaber verfällt
+                nicht.{% endblocktrans %}
             </p>
             <p class="small mb-3">
-                {% blocktrans trimmed with deadline_date=year_end_deadline|date:"d.m.Y" %}Urlaub, der bis zum {{ deadline_date }} nicht genommen wurde, zieht Tagesmappe nur ab, wenn Sie bestätigt haben, dass Sie den Mitarbeiter im 2. bis 4. Quartal auf den Verfall hingewiesen haben. Sonst wird er ins nächste Jahr übertragen. Ihr eigener Urlaub als Inhaber verfällt nicht.{% endblocktrans %}
+                {% blocktrans trimmed with deadline_date=year_end_deadline|date:"d.m.Y" %}Urlaub, der bis zum
+                {{ deadline_date }} nicht genommen wurde, zieht Tagesmappe nur ab, wenn Sie bestätigt haben, dass Sie
+                den Mitarbeiter im 2. bis 4. Quartal auf den Verfall hingewiesen haben. Sonst wird er ins nächste Jahr
+                übertragen. Ihr eigener Urlaub als Inhaber verfällt nicht.{% endblocktrans %}
             </p>
             <a href="{% url 'leave_expiry_notices' %}"
                 class="button button-primary px-3 py-1 small">{% trans "Urlaubsverfall bestätigen" %}</a>
@@ -116,13 +119,13 @@
         let remainingDays = element.innerHTML;
         remainingDays = remainingDays.replace(",", ".");
         remainingDays = Number(remainingDays)
-        
+
         if (remainingDays < 0) {
             element.classList.add("text-danger", "fw-semibold")
         } else if (remainingDays > 0) {
             element.classList.add("text-success", "fw-semibold")
         }
-        
+
     });
 </script>
 {% endblock %}

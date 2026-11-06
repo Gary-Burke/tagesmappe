@@ -23,20 +23,16 @@ year changes. Context: LeaveYearSummaryMixin.
                 <th class="bg-body-secondary">{% trans "Jahresurlaub Anspruch" %}</th>
                 <th>{% trans "Resturlaub Anfang" %}</th>
                 <th>{% trans "Resturlaub Genommen" %}</th>
-                {% if carryover_deadline %}
-                <th>{% trans "Resturlaub Hinweis" %}</th>
+                {% if carryover_deadline %}                
                 <th>
                     {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub Abgelaufen
-                    (nach dem {{ deadline_date }}){% endblocktrans %}
+                    ({{ deadline_date }}){% endblocktrans %}
                 </th>
+                <th>{% trans "Resturlaub Hinweis" %}</th>
                 {% endif %}
-                <th class="bg-body-secondary">{% trans "Jahresurlaub Genommen" %}</th>
-                <th>{% trans "Jahresurlaub Hinweis" %}</th>
-                <th>
-                    {% blocktrans trimmed with deadline_date=year_end_deadline|date:"d.m.Y" %}Jahresurlaub Abgelaufen
-                    (nach dem {{ deadline_date }}){% endblocktrans %}
-                </th>
+                <th class="bg-body-secondary">{% trans "Jahresurlaub Genommen" %}</th>                                
                 <th>{% trans "Jahresurlaub Übrig" %}</th>
+                <th>{% trans "Jahresurlaub Hinweis" %}</th>
             </tr>
         </thead>
         <tbody>
@@ -47,14 +43,13 @@ year changes. Context: LeaveYearSummaryMixin.
                 <td>{{ leave_year_summary.carried_over_days|floatformat:"-1" }}</td>
                 <td>{{ leave_year_summary.carryover_used_days|floatformat:"-1" }}</td>
                 {% if carryover_deadline %}
-                {% include "attendance/_notice_status_cell.html" with notice=leave_year_summary.expiry_notice is_owner=request.user.userprofile.is_owner %}
                 <td>{{ leave_year_summary.carryover_expired_days|floatformat:"-1" }}</td>
+                {% include "attendance/_notice_status_cell.html" with notice=leave_year_summary.expiry_notice is_owner=request.user.userprofile.is_owner %}                
                 {% endif %}
                 <td class="bg-body-secondary">
                     {{ leave_year_summary.current_year_used_days|floatformat:"-1" }}</td>
-                {% include "attendance/_notice_status_cell.html" with notice=leave_year_summary.year_end_notice is_owner=request.user.userprofile.is_owner cell_id="year-end-notice-status" %}
-                <td>{{ leave_year_summary.year_end_expired_days|floatformat:"-1" }}</td>
-                <td data-id="remaining-days">{{ leave_year_summary.remaining_days|floatformat:"-1" }}</td>
+                    <td data-id="remaining-days">{{ leave_year_summary.remaining_days|floatformat:"-1" }}</td>
+                {% include "attendance/_notice_status_cell.html" with notice=leave_year_summary.year_end_notice is_owner=request.user.userprofile.is_owner cell_id="year-end-notice-status" %}                        
             </tr>
         </tbody>
     </table>
