@@ -411,17 +411,6 @@ TRIAL_MAX_SEATS = 5
 TRIAL_ONBOARDING_EMAIL_DAY = 7
 TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS = 2
 
-# Reminder emails to the owner and the admins: warn your employees that
-# carried-over leave expires on 31 March, then confirm it in Tagesmappe
-# (send_leave_expiry_reminders, run daily). One is sent from each
-# (month, day) below, about the next 31 March. Missed runs are caught up
-# for LEAVE_EXPIRY_REMINDER_CATCH_UP_DAYS more days. A window must not
-# cross New Year. Also written into the help page and
-# legal/templates/legal/service_description_text.html: update them on any
-# change.
-LEAVE_EXPIRY_REMINDER_DATES = ((1, 7), (10, 1))
-LEAVE_EXPIRY_REMINDER_CATCH_UP_DAYS = 7
-
 # How long an account stays LOCKED before its data is purged.
 # This number is written into the legal texts (hashed, so they cannot read
 # it from here). Update legal/templates/legal/avv_text.html,

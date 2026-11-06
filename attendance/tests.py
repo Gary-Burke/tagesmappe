@@ -1,7 +1,6 @@
 # attendance/tests.py
 import re
 from datetime import date, datetime, time, timedelta
-from io import StringIO
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -10,8 +9,6 @@ from django.contrib import messages
 from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.messages import get_messages
 from django.core import mail
-from django.core.management import call_command
-from django.core.management.base import CommandError
 from django.core.mail import EmailMultiAlternatives
 from django.db import IntegrityError, connection, transaction
 from django.db.models.query import QuerySet
@@ -39,7 +36,6 @@ from .models import (
     EmployeeLeaveYear,
     Leave,
     LeaveExpiryNotice,
-    LeaveExpiryReminder,
     WorkingHours,
 )
 from .services import (
@@ -5451,209 +5447,3 @@ class LeaveExpiryNoticeOverviewTests(AttendanceTestMixin, TestCase):
             reverse("leave_summary"), {"year": self.year + 1})
 
         self.assertEqual(self.statuses(response), ["Nicht bestätigt"])
-
-
-@FAST_TEST_SETTINGS
-class LeaveExpiryReminderCommandTests(AttendanceTestMixin, TestCase):
-    """send_leave_expiry_reminders: January and October reminders."""
-
-    def setUp(self):
-        self.account = self.make_account()
-        self.owner_user, self.owner = self.make_user_profile(
-            "reminder-owner", account=self.account,
-            role=UserProfile.Role.OWNER, first_name="Olga")
-        self.admin_user, self.admin = self.make_user_profile(
-            "reminder-admin", account=self.account,
-            role=UserProfile.Role.ADMIN, first_name="Anna")
-        _, self.staff = self.make_user_profile(
-            "reminder-staff", account=self.account)
-
-    def run_on(self, today):
-        out = StringIO()
-        with patch(LOCALDATE_PATH, return_value=today):
-            call_command("send_leave_expiry_reminders", stdout=out)
-        return out.getvalue()
-
-    def recipients(self):
-        return sorted(message.to[0] for message in mail.outbox)
-
-    def test_nothing_is_sent_outside_the_reminder_windows(self):
-        output = self.run_on(date(2027, 2, 1))
-
-        self.assertEqual(mail.outbox, [])
-        self.assertIn("No leave expiry reminder due today.", output)
-
-    def test_january_reminder_goes_to_owner_and_admins(self):
-        self.run_on(date(2027, 1, 7))
-
-        self.assertEqual(self.recipients(), [
-            "reminder-admin@example.com", "reminder-owner@example.com"])
-        reminders = LeaveExpiryReminder.objects.all()
-        self.assertEqual(len(reminders), 2)
-        for reminder in reminders:
-            self.assertEqual(reminder.reminder_date, date(2027, 1, 7))
-            self.assertEqual(reminder.deadline, date(2027, 3, 31))
-            self.assertTrue(reminder.email_sent)
-
-    def test_email_names_the_deadline_the_open_count_and_the_page(self):
-        self.run_on(date(2027, 1, 7))
-
-        email = next(message for message in mail.outbox
-                     if message.to == ["reminder-owner@example.com"])
-        self.assertEqual(
-            email.subject,
-            "Erinnerung: Hinweis auf Urlaubsverfall am 31.03.2027 | "
-            "Tagesmappe")
-        self.assertIn("Hallo Olga,", email.body)
-        # The owner confirms for the admin and the staff member
-        self.assertIn("2 von 2 Mitarbeitern", email.body)
-        self.assertIn(
-            f"{settings.SITE_URL}{reverse('leave_expiry_notices')}",
-            email.body)
-        self.assertIn(
-            "Tagesmappe verschickt den Hinweis nicht und prüft ihn nicht.",
-            email.body)
-        html = email.alternatives[0][0]
-        self.assertIn("2 von 2 Mitarbeitern", html)
-        self.assertIn(reverse("leave_expiry_notices"), html)
-        self.assertNotIn("?year=", html)
-
-    def test_email_is_written_in_the_recipients_language(self):
-        self.owner.preferred_language = "en"
-        self.owner.save()
-
-        self.run_on(date(2027, 1, 7))
-
-        email = next(message for message in mail.outbox
-                     if message.to == ["reminder-owner@example.com"])
-        self.assertEqual(
-            email.subject,
-            "Reminder: leave expiry notice for 31.03.2027 | Tagesmappe")
-        self.assertIn("2 of 2 employees", email.body)
-        self.assertIn("Tagesmappe neither sends nor checks the notice.",
-                      email.body)
-
-    def test_admin_count_leaves_out_themselves(self):
-        self.run_on(date(2027, 1, 7))
-
-        email = next(message for message in mail.outbox
-                     if message.to == ["reminder-admin@example.com"])
-        self.assertIn("1 von 1 Mitarbeitern", email.body)
-
-    def test_email_holds_no_employee_names(self):
-        self.staff.first_name = "Zacharias"
-        self.staff.save()
-
-        self.run_on(date(2027, 1, 7))
-
-        for email in mail.outbox:
-            self.assertNotIn("Zacharias", email.body)
-
-    def test_october_reminder_is_about_next_years_deadline(self):
-        self.run_on(date(2026, 10, 1))
-
-        self.assertEqual(len(mail.outbox), 2)
-        self.assertIn("31.03.2027", mail.outbox[0].subject)
-
-    def test_each_reminder_is_sent_once(self):
-        self.run_on(date(2027, 1, 7))
-        self.run_on(date(2027, 1, 8))
-
-        self.assertEqual(len(mail.outbox), 2)
-
-    def test_october_and_january_are_separate_reminders(self):
-        self.run_on(date(2026, 10, 1))
-        self.run_on(date(2027, 1, 7))
-
-        self.assertEqual(len(mail.outbox), 4)
-
-    def test_missed_runs_are_caught_up_for_seven_days(self):
-        self.run_on(date(2027, 1, 14))
-        self.assertEqual(len(mail.outbox), 2)
-
-    def test_no_reminder_after_the_catch_up_days(self):
-        self.run_on(date(2027, 1, 15))
-        self.assertEqual(mail.outbox, [])
-
-    def test_nobody_left_to_confirm_means_no_email(self):
-        for employee in (self.admin, self.staff):
-            self.make_expiry_notice(employee, date(2027, 3, 31),
-                                    informed_on=date(2026, 10, 10))
-
-        self.run_on(date(2027, 1, 7))
-
-        self.assertEqual(mail.outbox, [])
-        # Claimed anyway, so later runs in the window don't check again
-        self.assertEqual(
-            LeaveExpiryReminder.objects.filter(email_sent=False).count(), 2)
-
-    def test_account_without_employees_gets_no_email(self):
-        account = self.make_account()
-        self.make_user_profile(
-            "reminder-solo", account=account, role=UserProfile.Role.OWNER)
-
-        self.run_on(date(2027, 1, 7))
-
-        self.assertNotIn("reminder-solo@example.com", self.recipients())
-
-    def test_staff_and_removed_admins_get_no_email(self):
-        self.admin.is_active = False
-        self.admin.save()
-
-        self.run_on(date(2027, 1, 7))
-
-        self.assertEqual(self.recipients(), ["reminder-owner@example.com"])
-
-    def test_read_only_accounts_get_no_email(self):
-        cases = {
-            "locked": {"account_status": Account.Status.LOCKED},
-            "trial ended": {
-                "account_status": Account.Status.TRIAL,
-                "trial_end_date": timezone.now() - timedelta(days=1),
-            },
-        }
-        for name, fields in cases.items():
-            with self.subTest(name):
-                mail.outbox = []
-                LeaveExpiryReminder.objects.all().delete()
-                Account.objects.filter(pk=self.account.pk).update(**fields)
-
-                self.run_on(date(2027, 1, 7))
-
-                self.assertEqual(mail.outbox, [])
-
-    def test_running_trial_gets_the_reminder(self):
-        Account.objects.filter(pk=self.account.pk).update(
-            account_status=Account.Status.TRIAL,
-            trial_end_date=timezone.now() + timedelta(days=10))
-
-        self.run_on(date(2027, 1, 7))
-
-        self.assertEqual(len(mail.outbox), 2)
-
-    def test_failed_email_is_retried_and_the_others_are_sent(self):
-        original_send = EmailMultiAlternatives.send
-
-        def fail_for_owner(message, *args, **kwargs):
-            if message.to == ["reminder-owner@example.com"]:
-                raise ConnectionError("Brevo down")
-            return original_send(message, *args, **kwargs)
-
-        with patch.object(EmailMultiAlternatives, "send", fail_for_owner), \
-                self.assertLogs(
-                    "attendance.management.commands."
-                    "send_leave_expiry_reminders", level="ERROR") as logs:
-            with self.assertRaises(CommandError):
-                self.run_on(date(2027, 1, 7))
-
-        self.assertIn(f"profile {self.owner.pk}", logs.output[0])
-
-        self.assertEqual(self.recipients(), ["reminder-admin@example.com"])
-        # The owner's claim was released, so the next run sends it
-        self.assertFalse(LeaveExpiryReminder.objects.filter(
-            user_profile=self.owner).exists())
-
-        self.run_on(date(2027, 1, 8))
-
-        self.assertEqual(self.recipients(), [
-            "reminder-admin@example.com", "reminder-owner@example.com"])

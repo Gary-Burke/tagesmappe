@@ -1,1 +1,0 @@
-{% load i18n %}{# Plain text: no HTML escaping #}{% autoescape off %}{% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Erinnerung: Hinweis auf Urlaubsverfall am {{ deadline_date }}{% endblocktrans %} | Tagesmappe{% endautoescape %}

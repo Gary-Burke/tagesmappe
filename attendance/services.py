@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 
-from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.utils import timezone
@@ -162,20 +161,6 @@ def deadline_passed(notice_deadline, today):
     expired or been carried over.
     """
     return today > notice_deadline
-
-
-def due_expiry_reminder_date(today):
-    """
-    The first day of the reminder window (settings.
-    LEAVE_EXPIRY_REMINDER_DATES plus the catch-up days) that today falls
-    in, or None outside the windows.
-    """
-    catch_up = timedelta(days=settings.LEAVE_EXPIRY_REMINDER_CATCH_UP_DAYS)
-    for month, day in settings.LEAVE_EXPIRY_REMINDER_DATES:
-        start = date(today.year, month, day)
-        if start <= today <= start + catch_up:
-            return start
-    return None
 
 
 def expiry_notice_profiles(profile):
