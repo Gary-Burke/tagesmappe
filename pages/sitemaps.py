@@ -18,7 +18,7 @@ PAGE_MODIFIED = {
     "pricing": date(2026, 10, 31),
     "time_tracking": date(2026, 10, 31),
     "leave_management": date(2026, 11, 1),
-    "guide_index": date(2026, 10, 31),
+    "guide_index": date(2026, 11, 6),
     "about": date(2026, 10, 31),
     "author": date(2026, 11, 1),
     "help": date(2026, 11, 1),
