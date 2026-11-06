@@ -120,14 +120,13 @@ def informed_on_range(carryover_deadline, today):
         carryover_deadline, today)
 
 
-def notice_deadline_years(today):
+def deadline_passed(carryover_deadline, today):
     """
-    The years whose deadline can be confirmed on the notice page: the
-    last deadline (a notice given in time but confirmed late), the
-    upcoming one and, from January to March, also next year's. Each of
-    them has at least one possible informed_on day up to today.
+    Whether carryover_deadline is over. From the day after it, notices
+    for it can no longer be confirmed or withdrawn: the carried-over
+    leave has already expired or been carried over.
     """
-    return range(upcoming_deadline(today).year - 1, today.year + 2)
+    return today > carryover_deadline
 
 
 def due_expiry_reminder_date(today):

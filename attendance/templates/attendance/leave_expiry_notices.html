@@ -33,19 +33,11 @@
 
         <h1 class="col-12 text-center mb-2 h2">{% trans "Hinweis auf Urlaubsverfall" %}</h1>
 
-        <!-- Deadline navigation -->
-        <div class="col-10 d-flex flex-row justify-content-center align-items-center mb-3">
-            <a href="?year={{ prev_year }}" id="prev" class="me-sm-4 {% if not prev_year %}invisible{% endif %}"
-                aria-label="{% trans 'Vorheriger Verfall' %}"><i class="fa-solid fa-circle-chevron-left"></i></a>
-
-            <h2 class="text-center m-0 h4">
-                {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Verfall am
-                {{ deadline_date }}{% endblocktrans %}
-            </h2>
-
-            <a href="?year={{ next_year }}" id="next" class="ms-sm-4 {% if not next_year %}invisible{% endif %}"
-                aria-label="{% trans 'Nächster Verfall' %}"><i class="fa-solid fa-circle-chevron-right"></i></a>
-        </div>
+        <!-- Current period: only the upcoming deadline can be confirmed -->
+        <h2 class="col-12 text-center mb-3 h4">
+            {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Verfall am
+            {{ deadline_date }}{% endblocktrans %}
+        </h2>
 
         <!-- How it works -->
         <div class="col-12 col-lg-10 mb-4">
@@ -68,12 +60,16 @@
         </div>
 
         {% if rows %}
-        <form method="POST" action="?year={{ year }}" id="expiry-notice-form" novalidate style="max-width: 65rem;">
+        <form method="POST" action="{% url 'leave_expiry_notices' %}" id="expiry-notice-form" novalidate
+            style="max-width: 65rem;">
             {% csrf_token %}
+            {# The deadline shown, not the one posted: after an error the form is for the current deadline again #}
+            <input type="hidden" name="deadline" value="{{ carryover_deadline|date:'Y-m-d' }}">
 
-            {% if form.non_field_errors or form.employees.errors %}
+            {% if form.non_field_errors or form.deadline.errors or form.employees.errors %}
             <div class="alert alert-danger" role="alert">
                 {{ form.non_field_errors }}
+                {{ form.deadline.errors }}
                 {{ form.employees.errors }}
             </div>
             {% endif %}

@@ -263,9 +263,10 @@ def send_leave_expiry_reminder(recipient, carryover_deadline,
         "carryover_deadline": carryover_deadline,
         "unconfirmed_count": unconfirmed_count,
         "total_count": total_count,
+        # The page always shows the current period, which is the
+        # deadline the reminder is for
         "notices_url": (
             f"{settings.SITE_URL}{reverse('leave_expiry_notices')}"
-            f"?year={carryover_deadline.year}"
         ),
         "guide_url": (
             settings.SITE_URL + reverse("guide_detail", args=["resturlaub"])

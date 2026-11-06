@@ -6,7 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from profiles.models import UserProfile
 
 from .models import Leave
-from .services import informed_on_range
+from .services import deadline_passed, informed_on_range
 
 # Format hint shown in the date fields. It is a data attribute because
 # "placeholder" is not valid on type="date" inputs; the flatpickr init
@@ -122,7 +122,13 @@ class LeaveExpiryNoticeForm(forms.Form):
     confirm for and who have no active confirmation for the deadline yet
     (services.unconfirmed_expiry_notice_profiles). Anybody else sent in
     the form is rejected.
+
+    deadline: the deadline the page was shown for. Only the current one
+    (carryover_deadline) is accepted, so a page left open past
+    31 March cannot confirm a notice for the deadline that has passed,
+    nor for the next one by mistake.
     """
+    deadline = forms.DateField(widget=forms.HiddenInput)
     employees = forms.ModelMultipleChoiceField(
         queryset=UserProfile.objects.none(),
         widget=forms.CheckboxSelectMultiple,
@@ -157,6 +163,20 @@ class LeaveExpiryNoticeForm(forms.Form):
             "min": self.earliest.isoformat(),
             "max": self.latest.isoformat(),
         })
+
+    def clean_deadline(self):
+        posted = self.cleaned_data["deadline"]
+        if posted == self.carryover_deadline:
+            return posted
+        if deadline_passed(posted, self.today):
+            raise forms.ValidationError(
+                _("Der Verfall am %(deadline)s ist vorbei. Der Status kann "
+                  "nicht mehr geändert werden.")
+                % {"deadline": date_format(posted, "d.m.Y")})
+        raise forms.ValidationError(
+            _("Hinweise können nur für den Verfall am %(deadline)s "
+              "bestätigt werden.")
+            % {"deadline": date_format(self.carryover_deadline, "d.m.Y")})
 
     def clean_informed_on(self):
         informed_on = self.cleaned_data["informed_on"]

@@ -85,7 +85,7 @@
             <p class="small mb-3">
                 {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Resturlaub, der bis zum {{ deadline_date }} nicht genommen wurde, zieht Tagesmappe nur ab, wenn Sie bestätigt haben, dass Sie den Mitarbeiter auf den Verfall hingewiesen haben. Ihr eigener Resturlaub als Inhaber verfällt nicht.{% endblocktrans %}
             </p>
-            <a href="{% url 'leave_expiry_notices' %}{% if notice_year %}?year={{ notice_year }}{% endif %}"
+            <a href="{% url 'leave_expiry_notices' %}"
                 class="button button-primary px-3 py-1 small">{% trans "Urlaubsverfall bestätigen" %}</a>
         </div>
         {% endif %}

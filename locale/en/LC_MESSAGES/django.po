@@ -68,6 +68,19 @@ msgstr "Please only select employees from the list."
 msgid "Hingewiesen am"
 msgstr "Informed on"
 
+#: .\attendance\forms.py:173 .\attendance\views.py:909
+#, python-format
+msgid ""
+"Der Verfall am %(deadline)s ist vorbei. Der Status kann nicht mehr geändert "
+"werden."
+msgstr ""
+"The expiry on %(deadline)s has passed. The status can no longer be changed."
+
+#: .\attendance\forms.py:177
+#, python-format
+msgid "Hinweise können nur für den Verfall am %(deadline)s bestätigt werden."
+msgstr "Notices can only be confirmed for the expiry on %(deadline)s."
+
 #: .\attendance\forms.py:165
 msgid "Das Datum darf nicht in der Zukunft liegen."
 msgstr "The date must not be in the future."
@@ -600,18 +613,10 @@ msgstr "Leave agreements"
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: .\attendance\templates\attendance\leave_expiry_notices.html:39
-msgid "Vorheriger Verfall"
-msgstr "Previous expiry date"
-
 #: .\attendance\templates\attendance\leave_expiry_notices.html:42
 #, python-format
 msgid "Verfall am %(deadline_date)s"
 msgstr "Expiry on %(deadline_date)s"
-
-#: .\attendance\templates\attendance\leave_expiry_notices.html:47
-msgid "Nächster Verfall"
-msgstr "Next expiry date"
 
 #: .\attendance\templates\attendance\leave_expiry_notices.html:52
 msgid ""
@@ -666,11 +671,6 @@ msgstr "Remaining Leave Days"
 #: .\attendance\templates\attendance\leave_expiry_notices.html:101
 msgid "Aktion"
 msgstr "Action"
-
-#: .\attendance\templates\attendance\leave_expiry_notices.html:127
-#, python-format
-msgid "Hingewiesen am %(informed_on)s"
-msgstr "Informed on %(informed_on)s"
 
 #: .\attendance\templates\attendance\leave_expiry_notices.html:133
 #, python-format
