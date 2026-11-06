@@ -4893,6 +4893,12 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
         self.assertContains(response, "Leave expiry notice")
         self.assertContains(response, "Expiry on 31.12.2026")
         self.assertContains(
+            response, "Current period: Q2–Q4 (01.04.2026 – 31.12.2026), "
+            "annual leave")
+        self.assertContains(response, "Overview of notices")
+        self.assertContains(response, "<th>Annual leave remaining</th>",
+                            html=True)
+        self.assertContains(
             response, '<label for="select-all-employees">All</label>',
             html=True)
         self.assertContains(response, "Confirm notice")
