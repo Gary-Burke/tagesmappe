@@ -106,6 +106,10 @@ class EmployeeLeaveYear(models.Model):
         max_digits=6, decimal_places=2, default=0)
     carryover_expired_days = models.DecimalField(
         max_digits=6, decimal_places=2, default=0)
+    # Leave left at the end of the year that expired on 31 December
+    # (only with a confirmed year-end LeaveExpiryNotice)
+    year_end_expired_days = models.DecimalField(
+        max_digits=6, decimal_places=2, default=0)
     annual_leave_taken_days = models.DecimalField(
         max_digits=6, decimal_places=2, default=0)
     current_year_used_days = models.DecimalField(
@@ -139,10 +143,13 @@ class LeaveExpiryNoticeQuerySet(models.QuerySet):
 class LeaveExpiryNotice(models.Model):
     """
     The owner's or an admin's confirmation that an employee was asked to
-    take their leave and told that carried-over leave otherwise expires
-    on `deadline` (31 March). Tagesmappe neither sends nor checks that
-    notice: carried-over leave only expires on a deadline for which the
-    employee has an active confirmation (services.carryover_expires).
+    take their leave and told that it otherwise expires on `deadline`:
+    - 31 March: carried-over leave, notice given in Q1 (January-March)
+    - 31 December: the leave left at the end of the year, notice given
+      in Q2-Q4 (April-December)
+    Tagesmappe neither sends nor checks that notice: leave only expires
+    on a deadline for which the employee has an active confirmation
+    (services.leave_expires).
 
     A withdrawn confirmation is kept, with who withdrew it and when, so
     the history of what was confirmed stays visible.

@@ -116,7 +116,10 @@ class EmployeeLeaveRequestUpdateForm(forms.ModelForm):
 class LeaveExpiryNoticeForm(forms.Form):
     """
     The owner or an admin confirms that the selected employees were
-    warned that their carried-over leave expires on carryover_deadline.
+    warned that their leave expires on notice_deadline: carried-over
+    leave on 31 March (notice in Q1), the leave left on 31 December
+    (notice in Q2-Q4). informed_on must lie in that period
+    (services.informed_on_range).
 
     employees: the employees who may be selected, i.e. those the user may
     confirm for and who have no active confirmation for the deadline yet
@@ -124,9 +127,9 @@ class LeaveExpiryNoticeForm(forms.Form):
     the form is rejected.
 
     deadline: the deadline the page was shown for. Only the current one
-    (carryover_deadline) is accepted, so a page left open past
-    31 March cannot confirm a notice for the deadline that has passed,
-    nor for the next one by mistake.
+    (notice_deadline) is accepted, so a page left open past the deadline
+    cannot confirm a notice for the deadline that has passed, nor for
+    the next one by mistake.
     """
     deadline = forms.DateField(widget=forms.HiddenInput)
     employees = forms.ModelMultipleChoiceField(
@@ -148,13 +151,13 @@ class LeaveExpiryNoticeForm(forms.Form):
         ),
     )
 
-    def __init__(self, *args, employees, carryover_deadline, today,
+    def __init__(self, *args, employees, notice_deadline, today,
                  **kwargs):
         super().__init__(*args, **kwargs)
-        self.carryover_deadline = carryover_deadline
+        self.notice_deadline = notice_deadline
         self.today = today
         self.earliest, self.latest = informed_on_range(
-            carryover_deadline, today)
+            notice_deadline, today)
 
         self.fields["employees"].queryset = employees
         informed_on = self.fields["informed_on"]
@@ -166,7 +169,7 @@ class LeaveExpiryNoticeForm(forms.Form):
 
     def clean_deadline(self):
         posted = self.cleaned_data["deadline"]
-        if posted == self.carryover_deadline:
+        if posted == self.notice_deadline:
             return posted
         if deadline_passed(posted, self.today):
             raise forms.ValidationError(
@@ -176,24 +179,24 @@ class LeaveExpiryNoticeForm(forms.Form):
         raise forms.ValidationError(
             _("Hinweise können nur für den Verfall am %(deadline)s "
               "bestätigt werden.")
-            % {"deadline": date_format(self.carryover_deadline, "d.m.Y")})
+            % {"deadline": date_format(self.notice_deadline, "d.m.Y")})
 
     def clean_informed_on(self):
         informed_on = self.cleaned_data["informed_on"]
         if informed_on > self.today:
             raise forms.ValidationError(
                 _("Das Datum darf nicht in der Zukunft liegen."))
-        if informed_on > self.carryover_deadline:
+        if informed_on > self.notice_deadline:
             raise forms.ValidationError(
                 _("Der Hinweis muss spätestens am %(deadline)s gegeben "
                   "worden sein.")
                 % {"deadline": date_format(
-                    self.carryover_deadline, "d.m.Y")})
+                    self.notice_deadline, "d.m.Y")})
         if informed_on < self.earliest:
             raise forms.ValidationError(
                 _("Für den Verfall am %(deadline)s zählt ein Hinweis ab "
                   "dem %(earliest)s.")
                 % {"deadline": date_format(
-                    self.carryover_deadline, "d.m.Y"),
+                    self.notice_deadline, "d.m.Y"),
                    "earliest": date_format(self.earliest, "d.m.Y")})
         return informed_on

@@ -46,8 +46,8 @@ from .services import (
     annual_leave_days,
     apply_leave_agreement_change,
     calculate_employee_leave_year,
-    carryover_expires,
     carryover_expiry_reached,
+    current_notice_deadline,
     deadline,
     deadline_passed,
     decimal_days,
@@ -57,10 +57,14 @@ from .services import (
     first_leave_year,
     get_employee_leave_year_summary,
     informed_on_range,
+    is_carryover_deadline,
+    leave_expires,
+    notice_deadlines,
+    notice_period_start,
     record_expiry_notices,
     unconfirmed_expiry_notice_profiles,
-    upcoming_deadline,
     withdraw_expiry_notice,
+    year_end_deadline,
 )
 from .utils import (
     date_validation,
@@ -1013,7 +1017,8 @@ class LeaveYearServiceTests(AttendanceTestMixin, TestCase):
 @FAST_TEST_SETTINGS
 class LeaveExpiryNoticeServiceTests(AttendanceTestMixin, TestCase):
     """
-    Carried-over leave only expires on 31 March if the owner or an admin
+    Carried-over leave only expires on 31 March, and the leave left at
+    the end of the year only on 31 December, if the owner or an admin
     confirmed that the employee was warned (LeaveExpiryNotice).
     """
 
@@ -1030,6 +1035,7 @@ class LeaveExpiryNoticeServiceTests(AttendanceTestMixin, TestCase):
             "notice-staff", account=self.account, created_at=created_at)
         # 20 days from 2025 carried over into 2026
         self.deadline_2026 = date(2026, 3, 31)
+        self.year_end_2026 = date(2026, 12, 31)
 
     def summary(self, profile, year=2026, as_of=date(2026, 4, 1)):
         # A fresh instance, so no confirmations are cached on it
@@ -1083,7 +1089,7 @@ class LeaveExpiryNoticeServiceTests(AttendanceTestMixin, TestCase):
 
         summary = self.summary(self.owner)
 
-        self.assertFalse(carryover_expires(self.owner, self.deadline_2026))
+        self.assertFalse(leave_expires(self.owner, self.deadline_2026))
         self.assertEqual(summary.carryover_expired_days, Decimal("0"))
         self.assertEqual(summary.remaining_days, Decimal("50.00"))
 
@@ -1093,6 +1099,94 @@ class LeaveExpiryNoticeServiceTests(AttendanceTestMixin, TestCase):
         summary = self.summary(self.staff, as_of=self.deadline_2026)
 
         self.assertEqual(summary.carryover_expired_days, Decimal("0"))
+
+    # ---- year end ----
+
+    def test_leave_left_at_year_end_is_carried_over_without_a_notice(self):
+        summary = self.summary(self.staff, as_of=date(2027, 1, 1))
+
+        self.assertEqual(summary.year_end_expired_days, Decimal("0"))
+        self.assertEqual(summary.remaining_days, Decimal("50.00"))
+        self.assertIsNone(summary.year_end_notice)
+        self.assertEqual(
+            self.summary(self.staff, year=2027, as_of=date(2027, 1, 1))
+            .carried_over_days, Decimal("50.00"))
+
+    def test_leave_left_at_year_end_expires_with_a_year_end_notice(self):
+        notice = self.make_expiry_notice(
+            self.staff, self.year_end_2026, informed_on=date(2026, 10, 1))
+
+        summary = self.summary(self.staff, as_of=date(2027, 1, 1))
+
+        # 30 days of 2026 plus the 20 carried-over days that did not
+        # expire on 31 March: they became part of 2026's leave
+        self.assertEqual(summary.year_end_expired_days, Decimal("50.00"))
+        self.assertEqual(summary.remaining_days, Decimal("0"))
+        self.assertEqual(summary.year_end_notice, notice)
+        self.assertIsNone(summary.expiry_notice)
+        # Nothing is carried over into 2027
+        self.assertEqual(
+            self.summary(self.staff, year=2027, as_of=date(2027, 1, 1))
+            .carried_over_days, Decimal("0"))
+
+    def test_both_notices_let_carryover_and_year_end_leave_expire(self):
+        self.make_expiry_notice(self.staff, self.deadline_2026)
+        self.make_expiry_notice(
+            self.staff, self.year_end_2026, informed_on=date(2026, 10, 1))
+
+        summary = self.summary(self.staff, as_of=date(2027, 1, 1))
+
+        self.assertEqual(summary.carryover_expired_days, Decimal("20.00"))
+        self.assertEqual(summary.year_end_expired_days, Decimal("30.00"))
+        self.assertEqual(summary.remaining_days, Decimal("0"))
+
+    def test_leave_taken_does_not_expire_at_year_end(self):
+        self.make_leave(
+            self.staff,
+            start=date(2026, 11, 2),
+            end=date(2026, 11, 6),
+            status=Leave.Status.APPROVED,
+        )
+        self.make_expiry_notice(
+            self.staff, self.year_end_2026, informed_on=date(2026, 10, 1))
+
+        summary = self.summary(self.staff, as_of=date(2027, 1, 1))
+
+        self.assertGreater(summary.annual_leave_taken_days, Decimal("0"))
+        self.assertEqual(
+            summary.year_end_expired_days,
+            Decimal("50.00") - summary.annual_leave_taken_days)
+        self.assertEqual(summary.remaining_days, Decimal("0"))
+
+    def test_nothing_expires_at_year_end_before_the_deadline_has_passed(self):
+        self.make_expiry_notice(
+            self.staff, self.year_end_2026, informed_on=date(2026, 10, 1))
+
+        summary = self.summary(self.staff, as_of=self.year_end_2026)
+
+        self.assertEqual(summary.year_end_expired_days, Decimal("0"))
+        self.assertEqual(summary.remaining_days, Decimal("50.00"))
+
+    def test_owner_leave_never_expires_at_year_end(self):
+        self.make_expiry_notice(
+            self.owner, self.year_end_2026, informed_on=date(2026, 10, 1))
+
+        summary = self.summary(self.owner, as_of=date(2027, 1, 1))
+
+        self.assertFalse(leave_expires(self.owner, self.year_end_2026))
+        self.assertEqual(summary.year_end_expired_days, Decimal("0"))
+        self.assertEqual(summary.remaining_days, Decimal("50.00"))
+
+    def test_year_end_expiry_is_saved_on_the_leave_year(self):
+        self.make_expiry_notice(
+            self.staff, self.year_end_2026, informed_on=date(2026, 10, 1))
+
+        self.summary(self.staff, as_of=date(2027, 1, 1))
+
+        leave_year = EmployeeLeaveYear.objects.get(
+            user_profile=self.staff, year=2026)
+        self.assertEqual(leave_year.year_end_expired_days, Decimal("50.00"))
+        self.assertEqual(leave_year.remaining_days, Decimal("0"))
 
     def test_only_one_active_notice_per_employee_and_deadline(self):
         self.make_expiry_notice(self.staff, self.deadline_2026)
@@ -1206,23 +1300,42 @@ class LeaveExpiryNoticeServiceTests(AttendanceTestMixin, TestCase):
 
     # ---- dates ----
 
-    def test_upcoming_deadline(self):
+    def test_current_notice_deadline(self):
+        # Q1: carried-over leave, 31 March
+        for today in (date(2026, 1, 1), date(2026, 3, 31)):
+            with self.subTest(today=today):
+                self.assertEqual(
+                    current_notice_deadline(today), date(2026, 3, 31))
+        # Q2-Q4: the year's leave, 31 December
+        for today in (date(2026, 4, 1), date(2026, 12, 31)):
+            with self.subTest(today=today):
+                self.assertEqual(
+                    current_notice_deadline(today), date(2026, 12, 31))
+
+    def test_notice_periods(self):
+        self.assertEqual(notice_deadlines(2026),
+                         [date(2026, 3, 31), date(2026, 12, 31)])
+        self.assertEqual(year_end_deadline(2026), date(2026, 12, 31))
+        self.assertTrue(is_carryover_deadline(date(2026, 3, 31)))
+        self.assertFalse(is_carryover_deadline(date(2026, 12, 31)))
         self.assertEqual(
-            upcoming_deadline(date(2026, 3, 31)), date(2026, 3, 31))
+            notice_period_start(date(2026, 3, 31)), date(2026, 1, 1))
         self.assertEqual(
-            upcoming_deadline(date(2026, 4, 1)), date(2027, 3, 31))
-        self.assertEqual(
-            upcoming_deadline(date(2026, 1, 1)), date(2026, 3, 31))
+            notice_period_start(date(2026, 12, 31)), date(2026, 4, 1))
 
     def test_informed_on_range(self):
-        # From 1 January of the year before, up to today...
+        # Q1: from 1 January up to today...
         self.assertEqual(
-            informed_on_range(date(2027, 3, 31), date(2026, 11, 1)),
-            (date(2026, 1, 1), date(2026, 11, 1)))
+            informed_on_range(date(2027, 3, 31), date(2027, 2, 10)),
+            (date(2027, 1, 1), date(2027, 2, 10)))
         # ...but never after the deadline
         self.assertEqual(
             informed_on_range(date(2026, 3, 31), date(2026, 11, 1)),
-            (date(2025, 1, 1), date(2026, 3, 31)))
+            (date(2026, 1, 1), date(2026, 3, 31)))
+        # Q2-Q4: from 1 April
+        self.assertEqual(
+            informed_on_range(date(2026, 12, 31), date(2026, 11, 1)),
+            (date(2026, 4, 1), date(2026, 11, 1)))
 
     def test_deadline_passed(self):
         # Notices can still be changed on the deadline itself...
@@ -1263,7 +1376,7 @@ class AttendanceFormTests(AttendanceTestMixin, TestCase):
         form = LeaveExpiryNoticeForm(
             data={"deadline": "2026-03-31", "informed_on": "2026-04-01"},
             employees=UserProfile.objects.none(),
-            carryover_deadline=date(2026, 3, 31),
+            notice_deadline=date(2026, 3, 31),
             today=date(2026, 4, 2),
         )
 
@@ -4443,6 +4556,7 @@ class WeekNavigationRangeTests(AttendanceTestMixin, TestCase):
 
 @FAST_TEST_SETTINGS
 class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
+    # In Q2-Q4: the current period's deadline is 31 December 2026
     today = date(2026, 11, 1)
 
     def setUp(self):
@@ -4466,7 +4580,7 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
         self.addCleanup(patcher.stop)
 
     def post(self, employees, informed_on="2026-10-15",
-             deadline="2027-03-31"):
+             deadline="2026-12-31"):
         data = {
             "employees": [employee.pk for employee in employees],
             "informed_on": informed_on,
@@ -4489,6 +4603,13 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
 
     def message_texts(self, response):
         return [str(m) for m in get_messages(response.wsgi_request)]
+
+    def breakdown_cells(self, response):
+        """The breakdown cells' text, including the screen reader text"""
+        return [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", cell)).strip()
+                for cell in re.findall(
+                    r'data-id="notice-breakdown"[^>]*>(.*?)</td>',
+                    response.content.decode(), re.S)]
 
     # ---- page ----
 
@@ -4523,16 +4644,45 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(
-            response.context["carryover_deadline"], date(2027, 3, 31))
-        self.assertContains(response, "Verfall am 31.03.2027")
+            response.context["notice_deadline"], date(2026, 12, 31))
+        self.assertContains(response, "Verfall am 31.12.2026")
+        self.assertContains(
+            response, "Aktueller Zeitraum: Q2–Q4 (01.04.2026 – 31.12.2026), "
+            "Jahresurlaub")
+        self.assertContains(response, "<th>Jahresurlaub Übrig</th>",
+                            html=True)
+        self.assertContains(
+            response, "dass nicht genommener Urlaub am 31.12.2026 verfällt")
         # No navigation to other deadlines
         self.assertNotIn("prev_year", response.context)
         self.assertNotIn("next_year", response.context)
-        self.assertNotContains(response, "?year=2026")
-        self.assertNotContains(response, "?year=2028")
+        self.assertNotContains(response, f"{self.url}?year=")
+        self.assertContains(
+            response, '<input type="hidden" name="deadline" '
+            'value="2026-12-31">', html=True)
+
+    def test_q1_is_about_carried_over_leave(self):
+        self.localdate.return_value = date(2027, 2, 1)
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.context["notice_deadline"], date(2027, 3, 31))
+        self.assertContains(response, "Verfall am 31.03.2027")
+        self.assertContains(
+            response, "Aktueller Zeitraum: Q1 (01.01.2027 – 31.03.2027), "
+            "übertragener Resturlaub")
+        self.assertContains(response, "<th>Aktueller Resturlaub</th>",
+                            html=True)
+        self.assertContains(
+            response,
+            "dass nicht genommener Resturlaub am 31.03.2027 verfällt")
         self.assertContains(
             response, '<input type="hidden" name="deadline" '
             'value="2027-03-31">', html=True)
+        self.assertContains(response, 'min="2027-01-01"')
+        self.assertContains(response, 'max="2027-02-01"')
 
     def test_year_parameter_is_ignored(self):
         self.login(self.owner_user)
@@ -4542,36 +4692,60 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
                 response = self.client.get(self.url, {"year": year})
 
                 self.assertEqual(
-                    response.context["carryover_deadline"],
-                    date(2027, 3, 31))
+                    response.context["notice_deadline"],
+                    date(2026, 12, 31))
 
     def test_current_period_moves_on_after_the_deadline(self):
         self.login(self.owner_user)
 
-        for today, expected in ((date(2027, 3, 31), date(2027, 3, 31)),
-                                (date(2027, 4, 1), date(2028, 3, 31))):
+        for today, expected in ((date(2026, 12, 31), date(2026, 12, 31)),
+                                (date(2027, 1, 1), date(2027, 3, 31)),
+                                (date(2027, 3, 31), date(2027, 3, 31)),
+                                (date(2027, 4, 1), date(2027, 12, 31))):
             with self.subTest(today=today):
                 self.localdate.return_value = today
 
                 response = self.client.get(self.url)
 
                 self.assertEqual(
-                    response.context["carryover_deadline"], expected)
+                    response.context["notice_deadline"], expected)
 
-    def test_rows_show_the_open_carried_over_days(self):
+    def test_rows_show_the_leave_left_in_q2_to_q4(self):
+        self.make_leave(
+            self.staff,
+            start=date(2026, 11, 2),
+            end=date(2026, 11, 6),
+            status=Leave.Status.APPROVED,
+        )
         self.login(self.owner_user)
 
         response = self.client.get(self.url)
 
-        # 2026: 30 days, plus 2025's 20 that did not expire (no notice)
+        # 2026: 30 days, plus 2025's 20 that did not expire (no notice),
+        # minus the planned leave
+        row = response.context["rows"][1]
+        self.assertEqual(row.employee, self.staff)
+        taken = get_employee_leave_year_summary(
+            UserProfile.objects.get(pk=self.staff.pk), 2026,
+            as_of=self.today).annual_leave_taken_days
+        self.assertGreater(taken, Decimal("0"))
+        self.assertEqual(row.open_days, Decimal("50.00") - taken)
+        self.assertIsNone(row.notice)
+
+    def test_rows_show_the_open_carried_over_days_in_q1(self):
+        self.localdate.return_value = date(2027, 2, 1)
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        # 2026's 50 days were carried over into 2027, none taken yet
         row = response.context["rows"][1]
         self.assertEqual(row.employee, self.staff)
         self.assertEqual(row.open_days, Decimal("50.00"))
-        self.assertIsNone(row.notice)
 
     def test_confirmed_row_shows_the_date_and_a_withdraw_button(self):
         notice = self.make_expiry_notice(
-            self.staff, date(2027, 3, 31), informed_on=date(2026, 10, 15),
+            self.staff, date(2026, 12, 31), informed_on=date(2026, 10, 15),
             confirmed_by=self.owner)
         self.login(self.owner_user)
 
@@ -4592,7 +4766,7 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
 
     def test_status_is_shown_as_icons_not_words(self):
         self.make_expiry_notice(
-            self.staff, date(2027, 3, 31), informed_on=date(2026, 10, 15))
+            self.staff, date(2026, 12, 31), informed_on=date(2026, 10, 15))
         self.login(self.owner_user)
 
         response = self.client.get(self.url)
@@ -4617,7 +4791,63 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
             '<i class="fa-regular fa-circle-check text-success" '
             'aria-hidden="true"></i> bestätigt '
             '<i class="fa-regular fa-circle-xmark text-danger ms-2" '
-            'aria-hidden="true"></i> nicht bestätigt</p>', html=True)
+            'aria-hidden="true"></i> nicht bestätigt '
+            '<span class="ms-2" aria-hidden="true">–</span> nicht fällig'
+            '</p>', html=True)
+
+    def test_breakdown_shows_last_and_this_year_per_period(self):
+        self.make_expiry_notice(
+            self.staff, date(2025, 12, 31), informed_on=date(2025, 10, 1))
+        self.make_expiry_notice(
+            self.staff, date(2026, 3, 31), informed_on=date(2026, 2, 10))
+        withdrawn = self.make_expiry_notice(
+            self.admin, date(2026, 3, 31), informed_on=date(2026, 2, 10))
+        withdraw_expiry_notice(withdrawn, self.owner)
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.context["breakdown_years"], [2025, 2026])
+        staff_row = response.context["rows"][1]
+        self.assertEqual(
+            [period.deadline for period in staff_row.breakdown],
+            [date(2025, 3, 31), date(2025, 12, 31),
+             date(2026, 3, 31), date(2026, 12, 31)])
+        self.assertContains(response, '<th colspan="2" scope="colgroup" '
+                            'class="text-center">2025</th>', html=True)
+        self.assertContains(response, '<th colspan="2" scope="colgroup" '
+                            'class="text-center">2026</th>', html=True)
+        # Both started in June 2025, so 2025 Q1 was not due.
+        # Anna (admin): the withdrawn notice does not count
+        # Sam (staff): confirmed for 2025 Q2-Q4 and 2026 Q1
+        self.assertEqual(self.breakdown_cells(response), [
+            "– Nicht fällig", "Nicht bestätigt",
+            "Nicht bestätigt", "Nicht bestätigt",
+            "– Nicht fällig", "Hingewiesen am 01.10.",
+            "Hingewiesen am 10.02.", "Nicht bestätigt",
+        ])
+
+    def test_breakdown_marks_periods_that_are_not_due(self):
+        # In Q1 2027: Q2-Q4 2027 has not started yet. Nobody had to be
+        # told about a deadline before they started.
+        self.localdate.return_value = date(2027, 2, 1)
+        self.make_user_profile(
+            "expiry-new", account=self.account, first_name="Zoe",
+            created_at=timezone.make_aware(datetime(2026, 5, 1, 12, 0)))
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.context["breakdown_years"], [2026, 2027])
+        cells = self.breakdown_cells(response)
+        # Anna, Sam: 2026 Q1, 2026 Q2-Q4, 2027 Q1, 2027 Q2-Q4
+        self.assertEqual(cells[:4], [
+            "Nicht bestätigt", "Nicht bestätigt", "Nicht bestätigt",
+            "– Nicht fällig"])
+        # Zoe started in May 2026, after 31 March 2026
+        self.assertEqual(cells[8:], [
+            "– Nicht fällig", "Nicht bestätigt", "Nicht bestätigt",
+            "– Nicht fällig"])
 
     def test_select_all_checkbox_is_shown_while_someone_is_unconfirmed(self):
         self.login(self.owner_user)
@@ -4636,7 +4866,7 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
     def test_no_form_once_everybody_is_confirmed(self):
         for employee in (self.admin, self.staff):
             self.make_expiry_notice(
-                employee, date(2027, 3, 31), informed_on=date(2026, 10, 15))
+                employee, date(2026, 12, 31), informed_on=date(2026, 10, 15))
         self.login(self.owner_user)
 
         response = self.client.get(self.url)
@@ -4650,7 +4880,8 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
 
         response = self.client.get(self.url)
 
-        self.assertContains(response, 'min="2026-01-01"')
+        # Q2-Q4: from 1 April up to today
+        self.assertContains(response, 'min="2026-04-01"')
         self.assertContains(response, 'max="2026-11-01"')
 
     def test_page_is_translated(self):
@@ -4660,7 +4891,7 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
         response = self.client.get(self.url)
 
         self.assertContains(response, "Leave expiry notice")
-        self.assertContains(response, "Expiry on 31.03.2027")
+        self.assertContains(response, "Expiry on 31.12.2026")
         self.assertContains(
             response, '<label for="select-all-employees">All</label>',
             html=True)
@@ -4694,7 +4925,7 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
             [notice.user_profile for notice in notices],
             [self.admin, self.staff])
         for notice in notices:
-            self.assertEqual(notice.deadline, date(2027, 3, 31))
+            self.assertEqual(notice.deadline, date(2026, 12, 31))
             self.assertEqual(notice.informed_on, date(2026, 10, 15))
             self.assertEqual(notice.confirmed_by, self.owner)
         self.assertEqual(
@@ -4734,7 +4965,7 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
         self.assertFalse(LeaveExpiryNotice.objects.exists())
 
     def test_already_confirmed_employee_is_not_confirmed_twice(self):
-        self.make_expiry_notice(self.staff, date(2027, 3, 31),
+        self.make_expiry_notice(self.staff, date(2026, 12, 31),
                                 informed_on=date(2026, 10, 1))
         self.login(self.owner_user)
 
@@ -4768,13 +4999,39 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
             response, "Das Datum darf nicht in der Zukunft liegen.")
         self.assertFalse(LeaveExpiryNotice.objects.exists())
 
-    def test_informed_on_must_not_be_before_the_year_before(self):
+    def test_informed_on_must_be_in_the_period(self):
         self.login(self.owner_user)
 
-        response = self.post([self.staff], informed_on="2025-12-31")
+        # Q2-Q4 starts on 1 April
+        response = self.post([self.staff], informed_on="2026-03-31")
 
-        self.assertContains(response, "ab dem 01.01.2026")
+        self.assertContains(
+            response, "Für den Verfall am 31.12.2026 zählt ein Hinweis ab "
+            "dem 01.04.2026.")
         self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_q1_notice_must_be_given_in_q1(self):
+        self.localdate.return_value = date(2027, 2, 1)
+        self.login(self.owner_user)
+
+        response = self.post(
+            [self.staff], informed_on="2026-12-15", deadline="2027-03-31")
+
+        self.assertContains(
+            response, "Für den Verfall am 31.03.2027 zählt ein Hinweis ab "
+            "dem 01.01.2027.")
+        self.assertFalse(LeaveExpiryNotice.objects.exists())
+
+    def test_year_end_notice_lets_the_leave_left_expire(self):
+        self.login(self.owner_user)
+
+        self.post([self.staff], informed_on="2026-10-15")
+
+        summary = get_employee_leave_year_summary(
+            UserProfile.objects.get(pk=self.staff.pk), 2026,
+            as_of=date(2027, 1, 1))
+        self.assertEqual(summary.year_end_expired_days, Decimal("50.00"))
+        self.assertEqual(summary.remaining_days, Decimal("0"))
 
     def test_notice_for_a_passed_deadline_cannot_be_confirmed(self):
         self.login(self.owner_user)
@@ -4795,40 +5052,51 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
         # The form is for the current deadline again
         self.assertContains(
             response, '<input type="hidden" name="deadline" '
-            'value="2027-03-31">', html=True)
+            'value="2026-12-31">', html=True)
 
     def test_page_left_open_past_the_deadline_cannot_confirm(self):
-        # Shown on 31 March 2027, sent on 1 April: the notice must not
-        # count for the next deadline (31 March 2028) instead
-        self.localdate.return_value = date(2027, 4, 1)
+        # Shown on the deadline, sent on the next day: the notice must
+        # not count for the next period instead
         self.login(self.owner_user)
 
-        response = self.post(
-            [self.staff], informed_on="2027-03-15", deadline="2027-03-31")
+        for today, posted, informed_on in (
+                (date(2027, 4, 1), "2027-03-31", "2027-03-15"),
+                (date(2027, 1, 1), "2026-12-31", "2026-12-15")):
+            with self.subTest(deadline=posted):
+                self.localdate.return_value = today
 
-        self.assertContains(
-            response, "Der Verfall am 31.03.2027 ist vorbei.")
-        self.assertFalse(LeaveExpiryNotice.objects.exists())
+                response = self.post(
+                    [self.staff], informed_on=informed_on,
+                    deadline=posted)
+
+                self.assertContains(response, "ist vorbei. Der Status kann "
+                                    "nicht mehr geändert werden.")
+                self.assertFalse(LeaveExpiryNotice.objects.exists())
 
     def test_notice_can_be_confirmed_on_the_deadline(self):
-        self.localdate.return_value = date(2027, 3, 31)
         self.login(self.owner_user)
 
-        response = self.post(
-            [self.staff], informed_on="2027-03-31", deadline="2027-03-31")
+        for notice_deadline in (date(2026, 12, 31), date(2027, 3, 31)):
+            with self.subTest(deadline=notice_deadline):
+                self.localdate.return_value = notice_deadline
 
-        self.assertRedirects(
-            response, self.url, fetch_redirect_response=False)
-        self.assertEqual(
-            LeaveExpiryNotice.objects.get().deadline, date(2027, 3, 31))
+                response = self.post(
+                    [self.staff], informed_on=notice_deadline.isoformat(),
+                    deadline=notice_deadline.isoformat())
+
+                self.assertRedirects(
+                    response, self.url, fetch_redirect_response=False)
+                self.assertTrue(LeaveExpiryNotice.objects.filter(
+                    user_profile=self.staff,
+                    deadline=notice_deadline).exists())
 
     def test_only_the_current_deadline_can_be_confirmed(self):
         self.login(self.owner_user)
 
-        response = self.post([self.staff], deadline="2028-03-31")
+        response = self.post([self.staff], deadline="2027-03-31")
 
         self.assertContains(
-            response, "Hinweise können nur für den Verfall am 31.03.2027 "
+            response, "Hinweise können nur für den Verfall am 31.12.2026 "
             "bestätigt werden.")
         self.assertFalse(LeaveExpiryNotice.objects.exists())
 
