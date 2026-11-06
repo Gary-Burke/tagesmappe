@@ -121,11 +121,15 @@
                                 {% endif %}
                             </td>
                             <td>{{ row.open_days|floatformat:"-1" }}</td>
-                            <td data-id="notice-status">
+                            {# Same icons as the "Resturlaub Hinweis" column (_notice_status_cell.html) #}
+                            {# position-relative: keeps the visually-hidden text inside the table's scroll box #}
+                            <td data-id="notice-status" class="position-relative">
                                 {% if row.notice %}
-                                <span class="text-success fw-semibold">
-                                    {% blocktrans trimmed with informed_on=row.notice.informed_on|date:"d.m.Y" %}Hingewiesen
-                                    am {{ informed_on }}{% endblocktrans %}
+                                <span class="text-nowrap">
+                                    <i class="fa-regular fa-circle-check text-success"
+                                        title="{% trans 'Hinweis bestätigt' %}" aria-hidden="true"></i>
+                                    <span class="visually-hidden">{% trans "Hingewiesen am" %}</span>
+                                    {{ row.notice.informed_on|date:"d.m.Y" }}
                                 </span>
                                 <br>
                                 <small class="text-body-secondary">
@@ -138,7 +142,9 @@
                                     {% endif %}
                                 </small>
                                 {% else %}
-                                <span class="text-danger fw-semibold">{% trans "Nicht bestätigt" %}</span>
+                                <i class="fa-regular fa-circle-xmark text-danger"
+                                    title="{% trans 'Nicht bestätigt' %}" aria-hidden="true"></i>
+                                <span class="visually-hidden">{% trans "Nicht bestätigt" %}</span>
                                 {% endif %}
                             </td>
                             <td>
@@ -153,6 +159,14 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- Legend for the status icons -->
+            <p class="small mb-0 ms-1">
+                <i class="fa-regular fa-circle-check text-success" aria-hidden="true"></i>
+                {% trans "bestätigt" %}
+                <i class="fa-regular fa-circle-xmark text-danger ms-2" aria-hidden="true"></i>
+                {% trans "nicht bestätigt" %}
+            </p>
 
             {% if has_unconfirmed and not request.account_read_only %}
             <!-- Confirm -->

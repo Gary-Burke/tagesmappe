@@ -4462,6 +4462,11 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
     def listed(self, response):
         return [row.employee for row in response.context["rows"]]
 
+    def status_cells(self, response):
+        return re.findall(
+            r'data-id="notice-status"[^>]*>(.*?)</td>',
+            response.content.decode(), re.S)
+
     # ---- page ----
 
     def test_owner_sees_all_employees_but_not_themselves(self):
@@ -4540,13 +4545,47 @@ class LeaveExpiryNoticeViewTests(AttendanceTestMixin, TestCase):
 
         response = self.client.get(self.url)
 
-        self.assertContains(response, "Hingewiesen am 15.10.2026")
-        self.assertContains(response, "bestätigt von Olga Owner am")
+        # Ordered by first name: Anna (not confirmed), Sam (confirmed)
+        unconfirmed, confirmed = self.status_cells(response)
+        self.assertIn('class="fa-regular fa-circle-check text-success"',
+                      confirmed)
+        self.assertIn("15.10.2026", confirmed)
+        self.assertIn("bestätigt von Olga Owner am", confirmed)
+        self.assertNotIn("fa-circle-xmark", confirmed)
         self.assertContains(response, reverse(
             "leave_expiry_notice_withdraw", args=[notice.pk]))
         # Only the admin can still be selected
         self.assertContains(response, 'name="employees"', count=1)
         self.assertContains(response, f'value="{self.admin.pk}"')
+
+    def test_status_is_shown_as_icons_not_words(self):
+        self.make_expiry_notice(
+            self.staff, date(2027, 3, 31), informed_on=date(2026, 10, 15))
+        self.login(self.owner_user)
+
+        response = self.client.get(self.url)
+
+        unconfirmed, confirmed = self.status_cells(response)
+        self.assertIn('class="fa-regular fa-circle-xmark text-danger"',
+                      unconfirmed)
+        self.assertNotIn("fa-circle-check", unconfirmed)
+        # The words are only there for screen readers
+        self.assertIn(
+            '<span class="visually-hidden">Nicht bestätigt</span>',
+            unconfirmed)
+        self.assertIn(
+            '<span class="visually-hidden">Hingewiesen am</span>',
+            confirmed)
+        self.assertNotContains(
+            response, '<span class="text-danger fw-semibold">')
+        # Legend below the table, as in the team overview
+        self.assertContains(
+            response,
+            '<p class="small mb-0 ms-1">'
+            '<i class="fa-regular fa-circle-check text-success" '
+            'aria-hidden="true"></i> bestätigt '
+            '<i class="fa-regular fa-circle-xmark text-danger ms-2" '
+            'aria-hidden="true"></i> nicht bestätigt</p>', html=True)
 
     def test_select_all_checkbox_is_shown_while_someone_is_unconfirmed(self):
         self.login(self.owner_user)
