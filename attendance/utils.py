@@ -5,7 +5,6 @@ from django.utils.translation import gettext as _
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
-from django.urls import reverse
 from django.utils import translation
 from datetime import date, datetime, timedelta
 
@@ -248,51 +247,3 @@ def send_leave_request_decision_email(account, leave):
         template_name="leave_request_decision",
         log_label="Leave Request Decision",
     )
-
-
-def send_leave_expiry_reminder(recipient, carryover_deadline,
-                               unconfirmed_count, total_count):
-    """
-    Reminds the owner or an admin to warn their employees that
-    carried-over leave expires on carryover_deadline, and to confirm the
-    notice in Tagesmappe. Written in the recipient's language. Holds no
-    names or leave days, only how many employees are not confirmed yet.
-    """
-    context = {
-        "recipient": recipient,
-        "carryover_deadline": carryover_deadline,
-        "unconfirmed_count": unconfirmed_count,
-        "total_count": total_count,
-        "notices_url": (
-            f"{settings.SITE_URL}{reverse('leave_expiry_notices')}"
-            f"?year={carryover_deadline.year}"
-        ),
-        "guide_url": (
-            settings.SITE_URL + reverse("guide_detail", args=["resturlaub"])
-        ),
-        "site_url": settings.SITE_URL,
-    }
-
-    with translation.override(recipient.preferred_language):
-        subject = render_to_string(
-            "attendance/emails/leave_expiry_reminder_subject.txt",
-            context,
-        ).strip()
-        text_body = render_to_string(
-            "attendance/emails/leave_expiry_reminder_body.txt",
-            context,
-        )
-        html_body = render_to_string(
-            "attendance/emails/leave_expiry_reminder_body.html",
-            context,
-        )
-
-    email = EmailMultiAlternatives(
-        subject=subject,
-        body=text_body,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[recipient.user.email],
-    )
-    email.attach_alternative(html_body, "text/html")
-    email.send()
-    logger.info("Leave expiry reminder sent to profile %s", recipient.pk)

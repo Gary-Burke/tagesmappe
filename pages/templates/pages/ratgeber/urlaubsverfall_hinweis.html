@@ -180,9 +180,11 @@
 {% url 'leave_management' as leave_management_url %}
 <p class="mb-0">
     In Tagesmappe sehen Sie für jeden Mitarbeiter den Urlaubsanspruch, den übertragenen Resturlaub und die
-    verbleibenden Tage, also die Zahlen für Ihren Hinweis. Im Januar und im Oktober erinnert Tagesmappe Sie per E-Mail
-    an den Hinweis. Den Hinweis selbst schicken Sie in Textform. Danach bestätigen Sie in Tagesmappe, wen Sie an welchem
-    Tag hingewiesen haben. Erst dann zieht Tagesmappe Resturlaub ab, der bis zum 31. März nicht genommen wurde.
+    verbleibenden Tage, also die Zahlen für Ihren Hinweis. Den Hinweis selbst schicken Sie in Textform. Danach
+    bestätigen Sie in Tagesmappe, wen Sie an welchem Tag hingewiesen haben. Den Hinweis zu Jahresbeginn bestätigen
+    Sie von Januar bis März: Dann zieht Tagesmappe Resturlaub ab, der bis zum 31. März nicht genommen wurde. Für den
+    Jahresurlaub zählt in Tagesmappe ein Hinweis von April bis Dezember, zum Beispiel die Erinnerung im Herbst: Dann
+    zieht Tagesmappe Urlaub ab, der bis zum 31. Dezember nicht genommen wurde.
 </p>
 <a href="{{ leave_management_url }}" class="closing-link">Mehr zur Urlaubsverwaltung mit Tagesmappe</a>
 {% endblock %}

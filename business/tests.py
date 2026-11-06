@@ -1485,6 +1485,15 @@ class ExportDataTests(BusinessTestMixin, TestCase):
         self.assertEqual(row["confirmed_by_profile_id"], self.owner.pk)
         self.assertIsNone(row["withdrawn_at"])
 
+    def test_leave_year_balances_include_the_year_end_expiry(self):
+        files = self.read_zip(self.download(self.owner_user))
+
+        data = json.loads(files["data.json"])["data"]
+        self.assertIn("year_end_expired_days",
+                      data["leave_year_balances"][0])
+        balances = files["leave_year_balances.csv"].decode("utf-8-sig")
+        self.assertIn("year_end_expired_days", balances.splitlines()[0])
+
     def test_formula_prefix_for_text_but_not_for_numbers(self):
         files = self.read_zip(self.download(self.owner_user))
 

@@ -155,6 +155,9 @@ CATEGORIES = (
             Field("carryover_expired_days", "decimal",
                   _("Verfallener Resturlaub (nur mit bestätigtem Hinweis, "
                     "siehe leave_expiry_notices)")),
+            Field("year_end_expired_days", "decimal",
+                  _("Am Jahresende verfallener Urlaub (nur mit bestätigtem "
+                    "Hinweis, siehe leave_expiry_notices)")),
             Field("annual_leave_taken_days", "decimal",
                   _("Genommener Jahresurlaub gesamt")),
             Field("current_year_used_days", "decimal",
@@ -167,18 +170,21 @@ CATEGORIES = (
     Category(
         key="leave_expiry_notices",
         description=_("Bestätigungen des Inhabers oder eines Admins, dass "
-                      "ein Mitarbeiter auf den Verfall seines übertragenen "
-                      "Resturlaubs hingewiesen wurde, auch "
-                      "zurückgenommene. Ohne gültige Bestätigung verfällt "
-                      "der Resturlaub in Tagesmappe nicht."),
+                      "ein Mitarbeiter auf den Verfall seines Urlaubs "
+                      "hingewiesen wurde, auch zurückgenommene: zum "
+                      "31. März für übertragenen Resturlaub, zum "
+                      "31. Dezember für den Jahresurlaub. Ohne gültige "
+                      "Bestätigung verfällt der Urlaub in Tagesmappe "
+                      "nicht."),
         queryset=lambda account: LeaveExpiryNotice.objects.filter(
             user_profile__account=account).order_by("id"),
         fields=(
             Field("profile_id", "integer", _("Kennung des Profils "
                                              "(siehe profiles)"),
                   "user_profile_id"),
-            Field("deadline", "date", _("Verfall des übertragenen "
-                                        "Resturlaubs (31. März)")),
+            Field("deadline", "date", _("Verfall: 31. März (übertragener "
+                                        "Resturlaub) oder 31. Dezember "
+                                        "(Jahresurlaub)")),
             Field("informed_on", "date", _("Tag des Hinweises an den "
                                            "Mitarbeiter")),
             Field("confirmed_by_profile_id", "integer",

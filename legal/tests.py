@@ -228,23 +228,33 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
         self.assertIn(
             f"Nach Ablauf der {settings.LOCKED_PERIOD_DAYS} Tage", text)
 
-    def test_service_description_names_the_leave_expiry_reminders(self):
+    def test_service_description_names_both_expiry_deadlines(self):
         text = self.text("legal/service_description_text.html")
-        months = {1: "Januar", 10: "Oktober"}
-        self.assertEqual(
-            [month for month, _day in settings.LEAVE_EXPIRY_REMINDER_DATES],
-            list(months))
         self.assertIn(
-            f"Im {months[1]} und im {months[10]} erinnert Tagesmappe", text)
+            "übertragenen Resturlaub, der bis zum 31. März nicht genommen "
+            "wurde, bei einem Hinweis von Januar bis März", text)
+        self.assertIn(
+            "Urlaub, der bis zum 31. Dezember nicht genommen wurde, bei "
+            "einem Hinweis von April bis Dezember", text)
+        # The reminder emails were removed: none may be promised
+        self.assertNotIn("erinnert Tagesmappe", text)
 
     def test_service_description_says_who_answers_for_the_notice(self):
         text = self.text("legal/service_description_text.html")
         self.assertIn(
             "zieht Tagesmappe nur ab, wenn der Inhaber oder ein Admin für die "
             "betroffene Person bestätigt hat", text)
-        self.assertIn("Resturlaub des Inhabers selbst verfällt in "
+        self.assertIn("Der Urlaub des Inhabers selbst verfällt in "
                       "Tagesmappe nicht", text)
         self.assertIn("allein der Kunde verantwortlich", text)
+
+    def test_avv_names_both_expiry_deadlines(self):
+        text = self.text(utils.LOCAL_DOCS["avv"])
+        self.assertIn(
+            "Bestätigung des Hinweises auf den Verfall von Urlaub "
+            "(übertragener Resturlaub zum 31. März, Jahresurlaub zum "
+            "31. Dezember)", text)
+        self.assertIn("Verfallstag 31. März oder 31. Dezember", text)
 
     def test_privacy_supplement_matches_retention_settings(self):
         text = self.text(utils.LOCAL_DOCS["gdpr"])

@@ -79,7 +79,7 @@
         <div class="col-lg-6">
             <h2 id="days-heading">{% trans "Urlaubstage automatisch berechnen" %}</h2>
             <p class="mt-3">
-                {% trans "Gesetzliche Feiertage im jeweiligen Bundesland werden nicht als Urlaubstage abgezogen, ebenso wenig arbeitsfreie Wochenenden. Ein halber Tag zählt als 0,5 Urlaubstage. Im Eintrittsjahr kann der Urlaubsanspruch anteilig festgelegt werden, und nicht genommener Urlaub wird ins Folgejahr übertragen." %}
+                {% trans "Gesetzliche Feiertage im jeweiligen Bundesland werden nicht als Urlaubstage abgezogen, ebenso wenig arbeitsfreie Wochenenden. Ein halber Tag zählt als 0,5 Urlaubstage. Im Eintrittsjahr kann der Urlaubsanspruch anteilig festgelegt werden. Nicht genommener Urlaub wird ins Folgejahr übertragen, außer Sie haben bestätigt, dass Sie den Mitarbeiter auf den Verfall hingewiesen haben." %}
             </p>
             <p>{% trans "Den jährlichen Urlaubsanspruch legen Sie für jeden Mitarbeiter einzeln fest." %}</p>
             <p class="mb-0"><a
@@ -108,7 +108,7 @@
                 <li>{% trans "Feiertage und arbeitsfreie Wochenenden zählen nicht als Urlaubstage" %}</li>
                 <li>{% trans "Anteiliger Urlaubsanspruch im Eintrittsjahr" %}</li>
                 <li>{% trans "Resturlaub wird automatisch ins Folgejahr übertragen" %}</li>
-                <li>{% trans "Bestätigung des Hinweises auf den Urlaubsverfall, mit Erinnerung im Januar und Oktober" %}</li>
+                <li>{% trans "Bestätigung des Hinweises auf den Urlaubsverfall zum 31. März und zum 31. Dezember" %}</li>
                 <li>{% trans "Teamkalender mit allen Abwesenheiten" %}</li>
                 <li>{% trans "Abwesenheitsverlauf und verbleibende Urlaubstage für jeden Mitarbeiter" %}</li>
             </ul>
@@ -142,7 +142,7 @@
                 {% trans "Übertragener Urlaub muss in der Regel bis zum 31. März des Folgejahres genommen werden. Der gesetzliche Urlaub verfällt aber nur, wenn Sie Ihre Mitarbeiter rechtzeitig aufgefordert haben, den Urlaub zu nehmen, und auf den Verfall hingewiesen haben." %}
             </p>
             <p>
-                {% trans "In Tagesmappe bestätigen Sie, wen Sie an welchem Tag hingewiesen haben. Erst dann zieht Tagesmappe Resturlaub ab, der bis zum 31. März nicht genommen wurde. Im Januar und im Oktober erinnert Tagesmappe Sie per E-Mail. Den Hinweis selbst schicken Sie in Textform." %}
+                {% trans "In Tagesmappe bestätigen Sie, wen Sie an welchem Tag hingewiesen haben: von Januar bis März für den übertragenen Resturlaub, von April bis Dezember für den Jahresurlaub. Erst dann zieht Tagesmappe Resturlaub ab, der bis zum 31. März nicht genommen wurde, und Urlaub, der bis zum 31. Dezember nicht genommen wurde. Den Hinweis selbst schicken Sie in Textform." %}
             </p>
             <p class="mb-0"><a href="{{ guide_carryover_url }}">{% trans "Ratgeber: Wann verfällt Resturlaub?" %}</a>
             </p>

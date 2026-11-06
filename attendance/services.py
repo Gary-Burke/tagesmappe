@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 
-from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.utils import timezone
@@ -14,7 +13,12 @@ from .models import EmployeeLeaveYear, Leave, LeaveExpiryNotice, WorkingHours
 from .utils import leave_days_in_period
 
 
+# Carried-over leave expires after 31 March if the employee was told in
+# the first quarter (Q1); the rest of the leave expires at the end of the
+# year if they were told from April to December (Q2-Q4). Both notices are
+# a LeaveExpiryNotice, told apart by their deadline.
 LEAVE_EXPIRE_DEADLINE = date(date.today().year, 3, 31)
+YEAR_END_DEADLINE = date(date.today().year, 12, 31)
 
 APPROVED_LEAVE_STATUSES = [
     Leave.Status.APPROVED,
@@ -34,8 +38,12 @@ class LeaveYearSummary:
     annual_leave_taken_days: Decimal = ZERO
     current_year_used_days: Decimal = ZERO
     remaining_days: Decimal = ZERO
-    # The active confirmation for this year's carryover deadline, if any
+    # Leave left at the end of the year that expired on 31 December
+    year_end_expired_days: Decimal = ZERO
+    # The active confirmations for this year's deadlines, if any:
+    # 31 March (carried-over leave) and 31 December (the year's leave)
     expiry_notice: object = None
+    year_end_notice: object = None
 
     @property
     def available_days(self):
@@ -88,10 +96,37 @@ def annual_leave_days(profile, year, period_start, period_end, leaves=None):
 
 
 def deadline(profile, year):
+    """The carryover deadline of year: 31 March (Q1 notice)."""
     # Keep unused profile parameter as trade-off since this function is called
     # from multiple places and the signature is consistent before removing
     # country selections.
     return date(year, LEAVE_EXPIRE_DEADLINE.month, LEAVE_EXPIRE_DEADLINE.day)
+
+
+def year_end_deadline(year):
+    """The year-end deadline of year: 31 December (Q2-Q4 notice)."""
+    return date(year, YEAR_END_DEADLINE.month, YEAR_END_DEADLINE.day)
+
+
+def notice_deadlines(year):
+    """Both deadlines of year, in order: 31 March and 31 December."""
+    return [deadline(None, year), year_end_deadline(year)]
+
+
+def is_carryover_deadline(notice_deadline):
+    """Whether notice_deadline is a 31 March one (Q1), not 31 December."""
+    return notice_deadline == deadline(None, notice_deadline.year)
+
+
+def notice_period_start(notice_deadline):
+    """
+    The first day the notice for notice_deadline can be given on: the
+    period ends on the deadline and starts on 1 January for 31 March
+    (Q1), on 1 April for 31 December (Q2-Q4).
+    """
+    if is_carryover_deadline(notice_deadline):
+        return date(notice_deadline.year, 1, 1)
+    return deadline(None, notice_deadline.year) + timedelta(days=1)
 
 
 def carryover_expiry_reached(year, as_of, carryover_deadline):
@@ -99,49 +134,33 @@ def carryover_expiry_reached(year, as_of, carryover_deadline):
         carryover_deadline + timedelta(days=1))
 
 
-def upcoming_deadline(today):
-    """The next carryover deadline (31 March) on or after today."""
-    this_year = date(
-        today.year, LEAVE_EXPIRE_DEADLINE.month, LEAVE_EXPIRE_DEADLINE.day)
-    if today <= this_year:
-        return this_year
-    return date(
-        today.year + 1, LEAVE_EXPIRE_DEADLINE.month, LEAVE_EXPIRE_DEADLINE.day)
+def current_notice_deadline(today):
+    """
+    The deadline of the current notice period: 31 March from January to
+    March (Q1), 31 December from April to December (Q2-Q4).
+    """
+    carryover_deadline = deadline(None, today.year)
+    if today <= carryover_deadline:
+        return carryover_deadline
+    return year_end_deadline(today.year)
 
 
-def informed_on_range(carryover_deadline, today):
+def informed_on_range(notice_deadline, today):
     """
-    The first and last day a notice for carryover_deadline can have been
-    given on: from 1 January of the year before (a notice at the start
-    of a year can already name the following 31 March) up to the
-    deadline, and never after today.
+    The first and last day a notice for notice_deadline can have been
+    given on: within its period (notice_period_start up to the
+    deadline), and never after today.
     """
-    return date(carryover_deadline.year - 1, 1, 1), min(
-        carryover_deadline, today)
+    return notice_period_start(notice_deadline), min(notice_deadline, today)
 
 
-def notice_deadline_years(today):
+def deadline_passed(notice_deadline, today):
     """
-    The years whose deadline can be confirmed on the notice page: the
-    last deadline (a notice given in time but confirmed late), the
-    upcoming one and, from January to March, also next year's. Each of
-    them has at least one possible informed_on day up to today.
+    Whether notice_deadline is over. From the day after it, notices for
+    it can no longer be confirmed or withdrawn: the leave has already
+    expired or been carried over.
     """
-    return range(upcoming_deadline(today).year - 1, today.year + 2)
-
-
-def due_expiry_reminder_date(today):
-    """
-    The first day of the reminder window (settings.
-    LEAVE_EXPIRY_REMINDER_DATES plus the catch-up days) that today falls
-    in, or None outside the windows.
-    """
-    catch_up = timedelta(days=settings.LEAVE_EXPIRY_REMINDER_CATCH_UP_DAYS)
-    for month, day in settings.LEAVE_EXPIRY_REMINDER_DATES:
-        start = date(today.year, month, day)
-        if start <= today <= start + catch_up:
-            return start
-    return None
+    return today > notice_deadline
 
 
 def expiry_notice_profiles(profile):
@@ -149,8 +168,8 @@ def expiry_notice_profiles(profile):
     The active employees for whom the profile may confirm or withdraw a
     notice: the owner for all of them, an admin for all except
     themselves, as with leave decisions (Leave.objects.decidable_by).
-    The owner is never included: their own carried-over leave does not
-    expire (carryover_expires).
+    The owner is never included: their own leave does not expire
+    (leave_expires).
     """
     if not profile.account_id or not profile.is_team_admin:
         return UserProfile.objects.none()
@@ -189,29 +208,31 @@ def _forget_expiry_notices(profile):
         del profile.active_expiry_notices
 
 
-def active_expiry_notice(profile, carryover_deadline):
+def active_expiry_notice(profile, notice_deadline):
     return next(
         (notice for notice in _active_expiry_notices(profile)
-         if notice.deadline == carryover_deadline),
+         if notice.deadline == notice_deadline),
         None,
     )
 
 
-def carryover_expires(profile, carryover_deadline):
+def leave_expires(profile, notice_deadline):
     """
-    Whether carried-over leave expires on carryover_deadline. By law it
-    only expires if the employer asked the employee in time to take it
-    and warned that it would expire otherwise. Tagesmappe can't know
-    that, so it relies on a confirmation by the owner or an admin
-    (LeaveExpiryNotice). The owner's own carried-over leave never
-    expires: nobody confirms a notice for them.
+    Whether leave not taken by notice_deadline expires: carried-over
+    leave on 31 March, the leave left at the end of the year on
+    31 December. Leave only expires if the employer asked the employee
+    in time to take it and warned that it would expire otherwise.
+    Tagesmappe can't know that, so it relies on a confirmation by the
+    owner or an admin (LeaveExpiryNotice). Without it, the leave is
+    carried over. The owner's own leave never expires: nobody confirms a
+    notice for them.
     """
     if profile.is_owner:
         return False
-    return active_expiry_notice(profile, carryover_deadline) is not None
+    return active_expiry_notice(profile, notice_deadline) is not None
 
 
-def record_expiry_notices(confirmed_by, employees, carryover_deadline,
+def record_expiry_notices(confirmed_by, employees, notice_deadline,
                           informed_on):
     """
     Saves a confirmation for each employee who has no active one for the
@@ -224,7 +245,7 @@ def record_expiry_notices(confirmed_by, employees, carryover_deadline,
             with transaction.atomic():
                 LeaveExpiryNotice.objects.create(
                     user_profile=employee,
-                    deadline=carryover_deadline,
+                    deadline=notice_deadline,
                     informed_on=informed_on,
                     confirmed_by=confirmed_by,
                 )
@@ -302,7 +323,7 @@ def calculate_employee_leave_year(
         # Without a confirmed notice the days stay and are carried over
         # into the next year again.
         if (carryover_expiry_reached(year, as_of, carryover_deadline)
-                and carryover_expires(profile, carryover_deadline)):
+                and leave_expires(profile, carryover_deadline)):
             carryover_expired = carried_over - carryover_used
     else:
         carried_over_annual_taken = 0
@@ -310,7 +331,7 @@ def calculate_employee_leave_year(
         carryover_expired = 0
 
     current_year_used = annual_taken - carryover_used
-    remaining = (
+    left_at_year_end = (
         balance.entitlement_days
         + carried_over
         - carryover_used
@@ -318,9 +339,21 @@ def calculate_employee_leave_year(
         - current_year_used
     )
 
+    # What is left at the end of the year expires on 31 December if the
+    # employee was told in Q2-Q4; otherwise it is carried over into the
+    # next year. This includes carried-over days that did not expire on
+    # 31 March: they have become part of this year's leave.
+    end_of_year = year_end_deadline(year)
+    year_end_expired = ZERO
+    if (deadline_passed(end_of_year, as_of)
+            and leave_expires(profile, end_of_year)):
+        year_end_expired = max(left_at_year_end, ZERO)
+    remaining = left_at_year_end - year_end_expired
+
     balance.carried_over_days = carried_over
     balance.carryover_used_days = carryover_used
     balance.carryover_expired_days = carryover_expired
+    balance.year_end_expired_days = year_end_expired
     balance.annual_leave_taken_days = annual_taken
     balance.current_year_used_days = current_year_used
     balance.remaining_days = remaining
@@ -329,6 +362,7 @@ def calculate_employee_leave_year(
         "carried_over_days",
         "carryover_used_days",
         "carryover_expired_days",
+        "year_end_expired_days",
         "annual_leave_taken_days",
         "current_year_used_days",
         "remaining_days",
@@ -341,6 +375,7 @@ def calculate_employee_leave_year(
         carried_over_days=balance.carried_over_days,
         carryover_used_days=balance.carryover_used_days,
         carryover_expired_days=balance.carryover_expired_days,
+        year_end_expired_days=balance.year_end_expired_days,
         annual_leave_taken_days=balance.annual_leave_taken_days,
         current_year_used_days=balance.current_year_used_days,
         remaining_days=balance.remaining_days,
@@ -348,6 +383,7 @@ def calculate_employee_leave_year(
             active_expiry_notice(profile, carryover_deadline)
             if carryover_deadline else None
         ),
+        year_end_notice=active_expiry_notice(profile, end_of_year),
     )
 
 
@@ -380,21 +416,36 @@ def get_employee_leave_year_summary(profile, year, as_of=None,
 
 
 @dataclass
+class NoticePeriodStatus:
+    """One notice period of one employee, for the breakdown table."""
+    deadline: date
+    notice: object = None
+    # False before the period has started, or if the employee only
+    # started after its deadline: no notice was due then
+    due: bool = True
+
+
+@dataclass
 class ExpiryNoticeRow:
     employee: UserProfile
-    # Carried-over days not taken before the deadline: the days that
-    # expire on it if the notice is confirmed. Before the deadline year
-    # has started this is a forecast from today's remaining leave.
+    # The days that expire on the deadline if the notice is confirmed:
+    # on 31 March the carried-over days not taken by then, on
+    # 31 December the leave left (planned leave counts as taken).
     open_days: Decimal
     notice: object = None
+    # NoticePeriodStatus per deadline passed as breakdown_deadlines
+    breakdown: list = None
 
 
-def expiry_notice_rows(profile, carryover_deadline, as_of=None):
+def expiry_notice_rows(profile, notice_deadline, as_of=None,
+                       breakdown_deadlines=()):
     """
     One row per employee the profile may confirm a notice for
-    (expiry_notice_profiles), with the open carried-over days and the
-    active confirmation for the deadline, if any.
+    (expiry_notice_profiles), with the open days and the active
+    confirmation for notice_deadline, if any, and the status of the
+    notices for breakdown_deadlines.
     """
+    as_of = as_of or timezone.localdate()
     employees = (
         expiry_notice_profiles(profile)
         .prefetch_related(Prefetch(
@@ -408,13 +459,28 @@ def expiry_notice_rows(profile, carryover_deadline, as_of=None):
     rows = []
     for employee in employees:
         summary = get_employee_leave_year_summary(
-            employee, carryover_deadline.year, as_of=as_of)
+            employee, notice_deadline.year, as_of=as_of)
+        if is_carryover_deadline(notice_deadline):
+            open_days = (summary.carried_over_days
+                         - summary.carryover_used_days)
+        else:
+            open_days = summary.remaining_days
+        started_on = (timezone.localtime(employee.created_at).date()
+                      if employee.created_at else None)
         rows.append(ExpiryNoticeRow(
             employee=employee,
-            open_days=max(
-                summary.carried_over_days - summary.carryover_used_days,
-                ZERO),
-            notice=summary.expiry_notice,
+            open_days=max(open_days, ZERO),
+            notice=active_expiry_notice(employee, notice_deadline),
+            breakdown=[
+                NoticePeriodStatus(
+                    deadline=breakdown_deadline,
+                    notice=active_expiry_notice(employee, breakdown_deadline),
+                    due=(notice_period_start(breakdown_deadline) <= as_of
+                         and (started_on is None
+                              or started_on <= breakdown_deadline)),
+                )
+                for breakdown_deadline in breakdown_deadlines
+            ],
         ))
     return rows
 

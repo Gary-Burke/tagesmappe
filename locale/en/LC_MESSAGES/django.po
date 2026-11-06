@@ -68,6 +68,19 @@ msgstr "Please only select employees from the list."
 msgid "Hingewiesen am"
 msgstr "Informed on"
 
+#: .\attendance\forms.py:173 .\attendance\views.py:909
+#, python-format
+msgid ""
+"Der Verfall am %(deadline)s ist vorbei. Der Status kann nicht mehr geändert "
+"werden."
+msgstr ""
+"The expiry on %(deadline)s has passed. The status can no longer be changed."
+
+#: .\attendance\forms.py:177
+#, python-format
+msgid "Hinweise können nur für den Verfall am %(deadline)s bestätigt werden."
+msgstr "Notices can only be confirmed for the expiry on %(deadline)s."
+
 #: .\attendance\forms.py:165
 msgid "Das Datum darf nicht in der Zukunft liegen."
 msgstr "The date must not be in the future."
@@ -146,14 +159,6 @@ msgstr "Leave expiry notice"
 #: .\attendance\models.py:179
 msgid "Hinweise auf Urlaubsverfall"
 msgstr "Leave expiry notices"
-
-#: .\attendance\models.py:213
-msgid "Erinnerung an Urlaubsverfall"
-msgstr "Leave expiry reminder"
-
-#: .\attendance\models.py:214
-msgid "Erinnerungen an Urlaubsverfall"
-msgstr "Leave expiry reminders"
 
 #: .\attendance\models.py:308
 msgid "Working hours"
@@ -242,8 +247,6 @@ msgstr "Notice confirmed"
 msgid "Nicht bestätigt"
 msgstr "Not confirmed"
 
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:96
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:1
 #: .\attendance\templates\attendance\emails\leave_request_body.html:96
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:1
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:96
@@ -270,89 +273,19 @@ msgstr "Not confirmed"
 msgid "Hallo %(first_name)s,"
 msgstr "Hello %(first_name)s,"
 
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:100
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:3
-#, python-format
-msgid ""
-"übertragener Resturlaub verfällt am %(deadline_date)s nur, wenn Sie Ihre "
-"Mitarbeiter rechtzeitig aufgefordert haben, ihren Urlaub zu nehmen, und sie "
-"auf den Verfall hingewiesen haben."
-msgstr ""
-"Carried-over leave only expires on %(deadline_date)s if you asked your "
-"employees in good time to take their leave and told them that it would "
-"otherwise expire."
-
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:110
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:5
-msgid "Verfall am:"
-msgstr "Expires on:"
-
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:120
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:6
-msgid "Noch nicht bestätigt:"
-msgstr "Not yet confirmed:"
-
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:124
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:6
-#, python-format
-msgid "%(unconfirmed)s von %(total)s Mitarbeitern"
-msgstr "%(unconfirmed)s of %(total)s employees"
-
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:130
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:8
+#: .\attendance\templates\attendance\leave_expiry_notices.html:65
 msgid "So gehen Sie vor:"
 msgstr "What to do:"
 
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:133
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:9
-msgid ""
-"Schicken Sie jedem Mitarbeiter den Hinweis in Textform, zum Beispiel per E-"
-"Mail: wie viele Urlaubstage noch offen sind, die Aufforderung, den Urlaub "
-"rechtzeitig zu beantragen, und dass er sonst verfällt. Bewahren Sie einen "
-"Nachweis auf."
-msgstr ""
-"Send each employee the notice in text form, for example by email: how many "
-"leave days are still open, a request to apply for the leave in good time, "
-"and that it will otherwise expire. Keep proof that you sent it."
-
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:134
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:10
-msgid "Bestätigen Sie in Tagesmappe, wen Sie an welchem Tag hingewiesen haben:"
-msgstr "Confirm in Tagesmappe whom you informed and on which day:"
-
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:142
 #: .\attendance\templates\attendance\leave_expiry_notices.html:180
 msgid "Hinweis bestätigen"
 msgstr "Confirm notice"
 
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:148
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:12
-msgid ""
-"Ohne Ihre Bestätigung zieht Tagesmappe den übertragenen Resturlaub nicht ab. "
-"Er bleibt erhalten und wird ins nächste Jahr übertragen."
-msgstr ""
-"Without your confirmation, Tagesmappe does not deduct the carried-over "
-"leave. It is kept and carried over into the next year."
-
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:152
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:14
-msgid ""
-"Tagesmappe verschickt den Hinweis nicht und prüft ihn nicht. Für den "
-"Hinweis, seinen Inhalt, den Zeitpunkt und den Nachweis sind Sie "
-"verantwortlich."
-msgstr ""
-"Tagesmappe neither sends nor checks the notice. You are responsible for the "
-"notice, its content, its timing and the proof."
-
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:153
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:16
 #: .\attendance\templates\attendance\leave_expiry_notices.html:66
 #: .\pages\templates\pages\urlaubsverwaltung.html:147
 msgid "Ratgeber: Wann verfällt Resturlaub?"
 msgstr "Guide (in German): When does carryover leave expire?"
 
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:157
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:18
 #: .\attendance\templates\attendance\emails\leave_request_body.html:137
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:10
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:145
@@ -377,8 +310,6 @@ msgstr "Guide (in German): When does carryover leave expire?"
 msgid "Bei Fragen erreichen Sie uns jederzeit unter"
 msgstr "If you have any questions, you can reach us at any time at"
 
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:163
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:20
 #: .\attendance\templates\attendance\emails\leave_request_body.html:143
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:12
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:151
@@ -406,8 +337,6 @@ msgstr "If you have any questions, you can reach us at any time at"
 msgid "Mit freundlichen Grüßen"
 msgstr "Kind regards"
 
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.html:164
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_body.txt:21
 #: .\attendance\templates\attendance\emails\leave_request_body.html:144
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:13
 #: .\attendance\templates\attendance\emails\leave_request_decision_body.html:152
@@ -434,11 +363,6 @@ msgstr "Kind regards"
 #: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:15
 msgid "Ihr Tagesmappe-Team"
 msgstr "Your Tagesmappe Team"
-
-#: .\attendance\templates\attendance\emails\leave_expiry_reminder_subject.txt:1
-#, python-format
-msgid "Erinnerung: Hinweis auf Urlaubsverfall am %(deadline_date)s"
-msgstr "Reminder: leave expiry notice for %(deadline_date)s"
 
 #: .\attendance\templates\attendance\emails\leave_request_body.html:100
 #: .\attendance\templates\attendance\emails\leave_request_body.txt:3
@@ -600,28 +524,10 @@ msgstr "Leave agreements"
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: .\attendance\templates\attendance\leave_expiry_notices.html:39
-msgid "Vorheriger Verfall"
-msgstr "Previous expiry date"
-
 #: .\attendance\templates\attendance\leave_expiry_notices.html:42
 #, python-format
 msgid "Verfall am %(deadline_date)s"
 msgstr "Expiry on %(deadline_date)s"
-
-#: .\attendance\templates\attendance\leave_expiry_notices.html:47
-msgid "Nächster Verfall"
-msgstr "Next expiry date"
-
-#: .\attendance\templates\attendance\leave_expiry_notices.html:52
-msgid ""
-"Resturlaub verfällt nur, wenn Sie Ihre Mitarbeiter rechtzeitig aufgefordert "
-"haben, ihren Urlaub zu nehmen. Sie müssen sie auch auf den Verfall "
-"hinweisen. So gehen Sie vor:"
-msgstr ""
-"Unused vacation time expires only if you have reminded your employees in a "
-"timely manner to take their vacation. You must also inform them that it will "
-"expire. Here’s what to do:"
 
 #: .\attendance\templates\attendance\leave_expiry_notices.html:58
 msgid ""
@@ -634,17 +540,6 @@ msgstr ""
 #: .\attendance\templates\attendance\leave_expiry_notices.html:60
 msgid "Bestätigen Sie hier, wen Sie an welchem Tag hingewiesen haben."
 msgstr "Confirm here whom you informed and on which day."
-
-#: .\attendance\templates\attendance\leave_expiry_notices.html:63
-#, python-format
-msgid ""
-"Tagesmappe zieht Resturlaub, der bis zum %(deadline_date)s nicht genommen "
-"wurde, nur bei bestätigten Mitarbeitern ab. Bei allen anderen bleibt er "
-"erhalten und wird ins nächste Jahr übertragen."
-msgstr ""
-"Tagesmappe only deducts carried-over leave not taken by %(deadline_date)s "
-"for confirmed employees. For everyone else it is kept and carried over into "
-"the next year."
 
 #: .\attendance\templates\attendance\leave_expiry_notices.html:92
 #: .\attendance\templates\attendance\working_hours.html:175
@@ -666,11 +561,6 @@ msgstr "Remaining Leave Days"
 #: .\attendance\templates\attendance\leave_expiry_notices.html:101
 msgid "Aktion"
 msgstr "Action"
-
-#: .\attendance\templates\attendance\leave_expiry_notices.html:127
-#, python-format
-msgid "Hingewiesen am %(informed_on)s"
-msgstr "Informed on %(informed_on)s"
 
 #: .\attendance\templates\attendance\leave_expiry_notices.html:133
 #, python-format
@@ -896,10 +786,6 @@ msgstr "Total working hours (excluding leave and sick days)"
 #: .\attendance\templates\attendance\team_leave_overview.html:6
 msgid "Abwesenheit im Team"
 msgstr "Team Absences"
-
-#: .\attendance\templates\attendance\team_leave_overview.html:79
-msgid "Resturlaub Hinweis:"
-msgstr "Carryover leave notice:"
 
 #: .\attendance\templates\attendance\team_leave_overview.html:81
 msgid "bestätigt"
@@ -1740,21 +1626,6 @@ msgstr "Remaining leave"
 #: .\business\export.py:163
 msgid "Zeitpunkt der Berechnung"
 msgstr "Time of calculation"
-
-#: .\business\export.py:169
-msgid ""
-"Bestätigungen des Inhabers oder eines Admins, dass ein Mitarbeiter auf den "
-"Verfall seines übertragenen Resturlaubs hingewiesen wurde, auch "
-"zurückgenommene. Ohne gültige Bestätigung verfällt der Resturlaub in "
-"Tagesmappe nicht."
-msgstr ""
-"Confirmations by the owner or an admin that an employee was told about the "
-"expiry of their carried-over leave, including withdrawn ones. Without a "
-"valid confirmation, carried-over leave does not expire in Tagesmappe."
-
-#: .\business\export.py:180
-msgid "Verfall des übertragenen Resturlaubs (31. März)"
-msgstr "Expiry date of the carried-over leave (31 March)"
 
 #: .\business\export.py:182
 msgid "Tag des Hinweises an den Mitarbeiter"
@@ -2986,23 +2857,6 @@ msgstr "A half day counts as 0.5 leave days."
 msgid "Was passiert mit meinem Resturlaub am Jahresende?"
 msgstr "What happens to my remaining leave at the end of the year?"
 
-#: .\pages\templates\pages\help.html:261
-msgid ""
-"Nicht genommener Jahresurlaub wird ins nächste Jahr übertragen. Übertragenen "
-"Urlaub, der bis zum 31. März nicht genommen wurde, zieht Tagesmappe nur ab, "
-"wenn Ihr Arbeitgeber in Tagesmappe bestätigt hat, Sie auf den Verfall "
-"hingewiesen zu haben. Ohne diese Bestätigung bleibt er erhalten und wird "
-"wieder ins nächste Jahr übertragen. Ihre Übersicht im Bereich „Abwesenheit“ "
-"zeigt Ihnen Anspruch, übertragene Tage, verbleibende Tage und ob der Hinweis "
-"bestätigt wurde."
-msgstr ""
-"Unused annual leave is carried over to the next year. Tagesmappe only "
-"deducts carried-over leave that has not been taken by 31 March if your "
-"employer has confirmed in Tagesmappe that they told you about the expiry. "
-"Without this confirmation it is kept and carried over into the next year "
-"again. Your overview in the “Absence” section shows your entitlement, "
-"carried-over days, remaining days and whether the notice was confirmed."
-
 #: .\pages\templates\pages\help.html:263
 #, python-format
 msgid ""
@@ -3072,36 +2926,6 @@ msgstr ""
 #: .\pages\templates\pages\help.html:320
 msgid "Wie bestätige ich den Hinweis auf den Urlaubsverfall?"
 msgstr "How do I confirm the leave expiry notice?"
-
-#: .\pages\templates\pages\help.html:324
-#, python-format
-msgid ""
-"Übertragener Resturlaub verfällt nur, wenn die Mitarbeiter rechtzeitig "
-"aufgefordert wurden, ihren Urlaub zu nehmen, und auf den Verfall hingewiesen "
-"wurden. Ist das geschehen, bestätigen Sie unter <a "
-"href=\"%(leave_expiry_notices_url)s\">Urlaubsverfall</a>, wer an welchem Tag "
-"hingewiesen wurde. Sie bestätigen für die Mitarbeiter und den anderen Admin, "
-"nicht für sich selbst und nicht für den Inhaber."
-msgstr ""
-"Carried-over leave only expires if the employees were asked in good time to "
-"take their leave and were told that it would otherwise expire. Once that has "
-"happened, confirm under <a href=\"%(leave_expiry_notices_url)s\">Leave "
-"expiry</a> who was informed and on which day. You confirm for the employees "
-"and the other admin, not for yourself and not for the owner."
-
-#: .\pages\templates\pages\help.html:330
-#, python-format
-msgid ""
-"Nur bei bestätigten Mitarbeitern zieht Tagesmappe Resturlaub ab, der bis zum "
-"31. März nicht genommen wurde. Im Januar und im Oktober erinnert Tagesmappe "
-"Sie per E-Mail. Tagesmappe verschickt den Hinweis nicht und prüft ihn nicht. "
-"Mehr dazu im Ratgeber: <a href=\"%(guide_carryover_url)s\">Wann verfällt "
-"Resturlaub?</a>"
-msgstr ""
-"Tagesmappe only deducts carried-over leave not taken by 31 March for "
-"confirmed employees. In January and October, Tagesmappe reminds you by "
-"email. Tagesmappe neither sends nor checks the notice. More in our guide (in "
-"German): <a href=\"%(guide_carryover_url)s\">Wann verfällt Resturlaub?</a>"
 
 #: .\pages\templates\pages\help.html:344
 msgid "Für Inhaber"
@@ -3201,40 +3025,6 @@ msgstr ""
 "href=\"%(team_leave_requests_url)s\">Leave requests</a>. While requests are "
 "awaiting your decision, the menu shows a notification dot next to “Absence”. "
 "You also receive an email for each new request."
-
-#: .\pages\templates\pages\help.html:434
-msgid "Wann zieht Tagesmappe übertragenen Resturlaub ab?"
-msgstr "When does Tagesmappe deduct carried-over leave?"
-
-#: .\pages\templates\pages\help.html:438
-#, python-format
-msgid ""
-"Übertragener Resturlaub verfällt nur, wenn Sie Ihre Mitarbeiter rechtzeitig "
-"aufgefordert haben, ihren Urlaub zu nehmen, und sie auf den Verfall "
-"hingewiesen haben. Schicken Sie den Hinweis in Textform, zum Beispiel per E-"
-"Mail, und bewahren Sie einen Nachweis auf. Bestätigen Sie danach unter <a "
-"href=\"%(leave_expiry_notices_url)s\">Urlaubsverfall</a>, wen Sie an welchem "
-"Tag hingewiesen haben. Sie können einzelne Mitarbeiter oder alle auf einmal "
-"auswählen."
-msgstr ""
-"Carried-over leave only expires if you asked your employees in good time to "
-"take their leave and told them that it would otherwise expire. Send the "
-"notice in text form, for example by email, and keep proof that you sent it. "
-"Then confirm under <a href=\"%(leave_expiry_notices_url)s\">Leave expiry</a> "
-"whom you informed and on which day. You can select individual employees or "
-"all of them at once."
-
-#: .\pages\templates\pages\help.html:445
-msgid ""
-"Nur bei bestätigten Mitarbeitern zieht Tagesmappe Resturlaub ab, der bis zum "
-"31. März nicht genommen wurde. Bei allen anderen bleibt er erhalten. Ihr "
-"eigener Resturlaub als Inhaber verfällt nicht. Im Januar und im Oktober "
-"erinnert Tagesmappe Sie und Ihre Admins per E-Mail."
-msgstr ""
-"Tagesmappe only deducts carried-over leave not taken by 31 March for "
-"confirmed employees. For everyone else it is kept. Your own leave as the "
-"owner does not expire. In January and October, Tagesmappe reminds you and "
-"your admins by email."
 
 #: .\pages\templates\pages\help.html:449
 #, python-format
@@ -3772,19 +3562,6 @@ msgstr ""
 msgid "Wie berechnet Tagesmappe die Urlaubstage?"
 msgstr "How does Tagesmappe calculate leave days?"
 
-#: .\pages\templates\pages\index.html:448
-#: .\pages\templates\pages\urlaubsverwaltung.html:82
-msgid ""
-"Gesetzliche Feiertage im jeweiligen Bundesland werden nicht als Urlaubstage "
-"abgezogen, ebenso wenig arbeitsfreie Wochenenden. Ein halber Tag zählt als "
-"0,5 Urlaubstage. Im Eintrittsjahr kann der Urlaubsanspruch anteilig "
-"festgelegt werden, und nicht genommener Urlaub wird ins Folgejahr übertragen."
-msgstr ""
-"Public holidays in the relevant federal state are not deducted as leave "
-"days, and neither are non-working weekends. A half day counts as 0.5 leave "
-"days. In the year of joining, the leave entitlement can be set on a pro-rata "
-"basis, and untaken leave is carried over to the following year."
-
 #: .\pages\templates\pages\index.html:458
 msgid "Wo werden meine Daten gespeichert?"
 msgstr "Where is my data stored?"
@@ -4120,14 +3897,6 @@ msgstr ""
 "Email to the owner for every new request and to the employee for every "
 "decision"
 
-#: .\pages\templates\pages\urlaubsverwaltung.html:111
-msgid ""
-"Bestätigung des Hinweises auf den Urlaubsverfall, mit Erinnerung im Januar "
-"und Oktober"
-msgstr ""
-"Confirmation of the leave expiry notice, with reminders in January and "
-"October"
-
 #: .\pages\templates\pages\urlaubsverwaltung.html:113
 msgid "Abwesenheitsverlauf und verbleibende Urlaubstage für jeden Mitarbeiter"
 msgstr "Absence history and remaining leave days for every employee"
@@ -4160,18 +3929,6 @@ msgstr ""
 "Carried-over leave usually has to be taken by 31 March of the following "
 "year. However, statutory leave only expires if you asked your employees in "
 "good time to take their leave and told them that it would otherwise expire."
-
-#: .\pages\templates\pages\urlaubsverwaltung.html:145
-msgid ""
-"In Tagesmappe bestätigen Sie, wen Sie an welchem Tag hingewiesen haben. Erst "
-"dann zieht Tagesmappe Resturlaub ab, der bis zum 31. März nicht genommen "
-"wurde. Im Januar und im Oktober erinnert Tagesmappe Sie per E-Mail. Den "
-"Hinweis selbst schicken Sie in Textform."
-msgstr ""
-"In Tagesmappe you confirm whom you informed and on which day. Only then does "
-"Tagesmappe deduct carried-over leave not taken by 31 March. In January and "
-"October, Tagesmappe reminds you by email. You send the notice itself in text "
-"form."
 
 #: .\pages\templates\pages\urlaubsverwaltung.html:156
 msgid "Häufige Fragen zur Urlaubsverwaltung"
@@ -5532,3 +5289,283 @@ msgstr "Please try again later or contact"
 #: .\templates\errors\500.html:23
 msgid "Drei Server-Tower in blauem Licht"
 msgstr "Three tower servers in blue light"
+
+#: .\attendance\templates\attendance\leave_expiry_notices.html:43
+#, python-format
+msgid "Aktueller Zeitraum: Q1 (%(start)s – %(end)s), übertragener Resturlaub"
+msgstr "Current period: Q1 (%(start)s – %(end)s), carried-over leave"
+
+#: .\attendance\templates\attendance\leave_expiry_notices.html:46
+#, python-format
+msgid "Aktueller Zeitraum: Q2–Q4 (%(start)s – %(end)s), Jahresurlaub"
+msgstr "Current period: Q2–Q4 (%(start)s – %(end)s), annual leave"
+
+#: .\business\export.py:159
+msgid ""
+"Am Jahresende verfallener Urlaub (nur mit bestätigtem Hinweis, siehe "
+"leave_expiry_notices)"
+msgstr ""
+"Leave expired at the end of the year (only with a confirmed notice, see "
+"leave_expiry_notices)"
+
+#: .\business\export.py:172
+msgid ""
+"Bestätigungen des Inhabers oder eines Admins, dass ein Mitarbeiter auf den "
+"Verfall seines Urlaubs hingewiesen wurde, auch zurückgenommene: zum 31. März"
+" für übertragenen Resturlaub, zum 31. Dezember für den Jahresurlaub. Ohne "
+"gültige Bestätigung verfällt der Urlaub in Tagesmappe nicht."
+msgstr ""
+"Confirmations by the owner or an admin that an employee was told about the "
+"expiry of their leave, including withdrawn ones: by 31 March for carried-"
+"over leave, by 31 December for annual leave. Without a valid confirmation, "
+"leave does not expire in Tagesmappe."
+
+#: .\attendance\templates\attendance\leave_expiry_notices.html:62
+msgid ""
+"Hinweis auf den Jahresurlaub. Mit Bestätigung verfällt Urlaub, der bis zum "
+"31. Dezember nicht genommen wurde. Ohne Bestätigung wird er ins nächste Jahr"
+" übertragen."
+msgstr ""
+"Notice about annual leave. With a confirmation, leave not taken by 31 "
+"December expires. Without one, it is carried over into the next year."
+
+#: .\attendance\templates\attendance\leave_expiry_notices.html:59
+msgid ""
+"Hinweis auf den übertragenen Resturlaub. Mit Bestätigung verfällt "
+"Resturlaub, der bis zum 31. März nicht genommen wurde. Ohne Bestätigung "
+"bleibt er erhalten."
+msgstr ""
+"Notice about carried-over leave. With a confirmation, carried-over leave not"
+" taken by 31 March expires. Without one, it is kept."
+
+#: .\attendance\templates\attendance\team_leave_overview.html:85
+msgid "Hinweis:"
+msgstr "Notice:"
+
+#: .\attendance\templates\attendance\leave_expiry_notices.html:270
+#, python-format
+msgid ""
+"Ich bestätige, dass die ausgewählten Mitarbeiter am angegebenen Tag in "
+"Textform aufgefordert wurden, ihren Urlaub zu nehmen. Sie wurden darauf "
+"hingewiesen, dass nicht genommener Urlaub am %(deadline_date)s verfällt."
+msgstr ""
+"I confirm that the selected employees were notified in writing on the "
+"specified date to take their leave. They were informed that any leave not "
+"taken will expire on %(deadline_date)s."
+
+#: .\attendance\templates\attendance\_leave_year_summary.html:84
+#, python-format
+msgid ""
+"Ihr Arbeitgeber hat bestätigt, Sie am %(informed_on)s darauf hingewiesen zu "
+"haben, dass Ihr Urlaub am %(deadline_date)s verfällt, wenn Sie ihn bis dahin"
+" nicht nehmen."
+msgstr ""
+"Your employer has confirmed that on %(informed_on)s they told you that your "
+"leave expires on %(deadline_date)s if you do not take it by then."
+
+#: .\attendance\templates\attendance\_leave_year_summary.html:88
+#, python-format
+msgid ""
+"Ihr Arbeitgeber hat noch nicht bestätigt, Sie auf den Verfall Ihres Urlaubs "
+"am %(deadline_date)s hingewiesen zu haben. Ohne diese Bestätigung wird Ihr "
+"Urlaub ins nächste Jahr übertragen."
+msgstr ""
+"Your employer has not yet confirmed that they told you about the expiry of "
+"your leave on %(deadline_date)s. Without this confirmation, your leave is "
+"carried over into the next year."
+
+#: .\attendance\templates\attendance\_leave_year_summary.html:36
+#: .\attendance\templates\attendance\team_leave_overview.html:51
+#, python-format
+msgid "Jahresurlaub Abgelaufen (nach dem %(deadline_date)s)"
+msgstr "Annual leave expired (after %(deadline_date)s)"
+
+#: .\attendance\templates\attendance\_leave_year_summary.html:34
+#: .\attendance\templates\attendance\team_leave_overview.html:49
+msgid "Jahresurlaub Hinweis"
+msgstr "Annual leave notice"
+
+#: .\attendance\templates\attendance\leave_expiry_notices.html:228
+#: .\attendance\templates\attendance\leave_expiry_notices.html:229
+msgid "Nicht fällig"
+msgstr "Not due"
+
+#: .\attendance\templates\attendance\leave_expiry_notices.html:58
+msgid "Q1 (Januar bis März):"
+msgstr "Q1 (January to March):"
+
+#: .\attendance\templates\attendance\leave_expiry_notices.html:61
+msgid "Q2–Q4 (April bis Dezember):"
+msgstr "Q2–Q4 (April to December):"
+
+#: .\attendance\templates\attendance\leave_expiry_notices.html:73
+#, python-format
+msgid ""
+"Tagesmappe zieht Resturlaub, der bis zum %(deadline_date)s nicht genommen "
+"wurde, nur bei bestätigten Mitarbeitern ab. Bei allen anderen bleibt er "
+"erhalten."
+msgstr ""
+"Tagesmappe only deducts carried-over leave not taken by %(deadline_date)s "
+"for confirmed employees. For everyone else it is kept."
+
+#: .\attendance\templates\attendance\leave_expiry_notices.html:77
+#, python-format
+msgid ""
+"Tagesmappe zieht Urlaub, der bis zum %(deadline_date)s nicht genommen wurde,"
+" nur bei bestätigten Mitarbeitern ab. Bei allen anderen wird er ins nächste "
+"Jahr übertragen."
+msgstr ""
+"Tagesmappe only deducts leave not taken by %(deadline_date)s for confirmed "
+"employees. For everyone else it is carried over into the next year."
+
+#: .\attendance\templates\attendance\leave_expiry_notices.html:53
+msgid ""
+"Urlaub verfällt nur, wenn Sie Ihre Mitarbeiter rechtzeitig aufgefordert "
+"haben, ihn zu nehmen, und sie auf den Verfall hingewiesen haben. Dafür gibt "
+"es zwei Zeiträume:"
+msgstr ""
+"Leave only expires if you asked your employees in time to take it and told "
+"them that it would expire. There are two periods for this:"
+
+#: .\attendance\templates\attendance\team_leave_overview.html:95
+#, python-format
+msgid ""
+"Urlaub, der bis zum %(deadline_date)s nicht genommen wurde, zieht Tagesmappe"
+" nur ab, wenn Sie bestätigt haben, dass Sie den Mitarbeiter im 2. bis 4. "
+"Quartal auf den Verfall hingewiesen haben. Sonst wird er ins nächste Jahr "
+"übertragen. Ihr eigener Urlaub als Inhaber verfällt nicht."
+msgstr ""
+"Tagesmappe only deducts leave not taken by %(deadline_date)s once you have "
+"confirmed that you told the employee about the expiry in Q2–Q4. Otherwise it"
+" is carried over into the next year. Your own leave as the owner does not "
+"expire."
+
+#: .\business\export.py:185
+msgid ""
+"Verfall: 31. März (übertragener Resturlaub) oder 31. Dezember (Jahresurlaub)"
+msgstr ""
+"Expiry date: 31 March (carried-over leave) or 31 December (annual leave)"
+
+#: .\attendance\templates\attendance\leave_expiry_notices.html:248
+msgid "nicht fällig"
+msgstr "not due"
+
+#: .\attendance\templates\attendance\leave_expiry_notices.html:195
+msgid "Übersicht der Hinweise"
+msgstr "Overview of notices"
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:111
+msgid ""
+"Bestätigung des Hinweises auf den Urlaubsverfall zum 31. März und zum 31. "
+"Dezember"
+msgstr "Confirmation of the leave expiry notice for 31 March and 31 December"
+
+#: .\pages\templates\pages\help.html:339
+msgid "Die Seite zeigt immer den aktuellen Zeitraum:"
+msgstr "The page always shows the current period:"
+
+#: .\pages\templates\pages\index.html:448
+#: .\pages\templates\pages\urlaubsverwaltung.html:82
+msgid ""
+"Gesetzliche Feiertage im jeweiligen Bundesland werden nicht als Urlaubstage "
+"abgezogen, ebenso wenig arbeitsfreie Wochenenden. Ein halber Tag zählt als "
+"0,5 Urlaubstage. Im Eintrittsjahr kann der Urlaubsanspruch anteilig "
+"festgelegt werden. Nicht genommener Urlaub wird ins Folgejahr übertragen, "
+"außer Sie haben bestätigt, dass Sie den Mitarbeiter auf den Verfall "
+"hingewiesen haben."
+msgstr ""
+"Public holidays in the relevant federal state are not deducted as leave "
+"days, and neither are non-working weekends. A half day counts as 0.5 leave "
+"days. In the year of joining, the leave entitlement can be set on a pro-rata"
+" basis. Untaken leave is carried over to the following year, unless you have"
+" confirmed that you told the employee about its expiry."
+
+#: .\pages\templates\pages\help.html:271
+msgid ""
+"Ihre Übersicht im Bereich „Abwesenheit“ zeigt Ihnen Anspruch, übertragene "
+"Tage, verbleibende Tage und ob die Hinweise bestätigt wurden."
+msgstr ""
+"Your overview in the “Absence” section shows your entitlement, carried-over "
+"days, remaining days and whether the notices were confirmed."
+
+#: .\pages\templates\pages\urlaubsverwaltung.html:145
+msgid ""
+"In Tagesmappe bestätigen Sie, wen Sie an welchem Tag hingewiesen haben: von "
+"Januar bis März für den übertragenen Resturlaub, von April bis Dezember für "
+"den Jahresurlaub. Erst dann zieht Tagesmappe Resturlaub ab, der bis zum 31. "
+"März nicht genommen wurde, und Urlaub, der bis zum 31. Dezember nicht "
+"genommen wurde. Den Hinweis selbst schicken Sie in Textform."
+msgstr ""
+"In Tagesmappe you confirm whom you informed and on which day: from January "
+"to March for carried-over leave, from April to December for annual leave. "
+"Only then does Tagesmappe deduct carried-over leave not taken by 31 March "
+"and leave not taken by 31 December. You send the notice itself in text form."
+
+#: .\pages\templates\pages\help.html:348
+#, python-format
+msgid ""
+"Nach dem Verfallstag können Sie die Bestätigungen nicht mehr ändern. "
+"Tagesmappe verschickt den Hinweis nicht und prüft ihn nicht. Mehr dazu im "
+"Ratgeber: <a href=\"%(guide_carryover_url)s\">Wann verfällt Resturlaub?</a>"
+msgstr ""
+"After the expiry date, you can no longer change the confirmations. "
+"Tagesmappe neither sends nor checks the notice. More in our guide (in "
+"German): <a href=\"%(guide_carryover_url)s\">Wann verfällt Resturlaub?</a>"
+
+#: .\pages\templates\pages\help.html:261
+msgid ""
+"Nicht genommenen Urlaub zieht Tagesmappe nur ab, wenn Ihr Arbeitgeber in "
+"Tagesmappe bestätigt hat, Sie auf den Verfall hingewiesen zu haben. Dafür "
+"gibt es zwei Zeiträume:"
+msgstr ""
+"Tagesmappe only deducts untaken leave if your employer has confirmed in "
+"Tagesmappe that they told you about its expiry. There are two periods for "
+"this:"
+
+#: .\pages\templates\pages\help.html:469
+msgid ""
+"Nur bei bestätigten Mitarbeitern zieht Tagesmappe Urlaub ab. Nach dem "
+"Verfallstag können Sie die Bestätigungen nicht mehr ändern. Ihr eigener "
+"Urlaub als Inhaber verfällt nicht."
+msgstr ""
+"Tagesmappe only deducts leave for confirmed employees. After the expiry "
+"date, you can no longer change the confirmations. Your own leave as the "
+"owner does not expire."
+
+#: .\pages\templates\pages\help.html:455
+#, python-format
+msgid ""
+"Urlaub verfällt nur, wenn Sie Ihre Mitarbeiter rechtzeitig aufgefordert "
+"haben, ihn zu nehmen, und sie auf den Verfall hingewiesen haben. Schicken "
+"Sie den Hinweis in Textform, zum Beispiel per E-Mail, und bewahren Sie einen"
+" Nachweis auf. Bestätigen Sie danach unter <a "
+"href=\"%(leave_expiry_notices_url)s\">Urlaubsverfall</a>, wen Sie an welchem"
+" Tag hingewiesen haben. Sie können einzelne Mitarbeiter oder alle auf einmal"
+" auswählen. Die Seite zeigt immer den aktuellen Zeitraum:"
+msgstr ""
+"Leave only expires if you asked your employees in good time to take it and "
+"told them that it would otherwise expire. Send the notice in text form, for "
+"example by email, and keep proof that you sent it. Then confirm under <a "
+"href=\"%(leave_expiry_notices_url)s\">Leave expiry</a> whom you informed and"
+" on which day. You can select individual employees or all of them at once. "
+"The page always shows the current period:"
+
+#: .\pages\templates\pages\help.html:334
+#, python-format
+msgid ""
+"Urlaub verfällt nur, wenn die Mitarbeiter rechtzeitig aufgefordert wurden, "
+"ihn zu nehmen, und auf den Verfall hingewiesen wurden. Ist das geschehen, "
+"bestätigen Sie unter <a "
+"href=\"%(leave_expiry_notices_url)s\">Urlaubsverfall</a>, wer an welchem Tag"
+" hingewiesen wurde. Sie bestätigen für die Mitarbeiter und den anderen "
+"Admin, nicht für sich selbst und nicht für den Inhaber."
+msgstr ""
+"Leave only expires if the employees were asked in good time to take it and "
+"were told that it would otherwise expire. Once that has happened, confirm "
+"under <a href=\"%(leave_expiry_notices_url)s\">Leave expiry</a> who was "
+"informed and on which day. You confirm for the employees and the other "
+"admin, not for yourself and not for the owner."
+
+#: .\pages\templates\pages\help.html:451
+msgid "Wann zieht Tagesmappe nicht genommenen Urlaub ab?"
+msgstr "When does Tagesmappe deduct untaken leave?"

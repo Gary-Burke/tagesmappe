@@ -33,126 +33,220 @@
 
         <h1 class="col-12 text-center mb-2 h2">{% trans "Hinweis auf Urlaubsverfall" %}</h1>
 
-        <!-- Deadline navigation -->
-        <div class="col-10 d-flex flex-row justify-content-center align-items-center mb-3">
-            <a href="?year={{ prev_year }}" id="prev" class="me-sm-4 {% if not prev_year %}invisible{% endif %}"
-                aria-label="{% trans 'Vorheriger Verfall' %}"><i class="fa-solid fa-circle-chevron-left"></i></a>
-
-            <h2 class="text-center m-0 h4">
-                {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Verfall am
-                {{ deadline_date }}{% endblocktrans %}
-            </h2>
-
-            <a href="?year={{ next_year }}" id="next" class="ms-sm-4 {% if not next_year %}invisible{% endif %}"
-                aria-label="{% trans 'Nächster Verfall' %}"><i class="fa-solid fa-circle-chevron-right"></i></a>
-        </div>
+        <!-- Current period: only its deadline can be confirmed -->
+        <h2 class="col-12 text-center mb-1 h4">
+            {% blocktrans trimmed with deadline_date=notice_deadline|date:"d.m.Y" %}Verfall am
+            {{ deadline_date }}{% endblocktrans %}
+        </h2>
+        <p class="col-12 text-center mb-3" data-id="notice-period">
+            {% if is_carryover_period %}
+            {% blocktrans trimmed with start=notice_period_start|date:"d.m.Y" end=notice_deadline|date:"d.m.Y" %}Aktueller
+            Zeitraum: Q1 ({{ start }} – {{ end }}), übertragener Resturlaub{% endblocktrans %}
+            {% else %}
+            {% blocktrans trimmed with start=notice_period_start|date:"d.m.Y" end=notice_deadline|date:"d.m.Y" %}Aktueller
+            Zeitraum: Q2–Q4 ({{ start }} – {{ end }}), Jahresurlaub{% endblocktrans %}
+            {% endif %}
+        </p>
 
         <!-- How it works -->
         <div class="col-12 col-lg-10 mb-4">
-            <p>{% blocktrans trimmed %}Resturlaub verfällt nur, wenn Sie Ihre Mitarbeiter rechtzeitig
-                aufgefordert haben, ihren Urlaub zu nehmen. Sie müssen sie auch auf den Verfall hinweisen. So gehen Sie
-                vor:
+            <p>{% blocktrans trimmed %}Urlaub verfällt nur, wenn Sie Ihre Mitarbeiter rechtzeitig aufgefordert
+                haben, ihn zu nehmen, und sie auf den Verfall hingewiesen haben. Dafür gibt es zwei Zeiträume:
                 {% endblocktrans %}
             </p>
+            <ul>
+                <li><strong>{% trans "Q1 (Januar bis März):" %}</strong>
+                    {% trans "Hinweis auf den übertragenen Resturlaub. Mit Bestätigung verfällt Resturlaub, der bis zum 31. März nicht genommen wurde. Ohne Bestätigung bleibt er erhalten." %}
+                </li>
+                <li><strong>{% trans "Q2–Q4 (April bis Dezember):" %}</strong>
+                    {% trans "Hinweis auf den Jahresurlaub. Mit Bestätigung verfällt Urlaub, der bis zum 31. Dezember nicht genommen wurde. Ohne Bestätigung wird er ins nächste Jahr übertragen." %}
+                </li>
+            </ul>
+            <p>{% trans "So gehen Sie vor:" %}</p>
             <ol>
                 <li>{% trans "Schicken Sie jedem Mitarbeiter den Hinweis in Textform, zum Beispiel per E-Mail, und bewahren Sie einen Nachweis auf." %}
                 </li>
                 <li>{% trans "Bestätigen Sie hier, wen Sie an welchem Tag hingewiesen haben." %}</li>
             </ol>
             <p class="mb-0">
-                {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Tagesmappe zieht Resturlaub,
+                {% if is_carryover_period %}
+                {% blocktrans trimmed with deadline_date=notice_deadline|date:"d.m.Y" %}Tagesmappe zieht Resturlaub,
                 der bis zum {{ deadline_date }} nicht genommen wurde, nur bei bestätigten Mitarbeitern ab. Bei allen
-                anderen bleibt er erhalten und wird ins nächste Jahr übertragen.{% endblocktrans %}
+                anderen bleibt er erhalten.{% endblocktrans %}
+                {% else %}
+                {% blocktrans trimmed with deadline_date=notice_deadline|date:"d.m.Y" %}Tagesmappe zieht Urlaub, der
+                bis zum {{ deadline_date }} nicht genommen wurde, nur bei bestätigten Mitarbeitern ab. Bei allen
+                anderen wird er ins nächste Jahr übertragen.{% endblocktrans %}
+                {% endif %}
                 <a href="{{ guide_carryover_url }}" class="links">{% trans "Ratgeber: Wann verfällt Resturlaub?" %}</a>
             </p>
         </div>
 
         {% if rows %}
-        <form method="POST" action="?year={{ year }}" id="expiry-notice-form" novalidate style="max-width: 65rem;">
+        <form method="POST" action="{% url 'leave_expiry_notices' %}" id="expiry-notice-form" novalidate>
             {% csrf_token %}
+            {# The deadline shown, not the one posted: after an error the form is for the current deadline again #}
+            <input type="hidden" name="deadline" value="{{ notice_deadline|date:'Y-m-d' }}">
 
-            {% if form.non_field_errors or form.employees.errors %}
+            {% if form.non_field_errors or form.deadline.errors or form.employees.errors %}
             <div class="alert alert-danger" role="alert">
                 {{ form.non_field_errors }}
+                {{ form.deadline.errors }}
                 {{ form.employees.errors }}
             </div>
             {% endif %}
 
-            <!-- Table Employees -->
-            <div class="table-responsive">
-                <table class="table table-hover table-bordered">
-                    <thead>
-                        <tr>
-                            <th>
-                                {% if has_unconfirmed and not request.account_read_only %}
-                                {# Shown by leave_expiry_notices.js; without JavaScript the boxes are ticked one by one. #}
-                                {# hidden is on the wrapper: d-flex would override it. #}
-                                <div id="select-all-wrapper" hidden>
-                                    <div class="d-flex flex-row flex-wrap justify-content-evenly">
-                                        <label for="select-all-employees">{% trans "Alle" %}</label>
-                                        <input type="checkbox" id="select-all-employees" class="form-check-input">
-                                    </div>
-                                </div>
-                                {% endif %}
-                            </th>
-                            <th>{% trans "Name" %}</th>
-                            <th>{% trans "Aktueller Resturlaub" %}</th>
-                            <th>{% trans "Status" %}</th>
-                            <th><span class="visually-hidden">{% trans "Aktion" %}</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in rows %}
-                        <tr>
-                            <td>
-                                {% if not row.notice and not request.account_read_only %}
-                                <input type="checkbox" class="form-check-input ms-2" name="employees"
-                                    value="{{ row.employee.pk }}" id="employee-{{ row.employee.pk }}"
-                                    {% if row.employee.pk|stringformat:"s" in selected_employees %}checked{% endif %}>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {# A label only where there is a checkbox for it #}
-                                {% if not row.notice and not request.account_read_only %}
-                                <label for="employee-{{ row.employee.pk }}">{{ row.employee.first_name }}
-                                    {{ row.employee.last_name }}</label>
-                                {% else %}
-                                {{ row.employee.first_name }} {{ row.employee.last_name }}
-                                {% endif %}
-                            </td>
-                            <td>{{ row.open_days|floatformat:"-1" }}</td>
-                            <td data-id="notice-status">
-                                {% if row.notice %}
-                                <span class="text-success fw-semibold">
-                                    {% blocktrans trimmed with informed_on=row.notice.informed_on|date:"d.m.Y" %}Hingewiesen
-                                    am {{ informed_on }}{% endblocktrans %}
-                                </span>
-                                <br>
-                                <small class="text-body-secondary">
-                                    {% if row.notice.confirmed_by %}
-                                    {% blocktrans trimmed with first_name=row.notice.confirmed_by.first_name last_name=row.notice.confirmed_by.last_name confirmed_at=row.notice.confirmed_at|date:"d.m.Y" %}bestätigt
-                                    von {{ first_name }} {{ last_name }} am {{ confirmed_at }}{% endblocktrans %}
+            <div class="row g-3">
+                <div class="col-12 col-xl-7">
+                    <!-- Table Employees: the current period -->
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered caption-top">
+                            <caption class="pt-0">
+                                {% if is_carryover_period %}Q1{% else %}Q2–Q4{% endif %} {{ year }}
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th>
+                                        {% if has_unconfirmed and not request.account_read_only %}
+                                        {# Shown by leave_expiry_notices.js; without JavaScript the boxes are ticked one by one. #}
+                                        {# hidden is on the wrapper: d-flex would override it. #}
+                                        <div id="select-all-wrapper" hidden>
+                                            <div class="d-flex flex-row flex-wrap justify-content-evenly">
+                                                <label for="select-all-employees">{% trans "Alle" %}</label>
+                                                <input type="checkbox" id="select-all-employees" class="form-check-input">
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </th>
+                                    <th>{% trans "Name" %}</th>
+                                    {% if is_carryover_period %}
+                                    <th>{% trans "Aktueller Resturlaub" %}</th>
                                     {% else %}
-                                    {% blocktrans trimmed with confirmed_at=row.notice.confirmed_at|date:"d.m.Y" %}bestätigt
-                                    am {{ confirmed_at }}{% endblocktrans %}
+                                    <th>{% trans "Jahresurlaub Übrig" %}</th>
                                     {% endif %}
-                                </small>
-                                {% else %}
-                                <span class="text-danger fw-semibold">{% trans "Nicht bestätigt" %}</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if row.notice and not request.account_read_only %}
-                                <button type="submit" class="button button-cancel px-2 py-1 small"
-                                    formaction="{% url 'leave_expiry_notice_withdraw' row.notice.pk %}"
-                                    formnovalidate>{% trans "Zurücknehmen" %}</button>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                                    <th>{% trans "Status" %}</th>
+                                    <th><span class="visually-hidden">{% trans "Aktion" %}</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in rows %}
+                                <tr>
+                                    <td>
+                                        {% if not row.notice and not request.account_read_only %}
+                                        <input type="checkbox" class="form-check-input ms-2" name="employees"
+                                            value="{{ row.employee.pk }}" id="employee-{{ row.employee.pk }}"
+                                            {% if row.employee.pk|stringformat:"s" in selected_employees %}checked{% endif %}>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {# A label only where there is a checkbox for it #}
+                                        {% if not row.notice and not request.account_read_only %}
+                                        <label for="employee-{{ row.employee.pk }}">{{ row.employee.first_name }}
+                                            {{ row.employee.last_name }}</label>
+                                        {% else %}
+                                        {{ row.employee.first_name }} {{ row.employee.last_name }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ row.open_days|floatformat:"-1" }}</td>
+                                    {# Same icons as the "Resturlaub Hinweis" column (_notice_status_cell.html) #}
+                                    {# position-relative: keeps the visually-hidden text inside the table's scroll box #}
+                                    <td data-id="notice-status" class="position-relative">
+                                        {% if row.notice %}
+                                        <span class="text-nowrap">
+                                            <i class="fa-regular fa-circle-check text-success"
+                                                title="{% trans 'Hinweis bestätigt' %}" aria-hidden="true"></i>
+                                            <span class="visually-hidden">{% trans "Hingewiesen am" %}</span>
+                                            {{ row.notice.informed_on|date:"d.m.Y" }}
+                                        </span>
+                                        <br>
+                                        <small class="text-body-secondary">
+                                            {% if row.notice.confirmed_by %}
+                                            {% blocktrans trimmed with first_name=row.notice.confirmed_by.first_name last_name=row.notice.confirmed_by.last_name confirmed_at=row.notice.confirmed_at|date:"d.m.Y" %}bestätigt
+                                            von {{ first_name }} {{ last_name }} am {{ confirmed_at }}{% endblocktrans %}
+                                            {% else %}
+                                            {% blocktrans trimmed with confirmed_at=row.notice.confirmed_at|date:"d.m.Y" %}bestätigt
+                                            am {{ confirmed_at }}{% endblocktrans %}
+                                            {% endif %}
+                                        </small>
+                                        {% else %}
+                                        <i class="fa-regular fa-circle-xmark text-danger"
+                                            title="{% trans 'Nicht bestätigt' %}" aria-hidden="true"></i>
+                                        <span class="visually-hidden">{% trans "Nicht bestätigt" %}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if row.notice and not request.account_read_only %}
+                                        <button type="submit" class="button button-cancel px-2 py-1 small"
+                                            formaction="{% url 'leave_expiry_notice_withdraw' row.notice.pk %}"
+                                            formnovalidate>{% trans "Zurücknehmen" %}</button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Breakdown: the notices of the last and this year, per period -->
+                <div class="col-12 col-xl-5">
+                    <div class="table-responsive">
+                        <table class="table table-bordered caption-top" id="notice-breakdown">
+                            <caption class="pt-0">{% trans "Übersicht der Hinweise" %}</caption>
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" scope="col">{% trans "Name" %}</th>
+                                    {% for breakdown_year in breakdown_years %}
+                                    <th colspan="2" scope="colgroup" class="text-center">{{ breakdown_year }}</th>
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    {% for breakdown_year in breakdown_years %}
+                                    <th scope="col">Q1</th>
+                                    <th scope="col">Q2–Q4</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in rows %}
+                                <tr>
+                                    <td>{{ row.employee.first_name }} {{ row.employee.last_name }}</td>
+                                    {% for period in row.breakdown %}
+                                    {# position-relative: keeps the visually-hidden text inside the table's scroll box #}
+                                    <td data-id="notice-breakdown" class="text-nowrap position-relative">
+                                        {% if period.notice %}
+                                        <i class="fa-regular fa-circle-check text-success"
+                                            title="{% trans 'Hinweis bestätigt' %}" aria-hidden="true"></i>
+                                        <span class="visually-hidden">{% trans "Hingewiesen am" %}</span>
+                                        {# The year is in the column header #}
+                                        <small title="{{ period.notice.informed_on|date:'d.m.Y' }}">{{ period.notice.informed_on|date:"d.m." }}</small>
+                                        {% elif period.due %}
+                                        <i class="fa-regular fa-circle-xmark text-danger"
+                                            title="{% trans 'Nicht bestätigt' %}" aria-hidden="true"></i>
+                                        <span class="visually-hidden">{% trans "Nicht bestätigt" %}</span>
+                                        {% else %}
+                                        <span title="{% trans 'Nicht fällig' %}" aria-hidden="true">–</span>
+                                        <span class="visually-hidden">{% trans "Nicht fällig" %}</span>
+                                        {% endif %}
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
+
+            <!-- Legend for the status icons -->
+            <p class="small mb-0 ms-1">
+                <i class="fa-regular fa-circle-check text-success" aria-hidden="true"></i>
+                {% trans "bestätigt" %}
+                <i class="fa-regular fa-circle-xmark text-danger ms-2" aria-hidden="true"></i>
+                {% trans "nicht bestätigt" %}
+                <span class="ms-2" aria-hidden="true">–</span>
+                {% trans "nicht fällig" %}
+            </p>
 
             {% if has_unconfirmed and not request.account_read_only %}
             <!-- Confirm -->
@@ -167,10 +261,17 @@
                 </div>
 
                 <p class="fw-semibold" id="expiry-notice-statement">
-                    {% blocktrans trimmed with deadline_date=carryover_deadline|date:"d.m.Y" %}Ich bestätige, dass die
+                    {% if is_carryover_period %}
+                    {% blocktrans trimmed with deadline_date=notice_deadline|date:"d.m.Y" %}Ich bestätige, dass die
                     ausgewählten Mitarbeiter am angegebenen Tag in Textform aufgefordert wurden, ihren Urlaub zu nehmen.
                     Sie wurden darauf hingewiesen, dass nicht genommener Resturlaub am {{ deadline_date }}
                     verfällt.{% endblocktrans %}
+                    {% else %}
+                    {% blocktrans trimmed with deadline_date=notice_deadline|date:"d.m.Y" %}Ich bestätige, dass die
+                    ausgewählten Mitarbeiter am angegebenen Tag in Textform aufgefordert wurden, ihren Urlaub zu nehmen.
+                    Sie wurden darauf hingewiesen, dass nicht genommener Urlaub am {{ deadline_date }}
+                    verfällt.{% endblocktrans %}
+                    {% endif %}
                 </p>
                 <p class="small">
                     {% trans "Tagesmappe prüft nicht, ob, wann und wie Sie hingewiesen haben, und verschickt den Hinweis nicht. Für den Hinweis, seinen Inhalt, den Zeitpunkt und den Nachweis sind Sie verantwortlich." %}
