@@ -33,6 +33,7 @@ from .services import (
     week_days_for,
     withdraw_expiry_notice,
     working_week_summary,
+    year_end_deadline,
 )
 from .utils import (
     get_week_ranges,
@@ -638,6 +639,7 @@ class LeaveYearSummaryMixin(YearNavigationMixin):
 
         context = self.get_year_navigation_context()
         context["carryover_deadline"] = deadline(profile, year)
+        context["year_end_deadline"] = year_end_deadline(year)
         # The summary is not affected by the list filters
         context["leave_year_summary"] = get_employee_leave_year_summary(
             profile, year)
@@ -832,6 +834,7 @@ class EmployeeLeaveOverviewList(TeamAdminRequiredMixin, YearNavigationMixin,
 
         context.update(self.get_year_navigation_context())
         context["carryover_deadline"] = carryover_deadline
+        context["year_end_deadline"] = year_end_deadline(year)
 
         return context
 

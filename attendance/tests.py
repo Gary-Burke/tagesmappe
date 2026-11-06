@@ -5264,6 +5264,38 @@ class LeaveExpiryNoticeOverviewTests(AttendanceTestMixin, TestCase):
                       unconfirmed)
         self.assertNotIn("fa-circle-", owner)
 
+    def year_end_statuses(self, response):
+        return [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", cell)).strip()
+                for cell in re.findall(
+                    r'data-id="year-end-notice-status"[^>]*>(.*?)</td>',
+                    response.content.decode(), re.S)]
+
+    def test_team_overview_shows_the_year_end_columns(self):
+        self.make_expiry_notice(
+            self.staff, date(self.year, 12, 31),
+            informed_on=date(self.year, 10, 1))
+        self.login(self.owner_user)
+
+        response = self.client.get(
+            reverse("employee_overview"), {"year": self.year})
+
+        headers = self.headers(response)
+        position = headers.index("Jahresurlaub Genommen")
+        self.assertEqual(headers[position + 1], "Jahresurlaub Hinweis")
+        self.assertEqual(
+            headers[position + 2],
+            f"Jahresurlaub Abgelaufen (nach dem 31.12.{self.year})")
+        self.assertEqual(headers[position + 3], "Jahresurlaub Übrig")
+        # Ordered by first name: Cleo, Sam, Test (the owner)
+        self.assertEqual(self.year_end_statuses(response), [
+            "Nicht bestätigt",
+            f"Hingewiesen am 01.10.{self.year}",
+            "– Verfällt nicht",
+        ])
+        # The Q1 column is unchanged
+        self.assertEqual(self.statuses(response)[0],
+                         f"Hingewiesen am 12.01.{self.year}")
+
     def test_team_overview_shows_the_column_after_carryover_taken(self):
         self.login(self.owner_user)
 
@@ -5367,6 +5399,43 @@ class LeaveExpiryNoticeOverviewTests(AttendanceTestMixin, TestCase):
         response = self.client.get(reverse("leave_summary"))
 
         self.assertEqual(self.statuses(response), ["– Verfällt nicht"])
+
+    def test_leave_summary_shows_the_year_end_notice(self):
+        self.make_expiry_notice(
+            self.staff, date(self.year, 12, 31),
+            informed_on=date(self.year, 10, 1))
+        self.login(self.staff_user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        self.assertEqual(self.year_end_statuses(response),
+                         [f"Hingewiesen am 01.10.{self.year}"])
+        self.assertContains(
+            response,
+            f"Ihr Arbeitgeber hat bestätigt, Sie am 01.10.{self.year} "
+            "darauf hingewiesen zu haben, dass Ihr Urlaub am "
+            f"31.12.{self.year} verfällt")
+
+    def test_employee_without_year_end_notice_is_told_leave_carries_over(
+            self):
+        self.login(self.staff_user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        self.assertEqual(self.year_end_statuses(response),
+                         ["Nicht bestätigt"])
+        self.assertContains(
+            response, "Ohne diese Bestätigung wird Ihr Urlaub ins nächste "
+            "Jahr übertragen.")
+
+    def test_owner_gets_no_year_end_note(self):
+        self.login(self.owner_user)
+
+        response = self.client.get(reverse("leave_summary"))
+
+        self.assertEqual(self.year_end_statuses(response),
+                         ["– Verfällt nicht"])
+        self.assertNotContains(response, 'data-id="year-end-notice-note"')
 
     def test_leave_summary_column_follows_the_selected_year(self):
         # Last year's deadline has no confirmation
