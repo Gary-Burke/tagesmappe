@@ -544,13 +544,12 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
         self.assertRegex(
             response.content.decode(),
             r"Version \d+\.\d+ - Stand \d{2}\.\d{2}\.\d{4}")
-        self.assertContains(response, "zuzüglich der gesetzlichen")
-        self.assertContains(response, "ausschließlich an Unternehmer")
+        self.assertContains(response, "Die Nutzung ist kostenlos")
+        self.assertContains(response, "nicht-kommerziellen Portfolio-Projekt")
         self.assertNotContains(response, "/privacy-supplement/")
 
-    def test_privacy_policy_shows_the_supplement_and_cookie_table(self):
+    def test_privacy_policy_shows_the_cookie_table(self):
         response = self.client.get(reverse("privacy_policy"))
-        self.assertContains(response, 'id="ergaenzende-datenschutzhinweise"')
         for cookie in ("sessionid", "csrftoken", "django_language"):
             self.assertContains(response, cookie)
 
@@ -565,20 +564,23 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
                 # no inline <style> in the body (invalid HTML)
                 self.assertNotContains(response, ".avv {")
 
-    def test_it_recht_texts_are_self_hosted(self):
-        # Their "Stand:" lines are checked in legal/tests.py. The Impressum
-        # is maintained here and translated, so it is not an IT-Recht text.
-        for url_name in ("agb", "privacy_policy"):
+    def test_no_page_shows_licensed_it_recht_material(self):
+        # The IT-Recht Kanzlei subscription ended: their texts, copyright
+        # logo and script must not come back.
+        for url_name in ("agb", "privacy_policy", "impressum", "avv",
+                         "service_description"):
             with self.subTest(page=url_name):
                 response = self.client.get(reverse(url_name))
-                self.assertContains(response, 'id="itkanzlei_txt_copyright"')
-                # no IT-Recht script loading the text in the browser
+                self.assertNotContains(response, "itkanzlei")
+                self.assertNotContains(response, "it-recht-kanzlei.de")
                 self.assertNotContains(response, "itrk-legaltext")
 
     def test_impressum_shows_the_provider_details(self):
         response = self.client.get(reverse("impressum"))
         for detail in ("Gary Lewis Burke", "20459 Hamburg",
-                       "E-Mail: info@tagesmappe.de", "DE465281938"):
+                       "E-Mail: info@tagesmappe.de", "DE465281938",
+                       "nicht-kommerzielles Portfolio-Projekt",
+                       "§ 18 Abs. 2 MStV"):
             with self.subTest(detail=detail):
                 self.assertContains(response, detail)
 
@@ -590,31 +592,33 @@ class OwnLegalDocumentPagesTests(PagesTestBase):
         for text in ("Legal Notice & Contact", "Germany",
                      "Phone: +49 177 6558018", "Email: info@tagesmappe.de",
                      "VAT identification number: DE465281938",
-                     "neither obliged nor willing",
-                     "does not offer a telephone hotline",
+                     "Section 18(2) MStV",
+                     "non-commercial portfolio project",
+                     "not obliged to do so",
+                     "provided for legal matters",
                      "For general enquiries, please contact "
                      "info@tagesmappe.de"):
             with self.subTest(text=text):
                 self.assertContains(response, text)
-        self.assertNotContains(response, "Umsatzsteuer")
-        self.assertNotContains(response, "Verbraucherschlichtungsstelle")
+        for german in ("Umsatzsteuer", "Verbraucherschlichtungsstelle",
+                       "Portfolio-Projekt", "Telefonnummer"):
+            with self.subTest(german=german):
+                self.assertNotContains(response, german)
 
-    def test_privacy_policy_shows_the_it_recht_text_first(self):
+    def test_privacy_policy_is_a_single_document(self):
+        # The former supplement is merged in: one title, one version line
         content = self.client.get(reverse("privacy_policy")).content.decode()
-        self.assertLess(
-            content.index("<h1>Datenschutzerkl&auml;rung</h1>"),
-            content.index("<!-- IT-Recht Kanzlei: end -->"))
-        self.assertLess(
-            content.index("<!-- IT-Recht Kanzlei: end -->"),
-            content.index('id="ergaenzende-datenschutzhinweise"'))
+        self.assertIn(
+            '<h1 class="avv-title">Datenschutzerklärung</h1>', content)
         self.assertEqual(content.count("<h1"), 1)
+        self.assertEqual(content.count("Version 2.0 - Stand"), 1)
+        self.assertNotIn("ergaenzende-datenschutzhinweise", content)
+        self.assertNotIn("Ergänzende Datenschutzhinweise", content)
 
     def test_privacy_supplement_redirects_to_the_privacy_policy(self):
         response = self.client.get("/privacy-supplement/")
         self.assertRedirects(
-            response,
-            reverse("privacy_policy") + "#ergaenzende-datenschutzhinweise",
-            status_code=301)
+            response, reverse("privacy_policy"), status_code=301)
 
     def test_agb_page_links_to_the_service_description(self):
         response = self.client.get(reverse("agb"))
@@ -723,11 +727,6 @@ def public_page_paths() -> dict[str, str]:
     for guide in GUIDES:
         paths[guide.slug] = reverse("guide_detail", args=[guide.slug])
     return paths
-
-
-# The H1 of these pages comes from the IT-Recht Kanzlei script in the
-# browser, so it is not part of the HTML that Django renders.
-PAGES_WITH_EXTERNAL_H1 = {"agb", "privacy_policy"}
 
 
 def json_ld_blocks(response) -> list[dict]:
@@ -918,8 +917,6 @@ class PageTitleAndHeadingTests(PagesTestBase):
             plan_key="micro", display_name="Mikro", price_eur="1.00",
             max_seats=3)
         for name, path in public_page_paths().items():
-            if name in PAGES_WITH_EXTERNAL_H1:
-                continue
             with self.subTest(page=name):
                 html = self.client.get(path).content.decode()
                 self.assertEqual(len(re.findall(r"<h1[\s>]", html)), 1)
@@ -958,13 +955,9 @@ class PageTitleAndHeadingTests(PagesTestBase):
     def test_images_declare_their_size_and_are_webp(self):
         # Width and height let the browser reserve the space (no layout
         # shift); WebP is a third to a half the size of PNG or JPEG.
-        # The copyright logo of the IT-Recht Kanzlei is part of their
-        # legal text and loaded from their server, so it is left as is.
         for name, path in public_page_paths().items():
             html = self.client.get(path).content.decode()
             for img in re.findall(r"<img\b[^>]*>", html):
-                if 'id="itkanzlei_img_copyright"' in img:
-                    continue
                 with self.subTest(page=name, img=img):
                     self.assertRegex(img, r'\swidth="\d+"')
                     self.assertRegex(img, r'\sheight="\d+"')

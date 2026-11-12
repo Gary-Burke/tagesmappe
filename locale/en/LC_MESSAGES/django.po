@@ -2222,23 +2222,35 @@ msgstr "VAT identification number"
 
 #: .\legal\templates\legal\impressum_text.html:19
 msgid ""
-"Wir sind zur Teilnahme an einem Streitbeilegungsverfahren vor einer "
-"Verbraucherschlichtungsstelle weder verpflichtet noch bereit."
+"Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Gary Lewis Burke, "
+"Anschrift wie oben"
 msgstr ""
-"We are neither obliged nor willing to participate in dispute resolution "
-"proceedings before a consumer arbitration board."
+"Responsible for content under Section 18(2) MStV (German Interstate Media "
+"Treaty): Gary Lewis Burke, address as above"
 
 #: .\legal\templates\legal\impressum_text.html:22
 msgid ""
-"Bitte beachten Sie: Tagesmappe bietet keine telefonische Hotline. Diese "
-"Telefonnummer dient der Angabepflicht und Anliegen, die nicht direkt den "
-"Kundenservice betreffen. Kündigungen und sonstige Supportanfragen können "
-"nicht telefonisch bearbeitet werden."
+"Tagesmappe ist ein nicht-kommerzielles Portfolio-Projekt. Es werden keine "
+"kostenpflichtigen Leistungen angeboten."
 msgstr ""
-"Please note: Tagesmappe does not offer a telephone hotline. This phone "
-"number is provided to meet the legal disclosure requirement and for matters "
-"that do not directly concern customer service. Cancellations and other "
-"support requests cannot be handled by phone."
+"Tagesmappe is a non-commercial portfolio project. No paid services are "
+"offered."
+
+#: .\legal\templates\legal\impressum_text.html:25
+msgid ""
+"Wir nehmen nicht an Streitbeilegungsverfahren vor einer "
+"Verbraucherschlichtungsstelle teil und sind dazu auch nicht verpflichtet."
+msgstr ""
+"We do not take part in dispute resolution proceedings before a consumer "
+"arbitration board and are not obliged to do so."
+
+#: .\legal\templates\legal\impressum_text.html:28
+msgid ""
+"Die Telefonnummer ist für rechtliche Anliegen angegeben. Fragen zur Nutzung "
+"von Tagesmappe beantworten wir per E-Mail."
+msgstr ""
+"The phone number is provided for legal matters. Questions about using "
+"Tagesmappe are answered by email."
 
 #: .\legal\templates\legal\impressum_text.html:26
 #, python-format
@@ -2248,10 +2260,10 @@ msgstr "For general enquiries, please contact %(email)s"
 #: .\legal\utils.py:39
 msgid ""
 "Ich erkläre, dass ich diese Software ausschließlich für gewerbliche oder "
-"selbstständige berufliche Zwecke (B2B) erwerbe.*"
+"selbstständige berufliche Zwecke (B2B) nutze.*"
 msgstr ""
-"I declare that I am acquiring this software exclusively for commercial or "
-"self-employed professional purposes (B2B).*"
+"I declare that I use this software exclusively for commercial or self-"
+"employed professional purposes (B2B).*"
 
 #: .\pages\structured_data.py:102
 msgid "Arbeitszeiterfassung und Urlaubsverwaltung für kleine Unternehmen"
@@ -2304,13 +2316,12 @@ msgstr "General Terms and Conditions (AGB)"
 
 #: .\pages\templates\pages\agb.html:6
 msgid ""
-"Allgemeine Geschäftsbedingungen von Tagesmappe: Testphase, Vertragsschluss, "
-"Vergütung und Zahlung, Vertragsdauer und Kündigung, Haftung und "
-"Anbieterwechsel."
+"Nutzungsbedingungen von Tagesmappe, einem kostenlosen Portfolio-Projekt: "
+"Demo-Charakter, Registrierung, Nutzungsdauer, Pflichten der Nutzer und "
+"Haftung."
 msgstr ""
-"General Terms and Conditions of Tagesmappe: free trial, conclusion of "
-"contract, fees and payment, term and termination, liability and switching "
-"providers."
+"Terms of use of Tagesmappe, a free portfolio project: demo nature, "
+"registration, period of use, users' obligations and liability."
 
 #: .\pages\templates\pages\agb.html:7 .\templates\base.html:413
 msgid "AGB"
@@ -2649,9 +2660,9 @@ msgstr "Data Processing Agreement (DPA)"
 #: .\pages\templates\pages\avv.html:6
 msgid ""
 "Vertrag über die Auftragsverarbeitung personenbezogener Daten (AVV) nach "
-"Art. 28 DSGVO für Kunden von Tagesmappe."
+"Art. 28 DSGVO für Nutzer von Tagesmappe."
 msgstr ""
-"Data Processing Agreement (DPA) under Art. 28 GDPR for Tagesmappe customers."
+"Data Processing Agreement (DPA) under Art. 28 GDPR for Tagesmappe users."
 
 #: .\pages\templates\pages\dashboard.html:30
 #, python-format
@@ -3897,12 +3908,11 @@ msgstr ""
 
 #: .\pages\templates\pages\service_description.html:6
 msgid ""
-"Leistungsbeschreibung von Tagesmappe: Funktionen, Tarife und Preise, "
-"kostenlose Testphase, Laufzeit und Kündigung, Datenexport, Support und "
-"Verfügbarkeit."
+"Leistungsbeschreibung von Tagesmappe: Funktionen, kostenlose Testphase, "
+"Lesemodus und Löschung, Datenexport, Hilfe und technische Voraussetzungen."
 msgstr ""
-"Tagesmappe service description: features, plans and prices, free trial, term "
-"and cancellation, data export, support and availability."
+"Tagesmappe service description: features, free trial, read-only mode and "
+"deletion, data export, help and technical requirements."
 
 #: .\pages\templates\pages\ueber_uns.html:6
 #: .\pages\templates\pages\ueber_uns.html:8

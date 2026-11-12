@@ -1,7 +1,5 @@
 /* Styles shared by the legal document pages (AGB, privacy policy,
-   Impressum, AVV, service description). The IT-Recht Kanzlei texts only
-   use plain headings, paragraphs and lists, so the element rules style
-   them too. */
+   Impressum, AVV, service description). */
 .avv {
     margin: 0 auto;
     max-width: 52rem;
@@ -28,27 +26,6 @@
 .avv h3 {
     font-size: 1rem;
     margin: 1.25rem 0 .5rem
-}
-
-/* Our own text after an IT-Recht text. The page already has the IT-Recht
-   h1, so the title is an h2 and the sections are h3, styled like the
-   document title and sections above. */
-.avv-supplement {
-    margin-top: 4rem;
-    /* #ergaenzende-datenschutzhinweise: clear the fixed header */
-    scroll-margin-top: 6rem
-}
-
-.avv-supplement > h2 {
-    font-size: 1.6rem;
-    text-align: center;
-    margin-bottom: .4rem
-}
-
-.avv-supplement h3 {
-    font-size: 1.15rem;
-    color: var(--primary-color, #082841);
-    margin: 2rem 0 .75rem
 }
 
 /* Box below a document, lined up with its text */

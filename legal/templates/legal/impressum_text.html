@@ -1,10 +1,9 @@
 {% load i18n %}
     <article class="avv">
         <h1 class="avv-title">{% trans "Impressum & Kontakt" %}</h1>
-        <!-- Based on the Impressum from the IT-Recht Kanzlei portal, but
-             maintained here: it is translated, English in locale/en, so it
-             has no lang="de" like the other legal texts and follows the
-             page language. Not a consent document, so it is not hashed. -->
+        <!-- Our own text, translated (English in locale/en), so it has no
+             lang="de" like the other legal texts and follows the page
+             language. Not a consent document, so it is not hashed. -->
         <div>Gary Lewis Burke<br>
             c/o IP-Management #11797<br>
             Ludwig-Erhard-Stra&szlig;e 18<br>
@@ -16,12 +15,17 @@
             <br>
             {% trans "Umsatzsteuer-Identifikationsnummer" %}: DE465281938<br>
             <br>
-            {% blocktrans trimmed %}Wir sind zur Teilnahme an einem Streitbeilegungsverfahren vor einer
-            Verbraucherschlichtungsstelle weder verpflichtet noch bereit.{% endblocktrans %}<br>
+            {% blocktrans trimmed %}Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Gary Lewis Burke,
+            Anschrift wie oben{% endblocktrans %}<br>
             <br>
-            {% blocktrans trimmed %}Bitte beachten Sie: Tagesmappe bietet keine telefonische Hotline. Diese
-            Telefonnummer dient der Angabepflicht und Anliegen, die nicht direkt den Kundenservice betreffen.
-            Kündigungen und sonstige Supportanfragen können nicht telefonisch bearbeitet werden.{% endblocktrans %}<br>
+            {% blocktrans trimmed %}Tagesmappe ist ein nicht-kommerzielles Portfolio-Projekt. Es werden keine
+            kostenpflichtigen Leistungen angeboten.{% endblocktrans %}<br>
+            <br>
+            {% blocktrans trimmed %}Wir nehmen nicht an Streitbeilegungsverfahren vor einer
+            Verbraucherschlichtungsstelle teil und sind dazu auch nicht verpflichtet.{% endblocktrans %}<br>
+            <br>
+            {% blocktrans trimmed %}Die Telefonnummer ist für rechtliche Anliegen angegeben. Fragen zur Nutzung
+            von Tagesmappe beantworten wir per E-Mail.{% endblocktrans %}<br>
             <br>
             {% blocktrans trimmed with email="info@tagesmappe.de" %}Bei allgemeinen Anfragen wenden Sie sich bitte
             an {{ email }}{% endblocktrans %}</div>

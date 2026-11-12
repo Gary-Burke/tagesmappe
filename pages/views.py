@@ -66,10 +66,8 @@ def service_description(request):
 
 
 def privacy_supplement(request):
-    # Now part of the privacy policy page; old links keep working.
-    return redirect(
-        reverse("privacy_policy") + "#ergaenzende-datenschutzhinweise",
-        permanent=True)
+    # Merged into the privacy policy; old links keep working.
+    return redirect(reverse("privacy_policy"), permanent=True)
 
 
 def impressum(request):

@@ -14,9 +14,8 @@ logger = logging.getLogger(__name__)
 
 # The documents an owner consents to. The template source is the text that
 # gets hashed, so keep these templates free of template tags and variables.
-# agb and gdpr hold the HTML from IT-Recht Kanzlei unchanged (its "Stand:"
-# line dates the version); gdpr adds our own supplement after it. Bump the
-# version line of our own texts whenever their wording changes.
+# All of them are our own texts: bump their "Version x.y - Stand dd.mm.yyyy"
+# line whenever their wording changes.
 LOCAL_DOCS = {
     "agb": "legal/agb_text.html",
     "gdpr": "legal/gdpr_text.html",
@@ -37,7 +36,7 @@ DOCUMENT_URLS = {
 # translation entry so the English version keeps working.
 B2B_TEXT = gettext_lazy(
     "Ich erkläre, dass ich diese Software ausschließlich für gewerbliche oder "
-    "selbstständige berufliche Zwecke (B2B) erwerbe.*"
+    "selbstständige berufliche Zwecke (B2B) nutze.*"
 )
 
 
