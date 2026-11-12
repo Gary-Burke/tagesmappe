@@ -518,6 +518,47 @@ class AdminTemplateTests(PagesTestBase):
         self.assertContains(response, "2 admin seats")
 
 
+class PortfolioNoticeTests(PagesTestBase):
+    """Site-wide notice that Tagesmappe is a portfolio project."""
+
+    TEXTS = {
+        "de": ("Dies ist ein Portfolio-Projekt. Verwenden Sie keine echten "
+               "Daten.",
+               "Die Datenschutzerklärung gilt für alle tatsächlich "
+               "verarbeiteten Daten.",
+               "Die Daten werden in der EU gespeichert."),
+        "en": ("This is a portfolio project. Do not use real data.",
+               "The privacy policy applies to all data actually processed.",
+               "Data is stored in the EU."),
+    }
+
+    def test_every_public_page_has_the_notice(self):
+        for name, path in public_page_paths().items():
+            with self.subTest(page=name):
+                html = self.client.get(path).content.decode()
+                self.assertEqual(html.count('id="portfolio-notice"'), 1)
+                # Kept out of search result snippets
+                self.assertIn('aria-hidden="true" data-nosnippet>', html)
+
+    def test_notice_is_translated_and_links_the_privacy_policy(self):
+        for language, texts in self.TEXTS.items():
+            with self.subTest(language=language):
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+                response = self.client.get(reverse("index"))
+                for text in texts:
+                    self.assertContains(response, text)
+                notice = response.content.decode().split(
+                    'id="portfolio-notice"')[1].split(
+                        '<div class="modal-footer">')[0]
+                self.assertIn(f'href="{reverse("privacy_policy")}"', notice)
+
+    def test_notice_title_is_not_a_second_h1(self):
+        html = self.client.get(reverse("index")).content.decode()
+        notice = html.split('id="portfolio-notice"')[1]
+        self.assertIn(
+            '<h2 class="modal-title h5" id="portfolio-notice-title">', notice)
+
+
 class LegalPagesTests(PagesTestBase):
     PAGES = [
         ("privacy_policy", "pages/privacy_policy.html"),

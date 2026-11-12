@@ -1,0 +1,26 @@
+{% load i18n %}
+<!-- Portfolio notice: base.js shows it once per browser session
+     (sessionStorage). Pages with their own notice (the checkout) override
+     the portfolio_notice block in base.html. data-nosnippet keeps the text
+     out of search result snippets. -->
+<div class="modal fade" id="portfolio-notice" tabindex="-1" aria-labelledby="portfolio-notice-title"
+    aria-hidden="true" data-nosnippet>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="portfolio-notice-title">{% trans "Portfolio-Projekt" %}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                    aria-label="{% trans 'Schließen' %}"></button>
+            </div>
+            <div class="modal-body">
+                <p class="fw-bold">{% trans "Dies ist ein Portfolio-Projekt. Verwenden Sie keine echten Daten." %}</p>
+                <p>{% trans "DSGVO-Funktionen und SEO-Inhalte zeigen, wie dieses Projekt als echte SaaS-Lösung aussehen könnte. Die Datenschutzerklärung gilt für alle tatsächlich verarbeiteten Daten." %}</p>
+                <p class="mb-0">{% trans "Die Daten werden in der EU gespeichert. Einige Dienstleister haben ihren Sitz in den USA, ein Zugriff von dort ist nicht ausgeschlossen." %}
+                    <a href="{% url 'privacy_policy' %}">{% trans "Datenschutzerklärung" %}</a></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="button button-primary" data-bs-dismiss="modal">{% trans "Verstanden" %}</button>
+            </div>
+        </div>
+    </div>
+</div>

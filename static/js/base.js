@@ -2,6 +2,29 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    // Portfolio notice (templates/includes/portfolio_notice.html): once per
+    // browser session. Marked as seen when shown, so following its privacy
+    // policy link doesn't show it again. Blocked storage: shown every time.
+    const portfolioNotice = document.getElementById("portfolio-notice");
+    const noticeKey = "tagesmappe-portfolio-notice";
+
+    if (portfolioNotice && window.bootstrap) {
+        let seen = false;
+        try {
+            seen = sessionStorage.getItem(noticeKey) === "1";
+        } catch (error) {
+            // Storage blocked (private mode, settings): show the notice
+        }
+        if (!seen) {
+            bootstrap.Modal.getOrCreateInstance(portfolioNotice).show();
+            try {
+                sessionStorage.setItem(noticeKey, "1");
+            } catch (error) {
+                // Storage blocked: the notice shows again on the next page
+            }
+        }
+    }
+
     // Language switcher: put the chosen language in the form and submit it
     const languageForm = document.getElementById("language-form");
 

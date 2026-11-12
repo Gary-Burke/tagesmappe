@@ -5530,6 +5530,27 @@ msgstr "Menu"
 msgid "Schließen"
 msgstr "Close"
 
+#: .\templates\includes\portfolio_notice.html:11
+msgid "Portfolio-Projekt"
+msgstr "Portfolio project"
+
+#: .\templates\includes\portfolio_notice.html:17
+msgid ""
+"DSGVO-Funktionen und SEO-Inhalte zeigen, wie dieses Projekt als echte SaaS-"
+"Lösung aussehen könnte. Die Datenschutzerklärung gilt für alle tatsächlich "
+"verarbeiteten Daten."
+msgstr ""
+"GDPR features and SEO content show what this project could look like as a "
+"real SaaS product. The privacy policy applies to all data actually processed."
+
+#: .\templates\includes\portfolio_notice.html:18
+msgid ""
+"Die Daten werden in der EU gespeichert. Einige Dienstleister haben ihren Sitz "
+"in den USA, ein Zugriff von dort ist nicht ausgeschlossen."
+msgstr ""
+"Data is stored in the EU. Some service providers are based in the USA, so "
+"access from there cannot be ruled out."
+
 #: .\templates\base.html:251
 #, python-format
 msgid "Noch %(counter)s Tag"

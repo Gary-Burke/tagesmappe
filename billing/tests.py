@@ -1089,6 +1089,8 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
                 self.assertContains(response, warning)
                 self.assertContains(response, card)
                 self.assertContains(response, 'id="checkout-test-card"')
+                # Its own notice replaces the site-wide one: no two modals
+                self.assertNotContains(response, 'id="portfolio-notice"')
 
     def test_post_checkout_rejects_invalid_json_missing_price_and_invalid_plan(self):  # noqa
         invalid_json = self.client.post(
