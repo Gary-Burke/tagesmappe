@@ -169,12 +169,41 @@ class LocalDocTests(TestCase):
 
     def test_privacy_policy_names_every_service_provider(self):
         text = " ".join(self.doc_text("gdpr").split())
-        for provider in ("Scalingo SAS", "Brevo GmbH",
+        for provider in ("Railway Corporation", "Databricks, Inc.",
+                         "Brevo GmbH",
                          "Functional Software, Inc. d/b/a Sentry",
                          "Stripe Payments Europe Ltd."):
             with self.subTest(provider=provider):
                 self.assertIn(provider, text)
         self.assertIn("13. Test-Bezahlvorgang (Stripe)", text)
+
+    def test_texts_name_the_current_hosting(self):
+        # App on Railway (EU West, Amsterdam), database on Neon (Frankfurt,
+        # restore window of 6 hours on the Free plan). Scalingo is gone.
+        for template_name in (utils.LOCAL_DOCS["gdpr"],
+                              utils.LOCAL_DOCS["avv"],
+                              "legal/service_description_text.html"):
+            text = " ".join(utils.extract_text(
+                get_template(template_name).template.source).split())
+            with self.subTest(template=template_name):
+                self.assertIn("Railway", text)
+                self.assertIn("Amsterdam", text)
+                self.assertIn("Frankfurt", text)
+                self.assertIn("6 Stunden", text)
+        for template_name in LegalTemplateMarkupTests.TEMPLATES:
+            with self.subTest(template=template_name):
+                self.assertNotIn(
+                    "Scalingo", get_template(template_name).template.source)
+
+    def test_privacy_policy_lists_the_portfolio_notice_storage(self):
+        # The key base.js uses must be the one the policy names
+        base_js = settings.BASE_DIR / "static" / "js" / "base.js"
+        self.assertIn('"tagesmappe-portfolio-notice"',
+                      base_js.read_text(encoding="utf-8"))
+        text = " ".join(self.doc_text("gdpr").split())
+        self.assertIn("tagesmappe-portfolio-notice (Browserspeicher, kein "
+                      "Cookie)", text)
+        self.assertIn("Bis zum Schließen des Browser-Tabs", text)
 
     def test_texts_on_the_checkout_name_the_test_card(self):
         # The checkout notice (billing/checkout.html) and the texts the

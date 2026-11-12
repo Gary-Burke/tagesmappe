@@ -194,9 +194,10 @@
                 info@tagesmappe.de.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">4.8</span>
-            <p>Die Auftragsdaten werden in der Europäischen Union gespeichert und verarbeitet (Hosting in
-                Frankreich). Ein Zugriff aus einem Drittland, der eine Übermittlung darstellt (derzeit nur beim
-                Monitoring-Dienst nach Anlage 2 möglich), erfolgt nur nach Maßgabe von Kapitel V DSGVO und mit
+            <p>Die Auftragsdaten werden in der Europäischen Union gespeichert und verarbeitet (Anwendung in
+                Amsterdam, Niederlande; Datenbank in Frankfurt, Deutschland). Ein Zugriff aus einem Drittland,
+                der eine Übermittlung darstellt (derzeit beim Hosting-, Datenbank- und Monitoring-Dienst nach
+                Anlage 2 möglich), erfolgt nur nach Maßgabe von Kapitel V DSGVO und mit
                 Zustimmung des Auftraggebers. Die Zustimmung gilt für die in Anlage 2 genannten Fälle als
                 erteilt.</p>
         </div>
@@ -385,10 +386,11 @@
                 Sperrung.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">11.4</span>
-            <p>Automatische Datensicherungen werden rollierend überschrieben (tägliche Sicherungen nach 7 Tagen,
-                wöchentliche nach 4 Wochen). Manuelle Sicherungen legt der Auftragnehmer nur im Einzelfall an
-                und löscht sie nach Zweckerfüllung. Bis zum Überschreiben erfolgt keine weitere Verarbeitung der
-                Sicherungen außer ihrer Wiederherstellung bei Datenverlust; die Löschung wird in diesem Fall
+            <p>Die Datenbank lässt sich höchstens 6 Stunden in die Vergangenheit wiederherstellen
+                (Wiederherstellungsverlauf beim Datenbankanbieter nach Anlage 2); ältere Stände werden laufend
+                verworfen. Manuelle Sicherungen legt der Auftragnehmer nur im Einzelfall an
+                und löscht sie nach Zweckerfüllung. Der Wiederherstellungsverlauf und Sicherungen werden nur zur
+                Wiederherstellung bei Datenverlust verwendet; die Löschung wird in diesem Fall
                 erneut durchgeführt.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">11.5</span>
@@ -481,10 +483,9 @@
             folgende Maßnahmen.</p>
         <h3>1. Vertraulichkeit</h3>
         <div class="avv-clause"><span class="avv-num">1.1</span>
-            <p>Zutrittskontrolle: Anwendung und Datenbank werden bei Scalingo gehostet (Anlage 2) in
-                Rechenzentren in Frankreich; der physische Zutritt obliegt dem Hoster bzw. dessen
-                Rechenzentrumsbetreiber, der nach eigenen Angaben ein zertifiziertes
-                Informationssicherheits-Managementsystem betreibt. Der Auftragnehmer betreibt keine eigenen
+            <p>Zutrittskontrolle: Die Anwendung wird bei Railway in Amsterdam, die Datenbank bei Neon in
+                Frankfurt (Amazon Web Services) gehostet (Anlage 2); der physische Zutritt obliegt diesen
+                Anbietern bzw. deren Rechenzentrumsbetreibern. Der Auftragnehmer betreibt keine eigenen
                 Serverräume. Zum Arbeitsplatz des Auftragnehmers siehe Ziffer 5.2.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">1.2</span>
@@ -493,11 +494,11 @@
                 numerischer und dem Nutzernamen ähnlicher Passwörter); Speicherung von Passwörtern nur als Hash;
                 Schutz vor Brute-Force-Angriffen durch Sperre nach 5 fehlgeschlagenen Anmeldeversuchen für 1
                 Stunde; Ratenbegrenzung sensibler Funktionen; Sitzungscookies mit Attributen HttpOnly, Secure
-                und SameSite. Administrative Zugänge des Auftragnehmers (Konten bei Hoster, E-Mail-Versand- und
-                Monitoring-Dienst sowie die Verwaltungsoberfläche der Anwendung) sind personengebunden; die
+                und SameSite. Administrative Zugänge des Auftragnehmers (Konten bei Hosting-, Datenbank-,
+                E-Mail-Versand- und Monitoring-Dienst sowie die Verwaltungsoberfläche der Anwendung) sind personengebunden; die
                 Verwaltungsoberfläche ist durch dieselbe Brute-Force-Sperre geschützt.
-                Zwei-Faktor-Authentifizierung ist aktiviert für die Konten beim Hoster (Scalingo),
-                E-Mail-Versand-Dienst (Brevo), Monitoring-Dienst (Sentry), Zahlungsdienstleister (Stripe)
+                Zwei-Faktor-Authentifizierung ist aktiviert für die Konten beim Hosting-Dienst (Railway),
+                Datenbank-Dienst (Neon), E-Mail-Versand-Dienst (Brevo), Monitoring-Dienst (Sentry), Zahlungsdienstleister (Stripe)
                 und Domain-Registrar.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">1.3</span>
@@ -536,8 +537,8 @@
         </div>
         <h3>3. Verfügbarkeit und Belastbarkeit</h3>
         <div class="avv-clause"><span class="avv-num">3.1</span>
-            <p>Datensicherung: Automatische Datenbanksicherungen durch den Hoster: täglich (7 Tage rollierend)
-                und wöchentlich (4 Wochen rollierend), gespeichert in Frankreich.</p>
+            <p>Datensicherung: Wiederherstellungsverlauf der Datenbank beim Datenbankanbieter (Neon) über 6
+                Stunden (Point-in-Time-Restore), gespeichert in Frankfurt.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">3.2</span>
             <p>Überwachung: Fehlerüberwachung über Monitoring-Dienst (Anlage 2); darüber hinaus Überwachung der
@@ -548,8 +549,8 @@
                 Schwachstellen geprüft; Sicherheitsupdates werden zeitnah eingespielt.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">3.4</span>
-            <p>Wiederherstellung und Notfall: Die Wiederherstellung aus den Sicherungen des Hosters ist
-                möglich. Meldeprozess bei Datenschutzverletzungen nach § 9.</p>
+            <p>Wiederherstellung und Notfall: Die Wiederherstellung aus dem Wiederherstellungsverlauf der
+                Datenbank (Ziffer 3.1) ist möglich. Meldeprozess bei Datenschutzverletzungen nach § 9.</p>
         </div>
         <h3>4. Löschkonzept</h3>
         <div class="avv-clause"><span class="avv-num">4.1</span>
@@ -634,17 +635,30 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>Scalingo<br>13 Rue Jacques Peirotes
-                            67000 Strasbourg<br>Frankreich</td>
-                        <td>Hosting der Anwendung und der PostgreSQL-Datenbank (Plattform-as-a-Service)
-                            einschließlich Datensicherungen.<br>Unterauftragsverarbeiter von Scalingo: OUTSCALE,
-                            1 rue Royale, 319 Bureaux de la Colline, 92210 Saint-Cloud, Frankreich
-                            (Rechenzentrumsbetrieb)</td>
+                        <td>Railway Corporation<br>548 Market St PMB 68956, San Francisco, California 94104,
+                            USA</td>
+                        <td>Hosting der Anwendung und des Zwischenspeichers (Redis) (Plattform-as-a-Service).
+                            <br>Unterauftragsverarbeiter von Railway: siehe trust.railway.com/item/subprocessors</td>
+                        <td>Alle Auftragsdaten (§ 3.3), soweit die Anwendung sie verarbeitet</td>
+                        <td>Niederlande (Region EU West, Amsterdam); Zugriff durch das US-Unternehmen nicht
+                            ausgeschlossen</td>
+                        <td>Data Processing Addendum von Railway, Bestandteil der Terms of Service von Railway.
+                            Drittlandübermittlung abgesichert durch das EU-US Data Privacy Framework (Railway ist
+                            zertifiziert) bzw. die Standardvertragsklauseln (Durchführungsbeschluss (EU)
+                            2021/914), die Bestandteil des DPA sind.</td>
+                    </tr>
+                    <tr>
+                        <td>Databricks, Inc. (Anbieter von Neon)<br>USA</td>
+                        <td>Betrieb der PostgreSQL-Datenbank (Neon) einschließlich Wiederherstellungsverlauf
+                            von 6 Stunden.<br>Unterauftragsverarbeiter: Amazon Web Services (Rechenzentrum
+                            Frankfurt) und weitere, siehe databricks.com/legal/databricks-subprocessors</td>
                         <td>Alle Auftragsdaten (§ 3.3)</td>
-                        <td>Frankreich (Region osc-fr1; Rechenzentren Paris-Pantin und Magny-les-Hameaux)</td>
-                        <td>Data Processing Agreement von Scalingo, Version 2.5.0 (Stand 11.12.2025),
-                            Bestandteil des Vertrags mit Scalingo. Für die Hosting-Leistung keine Übermittlung
-                            außerhalb der EU.</td>
+                        <td>Deutschland (Region AWS eu-central-1, Frankfurt); Zugriff durch das US-Unternehmen
+                            nicht ausgeschlossen</td>
+                        <td>Data Processing Addendum von Databricks mit dem Product Specific Schedule (Neon),
+                            Bestandteil der Vertragsbedingungen. Drittlandübermittlung nach Angaben von
+                            Databricks abgesichert durch das EU-US Data Privacy Framework und
+                            Standardvertragsklauseln.</td>
                     </tr>
                     <tr>
                         <td>Brevo GmbH<br>Köpenicker Str. 126, 10179 Berlin, Deutschland</td>
