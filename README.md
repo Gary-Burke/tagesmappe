@@ -274,6 +274,21 @@ Key billing safety patterns used throughout `billing/views.py` and
 
 ### Billing & Stripe Webhooks
 
+Tagesmappe is a portfolio project, so Stripe runs in **test mode only**:
+
+- Set Stripe test keys and the test-mode webhook secret in Scalingo
+  (`STRIPE_PUBLIC_KEY=pk_test_...`, `STRIPE_SECRET_KEY=sk_test_...`,
+  `STRIPE_WH_SECRET` of the test-mode webhook endpoint).
+- A live key (`sk_live_`, `rk_live_`, `pk_live_`) fails the system check
+  `billing.E001` (`billing/checks.py`), and with it `manage.py migrate` in
+  `bin/post_deploy.sh`, so such a deployment stops.
+- The checkout page (`billing/checkout.html`) opens a notice the owner has
+  to acknowledge ("portfolio project, no real data, test card
+  4242 4242 4242 4242") before `checkout.js` loads the Stripe form; a
+  banner with the test card stays above the form. The legal texts describe
+  the same test checkout; `legal/tests.py` checks that they name the same
+  test card.
+
 Handled events (`billing/webhooks.py`):
 
 | Event | Effect |
