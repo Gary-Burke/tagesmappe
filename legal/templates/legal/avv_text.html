@@ -279,7 +279,9 @@
         </div>
         <div class="avv-clause"><span class="avv-num">7.7</span>
             <p>Keine Unterauftragsverhältnisse sind Nebenleistungen ohne Zugriff auf Auftragsdaten (z. B.
-                Telekommunikation, Post, Reinigung, Steuerberatung).</p>
+                Telekommunikation, Post, Reinigung, Steuerberatung). Ebenso ist der Zahlungsdienstleister Stripe,
+                über den der Test-Bezahlvorgang läuft und der nur Abrechnungsdaten des Auftraggebers als
+                Vertragspartner verarbeitet, kein Unterauftragsverarbeiter für Auftragsdaten.</p>
         </div>
         <h2>§ 8 Rechte und Pflichten des Auftraggebers, Kontrollen</h2>
         <div class="avv-clause"><span class="avv-num">8.1</span>
@@ -353,8 +355,9 @@
         </div>
         <h2>§ 11 Beendigung, Rückgabe und Löschung</h2>
         <div class="avv-clause"><span class="avv-num">11.1</span>
-            <p>Endet die Testphase (§ 3 der Leistungsbeschreibung), wird das Konto in einen Lesemodus versetzt
-                („Sperrung“). Im Lesemodus können sich der Inhaber und die
+            <p>Endet die Testphase (§ 3 der Leistungsbeschreibung) ohne Test-Abonnement oder endet ein
+                Test-Abonnement (nach Kündigung oder fehlgeschlagener Testzahlung), wird das Konto in einen
+                Lesemodus versetzt („Sperrung“). Im Lesemodus können sich der Inhaber und die
                 Mitarbeiter weiterhin anmelden und alle Auftragsdaten einsehen; Änderungen, Neueingaben und
                 Löschungen sind nicht mehr möglich. Die Sperrung erfolgt bei Ablauf der Testphase mit sofortiger
                 Wirkung für den Zugriff; der für die Löschfrist maßgebliche Zeitpunkt der Sperrung wird durch
@@ -375,7 +378,11 @@
                 wurde. Die Löschfrist beginnt mit dem Zeitpunkt der Sperrung nach Ziffer 11.1. Die Löschung
                 erfolgt durch einen täglichen automatisierten Lauf; eine Anonymisierung oder Aufbewahrung von
                 Platzhalterdatensätzen findet nicht statt. Eine frühere Löschung kann der Auftraggeber jederzeit
-                in Textform an info@tagesmappe.de anweisen.</p>
+                in Textform an info@tagesmappe.de anweisen. Bis zur Löschung kann der Auftraggeber das Konto
+                durch Abschluss eines Test-Abonnements wieder freischalten; da bis dahin keine Daten gelöscht
+                wurden, stehen ihm dann sämtliche Auftragsdaten und Funktionen wieder zur Verfügung. Mit der
+                Freischaltung entfällt die Sperrung, und eine spätere Löschfrist beginnt erst mit einer erneuten
+                Sperrung.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">11.4</span>
             <p>Automatische Datensicherungen werden rollierend überschrieben (tägliche Sicherungen nach 7 Tagen,
@@ -490,16 +497,17 @@
                 Monitoring-Dienst sowie die Verwaltungsoberfläche der Anwendung) sind personengebunden; die
                 Verwaltungsoberfläche ist durch dieselbe Brute-Force-Sperre geschützt.
                 Zwei-Faktor-Authentifizierung ist aktiviert für die Konten beim Hoster (Scalingo),
-                E-Mail-Versand-Dienst (Brevo), Monitoring-Dienst (Sentry) und Domain-Registrar.</p>
+                E-Mail-Versand-Dienst (Brevo), Monitoring-Dienst (Sentry), Zahlungsdienstleister (Stripe)
+                und Domain-Registrar.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">1.3</span>
             <p>Zugriffskontrolle: Rollenbasiertes Berechtigungskonzept (Inhaber, Admin, Mitarbeiter).
                 Mitarbeiter sehen nur ihre eigenen Daten, Inhaber nur Daten ihres eigenen Kontos. Admins werden
-                in Konten mit Admin-Plätzen vom Inhaber aus den aktiven Mitarbeitern ernannt; sie sehen die
+                in Tarifen mit Admin-Plätzen vom Inhaber aus den aktiven Mitarbeitern ernannt; sie sehen die
                 Arbeitszeit- und Abwesenheitsdaten aller Nutzer ihres Kontos einschließlich des
                 Abwesenheitsgrunds, entscheiden über Abwesenheitsanträge (nicht über eigene und die des
-                Inhabers) und ändern Urlaubsansprüche von Mitarbeitern. Zugriff auf Unternehmensdaten, die
-                Nutzerverwaltung und den Datenexport haben sie nicht. Kontozugehörigkeit
+                Inhabers) und ändern Urlaubsansprüche von Mitarbeitern. Zugriff auf Unternehmens- und
+                Abonnementdaten, die Nutzerverwaltung und den Datenexport haben sie nicht. Kontozugehörigkeit
                 und Rolle werden bei jedem Zugriff serverseitig geprüft. Zugriff des Auftragnehmers auf
                 Produktivdaten nur, soweit für Betrieb und Support erforderlich.</p>
         </div>
@@ -517,7 +525,9 @@
         <div class="avv-clause"><span class="avv-num">2.1</span>
             <p>Weitergabekontrolle: Verschlüsselte Übertragung (HTTPS erzwungen mit Weiterleitung von HTTP,
                 HSTS, Secure-Cookies, Schutz-Header wie X-Frame-Options, X-Content-Type-Options und
-                Referrer-Policy). Weitergabe von Auftragsdaten nur an die Unterauftragsverarbeiter in Anlage 2.</p>
+                Referrer-Policy). Weitergabe von Auftragsdaten nur an die Unterauftragsverarbeiter in Anlage 2.
+                Kartendaten werden im eingebetteten Test-Bezahlvorgang von Stripe erfasst und nicht auf Systemen
+                des Auftragnehmers verarbeitet.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">2.2</span>
             <p>Eingabekontrolle: Datensätze werden einem Nutzerkonto zugeordnet und mit Zeitstempel versehen;
@@ -545,7 +555,7 @@
         <div class="avv-clause"><span class="avv-num">4.1</span>
             <p>Lesemodus: Gesperrte Konten (§ 11.1) werden serverseitig auf Lesezugriff beschränkt. Schreibende
                 Anfragen werden abgewiesen; ausgenommen sind lediglich die für Anmeldung, Abmeldung,
-                Spracheinstellung und Datenexport erforderlichen Funktionen. Konten mit abgelaufener Testphase sind bereits vor dem
+                Spracheinstellung, Abschluss eines Test-Abonnements und Datenexport erforderlichen Funktionen. Konten mit abgelaufener Testphase sind bereits vor dem
                 nächtlichen Lauf schreibgeschützt.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">4.2</span>
@@ -662,6 +672,8 @@
                 </tbody>
             </table>
         </div>
+        <p>Hinweis: Der Zahlungsdienstleister Stripe ist hier nicht aufgeführt, da er nur Abrechnungsdaten des
+            Auftraggebers als Vertragspartner verarbeitet (siehe Ziffer 7.7).</p>
         <h2 class="avv-annex">Anlage 3 - Weisungsberechtigte Personen</h2>
         <h3>1. Weisungserteilung (Auftraggeber)</h3>
         <p>Weisungsberechtigt sind die Nutzer mit der Rolle „Inhaber“ im Konto des Auftraggebers sowie weitere

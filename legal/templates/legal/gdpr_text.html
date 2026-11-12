@@ -15,6 +15,9 @@
         <ul>
             <li>Bitte geben Sie in Tagesmappe nur erfundene Testdaten ein. Echt sein müssen nur die
                 E-Mail-Adressen, an die wir Bestätigungscodes und Einladungen senden.</li>
+            <li>Der Bezahlvorgang ist eine Demonstration: Stripe läuft im Testmodus, es wird kein echtes Geld
+                abgebucht. Bitte verwenden Sie dort nur die Testkarte 4242 4242 4242 4242 und erfundene
+                Angaben.</li>
             <li>Es gibt keine Werbung, keine Reichweitenmessung und nur technisch erforderliche Cookies.</li>
             <li>Die Daten werden auf Servern in der Europäischen Union gespeichert.</li>
             <li>Konten werden nach dem Ende der Testphase und des anschließenden Lesemodus automatisch
@@ -29,8 +32,9 @@
         <div class="avv-clause"><span class="avv-num">3.1</span>
             <p>Wir sind verantwortlich für die Daten der Besucher unserer Website, für die Daten des Inhabers
                 eines Kontos (Name, E-Mail-Adresse, Passwort nur als Hash, Spracheinstellung, Bundesland, Angaben
-                zum Unternehmen wie Name und Steuernummer) sowie für die Daten, die wir zur Sicherheit, zum
-                Nachweis von Zustimmungen und zur Fehlerüberwachung verarbeiten (Abschnitte 10 bis 12).
+                zum Unternehmen wie Name und Steuernummer, Angaben zum Test-Abonnement wie Tarif, Status und
+                Kennungen bei Stripe) sowie für die Daten, die wir zur Sicherheit, zum Nachweis von Zustimmungen,
+                zur Fehlerüberwachung und im Test-Bezahlvorgang verarbeiten (Abschnitte 10 bis 13).
                 „Inhaber“ ist die Person, die ein Konto registriert und darin ein Unternehmen anlegt.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">3.2</span>
@@ -111,7 +115,9 @@
                 </tbody>
             </table>
         </div>
-        <p class="mt-3">Sie können Cookies in Ihrem Browser löschen oder blockieren. Ohne diese Cookies können Sie
+        <p class="mt-3">Im Test-Bezahlvorgang kann Stripe eigene Cookies und ähnliche Technologien zur
+            Betrugsverhinderung einsetzen (Abschnitt 13).</p>
+        <p>Sie können Cookies in Ihrem Browser löschen oder blockieren. Ohne diese Cookies können Sie
             sich jedoch nicht anmelden und keine Formulare absenden.</p>
         <h2>6. Registrierung und Benutzerkonto</h2>
         <div class="avv-clause"><span class="avv-num">6.1</span>
@@ -155,8 +161,9 @@
         <div class="avv-clause"><span class="avv-num">9.1</span>
             <p>Tagesmappe sendet nur E-Mails, die durch die Nutzung ausgelöst werden: Bestätigungscodes,
                 E-Mails zum Zurücksetzen des Passworts, Einladungen, Benachrichtigungen zu Abwesenheitsanträgen
-                und Entscheidungen darüber (ohne die Abwesenheitsart) und eine einmalige Information während der
-                Testphase. Newsletter oder Werbung versenden wir nicht.</p>
+                und Entscheidungen darüber (ohne die Abwesenheitsart), Bestätigungen und Hinweise zum
+                Test-Abonnement und eine einmalige Information während der Testphase. Newsletter oder Werbung
+                versenden wir nicht.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">9.2</span>
             <p>Für den Versand nutzen wir Brevo GmbH, Köpenicker Str. 126, 10179 Berlin, Deutschland. Brevo erhält
@@ -182,7 +189,7 @@
         </div>
         <div class="avv-clause"><span class="avv-num">10.3</span>
             <p>Die Protokolle nach Ziffer 10.1 werden spätestens nach 30 Tagen gelöscht, die Protokolle eines
-                Nutzers zusätzlich sofort, wenn sein Konto nach Abschnitt 15 gelöscht wird. Rechtsgrundlage ist
+                Nutzers zusätzlich sofort, wenn sein Konto nach Abschnitt 16 gelöscht wird. Rechtsgrundlage ist
                 unser berechtigtes Interesse an der Sicherheit der Anwendung (Art. 6 Abs. 1 lit. f DSGVO).</p>
         </div>
         <h2>11. Nachweis Ihrer Zustimmungen</h2>
@@ -245,14 +252,48 @@
                 auf Standardvertragsklauseln. Sentry löscht Fehlerberichte und Messwerte automatisch,
                 spätestens nach 90 Tagen.</p>
         </div>
-        <h2>13. Kontakt per E-Mail</h2>
+        <h2>13. Test-Bezahlvorgang (Stripe)</h2>
+        <div class="avv-clause"><span class="avv-num">13.1</span>
+            <p>Tagesmappe zeigt einen Bezahlvorgang für Tarife, der nur der Demonstration dient. Er läuft über
+                Stripe Payments Europe Ltd., 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, Irland
+                („Stripe“), im Testmodus. Es werden keine echten Zahlungen ausgeführt. Bitte verwenden Sie nur die
+                Testkarte 4242 4242 4242 4242 und erfundene Angaben.</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">13.2</span>
+            <p>Beim Aufruf der Bezahlseite lädt Ihr Browser ein Skript von Stripe. Das Zahlungsformular von Stripe
+                wird geladen, nachdem Sie den Hinweis zum Testmodus bestätigt haben. Dabei erhält Stripe
+                technische Daten wie Ihre IP-Adresse sowie Angaben zu Browser und Gerät und kann eigene
+                Technologien zur Betrugsverhinderung einsetzen, auch Cookies.</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">13.3</span>
+            <p>Wir übermitteln Stripe die E-Mail-Adresse und die Spracheinstellung des Inhabers, die Steuernummer
+                des Unternehmens, soweit angegeben, und die interne Kennung des Kontos. Was Sie in das
+                Zahlungsformular eingeben (Name und Unternehmen, Rechnungsanschrift, gegebenenfalls
+                Umsatzsteuer-Identifikationsnummer und Kartendaten), geht direkt an Stripe; Kartendaten erhalten
+                wir nicht. Von Stripe erhalten wir die Kennungen von Kunde und Test-Abonnement, Tarif, Status und
+                Laufzeit des Test-Abonnements sowie das Land der Rechnungsanschrift. Rechtsgrundlage ist die
+                Durchführung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO) und unser berechtigtes Interesse,
+                einen funktionierenden Bezahlvorgang zu zeigen (Art. 6 Abs. 1 lit. f DSGVO).</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">13.4</span>
+            <p>Stripe verarbeitet diese Daten auch in eigener Verantwortung, etwa zur Betrugsverhinderung und zur
+                Erfüllung gesetzlicher Pflichten; dafür gilt die Datenschutzerklärung von Stripe. Stripe kann
+                Daten an die Stripe, Inc. in den USA übermitteln und stützt sich dafür nach eigenen Angaben auf
+                das EU-US Data Privacy Framework und Standardvertragsklauseln.</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">13.5</span>
+            <p>Die Löschung nach Abschnitt 16 erfasst die Daten bei Stripe nicht. Auf Anfrage an
+                info@tagesmappe.de löschen wir den Kundendatensatz zu Ihrem Konto in unserem Stripe-Konto. Daten,
+                die Stripe in eigener Verantwortung verarbeitet, speichert Stripe nach eigenen Fristen.</p>
+        </div>
+        <h2>14. Kontakt per E-Mail</h2>
         <p>Wenn Sie uns schreiben, verarbeiten wir Ihre E-Mail-Adresse, Ihren Namen, soweit Sie ihn angeben, und
             den Inhalt Ihrer Nachricht, um Ihr Anliegen zu beantworten. Rechtsgrundlage ist unser berechtigtes
             Interesse an der Beantwortung (Art. 6 Abs. 1 lit. f DSGVO), bei Fragen zu Ihrem Konto die
             Durchführung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO). Wir löschen die Nachrichten, wenn
             Ihr Anliegen erledigt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</p>
-        <h2>14. Empfänger und Übermittlung in Drittländer</h2>
-        <div class="avv-clause"><span class="avv-num">14.1</span>
+        <h2>15. Empfänger und Übermittlung in Drittländer</h2>
+        <div class="avv-clause"><span class="avv-num">15.1</span>
             <div>
                 <p>Personenbezogene Daten erhalten nur diese Dienstleister, die in unserem Auftrag tätig sind:</p>
                 <ul class="mb-0">
@@ -261,39 +302,43 @@
                     <li>Fehler- und Leistungsüberwachung: Sentry, USA, mit Datenspeicherung in der EU
                         (Abschnitt 12).</li>
                 </ul>
+                <p class="mt-2 mb-0">Im Test-Bezahlvorgang erhält außerdem Stripe Daten, die Stripe teilweise
+                    in eigener Verantwortung verarbeitet (Abschnitt 13).</p>
             </div>
         </div>
-        <div class="avv-clause"><span class="avv-num">14.2</span>
+        <div class="avv-clause"><span class="avv-num">15.2</span>
             <p>Wir verkaufen keine Daten und nutzen sie nicht für Werbung. An Behörden geben wir Daten nur
                 weiter, wenn wir gesetzlich dazu verpflichtet sind. Eine Übermittlung in Drittländer außerhalb der
-                EU findet nur bei Sentry nach Ziffer 12.5 statt.</p>
+                EU ist nur bei Sentry (Ziffer 12.5) und bei Stripe (Ziffer 13.4) möglich.</p>
         </div>
-        <h2>15. Speicherdauer und Löschung</h2>
-        <div class="avv-clause"><span class="avv-num">15.1</span>
-            <p>Endet die Testphase (siehe Leistungsbeschreibung), wird das Konto für 30 Tage schreibgeschützt.
+        <h2>16. Speicherdauer und Löschung</h2>
+        <div class="avv-clause"><span class="avv-num">16.1</span>
+            <p>Endet die Testphase (siehe Leistungsbeschreibung) ohne Test-Abonnement oder endet ein
+                Test-Abonnement, wird das Konto für 30 Tage schreibgeschützt.
                 In dieser Zeit können die Daten
                 eingesehen und vom Inhaber exportiert werden. Danach löschen wir das Konto vollständig,
                 einschließlich aller Nutzer, Arbeitszeit- und Abwesenheitsdaten und Unternehmensdaten.</p>
         </div>
-        <div class="avv-clause"><span class="avv-num">15.2</span>
+        <div class="avv-clause"><span class="avv-num">16.2</span>
             <p>Der Inhaber kann die Löschung seines Kontos jederzeit vorher per E-Mail an info@tagesmappe.de
                 verlangen.</p>
         </div>
-        <div class="avv-clause"><span class="avv-num">15.3</span>
+        <div class="avv-clause"><span class="avv-num">16.3</span>
             <p>Automatische Datensicherungen des Hosters werden nach 7 Tagen (tägliche) bzw. 4 Wochen
                 (wöchentliche) überschrieben.</p>
         </div>
-        <div class="avv-clause"><span class="avv-num">15.4</span>
+        <div class="avv-clause"><span class="avv-num">16.4</span>
             <p>Für unvollständige Registrierungen, Anmeldeprotokolle, Zustimmungsnachweise, Fehlerberichte und
-                E-Mail-Anfragen gelten die Fristen in den Abschnitten 6.3, 10.3, 11.2, 12.5 und 13. Im Übrigen
+                E-Mail-Anfragen gelten die Fristen in den Abschnitten 6.3, 10.3, 11.2, 12.5 und 14, für Daten bei
+                Stripe Ziffer 13.5. Im Übrigen
                 löschen wir Daten, sobald sie für ihren Zweck nicht mehr erforderlich sind und keine gesetzliche
                 Aufbewahrungspflicht besteht.</p>
         </div>
-        <h2>16. Keine automatisierte Entscheidungsfindung</h2>
+        <h2>17. Keine automatisierte Entscheidungsfindung</h2>
         <p>Wir treffen keine Entscheidungen, die ausschließlich auf einer automatisierten Verarbeitung
             einschließlich Profiling beruhen (Art. 22 DSGVO).</p>
-        <h2>17. Ihre Rechte</h2>
-        <div class="avv-clause"><span class="avv-num">17.1</span>
+        <h2>18. Ihre Rechte</h2>
+        <div class="avv-clause"><span class="avv-num">18.1</span>
             <div>
                 <p>Sie haben nach der DSGVO gegenüber uns folgende Rechte:</p>
                 <ul class="mb-0">
@@ -311,11 +356,11 @@
                 </ul>
             </div>
         </div>
-        <div class="avv-clause"><span class="avv-num">17.2</span>
+        <div class="avv-clause"><span class="avv-num">18.2</span>
             <p>Schreiben Sie uns dazu an info@tagesmappe.de. Für Daten, die wir im Auftrag eines Inhabers
                 verarbeiten, wenden Sie sich bitte an den Inhaber (Abschnitt 3.2).</p>
         </div>
-        <div class="avv-clause"><span class="avv-num">17.3</span>
+        <div class="avv-clause"><span class="avv-num">18.3</span>
             <p><strong>Widerspruchsrecht: Soweit wir Ihre Daten auf Grundlage unseres berechtigten Interesses
                 (Art. 6 Abs. 1 lit. f DSGVO) verarbeiten, können Sie dieser Verarbeitung jederzeit aus Gründen,
                 die sich aus Ihrer besonderen Situation ergeben, widersprechen (Art. 21 Abs. 1 DSGVO). Wir
@@ -324,7 +369,7 @@
                 Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen. Für
                 Direktwerbung nutzen wir Ihre Daten nicht.</strong></p>
         </div>
-        <h2>18. Änderungen</h2>
+        <h2>19. Änderungen</h2>
         <p>Wir passen diese Datenschutzerklärung an, wenn sich Tagesmappe oder die Rechtslage ändert. Die jeweils
             aktuelle Fassung steht auf dieser Seite. Die Fassung, die der Inhaber bei der Registrierung bestätigt
             hat, wird dokumentiert (Abschnitt 11).</p>

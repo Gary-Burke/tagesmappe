@@ -153,8 +153,10 @@ class LocalDocTests(TestCase):
                       "Portfolio-Projekt", text)
         self.assertIn("Die Nutzung von Tagesmappe ist kostenlos", text)
         self.assertIn("nur erfundene Testdaten", text)
+        self.assertIn("Stripe läuft dabei im Testmodus", text)
+        self.assertIn("begründet keine Zahlungspflicht", text)
         # Nothing left from the terms for paid subscriptions
-        for paid_term in ("Abonnement", "Widerruf", "Anbieterwechsel",
+        for paid_term in ("Widerruf", "Anbieterwechsel",
                           "Abrechnungsintervall", "Kündigungsbutton"):
             with self.subTest(paid_term=paid_term):
                 self.assertNotIn(paid_term, text)
@@ -168,18 +170,38 @@ class LocalDocTests(TestCase):
     def test_privacy_policy_names_every_service_provider(self):
         text = " ".join(self.doc_text("gdpr").split())
         for provider in ("Scalingo SAS", "Brevo GmbH",
-                         "Functional Software, Inc. d/b/a Sentry"):
+                         "Functional Software, Inc. d/b/a Sentry",
+                         "Stripe Payments Europe Ltd."):
             with self.subTest(provider=provider):
                 self.assertIn(provider, text)
-        # Checkout is removed: no payment provider receives data
-        self.assertNotIn("Stripe", text)
+        self.assertIn("13. Test-Bezahlvorgang (Stripe)", text)
 
-    def test_no_document_mentions_payments_or_it_recht(self):
+    def test_texts_on_the_checkout_name_the_test_card(self):
+        # The checkout notice (billing/checkout.html) and the texts the
+        # owner reads must give the same Stripe test card.
+        checkout = get_template("billing/checkout.html").template.source
+        self.assertIn('card="4242 4242 4242 4242"', checkout)
+        for template_name in (utils.LOCAL_DOCS["agb"],
+                              utils.LOCAL_DOCS["gdpr"],
+                              "legal/service_description_text.html"):
+            with self.subTest(template=template_name):
+                text = " ".join(utils.extract_text(
+                    get_template(template_name).template.source).split())
+                self.assertIn("4242 4242 4242 4242", text)
+                self.assertIn("Testmodus", text)
+
+    def test_stripe_is_only_mentioned_in_test_mode(self):
+        # Portfolio project: no text may describe real payments
         for template_name in LegalTemplateMarkupTests.TEMPLATES:
             source = get_template(template_name).template.source
-            for word in ("Stripe", "Abonnement", "IT-Recht", "itkanzlei"):
+            text = " ".join(utils.extract_text(source).split())
+            for word in ("IT-Recht", "itkanzlei", "zuzüglich der gesetzlichen",
+                         "Nettopreise"):
                 with self.subTest(template=template_name, word=word):
                     self.assertNotIn(word, source)
+            if "Stripe" in text:
+                with self.subTest(template=template_name):
+                    self.assertRegex(text, r"Test(modus|-Bezahlvorgang)")
 
     def test_resolve_consent_hashes_covers_all_documents(self):
         hashes = utils.resolve_consent_hashes(["agb", "gdpr", "avv", "b2b"])
