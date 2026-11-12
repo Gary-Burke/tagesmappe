@@ -25,4 +25,4 @@ Use these commands inside your cloud sandbox to inspect, build, and test the pro
 - Tagesmappe is a Django SaaS for working-time tracking and leave management for small businesses. 
 - Designed for Germany but available in EU.
 - Apps: attendance, billing, business, legal, pages, profiles. 
-- Hosting platform Scalingo, Stripe for payments (embedded checkout page, card only, subscription mode) and Brevo for emails. The UI is German and English. The AGB, Datenschutz and Impressum texts come from the IT-Recht Kanzlei and are self-hosted as templates in legal/templates/legal/; AGB and Datenschutz are hashed in legal/utils.py.
+- Hosting platform Scalingo, Stripe for payments (embedded checkout page, card only, subscription mode) and Brevo for emails. The UI is German and English. The project is now a free, non-commercial portfolio project. The legal texts (AGB, Datenschutzerklärung, AVV, Leistungsbeschreibung, Impressum) are our own, no longer from the IT-Recht Kanzlei, and live as templates in legal/templates/legal/; AGB, Datenschutzerklärung and AVV are hashed in legal/utils.py.
