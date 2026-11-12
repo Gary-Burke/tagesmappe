@@ -57,10 +57,11 @@ logger = logging.getLogger(__name__)
 
 def _get_client_ip(request):
     """
-    Scalingo is the sole reverse proxy in front of this app and sets
-    X-Real-IP to the real client IP on every request. Unlike the first
-    entry of X-Forwarded-For, this can't be forged by the client.
-    https://doc.scalingo.com/platform/networking/public/routing#headers
+    Railway's edge proxy is the only way in to this app and sets
+    X-Real-IP to the client's IP on every request. Unlike the first entry
+    of X-Forwarded-For, the client should not be able to choose it; check
+    after deploying (see README, Deployment).
+    https://docs.railway.com/networking/public-networking/specs-and-limits
     """
     return request.META.get(
         'HTTP_X_REAL_IP') or request.META.get('REMOTE_ADDR')

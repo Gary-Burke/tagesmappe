@@ -13,8 +13,8 @@ logger = logging.getLogger(__name__)
 class Command(BaseCommand):
     help = (
         "Reports pages whose <lastmod> in the sitemap changed since the "
-        "last run to IndexNow (pages/indexnow.py). Runs after every "
-        "deployment from bin/post_deploy.sh. Does nothing without "
+        "last run to IndexNow (pages/indexnow.py). Runs with every "
+        "deployment from bin/pre_deploy.sh. Does nothing without "
         "settings.INDEXNOW_KEY or outside the https site. Never fails: "
         "errors are logged and the pages are reported on the next run."
     )

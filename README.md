@@ -29,7 +29,7 @@ belongs to exactly one Account via a **UserProfile**.
   - [SEO](#seo)
 - [Environment Variables](#environment-variables)
 - [Local Setup](#local-setup)
-- [Deployment (Scalingo)](#deployment-scalingo)
+- [Deployment (Railway)](#deployment-railway)
 - [Database Design](#database-design)
   - [ERD](#erd)
   - [Accounts life cycle](#accounts-life-cycle)
@@ -80,7 +80,7 @@ belongs to exactly one Account via a **UserProfile**.
 
 | Layer            | Technology |
 |-------------------|-----------|
-| Hosting              | Scalingo (app + PostgreSQL add-on) |
+| Hosting              | Railway (web, cron and Redis, EU West) + Neon PostgreSQL (Frankfurt) |
 | Backend framework  | Django 6.0.8 (Python) |
 | Database           | PostgreSQL (via `dj-database-url` / `psycopg2`) |
 | Auth               | `django-allauth` |
@@ -292,7 +292,8 @@ Tagesmappe is a portfolio project, so Stripe runs in **test mode only**:
   `STRIPE_WH_SECRET` of the test-mode webhook endpoint).
 - A live key (`sk_live_`, `rk_live_`, `pk_live_`) fails the system check
   `billing.E001` (`billing/checks.py`), and with it `manage.py migrate` in
-  `bin/post_deploy.sh`, so such a deployment stops.
+  `bin/pre_deploy.sh` (Railway's pre-deploy command), so such a deployment
+  stops.
 - The checkout page (`billing/checkout.html`) opens a notice the owner has
   to acknowledge ("portfolio project, no real data, test card
   4242 4242 4242 4242") before `checkout.js` loads the Stripe form; a
@@ -363,7 +364,6 @@ Scheduling:
   command `python manage.py run_daily_jobs`, cron schedule `0 1 * * *`
   (Railway schedules in UTC). It needs the same environment variables as
   the web service. The process exits when the jobs are done.
-- **Scalingo** (until the move): `cron.json` runs the same command at 01:00.
 
 #### Read-only phase (`LOCKED`)
 
@@ -563,7 +563,7 @@ included here** — configure these directly in your hosting environment.
 |---|---|
 | `SECRET_KEY` | Django secret key |
 | `DEBUG` | Django debug flag |
-| `DATABASE_URL` | PostgreSQL connection string (parsed via `dj_database_url`) |
+| `DATABASE_URL` | PostgreSQL connection string (parsed via `dj_database_url`): Neon's direct connection string |
 | `DEVELOPMENT` | `true` enables dev-only behavior (console email backend, disables production security headers/Sentry) — **must not** be set on the deploy platform |
 | `SENTRY_DSN` | Sentry project DSN (production only) |
 | `STRIPE_PUBLIC_KEY` | Stripe publishable key |
@@ -572,7 +572,8 @@ included here** — configure these directly in your hosting environment.
 | `FROM_EMAIL_NAME`, `FROM_EMAIL_ADDRESS` | Sender name and address of outgoing email (`DEFAULT_FROM_EMAIL`). `FROM_EMAIL_ADDRESS` is required: `settings.py` fails to load without it |
 | `BREVO_API_KEY` | Brevo (Sendinblue) API key for `django-anymail` |
 | `MAINTENANCE_MODE` | `true` serves the maintenance page for all non-`/admin` routes |
-| `SCALINGO_REDIS_URL` | Optional. Set by the Scalingo Redis add-on; switches the cache (and so the rate-limit counters) to Redis |
+| `REDIS_URL` | Optional. `${{Redis.REDIS_URL}}` on Railway; switches the cache (and so the rate-limit counters) to Redis |
+| `RAILWAY_PUBLIC_DOMAIN` | Set by Railway: the service's generated domain is added to `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` |
 
 `DEBUG`, `DEVELOPMENT` and `MAINTENANCE_MODE` are only on when set to
 `true` (any capitalisation); `1` or `yes` count as off.
@@ -625,26 +626,55 @@ rows (with their Stripe price IDs) in `/admin`, or keep them in
 
 ---
 
-## Deployment (Scalingo)
+## Deployment (Railway)
 
-The application is deployed and hosted on **Scalingo**, with **PostgreSQL**
-provided as a Scalingo add-on:
+The app runs on **Railway** in the region **EU West (Amsterdam)**, the
+database on **Neon PostgreSQL** in Frankfurt (`aws-eu-central-1`, Free plan).
+The legal texts name exactly this setup (providers, regions, the 6-hour
+restore window), so change them together with it.
 
-- `DATABASE_URL` is supplied by the PostgreSQL add-on and parsed via
-  `dj_database_url.parse()` in `settings.py`.
-- WhiteNoise serves static assets directly from the Django app, so no
-  separate static file host is required. In production (no `DEVELOPMENT`),
-  `collectstatic` stores hashed, gzip-compressed copies
-  (`CompressedManifestStaticFilesStorage`), which browsers may cache for a
-  long time. A `{% static %}` reference to a missing file then raises an
-  error, which `StaticReferenceTests` in `pages/tests.py` catches.
-- `gunicorn` is included in `requirements.txt` as the production WSGI
-  server (`web` in the `Procfile`).
-- After each deploy, the `postdeploy` entry of the `Procfile` runs
-  `bin/post_deploy.sh`, which applies the migrations.
-- `run_daily_jobs` runs nightly (on Scalingo via `cron.json`, on Railway as
-  a cron service, see [Scheduled commands](#scheduled-commands)), in this
-  order:
+One Railway project with three services:
+
+| Service | Source | Settings |
+|---|---|---|
+| Web | this repository | Start command from the `Procfile` (`sh bin/start.sh`). **Pre-deploy command** `sh bin/pre_deploy.sh`. Region EU West. Custom domains `www.tagesmappe.de` and `tagesmappe.de`. |
+| Cron | this repository | **Custom start command** `python manage.py run_daily_jobs`, **cron schedule** `0 1 * * *` (UTC). Region EU West. No public domain. |
+| Redis | Railway's Redis template | Region EU West. |
+
+- `bin/start.sh` runs `collectstatic`, then Gunicorn on `0.0.0.0:$PORT`.
+  Railway's builder (Railpack) does not collect static files, and files
+  written by the pre-deploy command are not kept, so this happens at each
+  container start. WhiteNoise serves the static assets from the app: in
+  production (no `DEVELOPMENT`), `collectstatic` stores hashed,
+  gzip-compressed copies (`CompressedManifestStaticFilesStorage`) that
+  browsers may cache for a long time. A `{% static %}` reference to a
+  missing file raises an error, which `StaticReferenceTests` in
+  `pages/tests.py` catches.
+- `bin/pre_deploy.sh` runs in a separate container before the new version
+  goes live: `migrate` (which also runs the system checks, so a live Stripe
+  key stops the deployment, `billing.E001`) and the IndexNow ping. If it
+  fails, the old version keeps running.
+- Variables: set the ones under [Environment Variables](#environment-variables)
+  on the web **and** the cron service (Railway's shared variables help).
+  `REDIS_URL` is `${{Redis.REDIS_URL}}`. For `DATABASE_URL` use Neon's
+  **direct** connection string (host without `-pooler`); it includes
+  `sslmode=require`. The pooled one (PgBouncer in transaction mode) would
+  also need `DISABLE_SERVER_SIDE_CURSORS`. Never set `DEVELOPMENT` on
+  Railway: production-only settings (SSL redirect, HSTS, secure cookies,
+  Sentry) depend on its absence.
+- The Python version comes from `.python-version` (3.13). `psycopg2-binary`
+  avoids building psycopg2 from source.
+- Client IP: Railway's edge proxy sets `X-Real-IP`, which allauth,
+  django-axes and `_get_client_ip` (consent records) use. After the first
+  deployment, check that a client cannot choose it: make a failed login in
+  the browser with the request header `X-Real-IP: 203.0.113.9` added (for
+  example with a browser extension that sets request headers), then check
+  in `/admin` under Axes "Access failures" that your real IP was recorded,
+  not 203.0.113.9.
+- Neon's Free plan suspends the database when it is idle, so the first
+  request after a pause takes a little longer.
+- `run_daily_jobs` runs nightly as the cron service, see
+  [Scheduled commands](#scheduled-commands). It runs, in this order:
   - `lock_expired_trials` — locks `TRIAL` accounts whose trial has ended
   - `purge_locked_accounts` — deletes accounts that have been `LOCKED`
     for more than `LOCKED_PERIOD_DAYS`, and expired consent archive rows
@@ -654,12 +684,8 @@ provided as a Scalingo add-on:
   - When one account or signup fails, the command logs the error and
     carries on with the others. At the end it exits with an error (exit
     code 1) that names what failed, so the run does not look successful.
-  - Check after a deploy that the job is scheduled (Scalingo dashboard, or
-    the Railway cron service's recent runs; see
+  - Check the cron service's recent runs after a deployment (see
     [Data Retention / GDPR Purge](#data-retention--gdpr-purge)).
-- Production-only settings (SSL redirect, HSTS, secure cookies, Sentry) are
-  gated on the **absence** of a `DEVELOPMENT` environment variable — ensure
-  it is **not** set on the Scalingo app.
 
 ---
 

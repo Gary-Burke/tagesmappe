@@ -27,7 +27,8 @@ from django.contrib.sessions.middleware import SessionMiddleware
 from django.core import mail
 from django.core.cache import cache
 from django.core.management import CommandError, call_command
-from django.test import RequestFactory, TestCase, override_settings
+from django.test import (
+    RequestFactory, SimpleTestCase, TestCase, override_settings)
 from django.urls import reverse
 from django.utils import timezone, translation
 
@@ -5439,11 +5440,9 @@ class PurgeIncompleteSignupsCommandTests(SignupFlowMixin, TestCase):
         self.assertKept(kept)
 
     def test_runs_daily_via_run_daily_jobs(self):
-        # Scheduled through run_daily_jobs (cron.json / Railway cron)
+        # Scheduled through run_daily_jobs (a Railway cron service)
         from .management.commands.run_daily_jobs import JOBS
         self.assertIn("purge_incomplete_signups", JOBS)
-        cron = Path(settings.BASE_DIR, "cron.json").read_text()
-        self.assertIn("python manage.py run_daily_jobs", cron)
 
 
 # ======================================================================
@@ -5842,13 +5841,40 @@ class RunDailyJobsCommandTests(ProfilesTestMixin, TestCase):
         self.assertFalse(Session.objects.exists())
         self.assertIn("All 4 daily jobs finished.", out.getvalue())
 
-    def test_cron_json_runs_only_the_daily_jobs(self):
-        import json
-        jobs = json.loads(
-            (settings.BASE_DIR / "cron.json").read_text())["jobs"]
-        self.assertEqual(
-            [job["command"] for job in jobs],
-            ["0 1 * * * python manage.py run_daily_jobs"])
+
+class DeploymentFilesTests(SimpleTestCase):
+    """
+    Railway: the web service starts with the Procfile's web command, the
+    pre-deploy command is sh bin/pre_deploy.sh (README, Deployment).
+    """
+
+    def read(self, name):
+        return (settings.BASE_DIR / name).read_text(encoding="utf-8")
+
+    def test_procfile_starts_the_web_service_only(self):
+        self.assertEqual(self.read("Procfile").strip(),
+                         "web: sh bin/start.sh")
+
+    def test_start_collects_static_files_before_gunicorn(self):
+        # Railpack does not run collectstatic, and the manifest storage
+        # cannot serve pages without it
+        script = self.read("bin/start.sh")
+        self.assertIn("set -e", script)
+        self.assertLess(
+            script.index("python manage.py collectstatic --noinput"),
+            script.index("exec gunicorn tagesmappe.wsgi"))
+        self.assertIn('--bind "0.0.0.0:${PORT:-8000}"', script)
+
+    def test_pre_deploy_migrates_and_stops_on_failure(self):
+        # A failing migrate (or the billing.E001 live-key check) must
+        # stop the deployment
+        script = self.read("bin/pre_deploy.sh")
+        self.assertLess(script.index("set -e"),
+                        script.index("python manage.py migrate"))
+
+    def test_no_scalingo_scheduler_file(self):
+        # The nightly jobs run as a Railway cron service
+        self.assertFalse((settings.BASE_DIR / "cron.json").exists())
 
 
 @FAST_TEST_SETTINGS

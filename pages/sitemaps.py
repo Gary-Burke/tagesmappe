@@ -11,7 +11,7 @@ from .guides import GUIDES
 # <lastmod>. Change a page's date when you change what it says, its
 # <title> or description, or its structured data; not for layout or
 # styling. The guides keep their dates in pages/guides.py.
-# After the next deployment, bin/post_deploy.sh reports the changed
+# With the next deployment, bin/pre_deploy.sh reports the changed
 # pages to IndexNow (see pages/indexnow.py).
 PAGE_MODIFIED = {
     "index": date(2026, 10, 31),

@@ -117,7 +117,7 @@ changed. Search engines use it to decide what to crawl again.
 **IndexNow** reports changed pages to Bing and the other participating
 search engines right after a deployment, instead of waiting for their next
 crawl. Google does not take part; it reads the sitemap. After every
-deployment, `bin/post_deploy.sh` runs `python manage.py indexnow_ping`,
+deployment, `bin/pre_deploy.sh` runs `python manage.py indexnow_ping`,
 which reports each page whose `<lastmod>` is newer than last time.
 
 Setup (one-time):
@@ -125,7 +125,7 @@ Setup (one-time):
 1. Create a key, for example with
    `python -c "import secrets; print(secrets.token_hex(16))"`.
 2. Add it as the environment variable `INDEXNOW_KEY` of the app on
-   Scalingo, then deploy.
+   Railway (web service), then deploy.
 3. Check that `https://www.tagesmappe.de/<key>.txt` shows the key.
 4. The deployment log shows "Reported N page(s) to IndexNow." The first
    run reports every page, later runs only the changed ones.

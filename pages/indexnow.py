@@ -5,9 +5,10 @@ such as Bing, right away which pages changed, instead of waiting until
 they crawl the sitemap again. Google does not take part; it reads the
 sitemap's <lastmod>.
 
-bin/post_deploy.sh runs `python manage.py indexnow_ping` after every
-deployment. It reports each page whose <lastmod> in the sitemap is newer
-than the one reported last time, so a change is reported once.
+bin/pre_deploy.sh (Railway's pre-deploy command) runs
+`python manage.py indexnow_ping` with every deployment. It reports each
+page whose <lastmod> in the sitemap is newer than the one reported last
+time, so a change is reported once.
 
 Setup: set INDEXNOW_KEY in the environment (see tagesmappe/settings.py).
 The key file the search engines check is served at /<key>.txt.

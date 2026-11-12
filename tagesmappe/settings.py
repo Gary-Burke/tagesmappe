@@ -67,6 +67,14 @@ CSRF_TRUSTED_ORIGINS = [
     'https://www.tagesmappe.de',
 ]
 
+# Railway sets RAILWAY_PUBLIC_DOMAIN to the service's generated domain
+# (e.g. tagesmappe-production.up.railway.app), so the app also works there,
+# e.g. before the custom domain points to Railway.
+RAILWAY_PUBLIC_DOMAIN = os.environ.get("RAILWAY_PUBLIC_DOMAIN", "")
+if RAILWAY_PUBLIC_DOMAIN:
+    ALLOWED_HOSTS.append(RAILWAY_PUBLIC_DOMAIN)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RAILWAY_PUBLIC_DOMAIN}")
+
 # Safe for all environments
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
@@ -100,6 +108,9 @@ def scrub_sentry_event(event, hint):
 SENTRY_TRACES_SAMPLE_RATE = 0.1
 
 if not DEVELOPMENT:
+    # Railway's edge proxy sets X-Real-IP to the client's IP and
+    # X-Forwarded-Proto to "https" on every request:
+    # https://docs.railway.com/networking/public-networking/specs-and-limits
     ALLAUTH_TRUSTED_CLIENT_IP_HEADER = "X-Real-IP"
     AXES_IPWARE_META_PRECEDENCE_ORDER = ('HTTP_X_REAL_IP', 'REMOTE_ADDR')
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -281,16 +292,12 @@ DATABASES = {
     )
 }
 
-# Redis cache — currently inactive (no Redis addon provisioned).
-# Only needed if running multiple containers/workers, since the
-# allauth/django-ratelimit rate limiters are cache-backed: with more
-# than one process, Django's default LocMemCache gives each process
-# its own separate counter, letting rate limits be bypassed by
-# spreading requests across workers. Single container = safe as-is.
-# To enable: provision the Redis addon on Scalingo (sets
-# SCALINGO_REDIS_URL automatically) and add django-redis to
-# requirements.txt — no other code changes needed.
-REDIS_URL = os.environ.get("SCALINGO_REDIS_URL")
+# Redis cache for the allauth/django-ratelimit rate limiters. Without it,
+# Django's default LocMemCache gives each Gunicorn worker process its own
+# counter, so rate limits could be bypassed by spreading requests across
+# workers. On Railway: add a Redis service and set the web service's
+# variable REDIS_URL to ${{Redis.REDIS_URL}}. Unset = LocMemCache.
+REDIS_URL = os.environ.get("REDIS_URL")
 if REDIS_URL:
     CACHES = {
         "default": {
@@ -457,7 +464,8 @@ if DEVELOPMENT:
         }
     }
 else:
-    # Production: Scalingo keeps what the app writes to stdout/stderr.
+    # Production: Railway keeps what the app writes to stdout/stderr
+    # (log retention depends on the Railway plan).
     # Without this, INFO lines (e.g. accounts locked or purged) were
     # dropped, Django's own errors (500s) were only printed with DEBUG on,
     # and the app's warnings appeared without time or source.
