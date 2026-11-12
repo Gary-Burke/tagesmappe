@@ -7,7 +7,16 @@ function getCookie(name) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-    initialize();
+    // Portfolio project: the test-mode notice has to be acknowledged
+    // before the payment form loads. Without Bootstrap the form loads
+    // directly; the test card banner above it stays visible either way.
+    const notice = document.getElementById("checkout-notice");
+    if (notice && window.bootstrap) {
+        notice.addEventListener("hidden.bs.modal", initialize, { once: true });
+        bootstrap.Modal.getOrCreateInstance(notice).show();
+    } else {
+        initialize();
+    }
 
     async function initialize() {
         const checkoutElement = document.getElementById('checkout');

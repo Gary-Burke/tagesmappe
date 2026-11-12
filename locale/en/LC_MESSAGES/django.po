@@ -1213,6 +1213,41 @@ msgid ""
 "kontaktieren Sie den Support."
 msgstr "An error occurred. Please try again or contact support."
 
+#: .\billing\templates\billing\checkout.html:14
+#, python-format
+msgid ""
+"Testmodus: Karte <strong>%(card)s</strong>, beliebiges zukünftiges "
+"Ablaufdatum, beliebige Prüfnummer. Es wird kein echtes Geld abgebucht."
+msgstr ""
+"Test mode: card <strong>%(card)s</strong>, any future expiry date, any CVC. "
+"No real money is charged."
+
+#: .\billing\templates\billing\checkout.html:31
+msgid "Testbezahlvorgang"
+msgstr "Test checkout"
+
+#: .\billing\templates\billing\checkout.html:34
+msgid "Dies ist ein Portfolio-Projekt. Verwenden Sie keine echten Daten."
+msgstr "This is a portfolio project. Do not use real data."
+
+#: .\billing\templates\billing\checkout.html:36
+#, python-format
+msgid ""
+"Um den Bezahlvorgang zu testen, verwenden Sie bitte die Kartennummer "
+"<strong>%(card)s</strong> mit einem beliebigen zukünftigen Ablaufdatum und "
+"einer beliebigen Prüfnummer (CVC)."
+msgstr ""
+"To test the checkout, please use card number <strong>%(card)s</strong> with "
+"any future expiry date and any CVC."
+
+#: .\billing\templates\billing\checkout.html:40
+msgid "Stripe läuft im Testmodus: Es wird kein echtes Geld abgebucht."
+msgstr "Stripe runs in test mode: no real money is charged."
+
+#: .\billing\templates\billing\checkout.html:45
+msgid "Verstanden"
+msgstr "Got it"
+
 #: .\billing\templates\billing\complete.html:5
 #: .\billing\templates\billing\complete.html:12
 msgid "Vielen Dank für Ihr Abonnement!"
@@ -3909,10 +3944,10 @@ msgstr ""
 #: .\pages\templates\pages\service_description.html:6
 msgid ""
 "Leistungsbeschreibung von Tagesmappe: Funktionen, kostenlose Testphase, "
-"Lesemodus und Löschung, Datenexport, Hilfe und technische Voraussetzungen."
+"Demo-Tarife mit Test-Bezahlvorgang, Lesemodus, Löschung und Datenexport."
 msgstr ""
-"Tagesmappe service description: features, free trial, read-only mode and "
-"deletion, data export, help and technical requirements."
+"Tagesmappe service description: features, free trial, demo plans with test "
+"checkout, read-only mode, deletion and data export."
 
 #: .\pages\templates\pages\ueber_uns.html:6
 #: .\pages\templates\pages\ueber_uns.html:8

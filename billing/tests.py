@@ -1064,6 +1064,32 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
                 self.assertContains(
                     response, f'data-error-message="{message}"')
 
+    def test_get_checkout_shows_the_portfolio_test_mode_notice(self):
+        # Portfolio project: a modal the owner has to acknowledge before
+        # the form loads (checkout.js), and a banner with the test card.
+        texts = {
+            "de": ("Dies ist ein Portfolio-Projekt. Verwenden Sie keine "
+                   "echten Daten.",
+                   "Kartennummer <strong>4242 4242 4242 4242</strong>"),
+            "en": ("This is a portfolio project. Do not use real data.",
+                   "card number <strong>4242 4242 4242 4242</strong>"),
+        }
+        for language, (warning, card) in texts.items():
+            with self.subTest(language=language):
+                self.profile.preferred_language = language
+                self.profile.save()
+                self.client.cookies.pop(settings.LANGUAGE_COOKIE_NAME, None)
+
+                response = self.client.get(reverse("billing"), {
+                    "subscription_plan": self.plan.plan_key,
+                })
+
+                self.assertContains(response, 'id="checkout-notice"')
+                self.assertContains(response, 'data-bs-backdrop="static"')
+                self.assertContains(response, warning)
+                self.assertContains(response, card)
+                self.assertContains(response, 'id="checkout-test-card"')
+
     def test_post_checkout_rejects_invalid_json_missing_price_and_invalid_plan(self):  # noqa
         invalid_json = self.client.post(
             reverse("billing"),
@@ -3225,3 +3251,40 @@ class SignedStripeWebhookTests(BillingTestMixin, TestCase):
         self.assertEqual(response.status_code, 500)
         account.refresh_from_db()
         self.assertEqual(account.subscription_plan, micro)
+
+
+class StripeTestKeyCheckTests(TestCase):
+    """Portfolio project: live Stripe keys must never be configured."""
+
+    def run_check(self):
+        from .checks import stripe_keys_are_test_keys
+        return stripe_keys_are_test_keys(None)
+
+    @override_settings(STRIPE_SECRET_KEY="sk_test_abc",
+                       STRIPE_PUBLIC_KEY="pk_test_abc")
+    def test_test_keys_pass(self):
+        self.assertEqual(self.run_check(), [])
+
+    @override_settings(STRIPE_SECRET_KEY="", STRIPE_PUBLIC_KEY="")
+    def test_missing_keys_pass(self):
+        # Local development and the test suite run without keys
+        self.assertEqual(self.run_check(), [])
+
+    def test_live_keys_are_errors(self):
+        cases = {
+            "STRIPE_SECRET_KEY": ("sk_live_abc", "rk_live_abc"),
+            "STRIPE_PUBLIC_KEY": ("pk_live_abc",),
+        }
+        for name, values in cases.items():
+            for value in values:
+                with self.subTest(name=name, value=value):
+                    with override_settings(**{name: value}):
+                        errors = self.run_check()
+                    self.assertEqual([e.id for e in errors], ["billing.E001"])
+                    self.assertIn(name, errors[0].msg)
+
+    def test_check_is_registered(self):
+        from django.core import checks
+        from .checks import stripe_keys_are_test_keys
+        self.assertIn(stripe_keys_are_test_keys,
+                      checks.registry.registry.get_checks())

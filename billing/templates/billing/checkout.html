@@ -9,6 +9,12 @@
 <section class="container">
     <h1 class="d-none">{% trans "Zahlungsdetails" %}</h1>
     {% csrf_token %}
+    <!-- Stays visible while the form is filled in; the modal below has to
+         be acknowledged before the form loads (checkout.js). -->
+    <p class="alert alert-info mt-3 mb-0" id="checkout-test-card">
+        {% blocktrans trimmed with card="4242 4242 4242 4242" %}Testmodus: Karte <strong>{{ card }}</strong>,
+        beliebiges zukünftiges Ablaufdatum, beliebige Prüfnummer. Es wird kein echtes Geld abgebucht.{% endblocktrans %}
+    </p>
     <div id="checkout" data-price-id="{{ price_id }}"
         data-error-message="{% trans 'Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.' %}"
         class="mt-3">
@@ -16,6 +22,31 @@
     </div>
     <div class="d-flex flex-row justify-content-center my-5">
         <a href="{% url 'dashboard' %}" class="button button-cancel">{% trans "Abbrechen" %}</a>
+    </div>
+
+    <div class="modal fade" id="checkout-notice" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
+        aria-labelledby="checkout-notice-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="checkout-notice-title">{% trans "Testbezahlvorgang" %}</h2>
+                </div>
+                <div class="modal-body">
+                    <p class="fw-bold">{% trans "Dies ist ein Portfolio-Projekt. Verwenden Sie keine echten Daten." %}</p>
+                    <p>
+                        {% blocktrans trimmed with card="4242 4242 4242 4242" %}Um den Bezahlvorgang zu testen,
+                        verwenden Sie bitte die Kartennummer <strong>{{ card }}</strong> mit einem beliebigen
+                        zukünftigen Ablaufdatum und einer beliebigen Prüfnummer (CVC).{% endblocktrans %}
+                    </p>
+                    <p class="mb-0">{% trans "Stripe läuft im Testmodus: Es wird kein echtes Geld abgebucht." %}</p>
+                </div>
+                <div class="modal-footer">
+                    <a href="{% url 'dashboard' %}" class="button button-cancel">{% trans "Abbrechen" %}</a>
+                    <button type="button" class="button button-primary" data-bs-dismiss="modal"
+                        id="checkout-notice-confirm">{% trans "Verstanden" %}</button>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
