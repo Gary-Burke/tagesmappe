@@ -299,8 +299,6 @@ msgstr "Not confirmed"
 #: .\billing\templates\billing\emails\subscription_updated_body.txt:1
 #: .\profiles\templates\profiles\emails\invite_accepted_body.html:96
 #: .\profiles\templates\profiles\emails\invite_accepted_body.txt:1
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:96
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:1
 #, python-format
 msgid "Hallo %(first_name)s,"
 msgstr "Hello %(first_name)s,"
@@ -357,8 +355,6 @@ msgstr "Please sign in to your account to approve or reject this request."
 #: .\profiles\templates\profiles\emails\invite_accepted_body.html:141
 #: .\profiles\templates\profiles\emails\invite_accepted_body.txt:11
 #: .\profiles\templates\profiles\emails\invite_email_body.html:130
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:144
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:12
 msgid "Bei Fragen erreichen Sie uns jederzeit unter"
 msgstr "If you have any questions, you can reach us at any time at"
 
@@ -384,8 +380,6 @@ msgstr "If you have any questions, you can reach us at any time at"
 #: .\profiles\templates\profiles\emails\invite_accepted_body.txt:13
 #: .\profiles\templates\profiles\emails\invite_email_body.html:136
 #: .\profiles\templates\profiles\emails\invite_email_body.txt:8
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:150
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:14
 msgid "Mit freundlichen Grüßen"
 msgstr "Kind regards"
 
@@ -411,8 +405,6 @@ msgstr "Kind regards"
 #: .\profiles\templates\profiles\emails\invite_accepted_body.txt:14
 #: .\profiles\templates\profiles\emails\invite_email_body.html:137
 #: .\profiles\templates\profiles\emails\invite_email_body.txt:9
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:151
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:15
 msgid "Ihr Tagesmappe-Team"
 msgstr "Your Tagesmappe Team"
 
@@ -4606,61 +4598,6 @@ msgstr "If you were not expecting this invitation, you can ignore this email."
 #, python-format
 msgid "Einladung zu Tagesmappe - %(business_name)s"
 msgstr "Invitation to Tagesmappe - %(business_name)s"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:100
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:3
-#, python-format
-msgid ""
-"herzlich willkommen bei Tagesmappe! Sie nutzen Tagesmappe jetzt seit "
-"%(days)s Tag. Wir hoffen, Sie und Ihr Team haben sich gut eingelebt."
-msgid_plural ""
-"herzlich willkommen bei Tagesmappe! Sie nutzen Tagesmappe jetzt seit "
-"%(days)s Tagen. Wir hoffen, Sie und Ihr Team haben sich gut eingelebt."
-msgstr[0] ""
-"a warm welcome to Tagesmappe! You have now been using Tagesmappe for "
-"%(days)s day. We hope you and your team have settled in well."
-msgstr[1] ""
-"a warm welcome to Tagesmappe! You have now been using Tagesmappe for "
-"%(days)s days. We hope you and your team have settled in well."
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:110
-msgid "Verbleibende Tage der Testphase"
-msgstr "Days left in your trial"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:120
-msgid "Testphase endet am"
-msgstr "Trial ends on"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:130
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:8
-msgid ""
-"Damit Sie Tagesmappe nach der Testphase ohne Unterbrechung weiter nutzen "
-"können, wählen Sie rechtzeitig einen passenden Tarif. Alle Daten, die Sie "
-"bisher erfasst haben, bleiben dabei erhalten."
-msgstr ""
-"To keep using Tagesmappe without interruption after your trial, choose a "
-"plan that suits you in good time. All the data you have entered so far is "
-"kept."
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.html:138
-msgid "Jetzt Tarif wählen"
-msgstr "Choose a plan now"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:5
-msgid "Verbleibende Tage der Testphase:"
-msgstr "Days left in your trial:"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:6
-msgid "Testphase endet am:"
-msgstr "Trial ends on:"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_body.txt:10
-msgid "Jetzt Tarif wählen:"
-msgstr "Choose a plan now:"
-
-#: .\profiles\templates\profiles\emails\trial_onboarding_subject.txt:1
-msgid "Ihre erste Woche mit Tagesmappe"
-msgstr "Your first week with Tagesmappe"
 
 #: .\profiles\templates\profiles\employee_onboard.html:6
 #: .\profiles\templates\profiles\employee_onboard.html:18

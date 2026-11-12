@@ -404,13 +404,6 @@ STRIPE_WH_SECRET = os.environ.get('STRIPE_WH_SECRET', '')
 TRIAL_DAYS = 30
 TRIAL_MAX_SEATS = 5
 
-# Day of the trial on which the owner gets the personal onboarding email
-# (send_trial_onboarding_emails, run daily). Missed runs are caught up for
-# TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS more days, then the email is skipped
-# so it never arrives late with an outdated "first week" message.
-TRIAL_ONBOARDING_EMAIL_DAY = 7
-TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS = 2
-
 # How long an account stays LOCKED before its data is purged.
 # This number is written into the legal texts (hashed, so they cannot read
 # it from here). Update legal/templates/legal/avv_text.html,

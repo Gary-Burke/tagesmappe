@@ -13,8 +13,6 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import translation
 
-from .models import UserProfile
-
 logger = logging.getLogger(__name__)
 
 
@@ -60,57 +58,6 @@ def send_invite_accepted_email(invitation, employee):
     email.attach_alternative(html_body, "text/html")
     email.send()
     logger.info("Invite accepted email sent to profile %s", owner.pk)
-
-
-def send_trial_onboarding_email(account):
-    """
-    Personal check-in to the account owner a week into the trial:
-    welcomes them, says how long the trial has been running and how many
-    days are left, and points them to the plans so they can subscribe
-    before the trial ends. Written in the owner's language.
-
-    Returns False (and sends nothing) if the account has no owner.
-    """
-    owner = account.user_profiles.filter(
-        role=UserProfile.Role.OWNER,
-    ).select_related("user").first()
-    if owner is None:
-        logger.error("No owner profile found for account %s", account.id)
-        return False
-
-    context = {
-        "profile": owner,
-        "account": account,
-        "days_since_start": account.trial_days_since_start,
-        "days_left": account.trial_days_left,
-        "pricing_url": settings.SITE_URL + reverse("pricing"),
-        "site_url": settings.SITE_URL,
-    }
-
-    with translation.override(owner.preferred_language):
-        subject = render_to_string(
-            "profiles/emails/trial_onboarding_subject.txt",
-            context,
-        ).strip()
-        text_body = render_to_string(
-            "profiles/emails/trial_onboarding_body.txt",
-            context,
-        )
-        html_body = render_to_string(
-            "profiles/emails/trial_onboarding_body.html",
-            context,
-        )
-
-    email = EmailMultiAlternatives(
-        subject=subject,
-        body=text_body,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[owner.user.email],
-    )
-    email.attach_alternative(html_body, "text/html")
-    email.send()
-    logger.info("Trial onboarding email sent to profile %s", owner.pk)
-    return True
 
 
 def get_axes_username(request, credentials=None):
