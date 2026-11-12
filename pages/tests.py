@@ -1972,6 +1972,25 @@ class CompanyProfileTests(PagesTestBase):
                     footer,
                     rf'<a href="{re.escape(url)}"[^>]*>{re.escape(label)}</a>')
 
+    def test_footer_shows_generic_social_links_without_same_as(self):
+        # Portfolio project: no company profiles, so the footer shows
+        # generic home pages (not rel="me") and nothing goes into sameAs.
+        # The founder's LinkedIn stays.
+        response = self.client.get(reverse("help"))
+        footer = response.content.decode().split("<footer")[1]
+        for label, url in (("YouTube", "https://www.youtube.com/"),
+                           ("Facebook", "https://www.facebook.com/"),
+                           ("Instagram", "https://www.instagram.com/")):
+            with self.subTest(link=label):
+                self.assertIn(
+                    f'<a href="{url}" target="_blank" rel="noopener">'
+                    f'{label}</a>', footer)
+        self.assertIn(get_founder().profile_url, footer)
+        self.assertTrue(
+            get_founder().profile_url.startswith("https://www.linkedin.com/"))
+        for organization in organizations_in(response):
+            self.assertNotIn("sameAs", organization)
+
     def test_company_profiles_are_not_the_founders(self):
         from pages.company import COMPANY_PROFILES as profiles
         founder_urls = {p.url for p in get_founder().profiles}

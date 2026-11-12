@@ -440,9 +440,14 @@
                 <!-- Social -->
                 <ul class="list-unstyled d-block">
                     <li class="footer-heading">{% trans "Folgen" %}</li>
-                    <!-- The company's own profiles, also sameAs in the structured data (pages/company.py) -->
+                    <!-- The company's own profiles, also sameAs in the structured data (pages/company.py);
+                         while there are none, generic home pages without rel="me" -->
                     {% for profile in company_profiles %}
                     <li><a href="{{ profile.url }}" target="_blank" rel="noopener me">{{ profile.label }}</a></li>
+                    {% empty %}
+                    {% for link in social_links %}
+                    <li><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>
+                    {% endfor %}
                     {% endfor %}
                 </ul>
             </div>
