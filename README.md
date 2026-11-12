@@ -343,16 +343,27 @@ Handled events (`billing/webhooks.py`):
 
 #### Scheduled commands
 
-They are defined in `cron.json` and run daily on **Scalingo** (the scheduler
-picks up `cron.json` on deploy). The order of the lock and purge jobs matters:
+One command, `python manage.py run_daily_jobs`
+(`profiles/management/commands/run_daily_jobs.py`), runs them once a night
+in this order. The order matters: locking before purging means nothing is
+deleted in the run that locks it. The legal texts promise these deletions,
+so the job must be scheduled. A failing job does not stop the others; the
+run then exits with an error naming it.
 
-| Time | Command | Purpose |
+| Step | Command | Purpose |
 |---|---|---|
-| 01:00 | `lock_expired_trials` | Locks `TRIAL` accounts whose `trial_end_date` has passed. |
-| 02:00 | `purge_locked_accounts` | Deletes expired locked accounts and expired consent archive rows. |
-| 02:30 | `purge_incomplete_signups` | Deletes signups that never got an account (see [Unfinished signups](#unfinished-signups)). |
-| 03:00 | `clearsessions` | Django's own command: deletes expired sessions from the database. |
-| 09:00 | `send_trial_onboarding_emails` | Sends the owner of each running trial a personal onboarding email on day `TRIAL_ONBOARDING_EMAIL_DAY` (7) of the trial: welcome, days since start, days left, link to the plans. Missed runs are caught up for `TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS` (2) more days. `Account.trial_onboarding_email_sent_at` makes sure it goes out only once. |
+| 1 | `lock_expired_trials` | Locks `TRIAL` accounts whose `trial_end_date` has passed. |
+| 2 | `purge_locked_accounts` | Deletes expired locked accounts and expired consent archive rows. |
+| 3 | `purge_incomplete_signups` | Deletes signups that never got an account (see [Unfinished signups](#unfinished-signups)). |
+| 4 | `clearsessions` | Django's own command: deletes expired sessions from the database. |
+
+Scheduling:
+
+- **Railway**: a separate cron service from the same repository, start
+  command `python manage.py run_daily_jobs`, cron schedule `0 1 * * *`
+  (Railway schedules in UTC). It needs the same environment variables as
+  the web service. The process exits when the jobs are done.
+- **Scalingo** (until the move): `cron.json` runs the same command at 01:00.
 
 #### Read-only phase (`LOCKED`)
 
@@ -631,20 +642,20 @@ provided as a Scalingo add-on:
   server (`web` in the `Procfile`).
 - After each deploy, the `postdeploy` entry of the `Procfile` runs
   `bin/post_deploy.sh`, which applies the migrations.
-- These management commands run daily via **Scalingo Scheduler**. They are
-  defined in `cron.json` (read on deploy), in this order:
-  - `lock_expired_trials` (01:00) — locks `TRIAL` accounts whose trial has ended
-  - `purge_locked_accounts` (02:00) — deletes accounts that have been `LOCKED`
+- `run_daily_jobs` runs nightly (on Scalingo via `cron.json`, on Railway as
+  a cron service, see [Scheduled commands](#scheduled-commands)), in this
+  order:
+  - `lock_expired_trials` — locks `TRIAL` accounts whose trial has ended
+  - `purge_locked_accounts` — deletes accounts that have been `LOCKED`
     for more than `LOCKED_PERIOD_DAYS`, and expired consent archive rows
-  - `purge_incomplete_signups` (02:30) — deletes signups without an account
+  - `purge_incomplete_signups` — deletes signups without an account
     after `INCOMPLETE_SIGNUP_RETENTION_DAYS` without a login
-  - `clearsessions` (03:00) — deletes expired sessions
-  - `send_trial_onboarding_emails` (09:00) — sends the day-7 onboarding email
-    to trial owners
-  - When one account, signup or email fails, the command logs the error and
+  - `clearsessions` — deletes expired sessions
+  - When one account or signup fails, the command logs the error and
     carries on with the others. At the end it exits with an error (exit
     code 1) that names what failed, so the run does not look successful.
-  - Check the Scalingo dashboard after a deploy that all jobs are listed (see
+  - Check after a deploy that the job is scheduled (Scalingo dashboard, or
+    the Railway cron service's recent runs; see
     [Data Retention / GDPR Purge](#data-retention--gdpr-purge)).
 - Production-only settings (SSL redirect, HSTS, secure cookies, Sentry) are
   gated on the **absence** of a `DEVELOPMENT` environment variable — ensure
@@ -717,7 +728,6 @@ erDiagram
         string stripe_subscription_id UK
         datetime created_at
         datetime locked_at "set when LOCKED, cleared on reactivation"
-        datetime trial_onboarding_email_sent_at "day-7 trial email sent"
         datetime data_purged_at "unused since the full purge"
     }
 
@@ -848,7 +858,7 @@ erDiagram
 Rounded boxes are user actions, hexagons are decisions, and the coloured
 boxes are the `Account.account_status` values. The scheduled jobs
 (`lock_expired_trials`, `purge_locked_accounts`, `purge_incomplete_signups`,
-`send_trial_onboarding_emails`) are described under
+all run nightly by `run_daily_jobs`) are described under
 [Scheduled commands](#scheduled-commands).
 
 ```mermaid
@@ -859,11 +869,10 @@ flowchart TD
     signup --> verify([Enters 6-digit code from email<br/>logged in automatically])
     verify --> onboard["Onboarding<br/>Consent, business details, profile<br/>trial_end_date = today + TRIAL_DAYS, 23:59:59"]
     onboard --> TRIAL
-    signup -. "No code entered or onboarding not finished<br/>No login for INCOMPLETE_SIGNUP_RETENTION_DAYS<br/>02:30 purge_incomplete_signups" .-> unfinished["User, profile and email address deleted"]
+    signup -. "No code entered or onboarding not finished<br/>No login for INCOMPLETE_SIGNUP_RETENTION_DAYS<br/>nightly purge_incomplete_signups" .-> unfinished["User, profile and email address deleted"]
 
-    TRIAL -. "Day 7, 09:00<br/>send_trial_onboarding_emails" .-> day7["Personal onboarding email<br/>Days used, days left, link to plans"]
     TRIAL -- "trial_end_date passed" --> trialRO["Read-only at once<br/>(AccountAccessMiddleware)"]
-    trialRO -- "01:00 lock_expired_trials" --> lockTrial["Status → LOCKED<br/>locked_at = now"]
+    trialRO -- "nightly lock_expired_trials" --> lockTrial["Status → LOCKED<br/>locked_at = now"]
     lockTrial --> LOCKED
 
     %% ---------- Checkout ----------
@@ -901,7 +910,7 @@ flowchart TD
 
     %% ---------- Locked and purge ----------
     LOCKED --> lockedRO["Read-only for owner and staff<br/>View data, export ZIP, subscribe again"]
-    LOCKED -- "Locked longer than LOCKED_PERIOD_DAYS<br/>02:00 purge_locked_accounts" --> purge["Consent proof → ConsentArchive<br/>Users, profiles, attendance data,<br/>business details and Account deleted"]
+    LOCKED -- "Locked longer than LOCKED_PERIOD_DAYS<br/>nightly purge_locked_accounts" --> purge["Consent proof → ConsentArchive<br/>Users, profiles, attendance data,<br/>business details and Account deleted"]
     purge --> deleted([Account deleted])
 
     classDef status fill:#133453,stroke:#133453,color:#ffffff,font-weight:bold

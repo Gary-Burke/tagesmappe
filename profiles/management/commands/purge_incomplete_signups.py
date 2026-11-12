@@ -42,8 +42,7 @@ class Command(BaseCommand):
         "or onboarding not finished) once the signup and the last login "
         "are longer ago than settings.INCOMPLETE_SIGNUP_RETENTION_DAYS: "
         "the user, profile, allauth email addresses and django-axes "
-        "login records. Intended to run daily via a scheduled task "
-        "(e.g. Scalingo Scheduler)."
+        "login records. Runs daily as part of run_daily_jobs."
     )
 
     def handle(self, *args, **options):

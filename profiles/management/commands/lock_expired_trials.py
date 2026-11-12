@@ -18,8 +18,8 @@ class Command(BaseCommand):
         "locked_at is the time of locking, not the trial end, so an "
         "account never loses its data in the same run that locks it. "
         "Until this runs, AccountAccessMiddleware already treats an "
-        "expired trial as read-only. Intended to run daily via a "
-        "scheduled task (e.g. Scalingo Scheduler), before the purge."
+        "expired trial as read-only. Runs daily as the first step of "
+        "run_daily_jobs, before the purge."
     )
 
     def handle(self, *args, **options):
