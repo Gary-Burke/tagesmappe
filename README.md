@@ -272,12 +272,23 @@ Key billing safety patterns used throughout `billing/views.py` and
 - The webhook rejects every event (500) while `STRIPE_WH_SECRET` is
   unset, since an empty secret would accept forged events.
 
+### Portfolio notice
+
+Every page built on `base.html` includes `templates/includes/portfolio_notice.html`:
+a modal saying that Tagesmappe is a portfolio project (no real data; GDPR
+features and SEO content show what a real SaaS could look like; data stored
+in the EU, some providers based in the USA). `static/js/base.js` shows it
+once per browser tab session (`sessionStorage` key
+`tagesmappe-portfolio-notice`, listed in the privacy policy's cookie table).
+The checkout overrides the `portfolio_notice` block because it has its own
+notice. `data-nosnippet` keeps the text out of search result snippets.
+
 ### Billing & Stripe Webhooks
 
 Tagesmappe is a portfolio project, so Stripe runs in **test mode only**:
 
-- Set Stripe test keys and the test-mode webhook secret in Scalingo
-  (`STRIPE_PUBLIC_KEY=pk_test_...`, `STRIPE_SECRET_KEY=sk_test_...`,
+- Set Stripe test keys and the test-mode webhook secret in the hosting
+  environment (`STRIPE_PUBLIC_KEY=pk_test_...`, `STRIPE_SECRET_KEY=sk_test_...`,
   `STRIPE_WH_SECRET` of the test-mode webhook endpoint).
 - A live key (`sk_live_`, `rk_live_`, `pk_live_`) fails the system check
   `billing.E001` (`billing/checks.py`), and with it `manage.py migrate` in
