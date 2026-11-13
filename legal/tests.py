@@ -1,4 +1,5 @@
 # legal/tests.py
+import re
 from unittest import mock
 
 from django.conf import settings
@@ -28,9 +29,8 @@ from .models import (
 # in the test client when DEVELOPMENT is not set.
 NO_HTTPS_REDIRECT = override_settings(SECURE_SSL_REDIRECT=False)
 
-# The "Stand:" line of an IT-Recht text and the version line of our own
-# texts. Only the format is checked, so a new version needs no test change.
-IT_RECHT_STAND = r"Stand: \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}:\d{2}"
+# The version line of our legal texts. Only the format is checked, so a
+# new version needs no test change.
 OWN_VERSION = r"Version \d+\.\d+ - Stand \d{2}\.\d{2}\.\d{4}"
 
 
@@ -44,10 +44,10 @@ class ExtractTextTests(SimpleTestCase):
         self.assertNotIn("color:red", text)
 
     def test_html_comments_are_ignored(self):
-        # The IT-Recht part of a template is marked with HTML comments
+        # The templates explain themselves in HTML comments
         text = utils.extract_text(
-            "<!-- IT-Recht Kanzlei: start --><p>Text</p>"
-            "<!-- IT-Recht Kanzlei: end -->")
+            "<!-- Our own text: no template tags --><p>Text</p>"
+            "<!-- end -->")
         self.assertEqual(text, "Text")
 
     def test_line_endings_and_whitespace_do_not_change_hash(self):
@@ -128,53 +128,44 @@ class LocalDocTests(TestCase):
         hashes = {utils.local_doc_hash(d) for d in utils.LOCAL_DOCS}
         self.assertEqual(len(hashes), len(utils.LOCAL_DOCS))
 
-    # gdpr is the IT-Recht text followed by our own supplement
-    VERSION_LINES = {
-        "agb": [IT_RECHT_STAND],
-        "gdpr": [IT_RECHT_STAND, OWN_VERSION],
-        "avv": [OWN_VERSION],
-    }
-
-    def test_every_local_doc_shows_its_version(self):
-        self.assertEqual(set(self.VERSION_LINES), set(utils.LOCAL_DOCS))
-        for doc_type, patterns in self.VERSION_LINES.items():
+    def test_every_local_doc_starts_with_title_and_version(self):
+        titles = {
+            "agb": "Allgemeine Geschäftsbedingungen (AGB)",
+            "gdpr": "Datenschutzerklärung",
+            "avv": "Vertrag über die Auftragsverarbeitung "
+                   "personenbezogener Daten",
+        }
+        self.assertEqual(set(titles), set(utils.LOCAL_DOCS))
+        for doc_type, title in titles.items():
             text = LegalTextSnapshot.objects.get(
                 text_hash=utils.local_doc_hash(doc_type)).text
-            for pattern in patterns:
-                with self.subTest(doc_type=doc_type, pattern=pattern):
-                    self.assertRegex(text, pattern)
+            with self.subTest(doc_type=doc_type):
+                first, second = text.split("\n")[:2]
+                self.assertEqual(first, title)
+                self.assertRegex(second, OWN_VERSION)
 
-    def test_agb_is_the_complete_it_recht_text(self):
-        text = self.doc_text("agb")
-        self.assertTrue(text.startswith(
-            "Allgemeine Geschäftsbedingungen mit Kundeninformationen"))
-        self.assertIn("B. Annex: Regelungen zum Anbieterwechsel", text)
-        self.assertRegex(text, rf"\n{IT_RECHT_STAND}\Z")
-
-    def test_privacy_policy_is_the_it_recht_text_then_our_supplement(self):
+    def test_privacy_policy_is_one_document(self):
+        # The former "Ergänzende Datenschutzhinweise" are merged into it
         text = self.doc_text("gdpr")
-        self.assertTrue(text.startswith(
-            "Datenschutzerklärung\n1) Einleitung und Kontaktdaten"))
-        self.assertRegex(
-            text,
-            rf"\n{IT_RECHT_STAND}\nErgänzende Datenschutzhinweise\n"
-            rf"Tagesmappe · {OWN_VERSION}\n")
+        self.assertNotIn("Ergänzende", text)
+        self.assertTrue(text.startswith("Datenschutzerklärung\n"))
+        self.assertEqual(len(re.findall(OWN_VERSION, text)), 1)
+        self.assertIn("Sentry", text)
 
-        # The separating comment is in the template, not in the hash
-        source = get_template(utils.LOCAL_DOCS["gdpr"]).template.source
-        self.assertLess(
-            source.index("<!-- IT-Recht Kanzlei: end -->"),
-            source.index('<section class="avv-supplement"'))
-        self.assertNotIn("IT-Recht Kanzlei: end", text)
+    def test_agb_have_the_provider_switching_rules(self):
+        # Data Act (EU 2023/2854), Chapter VI: switching is part of the AGB
+        text = " ".join(self.doc_text("agb").split())
+        self.assertIn("§ 10 Anbieterwechsel und Datenübertragung", text)
+        self.assertIn("Verordnung (EU) 2023/2854", text)
+        self.assertIn("www.tagesmappe.de/data-schema/", text)
 
-    def test_sentry_is_described_in_our_supplement_only(self):
-        # The IT-Recht Sentry section did not match our setup (IP address,
-        # US storage, no performance data), so it was removed from the
-        # IT-Recht text. A new IT-Recht text must not bring it back.
-        text = self.doc_text("gdpr")
-        supplement = text.index("Ergänzende Datenschutzhinweise\nTagesmappe")
-        self.assertNotIn("Sentry", text[:supplement])
-        self.assertIn("Sentry", text[supplement:])
+    def test_agb_are_for_businesses_only(self):
+        text = " ".join(self.doc_text("agb").split())
+        self.assertIn("ausschließlich an Unternehmer im Sinne des § 14 BGB",
+                      text)
+        # No consumer clauses: no right of withdrawal, no consumer law
+        self.assertNotIn("Widerruf", text)
+        self.assertNotIn("Verbraucherschlichtung", text)
 
     def test_resolve_consent_hashes_covers_all_documents(self):
         hashes = utils.resolve_consent_hashes(["agb", "gdpr", "avv", "b2b"])
@@ -256,7 +247,7 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
             "31. Dezember)", text)
         self.assertIn("Verfallstag 31. März oder 31. Dezember", text)
 
-    def test_privacy_supplement_matches_retention_settings(self):
+    def test_privacy_policy_matches_retention_settings(self):
         text = self.text(utils.LOCAL_DOCS["gdpr"])
         self.assertIn(
             f"für {settings.LOCKED_PERIOD_DAYS} Tage schreibgeschützt", text)
@@ -268,10 +259,22 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
         self.assertEqual(settings.CONSENT_ARCHIVE_RETENTION_DAYS, 3 * 365)
         self.assertIn("drei Jahre nach dem Ende des Kalenderjahres", text)
 
-    def test_privacy_supplement_matches_sentry_sample_rate(self):
+    def test_privacy_policy_matches_sentry_sample_rate(self):
         text = self.text(utils.LOCAL_DOCS["gdpr"])
         percent = round(settings.SENTRY_TRACES_SAMPLE_RATE * 100)
         self.assertIn(f"etwa {percent} % der Anfragen", text)
+
+    def test_agb_match_the_read_only_period(self):
+        text = self.text(utils.LOCAL_DOCS["agb"])
+        self.assertIn(
+            f"wechselt das Konto für {settings.LOCKED_PERIOD_DAYS} Tage in "
+            "einen Lesemodus", text)
+        # The read-only period is the Data Act retrieval period, which
+        # must be at least 30 days (Art. 25(2)(g) of EU 2023/2854)
+        self.assertGreaterEqual(settings.LOCKED_PERIOD_DAYS, 30)
+        self.assertIn(
+            "Die Frist für den Datenabruf beträgt "
+            f"{settings.LOCKED_PERIOD_DAYS} Tage", text)
 
     def test_avv_matches_retention_settings(self):
         text = self.text(utils.LOCAL_DOCS["avv"])
@@ -327,7 +330,7 @@ class AdminRoleLegalTextTests(SimpleTestCase):
                       "Personen, die zur Kenntnis von Gesundheitsdaten", text)
         self.assertIn("(Inhaber, Admin, Mitarbeiter)", text)
 
-    def test_privacy_supplement_names_the_admins(self):
+    def test_privacy_policy_names_the_admins(self):
         text = self.text(utils.LOCAL_DOCS["gdpr"])
         self.assertIn("die vom Inhaber ernannten Admins und die betroffene "
                       "Person selbst", text)
@@ -373,12 +376,26 @@ class LegalTemplateMarkupTests(SimpleTestCase):
     )
 
     def test_void_elements_have_no_trailing_slash(self):
-        # The HTML checker flags "<br />". A new IT-Recht text brings the
-        # slashes back: write <br> and <img ...> without them.
+        # The HTML checker flags "<br />": write <br> and <img ...>
+        # without the slash.
         for template_name in self.TEMPLATES:
             with self.subTest(template=template_name):
                 source = get_template(template_name).template.source
                 self.assertNotIn("/>", source)
+
+
+class NoThirdPartyLegalTextTests(SimpleTestCase):
+    """
+    The legal texts are our own. The IT-Recht Kanzlei subscription was
+    cancelled, so neither their text, logo, links nor markup may come back.
+    """
+
+    def test_no_it_recht_kanzlei_reference(self):
+        for template_name in LegalTemplateMarkupTests.TEMPLATES:
+            with self.subTest(template=template_name):
+                source = get_template(template_name).template.source.lower()
+                for marker in ("it-recht", "itkanzlei", "itrk-"):
+                    self.assertNotIn(marker, source)
 
 
 class B2BTests(TestCase):

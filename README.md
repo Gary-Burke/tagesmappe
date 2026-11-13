@@ -397,7 +397,7 @@ Staff and superusers are never deleted. Invited employees are linked to the
 employer's account at signup, so they are purged with that account instead.
 Each signup is deleted in its own transaction under `select_for_update()` and
 re-checked, so a user who finishes onboarding in the meantime is kept. The
-number is written into `gdpr_text.html` (section 6.1).
+number is written into `gdpr_text.html` (section 5.2).
 
 #### Login records (django-axes)
 
@@ -414,8 +414,8 @@ tests in `legal/tests.py` fail if a setting and its legal text disagree.
 
   | `document_type` | Document | Where the hashed text comes from |
   |---|---|---|
-  | `agb` | AGB (IT-Recht Kanzlei) | `legal/templates/legal/agb_text.html` |
-  | `gdpr` | Datenschutzerklärung (IT-Recht Kanzlei) + our Ergänzende Datenschutzhinweise | `legal/templates/legal/gdpr_text.html` |
+  | `agb` | AGB | `legal/templates/legal/agb_text.html` |
+  | `gdpr` | Datenschutzerklärung | `legal/templates/legal/gdpr_text.html` |
   | `avv` | Auftragsverarbeitungsvertrag | `legal/templates/legal/avv_text.html` |
   | `b2b` | B2B checkbox text | `B2B_TEXT` in `legal/utils.py` |
 
@@ -423,29 +423,27 @@ tests in `legal/tests.py` fail if a setting and its legal text disagree.
   template source and shown on `/agb/`, `/privacy-policy/` and `/avv/`.
   Keep those templates free of template tags (HTML comments are fine,
   they are not part of the hashed text).
-- AGB and Datenschutzerklärung are self-hosted: the HTML from the IT-Recht
-  Kanzlei portal sits between the `<!-- IT-Recht Kanzlei: start` and
-  `<!-- IT-Recht Kanzlei: end -->` comments, without trailing slashes. To
-  update, replace that part with the content of `<body>` of the new file;
-  its "Stand:" line dates the version. Then write `<br />` as `<br>` and
-  drop the trailing slash of the `<img ... />` logo: the HTML checker flags
-  those, and `legal/tests.py` fails until they are gone. In
-  `gdpr_text.html` our own supplement follows the end comment. Hand edits
-  inside the IT-Recht part must be repeated after an update: the Sentry
-  section is removed from the Datenschutzerklärung (our supplement
-  describes Sentry, and `legal/tests.py` checks this), and the phone
-  number was changed by hand.
+- All legal texts are our own, written for how Tagesmappe works (B2B only,
+  EU billing addresses only, card payment via Stripe, read-only period and
+  deletion after the trial or subscription ends). They used to come from
+  the IT-Recht Kanzlei; that subscription was cancelled, so no text, logo
+  or link of theirs may be used again (`legal/tests.py` and
+  `pages/tests.py` check this). The former "Ergänzende
+  Datenschutzhinweise" are merged into the Datenschutzerklärung.
+- The AGB contain the provider-switching rules of the Data Act (EU
+  2023/2854, Chapter VI) in § 10. The AVV and the Leistungsbeschreibung
+  cite AGB clauses by number (e.g. "Ziffer 9.2 der AGB"): renumbering the
+  AGB means updating those references too.
 - The Impressum (`/impressum/`, `legal/templates/legal/impressum_text.html`)
-  started as the IT-Recht text but is maintained here and translated
-  (English in `locale/en`). It is not a consent document, so it is not in
-  `LOCAL_DOCS` and not hashed.
-- Bump the "Version x.y - Stand dd.mm.yyyy" line of our own texts
-  (Ergänzende Datenschutzhinweise, AVV, Leistungsbeschreibung) whenever
-  their wording changes. The tests check only that each text has a
-  version line in that format (and IT-Recht texts a "Stand:" line), not
-  which version, so nothing reminds you: a changed text gets a new hash
-  either way, and the snapshot of each hash keeps the exact text that
-  was accepted.
+  is translated (English in `locale/en`). It is not a consent document, so
+  it is not in `LOCAL_DOCS` and not hashed.
+- Bump the "Version x.y - Stand dd.mm.yyyy" line of a legal text (AGB,
+  Datenschutzerklärung, AVV, Leistungsbeschreibung) whenever its wording
+  changes. The tests check only that each text has a version line in that
+  format, not which version, so nothing reminds you: a changed text gets a
+  new hash either way, and the snapshot of each hash keeps the exact text
+  that was accepted. Write `<br>` and `<img ...>` without a trailing slash:
+  the HTML checker flags those, and `legal/tests.py` fails on them.
 - The Leistungsbeschreibung (`/service-description/`) is linked from the
   AGB page and the footer but is not a separate consent. Older
   `ConsentRecord`s with `service` and `gdpr_supplement` stay as they are;
