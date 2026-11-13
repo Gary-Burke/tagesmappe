@@ -14,9 +14,8 @@ logger = logging.getLogger(__name__)
 
 # The documents an owner consents to. The template source is the text that
 # gets hashed, so keep these templates free of template tags and variables.
-# agb and gdpr hold the HTML from IT-Recht Kanzlei unchanged (its "Stand:"
-# line dates the version); gdpr adds our own supplement after it. Bump the
-# version line of our own texts whenever their wording changes.
+# All three are our own texts: bump their version line whenever their
+# wording changes.
 LOCAL_DOCS = {
     "agb": "legal/agb_text.html",
     "gdpr": "legal/gdpr_text.html",

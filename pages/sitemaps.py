@@ -22,12 +22,12 @@ PAGE_MODIFIED = {
     "about": date(2026, 10, 31),
     "author": date(2026, 11, 1),
     "help": date(2026, 11, 1),
-    "privacy_policy": date(2026, 10, 31),
-    "agb": date(2026, 10, 31),
+    "privacy_policy": date(2026, 11, 13),
+    "agb": date(2026, 11, 13),
     "impressum": date(2026, 10, 31),
-    "avv": date(2026, 11, 1),
+    "avv": date(2026, 11, 13),
     "data_schema": date(2026, 11, 1),
-    "service_description": date(2026, 11, 1),
+    "service_description": date(2026, 11, 13),
 }
 
 
