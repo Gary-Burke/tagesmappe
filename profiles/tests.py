@@ -68,6 +68,7 @@ from .models import (
 )
 from .signals import handle_invite_signup
 from .services import join_account, reset_admins
+from .utils import get_client_ip
 from .views import set_language
 
 
@@ -86,6 +87,13 @@ FAST_TEST_SETTINGS = override_settings(
         }
     },
 )
+
+# Where the client IP comes from on each hosting platform (settings.py)
+HEROKU_IP_SETTINGS = override_settings(
+    ALLAUTH_TRUSTED_CLIENT_IP_HEADER=None, ALLAUTH_TRUSTED_PROXY_COUNT=1)
+SCALINGO_IP_SETTINGS = override_settings(
+    ALLAUTH_TRUSTED_CLIENT_IP_HEADER="X-Real-IP",
+    ALLAUTH_TRUSTED_PROXY_COUNT=0)
 
 
 def ok_response(request):
@@ -1920,6 +1928,24 @@ class OnboardingAndConsentViewTests(ProfilesTestMixin, TestCase):
         record = profile.consent_records.first()
         self.assertEqual(record.ip_address, "203.0.113.5")
         self.assertEqual(record.user_agent, "TestAgent/1.0")
+
+    @HEROKU_IP_SETTINGS
+    def test_onboarding_on_heroku_records_the_forwarded_client_ip(self):
+        # Heroku sends no X-Real-IP: REMOTE_ADDR is its router, the
+        # client is the last X-Forwarded-For entry.
+        user, profile = self.make_user_profile(
+            "onboarding-heroku-ip", account=None, has_consented=False)
+        self.login(user)
+
+        self.client.post(
+            reverse("onboarding"),
+            self.onboarding_payload(),
+            HTTP_X_FORWARDED_FOR="198.51.100.1, 203.0.113.5",
+            REMOTE_ADDR="10.0.0.1",
+        )
+
+        record = profile.consent_records.first()
+        self.assertEqual(record.ip_address, "203.0.113.5")
 
     def test_onboarding_requires_b2b_confirmation(self):
         user, profile = self.make_user_profile(
@@ -6091,3 +6117,80 @@ class LoginRecordTests(ProfilesTestMixin, TestCase):
 
         self.assertEqual(response.status_code, 429)
         self.assertNotIn("_auth_user_id", self.client.session)
+
+
+# ======================================================================
+# Client IP behind the hosting platform's router
+# ======================================================================
+@FAST_TEST_SETTINGS
+class ClientIpTests(ProfilesTestMixin, TestCase):
+    def request(self, **meta):
+        return RequestFactory().get("/", **meta)
+
+    def make_login_user(self, username):
+        user, _ = self.make_user_profile(username)
+        EmailAddress.objects.create(
+            user=user, email=user.email, verified=True, primary=True)
+        return user
+
+    def heroku_log_in(self, user, password):
+        return self.client.post(reverse("account_login"), {
+            "login": user.email,
+            "password": password,
+        }, HTTP_X_FORWARDED_FOR="198.51.100.1, 203.0.113.7",
+            REMOTE_ADDR="10.0.0.1")
+
+    @HEROKU_IP_SETTINGS
+    def test_heroku_uses_the_last_forwarded_for_entry(self):
+        # Heroku's router appends the IP it saw. Earlier entries come
+        # from the client and can be forged.
+        request = self.request(
+            HTTP_X_FORWARDED_FOR="198.51.100.1, 203.0.113.7",
+            REMOTE_ADDR="10.0.0.1")
+
+        self.assertEqual(get_client_ip(request), "203.0.113.7")
+
+    @HEROKU_IP_SETTINGS
+    def test_heroku_ignores_a_forged_x_real_ip(self):
+        request = self.request(
+            HTTP_X_REAL_IP="192.0.2.99",
+            HTTP_X_FORWARDED_FOR="203.0.113.7",
+            REMOTE_ADDR="10.0.0.1")
+
+        self.assertEqual(get_client_ip(request), "203.0.113.7")
+
+    @SCALINGO_IP_SETTINGS
+    def test_scalingo_uses_x_real_ip(self):
+        request = self.request(
+            HTTP_X_REAL_IP="203.0.113.7",
+            HTTP_X_FORWARDED_FOR="198.51.100.1",
+            REMOTE_ADDR="10.0.0.1")
+
+        self.assertEqual(get_client_ip(request), "203.0.113.7")
+
+    @SCALINGO_IP_SETTINGS
+    def test_missing_header_falls_back_to_remote_addr(self):
+        request = self.request(REMOTE_ADDR="10.0.0.1")
+
+        self.assertEqual(get_client_ip(request), "10.0.0.1")
+
+    @HEROKU_IP_SETTINGS
+    def test_login_on_heroku_without_x_real_ip_is_not_refused(self):
+        # Was a 403: allauth refused every login without X-Real-IP.
+        user = self.make_login_user("heroku-login")
+
+        response = self.heroku_log_in(user, self.password)
+
+        self.assertNotEqual(response.status_code, 403)
+        self.assertIn("_auth_user_id", self.client.session)
+
+    @HEROKU_IP_SETTINGS
+    def test_failed_login_on_heroku_records_the_client_ip(self):
+        user = self.make_login_user("heroku-failed-login")
+
+        self.heroku_log_in(user, "wrong-password")
+
+        self.assertEqual(
+            list(AccessAttempt.objects.values_list("ip_address", flat=True)),
+            ["203.0.113.7"],
+        )
