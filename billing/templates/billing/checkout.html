@@ -2,6 +2,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% load i18n %}
+{% load seo_tags %}
 
 {% block title %}{% trans "Zahlungsdetails" %} - Tagesmappe{% endblock %}
 
@@ -19,6 +20,40 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block notice_modals %}
+{% comment %}
+Shown on every visit (static/js/base.js). Both languages on purpose, so not
+translated; the current language first.
+{% endcomment %}
+{% get_current_language as current_language %}
+{% capture as notice_de %}<p lang="de">Bitte verwenden Sie <strong>keine</strong> echten Kartendaten. Für einen
+    Test-Checkout verwenden Sie die Kartennummer <strong class="text-nowrap">4242 4242 4242 4242</strong>, ein beliebiges zukünftiges
+    Ablaufdatum und eine beliebige Prüfnummer (CVC).</p>{% endcapture %}
+{% capture as notice_en %}<p lang="en">Please do <strong>not</strong> use real card information. To complete a test
+    checkout use card number <strong class="text-nowrap">4242 4242 4242 4242</strong>, any future expiry date and any
+    CVC.</p>{% endcapture %}
+<div class="modal fade page-notice" tabindex="-1" id="test-card-notice" aria-labelledby="test-card-notice-title"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="test-card-notice-title">
+                    {% if current_language == "en" %}Test checkout{% else %}Test-Checkout{% endif %}
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                    aria-label="{% if current_language == 'en' %}Close{% else %}Schließen{% endif %}"></button>
+            </div>
+            <div class="modal-body">
+                {% if current_language == "en" %}{{ notice_en }}{{ notice_de }}{% else %}{{ notice_de }}{{ notice_en }}{% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="button button-primary" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block extras %}

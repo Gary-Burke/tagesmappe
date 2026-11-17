@@ -1043,6 +1043,25 @@ class BillingCheckoutViewTests(BillingTestMixin, TestCase):
         self.assertEqual(response.context["STRIPE_PUBLIC_KEY"], "pk_test")
         self.assertEqual(response.context["price_id"], "price_micro")
 
+    def test_get_checkout_shows_the_test_card_notice(self):
+        response = self.client.get(reverse("billing"), {
+            "subscription_plan": self.plan.plan_key,
+        })
+
+        text = " ".join(response.content.decode().split())
+        self.assertIn('class="modal fade page-notice" tabindex="-1" '
+                      'id="test-card-notice"', text)
+        self.assertIn(
+            "Please do <strong>not</strong> use real card information. To "
+            "complete a test checkout use card number <strong "
+            'class="text-nowrap">4242 4242 4242 4242</strong>', text)
+        self.assertIn(
+            "Bitte verwenden Sie <strong>keine</strong> echten Kartendaten. "
+            "Für einen Test-Checkout verwenden Sie die Kartennummer "
+            '<strong class="text-nowrap">4242 4242 4242 4242</strong>', text)
+        # The site-wide portfolio notice is there too (shown first)
+        self.assertIn('id="portfolio-notice"', text)
+
     def test_get_checkout_error_message_is_in_owners_language(self):
         # checkout.js shows it if the Checkout can't be loaded; it used to
         # be hard-coded German, with "du" instead of "Sie".
