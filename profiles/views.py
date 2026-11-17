@@ -21,6 +21,7 @@ from pages.social_proof import get_social_proof
 from .forms import UserProfileForm
 from .models import UserProfile, Account, Invitation
 from .utils import (
+    get_client_ip,
     pending_code_verification,
     send_invite_accepted_email,
     verification_code_seconds_left,
@@ -54,17 +55,6 @@ logger = logging.getLogger(__name__)
 
 
 # Create your views here.
-
-def _get_client_ip(request):
-    """
-    Scalingo is the sole reverse proxy in front of this app and sets
-    X-Real-IP to the real client IP on every request. Unlike the first
-    entry of X-Forwarded-For, this can't be forged by the client.
-    https://doc.scalingo.com/platform/networking/public/routing#headers
-    """
-    return request.META.get(
-        'HTTP_X_REAL_IP') or request.META.get('REMOTE_ADDR')
-
 
 @require_POST
 def set_language(request):
@@ -188,7 +178,7 @@ def onboarding(request):
                 if profile.account_id:
                     return redirect('dashboard')
 
-                ip_address = _get_client_ip(request)
+                ip_address = get_client_ip(request)
                 user_agent = request.META.get('HTTP_USER_AGENT', '')
 
                 profile.first_name = profile_form.cleaned_data["first_name"]
@@ -814,7 +804,7 @@ def promote_admin(request, profile_id):
         services.promote_to_admin(
             employee,
             owner=profile,
-            ip_address=_get_client_ip(request),
+            ip_address=get_client_ip(request),
             user_agent=request.META.get('HTTP_USER_AGENT', ''),
         )
     except services.AdminRoleError as e:

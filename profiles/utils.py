@@ -4,10 +4,12 @@ import math
 import time
 
 from allauth.account import app_settings as allauth_settings
+from allauth.account.adapter import get_adapter
 from allauth.account.internal.flows.email_verification_by_code import (
     EMAIL_VERIFICATION_CODE_SESSION_KEY,
 )
 from django.conf import settings
+from django.core.exceptions import PermissionDenied
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -111,6 +113,23 @@ def send_trial_onboarding_email(account):
     email.send()
     logger.info("Trial onboarding email sent to profile %s", owner.pk)
     return True
+
+
+def get_client_ip(request):
+    """
+    The client IP, read the way allauth reads it for its rate limits: from
+    the header or X-Forwarded-For entry that the ALLAUTH_TRUSTED_*
+    settings name for the hosting platform (see settings.py), otherwise
+    REMOTE_ADDR. Also AXES_CLIENT_IP_CALLABLE and the IP of consent
+    records, so all three store the same address.
+
+    allauth refuses a request without the configured header (403); here
+    REMOTE_ADDR is used instead, so recording an IP never fails.
+    """
+    try:
+        return get_adapter(request).get_client_ip(request)
+    except PermissionDenied:
+        return request.META.get('REMOTE_ADDR')
 
 
 def get_axes_username(request, credentials=None):

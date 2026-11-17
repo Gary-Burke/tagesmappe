@@ -101,8 +101,16 @@ def scrub_sentry_event(event, hint):
 SENTRY_TRACES_SAMPLE_RATE = 0.1
 
 if not DEVELOPMENT:
-    ALLAUTH_TRUSTED_CLIENT_IP_HEADER = "X-Real-IP"
-    AXES_IPWARE_META_PRECEDENCE_ORDER = ('HTTP_X_REAL_IP', 'REMOTE_ADDR')
+    # Where the client IP comes from (allauth rate limits, axes and
+    # consent records: profiles.utils.get_client_ip). allauth refuses
+    # requests without it (403). Heroku sets DYNO in every dyno; its
+    # router sends no X-Real-IP but appends the IP it saw to
+    # X-Forwarded-For, so only the last entry can't be forged. Scalingo
+    # sets X-Real-IP itself.
+    if os.environ.get("DYNO"):
+        ALLAUTH_TRUSTED_PROXY_COUNT = 1
+    else:
+        ALLAUTH_TRUSTED_CLIENT_IP_HEADER = "X-Real-IP"
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_SSL_REDIRECT = True
     SECURE_HSTS_SECONDS = 3600
@@ -234,6 +242,9 @@ AXES_COOLOFF_TIME = 1            # lock for 1 hour
 # whole team. allauth still limits failed logins per IP (10/min).
 AXES_LOCKOUT_PARAMETERS = ['username']
 AXES_USERNAME_CALLABLE = 'profiles.utils.get_axes_username'
+# The same client IP as allauth's rate limits (the ALLAUTH_TRUSTED_*
+# settings above say where it comes from on each platform)
+AXES_CLIENT_IP_CALLABLE = 'profiles.utils.get_client_ip'
 # Don't log successful logins (email, IP, user agent): lockouts only
 # need failed attempts (AccessAttempt). Data minimisation, Art. 5 DSGVO.
 AXES_DISABLE_ACCESS_LOG = True
