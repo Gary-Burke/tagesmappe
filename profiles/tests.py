@@ -5484,10 +5484,6 @@ class PurgeIncompleteSignupsCommandTests(SignupFlowMixin, TestCase):
         self.assertIn("Deleted 0 incomplete signup(s).", output)
         self.assertKept(kept)
 
-    def test_runs_daily_from_cron_json(self):
-        cron = Path(settings.BASE_DIR, "cron.json").read_text()
-        self.assertIn("python manage.py purge_incomplete_signups", cron)
-
 
 # ======================================================================
 # Read-only phase (account LOCKED), end to end through the middleware

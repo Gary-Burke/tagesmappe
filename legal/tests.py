@@ -215,7 +215,8 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
             f"Inhaber und bis zu {settings.TRIAL_MAX_SEATS} Mitarbeitern",
             text)
         self.assertIn(
-            f"Der Lesemodus dauert {settings.LOCKED_PERIOD_DAYS} Tage", text)
+            f"Der Lesemodus dauert mindestens {settings.LOCKED_PERIOD_DAYS} "
+            "Tage", text)
         self.assertIn(
             f"Nach Ablauf der {settings.LOCKED_PERIOD_DAYS} Tage", text)
 
@@ -250,9 +251,17 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
     def test_privacy_policy_matches_retention_settings(self):
         text = self.text(utils.LOCAL_DOCS["gdpr"])
         self.assertIn(
-            f"für {settings.LOCKED_PERIOD_DAYS} Tage schreibgeschützt", text)
+            f"Mindestens {settings.LOCKED_PERIOD_DAYS} Tage lang können die "
+            "Daten eingesehen", text)
         self.assertIn(
-            f"nach {settings.LOGIN_LOG_RETENTION_DAYS} Tagen gelöscht", text)
+            f"frühestens {settings.LOCKED_PERIOD_DAYS} Tage nach Beginn des "
+            "Schreibschutzes", text)
+        self.assertIn(
+            f"länger als {settings.LOCKED_PERIOD_DAYS} Tage schreibgeschützt",
+            text)
+        self.assertIn(
+            f"Protokolle, die älter als {settings.LOGIN_LOG_RETENTION_DAYS} "
+            "Tage sind, löschen wir bei der nächsten Bereinigung", text)
         self.assertIn(
             "gegebenenfalls die letzte Anmeldung mehr als "
             f"{settings.INCOMPLETE_SIGNUP_RETENTION_DAYS} Tage zurück", text)
@@ -267,8 +276,8 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
     def test_agb_match_the_read_only_period(self):
         text = self.text(utils.LOCAL_DOCS["agb"])
         self.assertIn(
-            f"wechselt das Konto für {settings.LOCKED_PERIOD_DAYS} Tage in "
-            "einen Lesemodus", text)
+            "wechselt das Konto in einen Lesemodus, der mindestens "
+            f"{settings.LOCKED_PERIOD_DAYS} Tage dauert", text)
         # The read-only period is the Data Act retrieval period, which
         # must be at least 30 days (Art. 25(2)(g) of EU 2023/2854)
         self.assertGreaterEqual(settings.LOCKED_PERIOD_DAYS, 30)
@@ -281,8 +290,30 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
         self.assertIn(
             f"länger als {settings.LOCKED_PERIOD_DAYS} Tage gesperrt", text)
         self.assertIn(
-            f"spätestens {settings.LOGIN_LOG_RETENTION_DAYS} Tage nach dem "
+            f"älter als {settings.LOGIN_LOG_RETENTION_DAYS} Tage nach dem "
             "jeweiligen Ereignis", text)
+
+    def test_no_text_promises_a_scheduled_run(self):
+        # Nothing is scheduled on Heroku: deletion happens on request or in
+        # a clean-up run started by hand ("Bereinigung").
+        for name in ("legal/service_description_text.html",
+                     *utils.LOCAL_DOCS.values()):
+            text = self.text(name)
+            for phrase in ("täglichen Löschlauf", "täglichen Routine",
+                           "Täglich sperrt", "nächtlichen Lauf",
+                           "automatisierten Lauf", "Scalingo",
+                           "Frankreichs"):
+                with self.subTest(name=name, phrase=phrase):
+                    self.assertNotIn(phrase, text)
+
+    def test_privacy_policy_and_avv_name_the_hosting(self):
+        for name in (utils.LOCAL_DOCS["gdpr"], utils.LOCAL_DOCS["avv"]):
+            text = self.text(name)
+            for phrase in ("Heroku", "Salesforce, Inc.", "Neon",
+                           "Databricks, Inc.", "Frankfurt am Main",
+                           "6 Stunden"):
+                with self.subTest(name=name, phrase=phrase):
+                    self.assertIn(phrase, text)
 
     def test_cookie_table_matches_django_defaults(self):
         # gdpr_text.html: sessionid up to 14 days, csrftoken up to 1 year,

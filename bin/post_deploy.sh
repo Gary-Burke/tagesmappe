@@ -1,4 +1,6 @@
 #!/bin/sh
+# Run by Heroku in the release phase (Procfile: release) before each new
+# release goes live. A failing command stops that release.
 # Stop at the first failing command, so a failed migration fails the deployment
 set -e
 

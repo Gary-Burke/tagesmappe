@@ -60,15 +60,17 @@ class AccountAccessMiddleware:
     Enforces account_status-based access to the app:
 
     - Status.TRIAL past trial_end_date: treated like a locked account.
-      The transition to LOCKED (with locked_at) is done by the daily
-      management command lock_expired_trials, not in the request.
-    - Status.LOCKED: read-only phase (until the purge after
-      settings.LOCKED_PERIOD_DAYS). Everyone in the account, owner and
-      staff, keeps full read access (GET/HEAD/OPTIONS) to view and
-      export their data, but any write (POST/PUT/PATCH/DELETE) is
-      blocked and redirected to the dashboard. The billing, pricing,
-      account (login/logout/password) and language paths stay open so
-      the owner can still subscribe again and retain the full history.
+      The transition to LOCKED (with locked_at) is done by the
+      management command lock_expired_trials (run by hand, nothing
+      is scheduled), not in the request.
+    - Status.LOCKED: read-only phase (until purge_locked_accounts
+      deletes it, at the earliest after settings.LOCKED_PERIOD_DAYS).
+      Everyone in the account, owner and staff, keeps full read access
+      (GET/HEAD/OPTIONS) to view and export their data, but any write
+      (POST/PUT/PATCH/DELETE) is blocked and redirected to the
+      dashboard. The billing, pricing, account (login/logout/password)
+      and language paths stay open so the owner can still subscribe
+      again and retain the full history.
       request.account_read_only is set for templates (banner).
 
     GRACE and ACTIVE are untouched: GRACE is an intentional grace
@@ -115,8 +117,8 @@ class AccountAccessMiddleware:
     def is_read_only(account):
         """
         LOCKED accounts are read-only. So is a TRIAL account whose trial
-        has ended: the lock_expired_trials task turns it into LOCKED
-        (once a day), until then this check keeps it read-only without
+        has ended: the lock_expired_trials command turns it into LOCKED
+        (run by hand), until then this check keeps it read-only without
         any database write in the request.
         """
         if account.account_status == Account.Status.LOCKED:

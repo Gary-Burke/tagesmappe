@@ -18,8 +18,9 @@ class Command(BaseCommand):
         "locked_at is the time of locking, not the trial end, so an "
         "account never loses its data in the same run that locks it. "
         "Until this runs, AccountAccessMiddleware already treats an "
-        "expired trial as read-only. Intended to run daily via a "
-        "scheduled task (e.g. Scalingo Scheduler), before the purge."
+        "expired trial as read-only. Not scheduled: run it by hand "
+        "(heroku run python manage.py lock_expired_trials), before "
+        "the purge."
     )
 
     def handle(self, *args, **options):
