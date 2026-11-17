@@ -334,6 +334,19 @@ class LegalTextsMatchSettingsTests(SimpleTestCase):
         self.assertIn("django_language", text)
         self.assertIn("Bis zum Schließen des Browsers", text)
 
+    def test_privacy_policy_names_the_portfolio_notice_storage(self):
+        script = (settings.BASE_DIR / "static" / "js" / "base.js").read_text()
+        key = re.search(
+            r'PORTFOLIO_NOTICE_KEY = "([^"]+)"', script).group(1)
+        text = self.text(utils.LOCAL_DOCS["gdpr"])
+        self.assertIn(
+            f"{key} (Sitzungsspeicher des Browsers, kein Cookie)", text)
+        self.assertIn("Bis zum Schließen des Browser-Tabs", text)
+        # base.js uses sessionStorage, not localStorage or cookies
+        self.assertIn("sessionStorage.setItem(PORTFOLIO_NOTICE_KEY", script)
+        self.assertNotIn("localStorage", script)
+        self.assertNotIn("document.cookie", script)
+
     def test_avv_no_fee_for_switching(self):
         text = self.text(utils.LOCAL_DOCS["avv"])
         self.assertIn("hierfür wird keine Vergütung berechnet", text)

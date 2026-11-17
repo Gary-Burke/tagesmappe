@@ -312,6 +312,44 @@ class BaseTemplateAccessibilityTests(PagesTestBase):
                     single_quoted.search(path.read_text(encoding="utf-8")))
 
 
+class PortfolioNoticeTests(PagesTestBase):
+    """The portfolio notice modal (templates/includes/portfolio_notice.html)
+    is on every page, in German and English."""
+
+    def page_text(self, response):
+        return " ".join(response.content.decode().split())
+
+    def test_every_page_has_the_notice_in_both_languages(self):
+        for url_name in ("index", "pricing", "help", "account_login"):
+            with self.subTest(page=url_name):
+                text = self.page_text(self.client.get(reverse(url_name)))
+                self.assertIn('id="portfolio-notice"', text)
+                self.assertIn(
+                    "This is a portfolio project. Please do "
+                    "<strong>NOT</strong> use real data.", text)
+                self.assertIn(
+                    "Dies ist ein Portfolio-Projekt. Bitte verwenden Sie "
+                    "<strong>KEINE</strong> echten Daten.", text)
+
+    def test_current_language_comes_first(self):
+        # In the HTML, not only visually: screen readers follow the markup
+        german = self.page_text(self.client.get(reverse("index")))
+        self.assertLess(german.index('<p lang="de">Dies ist'),
+                        german.index('<p lang="en">This is'))
+        self.assertIn("Portfolio-Projekt </h2>", german)
+
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        english = self.page_text(self.client.get(reverse("index")))
+        self.assertLess(english.index('<p lang="en">This is'),
+                        english.index('<p lang="de">Dies ist'))
+        self.assertIn("Portfolio project </h2>", english)
+
+    def test_test_card_notice_is_only_on_the_checkout_page(self):
+        response = self.client.get(reverse("index"))
+        self.assertNotContains(response, 'id="test-card-notice"')
+        self.assertNotContains(response, "4242 4242 4242 4242")
+
+
 class ProfileLinkAndFooterTests(PagesTestBase):
     """
     "Mein Profil" is a real link: it used to be href="#" with the address

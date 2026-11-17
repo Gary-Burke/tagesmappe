@@ -471,6 +471,13 @@
         </div>
     </footer>
 
+    <!-- Notice modals (static/js/base.js): the portfolio notice once per
+         browser session, a page's own notices (class "page-notice") on
+         every visit -->
+    {% include "includes/portfolio_notice.html" %}
+    {% block notice_modals %}
+    {% endblock %}
+
     <!-- Bootstrap JS -->
     <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
 
