@@ -1,0 +1,30 @@
+{% comment %}
+Shown once per browser session on the first page load (static/js/base.js).
+Both languages on purpose, so not translated; the current language first.
+{% endcomment %}
+{% load i18n seo_tags %}
+{% get_current_language as current_language %}
+{% capture as notice_de %}<p lang="de">Dies ist ein Portfolio-Projekt. Bitte verwenden Sie <strong>KEINE</strong>
+    echten Daten.</p>{% endcapture %}
+{% capture as notice_en %}<p lang="en">This is a portfolio project. Please do <strong>NOT</strong> use real
+    data.</p>{% endcapture %}
+<div class="modal fade" tabindex="-1" id="portfolio-notice" aria-labelledby="portfolio-notice-title"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="portfolio-notice-title">
+                    {% if current_language == "en" %}Portfolio project{% else %}Portfolio-Projekt{% endif %}
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                    aria-label="{% if current_language == 'en' %}Close{% else %}Schließen{% endif %}"></button>
+            </div>
+            <div class="modal-body">
+                {% if current_language == "en" %}{{ notice_en }}{{ notice_de }}{% else %}{{ notice_de }}{{ notice_en }}{% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="button button-primary" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
