@@ -60,6 +60,7 @@ ALLOWED_HOSTS = [
     'localhost',
     'tagesmappe.de',
     'www.tagesmappe.de',
+    '.herokuapp.com',
 ]
 
 CSRF_TRUSTED_ORIGINS = [
