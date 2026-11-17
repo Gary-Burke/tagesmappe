@@ -1,8 +1,8 @@
-    <article class="avv" lang="de" data-doc-version="2.0">
+    <article class="avv" lang="de" data-doc-version="2.1">
         <!-- Our own text. It is hashed as written: no template tags.
              Bump the version line whenever its wording changes. -->
         <h1 class="avv-title">Datenschutzerklärung</h1>
-        <p class="avv-meta">Tagesmappe · Version 2.0 - Stand 13.11.2026</p>
+        <p class="avv-meta">Tagesmappe · Version 2.1 - Stand 17.11.2026</p>
         <p>Diese Datenschutzerklärung erklärt, welche personenbezogenen Daten wir beim Besuch von
             www.tagesmappe.de und bei der Nutzung der Software Tagesmappe verarbeiten, wofür und auf welcher
             Rechtsgrundlage wir das tun, an wen wir Daten weitergeben, wie lange wir sie speichern und welche
@@ -122,8 +122,9 @@
                 Code bestätigt oder die Einrichtung des Unternehmens nicht beendet, verarbeiten wir die bis dahin
                 angegebenen Daten (E-Mail-Adresse, Passwort nur als Hash, Spracheinstellung) zur Durchführung
                 vorvertraglicher Maßnahmen (Art. 6 Abs. 1 lit. b DSGVO). Liegen die Registrierung und
-                gegebenenfalls die letzte Anmeldung mehr als 7 Tage zurück, löschen wir diese Daten beim nächsten
-                täglichen Löschlauf, einschließlich der Protokolle nach Abschnitt 6.</p>
+                gegebenenfalls die letzte Anmeldung mehr als 7 Tage zurück, löschen wir diese Daten bei der nächsten
+                Bereinigung (Abschnitt 14.3), einschließlich der Protokolle nach Abschnitt 6, auf Ihren Wunsch
+                auch früher.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">5.3</span>
             <p>Lädt ein Inhaber einen Mitarbeiter ein, speichern wir dessen E-Mail-Adresse und den Status der
@@ -155,7 +156,8 @@
                 (Art. 6 Abs. 1 lit. f DSGVO).</p>
         </div>
         <div class="avv-clause"><span class="avv-num">6.2</span>
-            <p>Diese Protokolle werden spätestens nach 30 Tagen gelöscht, die Protokolle eines Nutzers zusätzlich
+            <p>Protokolle, die älter als 30 Tage sind, löschen wir bei der nächsten Bereinigung (Abschnitt
+                14.3), die Protokolle eines Nutzers zusätzlich
                 sofort, wenn seine Daten nach Abschnitt 14 gelöscht werden.</p>
         </div>
 
@@ -175,8 +177,8 @@
             <p>Solange das Konto besteht, bleiben diese Nachweise beim Konto. Bei dessen Löschung bewahren wir
                 einen reduzierten Nachweis (E-Mail-Adresse, IP-Adresse, Dokumentart, Prüfsumme, Zeitpunkt der
                 Zustimmung und der Sperrung des Kontos, ohne Browserkennung) getrennt vom Konto und nur für uns
-                zugänglich auf. Er wird drei Jahre nach dem Ende des Kalenderjahres, in dem das Konto gesperrt
-                wurde, gelöscht. Länger bewahren wir ihn nur auf, wenn er zur Geltendmachung, Ausübung oder
+                zugänglich auf. Er wird bei der ersten Bereinigung (Abschnitt 14.3) gelöscht, die später als
+                drei Jahre nach dem Ende des Kalenderjahres stattfindet, in dem das Konto gesperrt wurde. Länger bewahren wir ihn nur auf, wenn er zur Geltendmachung, Ausübung oder
                 Verteidigung von Rechtsansprüchen erforderlich ist.</p>
         </div>
 
@@ -255,8 +257,12 @@
             <div>
                 <p>Wir setzen folgende Dienstleister ein:</p>
                 <ul class="mb-0">
-                    <li>Hosting und Datenbank: Scalingo SAS, 13 Rue Jacques Peirotes, 67000 Strasbourg,
-                        Frankreich. Die Daten werden in Rechenzentren in Frankreich gespeichert.</li>
+                    <li>Hosting der Anwendung: Salesforce, Inc. („Heroku“), Salesforce Tower, 415 Mission Street,
+                        3rd Floor, San Francisco, CA 94105, USA. Die Anwendung läuft in der Heroku-Region
+                        Europa.</li>
+                    <li>Datenbank: Databricks, Inc., Muttergesellschaft der Neon, LLC („Neon“), San Francisco,
+                        USA. Die Daten werden in Rechenzentren von Amazon Web Services in Frankfurt am Main,
+                        Deutschland, gespeichert.</li>
                     <li>Versand von E-Mails: Brevo GmbH, Köpenicker Str. 126, 10179 Berlin, Deutschland.</li>
                     <li>Zahlungsabwicklung: Stripe Payments Europe Ltd., 1 Grand Canal Street Lower, Grand Canal
                         Dock, Dublin, Irland (Abschnitt 9).</li>
@@ -266,17 +272,19 @@
             </div>
         </div>
         <div class="avv-clause"><span class="avv-num">11.2</span>
-            <p>Scalingo, Brevo und Sentry verarbeiten die Daten nur nach unseren Weisungen auf Grundlage eines
+            <p>Heroku, Neon, Brevo und Sentry verarbeiten die Daten nur nach unseren Weisungen auf Grundlage eines
                 Vertrags zur Auftragsverarbeitung (Art. 28 DSGVO). Stripe handelt teilweise in eigener
                 Verantwortung (Abschnitt 9.2). An andere Stellen geben wir Daten nur weiter, wenn wir gesetzlich
                 dazu verpflichtet sind.</p>
         </div>
 
         <h2>12. Übermittlung in Drittländer</h2>
-        <p>Wir speichern alle Daten in der Europäischen Union. Ein Zugriff durch Sentry aus den USA ist nicht
-            ausgeschlossen. Hierfür stützen wir uns auf den Angemessenheitsbeschluss der Europäischen Kommission
-            zum EU-US Data Privacy Framework, nach dem Sentry zertifiziert ist, und ergänzend auf
-            Standardvertragsklauseln. Zu Übermittlungen durch Stripe siehe Abschnitt 9.2.</p>
+        <p>Wir speichern alle Daten in der Europäischen Union. Heroku, Neon und Sentry gehören zu
+            US-Unternehmen; ein Zugriff aus den USA ist bei ihnen nicht ausgeschlossen. Für Heroku und Sentry
+            stützen wir uns hierfür auf den Angemessenheitsbeschluss der Europäischen Kommission zum EU-US Data
+            Privacy Framework, nach dem Salesforce, Inc. und Sentry zertifiziert sind, und ergänzend auf
+            Standardvertragsklauseln, für Neon auf die im Vertrag zur Auftragsverarbeitung vereinbarten
+            Garantien. Zu Übermittlungen durch Stripe siehe Abschnitt 9.2.</p>
 
         <h2>13. Profile in sozialen Netzwerken</h2>
         <p>Wir sind mit eigenen Profilen bei YouTube, Facebook und Instagram vertreten und verlinken diese auf
@@ -297,15 +305,26 @@
                 verwendet.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">14.2</span>
-            <p>Endet die Testphase ohne Abonnement oder endet ein Abonnement, wird das Konto für 30 Tage
-                schreibgeschützt. In dieser Zeit können die Daten eingesehen und vom Inhaber exportiert werden.
-                Danach löschen wir das Konto vollständig, einschließlich aller Nutzer, Arbeitszeit- und
-                Abwesenheitsdaten und Unternehmensdaten. Der Inhaber kann die Löschung auch früher per E-Mail an
-                info@tagesmappe.de verlangen.</p>
+            <p>Endet die Testphase ohne Abonnement oder endet ein Abonnement, wird das Konto schreibgeschützt.
+                Mindestens 30 Tage lang können die Daten eingesehen und vom Inhaber exportiert werden. Wir löschen
+                das Konto vollständig, einschließlich aller Nutzer, Arbeitszeit- und Abwesenheitsdaten und
+                Unternehmensdaten, sobald der Inhaber dies per E-Mail an info@tagesmappe.de verlangt, auch vor
+                Ablauf der 30 Tage. Andernfalls löschen wir es bei einer Bereinigung nach Abschnitt 14.3,
+                frühestens 30 Tage nach Beginn des Schreibschutzes; bis dahin bleibt es schreibgeschützt.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">14.3</span>
-            <p>Automatische Datensicherungen des Hosters werden nach 7 Tagen (tägliche) bzw. 4 Wochen
-                (wöchentliche) überschrieben. Daten, die Stripe in eigener Verantwortung verarbeitet, werden von
+            <p>Fristgebundene Löschungen erfolgen nicht automatisch, sondern in einer Bereinigung, die wir von
+                Hand und ohne festen Rhythmus durchführen. Dabei löschen wir Konten, die länger als 30 Tage
+                schreibgeschützt sind, nicht abgeschlossene Registrierungen (Abschnitt 5.2), Anmelde- und
+                Sicherheitsprotokolle (Abschnitt 6.2) und reduzierte Zustimmungsnachweise (Abschnitt 7.2), deren
+                Frist abgelaufen ist. Bis zur nächsten Bereinigung können diese Daten daher länger als die
+                genannten Fristen gespeichert bleiben. Unabhängig davon können Sie die Löschung Ihrer Daten
+                jederzeit verlangen (Abschnitt 15).</p>
+        </div>
+        <div class="avv-clause"><span class="avv-num">14.4</span>
+            <p>Neon hält einen Änderungsverlauf der letzten 6 Stunden vor, aus dem sich ein früherer Stand der
+                Datenbank wiederherstellen lässt; ältere Stände werden laufend überschrieben. Weitere automatische
+                Datensicherungen gibt es nicht. Daten, die Stripe in eigener Verantwortung verarbeitet, werden von
                 diesen Löschungen nicht erfasst; hierfür gelten die Aufbewahrungsfristen von Stripe und
                 gesetzliche Aufbewahrungspflichten.</p>
         </div>

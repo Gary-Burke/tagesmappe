@@ -1,6 +1,6 @@
-    <article class="avv" lang="de" data-avv-version="1.5">
+    <article class="avv" lang="de" data-avv-version="1.6">
         <h1 class="avv-title">Vertrag über die Auftragsverarbeitung personenbezogener Daten</h1>
-        <p class="avv-meta">gemäß Art. 28 DSGVO · Tagesmappe · Version 1.5 - Stand 13.11.2026</p>
+        <p class="avv-meta">gemäß Art. 28 DSGVO · Tagesmappe · Version 1.6 - Stand 17.11.2026</p>
         <div class="avv-parties">
             <div><strong>zwischen</strong>
                 <p>Gary Lewis Burke, Einzelunternehmer<br>c/o IP-Management #11797<br>Ludwig-Erhard-Straße
@@ -187,9 +187,9 @@
                 info@tagesmappe.de.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">4.8</span>
-            <p>Die Auftragsdaten werden in der Europäischen Union gespeichert und verarbeitet (Hosting in
-                Frankreich). Ein Zugriff aus einem Drittland, der eine Übermittlung darstellt (derzeit nur beim
-                Monitoring-Dienst nach Anlage 2 möglich), erfolgt nur nach Maßgabe von Kapitel V DSGVO und mit
+            <p>Die Auftragsdaten werden in der Europäischen Union gespeichert und verarbeitet (Anwendung in der Heroku-Region Europa, Datenbank in Frankfurt am Main, Deutschland). Ein Zugriff aus
+                einem Drittland, der eine Übermittlung darstellt (derzeit beim Hoster, beim Datenbankanbieter und
+                beim Monitoring-Dienst nach Anlage 2 möglich), erfolgt nur nach Maßgabe von Kapitel V DSGVO und mit
                 Zustimmung des Auftraggebers. Die Zustimmung gilt für die in Anlage 2 genannten Fälle als
                 erteilt.</p>
         </div>
@@ -352,13 +352,11 @@
                 fehlgeschlagener Zahlung) oder endet die Testphase ohne Abschluss eines Abonnements, wird das
                 Konto in einen Lesemodus versetzt („Sperrung“). Im Lesemodus können sich der Inhaber und die
                 Mitarbeiter weiterhin anmelden und alle Auftragsdaten einsehen; Änderungen, Neueingaben und
-                Löschungen sind nicht mehr möglich. Die Sperrung erfolgt bei Ablauf der Testphase mit sofortiger
-                Wirkung für den Zugriff; der für die Löschfrist maßgebliche Zeitpunkt der Sperrung wird durch
-                einen täglichen automatisierten Lauf in der darauffolgenden Nacht festgehalten.</p>
+                Löschungen sind nicht mehr möglich. Die Sperrung erfolgt bei Ablauf der Testphase mit sofortiger Wirkung für den Zugriff.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">11.2</span>
             <p>Der Auftraggeber kann über die Kontoeinstellungen jederzeit, auch während der Kündigungsfrist und
-                im Lesemodus bis zum Ablauf der Löschfrist nach Ziffer 11.3, selbst eine vollständige Kopie
+                im Lesemodus bis zur Löschung nach Ziffer 11.3, selbst eine vollständige Kopie
                 seiner Auftragsdaten herunterladen. Der Export steht Nutzern mit der Rolle „Inhaber“ zur
                 Verfügung und erfolgt als ZIP-Archiv in einem gängigen, maschinenlesbaren Format (CSV-Dateien je
                 Datenkategorie sowie eine JSON-Datei mit allen Kategorien und einer Beschreibung aller Felder).
@@ -367,10 +365,11 @@
                 Anbieterwechsel in § 10 der AGB.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">11.3</span>
-            <p>Der Auftragnehmer löscht die Auftragsdaten vollständig aus der Datenbank, sobald das Konto länger
-                als 30 Tage gesperrt ist („Löschfrist“), sofern nicht zuvor eine frühere Löschung angewiesen
-                wurde. Die Löschfrist beginnt mit dem Zeitpunkt der Sperrung nach Ziffer 11.1. Die Löschung
-                erfolgt durch einen täglichen automatisierten Lauf; eine Anonymisierung oder Aufbewahrung von
+            <p>Eine automatische Löschung findet nicht statt. Der Auftragnehmer löscht die Auftragsdaten
+                vollständig aus der Datenbank, wenn der Auftraggeber dies anweist, im Übrigen bei einer
+                Bereinigung, die er von Hand und ohne festen Rhythmus durchführt (Anlage 1 Ziffer 4.2). Eine
+                Bereinigung löscht nur Konten, die länger als 30 Tage gesperrt sind („Löschfrist“); die
+                Löschfrist beginnt mit dem Zeitpunkt der Sperrung nach Ziffer 11.1. Eine Anonymisierung oder Aufbewahrung von
                 Platzhalterdatensätzen findet nicht statt. Bis zur Löschung kann der Auftraggeber das Konto
                 jederzeit durch Abschluss eines Abonnements wieder freischalten; da bis dahin keine Daten
                 gelöscht wurden, stehen ihm sämtliche Auftragsdaten und Funktionen wieder zur Verfügung. Mit
@@ -378,8 +377,8 @@
                 erneuten Sperrung.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">11.4</span>
-            <p>Automatische Datensicherungen werden rollierend überschrieben (tägliche Sicherungen nach 7 Tagen,
-                wöchentliche nach 4 Wochen). Manuelle Sicherungen legt der Auftragnehmer nur im Einzelfall an
+            <p>Der Datenbankanbieter hält einen Änderungsverlauf der letzten 6 Stunden vor, der laufend
+                überschrieben wird; weitere automatische Datensicherungen gibt es nicht. Manuelle Sicherungen legt der Auftragnehmer nur im Einzelfall an
                 und löscht sie nach Zweckerfüllung. Bis zum Überschreiben erfolgt keine weitere Verarbeitung der
                 Sicherungen außer ihrer Wiederherstellung bei Datenverlust; die Löschung wird in diesem Fall
                 erneut durchgeführt.</p>
@@ -400,8 +399,8 @@
                 Zeitpunkt der Zustimmung, Dokumentart, Prüfsumme des akzeptierten Textes sowie Zeitpunkt der
                 Sperrung des Kontos). Diese Nachweise werden bei der Löschung nach Ziffer 11.3 getrennt von den
                 Auftragsdaten in einem Archiv ohne Verknüpfung zum Konto gespeichert, auf das nur der
-                Auftragnehmer Zugriff hat. Sie werden drei Jahre nach dem Ende des Kalenderjahres, in dem das
-                Konto gesperrt wurde, automatisch gelöscht, sofern sie nicht im Einzelfall zur Geltendmachung,
+                Auftragnehmer Zugriff hat. Sie werden bei der ersten Bereinigung gelöscht, die später als drei Jahre nach dem Ende des
+                Kalenderjahres stattfindet, in dem das Konto gesperrt wurde, sofern sie nicht im Einzelfall zur Geltendmachung,
                 Ausübung oder Verteidigung von Rechtsansprüchen länger erforderlich sind.</p>
         </div>
         <h2>§ 12 Vergütung</h2>
@@ -478,9 +477,9 @@
             folgende Maßnahmen.</p>
         <h3>1. Vertraulichkeit</h3>
         <div class="avv-clause"><span class="avv-num">1.1</span>
-            <p>Zutrittskontrolle: Anwendung und Datenbank werden bei Scalingo gehostet (Anlage 2) in
-                Rechenzentren in Frankreich; der physische Zutritt obliegt dem Hoster bzw. dessen
-                Rechenzentrumsbetreiber, der nach eigenen Angaben ein zertifiziertes
+            <p>Zutrittskontrolle: Die Anwendung wird bei Heroku in der Heroku-Region Europa betrieben, die
+                Datenbank bei Neon in Rechenzentren von Amazon Web Services in Frankfurt am Main (Anlage 2); der
+                physische Zutritt obliegt diesen Anbietern bzw. deren Rechenzentrumsbetreiber, der nach eigenen Angaben ein zertifiziertes
                 Informationssicherheits-Managementsystem betreibt. Der Auftragnehmer betreibt keine eigenen
                 Serverräume. Zum Arbeitsplatz des Auftragnehmers siehe Ziffer 5.2.</p>
         </div>
@@ -490,10 +489,10 @@
                 numerischer und dem Nutzernamen ähnlicher Passwörter); Speicherung von Passwörtern nur als Hash;
                 Schutz vor Brute-Force-Angriffen durch Sperre nach 5 fehlgeschlagenen Anmeldeversuchen für 1
                 Stunde; Ratenbegrenzung sensibler Funktionen; Sitzungscookies mit Attributen HttpOnly, Secure
-                und SameSite. Administrative Zugänge des Auftragnehmers (Konten bei Hoster, E-Mail-Versand- und
+                und SameSite. Administrative Zugänge des Auftragnehmers (Konten bei Hoster, Datenbankanbieter, E-Mail-Versand- und
                 Monitoring-Dienst sowie die Verwaltungsoberfläche der Anwendung) sind personengebunden; die
                 Verwaltungsoberfläche ist durch dieselbe Brute-Force-Sperre geschützt.
-                Zwei-Faktor-Authentifizierung ist aktiviert für die Konten beim Hoster (Scalingo),
+                Zwei-Faktor-Authentifizierung ist aktiviert für die Konten beim Hoster (Heroku),
                 E-Mail-Versand-Dienst (Brevo), Monitoring-Dienst (Sentry), Zahlungsdienstleister (Stripe)
                 und Domain-Registrar.</p>
         </div>
@@ -515,8 +514,8 @@
         <div class="avv-clause"><span class="avv-num">1.5</span>
             <p>Datensparsamkeit und Anonymisierung: Keine Erfassung von Diagnosen oder Freitextfeldern zu
                 Abwesenheiten. Fehlerüberwachung mit deaktivierter Übermittlung von Standard-Personendaten;
-                Daten mit Gesundheitsbezug werden nicht an den Monitoring-Dienst übermittelt. Vollständige Löschung
-                nach Ablauf der Löschfrist ohne Anonymisierung oder Platzhalterdatensätze (siehe Ziffer 4).</p>
+                Daten mit Gesundheitsbezug werden nicht an den Monitoring-Dienst übermittelt. Vollständige Löschung ohne Anonymisierung oder Platzhalterdatensätze (siehe
+                Ziffer 4).</p>
         </div>
         <h3>2. Integrität</h3>
         <div class="avv-clause"><span class="avv-num">2.1</span>
@@ -533,8 +532,8 @@
         </div>
         <h3>3. Verfügbarkeit und Belastbarkeit</h3>
         <div class="avv-clause"><span class="avv-num">3.1</span>
-            <p>Datensicherung: Automatische Datenbanksicherungen durch den Hoster: täglich (7 Tage rollierend)
-                und wöchentlich (4 Wochen rollierend), gespeichert in Frankreich.</p>
+            <p>Datensicherung: Änderungsverlauf der Datenbank beim Datenbankanbieter, aus dem sich ein Stand der
+                letzten 6 Stunden wiederherstellen lässt, gespeichert in Frankfurt am Main.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">3.2</span>
             <p>Überwachung: Fehlerüberwachung über Monitoring-Dienst (Anlage 2); darüber hinaus Überwachung der
@@ -545,34 +544,36 @@
                 Schwachstellen geprüft; Sicherheitsupdates werden zeitnah eingespielt.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">3.4</span>
-            <p>Wiederherstellung und Notfall: Die Wiederherstellung aus den Sicherungen des Hosters ist
-                möglich. Meldeprozess bei Datenschutzverletzungen nach § 9.</p>
+            <p>Wiederherstellung und Notfall: Die Wiederherstellung aus dem Änderungsverlauf des
+                Datenbankanbieters ist innerhalb von 6 Stunden möglich. Meldeprozess bei Datenschutzverletzungen nach § 9.</p>
         </div>
         <h3>4. Löschkonzept</h3>
         <div class="avv-clause"><span class="avv-num">4.1</span>
             <p>Lesemodus: Gesperrte Konten (§ 11.1) werden serverseitig auf Lesezugriff beschränkt. Schreibende
                 Anfragen werden abgewiesen; ausgenommen sind lediglich die für Anmeldung, Abmeldung,
-                Spracheinstellung, Abonnementabschluss und Datenexport erforderlichen Funktionen. Konten mit abgelaufener Testphase sind bereits vor dem
-                nächtlichen Lauf schreibgeschützt.</p>
+                Spracheinstellung, Abonnementabschluss und Datenexport erforderlichen Funktionen. Konten mit abgelaufener Testphase sind ab dem
+                Ende der Testphase schreibgeschützt.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">4.2</span>
-            <p>Automatisierte Löschroutine: Täglich sperrt ein erster Lauf (01:00 Uhr) Konten mit abgelaufener
-                Testphase; ein zweiter Lauf (02:00 Uhr) löscht anschließend jedes Konto, das länger als die
-                Löschfrist (§ 11.3) gesperrt ist, vollständig. Gelöscht werden die Nutzerkonten und Profile
+            <p>Löschroutine (Bereinigung): Die Löschung erfolgt durch eine Routine, die der Auftragnehmer von
+                Hand und ohne festen Rhythmus startet; eine zeitgesteuerte Ausführung gibt es nicht. Ein erster
+                Schritt hält die Sperrung von Konten mit abgelaufener Testphase fest; ein zweiter löscht
+                anschließend jedes Konto, das länger als die Löschfrist (§ 11.3) gesperrt ist, vollständig. Auf
+                Weisung des Auftraggebers löscht der Auftragnehmer ein Konto auch vor Ablauf der Löschfrist. Gelöscht werden die Nutzerkonten und Profile
                 aller Nutzer des Kontos, die Arbeitszeit- und Abwesenheitsdaten, Urlaubsansprüche,
                 Überträge und Resturlaub, der Verlauf von Arbeitsort (Bundesland) und Wochenendarbeit, die
                 gespeicherten E-Mail-Adressen und Verifizierungsdaten, offene Einladungen, die
                 Unternehmensdaten, die Anmeldeprotokolle (Benutzername, IP-Adresse, Browserkennung) der Nutzer
-                sowie das Konto selbst. Anmeldeprotokolle werden unabhängig davon spätestens 30 Tage nach dem
-                jeweiligen Ereignis gelöscht. Die Löschung eines Kontos erfolgt jeweils in einer einzigen
+                sowie das Konto selbst. Anmeldeprotokolle, die älter als 30 Tage nach dem
+                jeweiligen Ereignis sind, werden unabhängig davon bei jeder Bereinigung gelöscht. Die Löschung eines Kontos erfolgt jeweils in einer einzigen
                 Datenbanktransaktion. Status und Sperrzeitpunkt werden dabei erneut geprüft, sodass
                 ein zwischenzeitlich wieder freigeschaltetes Konto nicht gelöscht wird.</p>
         </div>
         <div class="avv-clause"><span class="avv-num">4.3</span>
             <p>Zustimmungsnachweise: Vor der Löschung werden die Zustimmungsnachweise der Nutzer in ein
                 separates Archiv ohne Verknüpfung zum Konto überführt (§ 11.7). Das Archiv ist nur dem
-                Auftragnehmer über einen schreibgeschützten administrativen Zugang zugänglich und wird von
-                derselben täglichen Routine nach Ablauf der dort genannten Frist gelöscht.</p>
+                Auftragnehmer über einen schreibgeschützten administrativen Zugang zugänglich und wird von derselben Routine bei der ersten Bereinigung nach Ablauf der
+                dort genannten Frist gelöscht.</p>
         </div>
         <h3>5. Überprüfung und Organisation</h3>
         <div class="avv-clause"><span class="avv-num">5.1</span>
@@ -631,17 +632,29 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>Scalingo<br>13 Rue Jacques Peirotes
-                            67000 Strasbourg<br>Frankreich</td>
-                        <td>Hosting der Anwendung und der PostgreSQL-Datenbank (Plattform-as-a-Service)
-                            einschließlich Datensicherungen.<br>Unterauftragsverarbeiter von Scalingo: OUTSCALE,
-                            1 rue Royale, 319 Bureaux de la Colline, 92210 Saint-Cloud, Frankreich
-                            (Rechenzentrumsbetrieb)</td>
+                        <td>Salesforce, Inc. („Heroku“)<br>Salesforce Tower, 415 Mission Street, 3rd Floor<br>San
+                            Francisco, CA 94105, USA</td>
+                        <td>Hosting der Anwendung (Plattform-as-a-Service)</td>
+                        <td>Alle Auftragsdaten (§ 3.3), soweit die Anwendung sie bei Anfragen verarbeitet;
+                            Protokolle der Anfragen (u. a. IP-Adresse, aufgerufene Adresse)</td>
+                        <td>Heroku-Region Europa (EU); Zugriff durch das US-Unternehmen nicht ausgeschlossen</td>
+                        <td>Data Processing Addendum von Salesforce, Bestandteil des Vertrags über die
+                            Heroku-Dienste. Drittlandübermittlung abgesichert durch das EU-US Data Privacy
+                            Framework, hilfsweise durch Standardvertragsklauseln.</td>
+                    </tr>
+                    <tr>
+                        <td>Databricks, Inc., Muttergesellschaft der Neon, LLC („Neon“)<br>San Francisco, CA,
+                            USA</td>
+                        <td>Betrieb der PostgreSQL-Datenbank (Database-as-a-Service) einschließlich des
+                            Änderungsverlaufs zur Wiederherstellung (6 Stunden).<br>Unterauftragsverarbeiter von
+                            Neon: u. a. Amazon Web Services (Rechenzentrumsbetrieb); vollständige Liste unter
+                            www.databricks.com/legal/databricks-subprocessors</td>
                         <td>Alle Auftragsdaten (§ 3.3)</td>
-                        <td>Frankreich (Region osc-fr1; Rechenzentren Paris-Pantin und Magny-les-Hameaux)</td>
-                        <td>Data Processing Agreement von Scalingo, Version 2.5.0 (Stand 11.12.2025),
-                            Bestandteil des Vertrags mit Scalingo. Für die Hosting-Leistung keine Übermittlung
-                            außerhalb der EU.</td>
+                        <td>Deutschland (Region aws-eu-central-1, Frankfurt am Main); Zugriff durch das
+                            US-Unternehmen nicht ausgeschlossen</td>
+                        <td>Product Specific Schedule (Neon) und Data Processing Addendum von Databricks, mit
+                            der Nutzung der Dienste vereinbart. Drittlandübermittlung nach Maßgabe von Kapitel V
+                            DSGVO auf Grundlage der dort vereinbarten Garantien.</td>
                     </tr>
                     <tr>
                         <td>Brevo GmbH<br>Köpenicker Str. 126, 10179 Berlin, Deutschland</td>
