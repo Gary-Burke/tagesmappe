@@ -29,7 +29,7 @@ belongs to exactly one Account via a **UserProfile**.
   - [SEO](#seo)
 - [Environment Variables](#environment-variables)
 - [Local Setup](#local-setup)
-- [Deployment (Scalingo)](#deployment-scalingo)
+- [Deployment (Heroku)](#deployment-heroku)
 - [Database Design](#database-design)
   - [ERD](#erd)
   - [Accounts life cycle](#accounts-life-cycle)
@@ -80,7 +80,7 @@ belongs to exactly one Account via a **UserProfile**.
 
 | Layer            | Technology |
 |-------------------|-----------|
-| Hosting              | Scalingo (app + PostgreSQL add-on) |
+| Hosting              | Heroku (app, EU region); database on Neon (free plan, AWS Frankfurt) |
 | Backend framework  | Django 6.0.8 (Python) |
 | Database           | PostgreSQL (via `dj-database-url` / `psycopg2`) |
 | Auth               | `django-allauth` |
@@ -249,7 +249,7 @@ first are in `profiles/middleware.py`:
 | `ACTIVE` | Paid, subscription in good standing | Successful Stripe checkout / payment recovery |
 | `GRACE` | Renewal payment failed, access still allowed | `invoice.payment_failed` webhook |
 | `CANCELLED` | User cancelled; access continues until the current billing period ends | `cancel_subscription` view, or `cancel_at_period_end` toggled via Stripe Dashboard |
-| `LOCKED` | Read-only (view and export) until the purge after `LOCKED_PERIOD_DAYS`; subscribing again reactivates it | Trial expiry (`lock_expired_trials`, nightly; read-only at once via middleware), or `customer.subscription.deleted` webhook once a cancelled/failed subscription actually ends |
+| `LOCKED` | Read-only (view and export) until the purge, at the earliest after `LOCKED_PERIOD_DAYS`; subscribing again reactivates it | Trial expiry (`lock_expired_trials`, run by hand; read-only at once via middleware), or `customer.subscription.deleted` webhook once a cancelled/failed subscription actually ends |
 
 Key billing safety patterns used throughout `billing/views.py` and
 `billing/webhooks.py`:
@@ -311,28 +311,36 @@ Handled events (`billing/webhooks.py`):
 |---|---|---|
 | Subscription cancelled | `CANCELLED` | Full access until the paid period ends. The owner can export all data in account settings (the export button is shown in every status). |
 | Period ended (Stripe `customer.subscription.deleted`) | `LOCKED` | `locked_at` is set and the "access ended" email is sent. The account is **read-only for everyone** (see below). |
-| Trial expired | `TRIAL` → `LOCKED` | Read-only immediately (middleware). The `lock_expired_trials` command sets `LOCKED` and `locked_at` (nightly). |
-| Locked for more than `settings.LOCKED_PERIOD_DAYS` | account deleted | `purge_locked_accounts` deletes the account completely (see below). |
+| Trial expired | `TRIAL` → `LOCKED` | Read-only immediately (middleware). The `lock_expired_trials` command sets `LOCKED` and `locked_at` (run by hand). |
+| Locked for more than `settings.LOCKED_PERIOD_DAYS` | account deleted | `purge_locked_accounts` (run by hand) deletes the account completely (see below). Until then the account stays read-only. The owner can also ask for deletion earlier. |
 | Subscribed again at any time before the purge | `ACTIVE` | Checkout sets `ACTIVE` and clears `locked_at`. Nothing was deleted, so the full history and all functions are back. |
 
-#### Scheduled commands
+#### Maintenance commands (run by hand)
 
-They are defined in `cron.json` and run daily on **Scalingo** (the scheduler
-picks up `cron.json` on deploy). The order of the lock and purge jobs matters:
+Nothing is scheduled: the Heroku deployment is a portfolio project without a
+scheduler. Run the commands by hand when needed, e.g.
+`heroku run python manage.py purge_locked_accounts`. The legal texts say so:
+data is deleted when the owner asks for it or in a clean-up run started by
+hand ("Bereinigung"), never before the periods below. Run the lock command
+before the purge:
 
-| Time | Command | Purpose |
+| Order | Command | Purpose |
 |---|---|---|
-| 01:00 | `lock_expired_trials` | Locks `TRIAL` accounts whose `trial_end_date` has passed. |
-| 02:00 | `purge_locked_accounts` | Deletes expired locked accounts and expired consent archive rows. |
-| 02:30 | `purge_incomplete_signups` | Deletes signups that never got an account (see [Unfinished signups](#unfinished-signups)). |
-| 03:00 | `clearsessions` | Django's own command: deletes expired sessions from the database. |
-| 09:00 | `send_trial_onboarding_emails` | Sends the owner of each running trial a personal onboarding email on day `TRIAL_ONBOARDING_EMAIL_DAY` (7) of the trial: welcome, days since start, days left, link to the plans. Missed runs are caught up for `TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS` (2) more days. `Account.trial_onboarding_email_sent_at` makes sure it goes out only once. |
+| 1 | `lock_expired_trials` | Locks `TRIAL` accounts whose `trial_end_date` has passed. |
+| 2 | `purge_locked_accounts` | Deletes expired locked accounts and expired consent archive rows. |
+| 3 | `purge_incomplete_signups` | Deletes signups that never got an account (see [Unfinished signups](#unfinished-signups)). |
+| 4 | `clearsessions` | Django's own command: deletes expired sessions from the database. |
+| - | `send_trial_onboarding_emails` | Sends the owner of each running trial a personal onboarding email on day `TRIAL_ONBOARDING_EMAIL_DAY` (7) of the trial: welcome, days since start, days left, link to the plans. Missed days are caught up for `TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS` (2) more days. `Account.trial_onboarding_email_sent_at` makes sure it goes out only once. Without a daily run most trials never get it. |
+
+When one account, signup or email fails, a command logs the error and carries
+on with the others. At the end it exits with an error (exit code 1) that names
+what failed, so the run does not look successful.
 
 #### Read-only phase (`LOCKED`)
 
 `AccountAccessMiddleware` treats an account as read-only if it is `LOCKED`, or
 `TRIAL` with an expired `trial_end_date` (so there is no write-access gap
-before the nightly job runs).
+before `lock_expired_trials` runs).
 
 - Owner and staff can still sign in and **view** everything (`GET`, `HEAD`,
   `OPTIONS`). Any write (`POST`, `PUT`, `PATCH`, `DELETE`) is blocked with a
@@ -377,7 +385,7 @@ The `data_purged_at` field is no longer used.
 
 `lock_expired_trials` sets `locked_at` to the time of locking, not to the trial
 end date. A trial that expired long ago therefore still gets the full
-`LOCKED_PERIOD_DAYS` in read-only mode instead of being deleted the same night.
+`LOCKED_PERIOD_DAYS` in read-only mode instead of being deleted in the same run.
 
 #### Unfinished signups
 
@@ -593,13 +601,14 @@ rows (with their Stripe price IDs) in `/admin`, or keep them in
 
 ---
 
-## Deployment (Scalingo)
+## Deployment (Heroku)
 
-The application is deployed and hosted on **Scalingo**, with **PostgreSQL**
-provided as a Scalingo add-on:
+The application runs on **Heroku** (Common Runtime, EU region). The
+**PostgreSQL** database is on **Neon** (free plan, region AWS Frankfurt,
+`aws-eu-central-1`):
 
-- `DATABASE_URL` is supplied by the PostgreSQL add-on and parsed via
-  `dj_database_url.parse()` in `settings.py`.
+- `DATABASE_URL` is a Heroku config var holding the Neon connection string,
+  parsed via `dj_database_url.parse()` in `settings.py`.
 - WhiteNoise serves static assets directly from the Django app, so no
   separate static file host is required. In production (no `DEVELOPMENT`),
   `collectstatic` stores hashed, gzip-compressed copies
@@ -608,26 +617,18 @@ provided as a Scalingo add-on:
   error, which `StaticReferenceTests` in `pages/tests.py` catches.
 - `gunicorn` is included in `requirements.txt` as the production WSGI
   server (`web` in the `Procfile`).
-- After each deploy, the `postdeploy` entry of the `Procfile` runs
-  `bin/post_deploy.sh`, which applies the migrations.
-- These management commands run daily via **Scalingo Scheduler**. They are
-  defined in `cron.json` (read on deploy), in this order:
-  - `lock_expired_trials` (01:00) — locks `TRIAL` accounts whose trial has ended
-  - `purge_locked_accounts` (02:00) — deletes accounts that have been `LOCKED`
-    for more than `LOCKED_PERIOD_DAYS`, and expired consent archive rows
-  - `purge_incomplete_signups` (02:30) — deletes signups without an account
-    after `INCOMPLETE_SIGNUP_RETENTION_DAYS` without a login
-  - `clearsessions` (03:00) — deletes expired sessions
-  - `send_trial_onboarding_emails` (09:00) — sends the day-7 onboarding email
-    to trial owners
-  - When one account, signup or email fails, the command logs the error and
-    carries on with the others. At the end it exits with an error (exit
-    code 1) that names what failed, so the run does not look successful.
-  - Check the Scalingo dashboard after a deploy that all jobs are listed (see
-    [Data Retention / GDPR Purge](#data-retention--gdpr-purge)).
+- Before each release goes live, the `release` entry of the `Procfile` runs
+  `bin/post_deploy.sh`, which applies the migrations (and pings IndexNow
+  when `INDEXNOW_KEY` is set). A failed migration stops the release.
+- Heroku sets `DYNO` in every dyno. `settings.py` then takes the client IP
+  from the last `X-Forwarded-For` entry, the one Heroku's router adds;
+  elsewhere it reads `X-Real-IP` (see `profiles.utils.get_client_ip`).
+- Nothing is scheduled: the management commands in
+  [Maintenance commands](#maintenance-commands-run-by-hand) are run by hand
+  with `heroku run`.
 - Production-only settings (SSL redirect, HSTS, secure cookies, Sentry) are
   gated on the **absence** of a `DEVELOPMENT` environment variable — ensure
-  it is **not** set on the Scalingo app.
+  it is **not** set on the Heroku app.
 
 ---
 

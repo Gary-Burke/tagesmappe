@@ -417,13 +417,15 @@ TRIAL_DAYS = 30
 TRIAL_MAX_SEATS = 5
 
 # Day of the trial on which the owner gets the personal onboarding email
-# (send_trial_onboarding_emails, run daily). Missed runs are caught up for
-# TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS more days, then the email is skipped
-# so it never arrives late with an outdated "first week" message.
+# (send_trial_onboarding_emails, run by hand: nothing is scheduled).
+# Missed days are caught up for TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS more
+# days, then the email is skipped so it never arrives late with an
+# outdated "first week" message.
 TRIAL_ONBOARDING_EMAIL_DAY = 7
 TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS = 2
 
-# How long an account stays LOCKED before its data is purged.
+# How long an account stays LOCKED at least before purge_locked_accounts
+# (run by hand) may delete it. Also the Data Act retrieval period.
 # This number is written into the legal texts (hashed, so they cannot read
 # it from here). Update legal/templates/legal/avv_text.html,
 # service_description_text.html and gdpr_text.html (and the tests in
@@ -431,7 +433,7 @@ TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS = 2
 LOCKED_PERIOD_DAYS = 30
 
 # django-axes keeps login records (username = email, IP address, user
-# agent) for brute-force protection. The daily purge_locked_accounts run
+# agent) for brute-force protection. purge_locked_accounts (run by hand)
 # deletes records older than this, and those of purged accounts right away.
 # Also written into the legal texts (see above): update them on any change.
 LOGIN_LOG_RETENTION_DAYS = 30

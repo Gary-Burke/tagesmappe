@@ -37,8 +37,9 @@ class Command(BaseCommand):
         "LOCKED for longer than settings.LOCKED_PERIOD_DAYS completely "
         "(all profiles and users, attendance data, business details and "
         "the Account row itself), and removes consent archive rows and "
-        "django-axes login records past their retention period. Intended "
-        "to run daily via a scheduled task (e.g. Scalingo Scheduler)."
+        "django-axes login records past their retention period. Not "
+        "scheduled: run it by hand (heroku run python manage.py "
+        "purge_locked_accounts)."
     )
 
     def handle(self, *args, **options):

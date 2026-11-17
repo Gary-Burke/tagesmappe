@@ -18,8 +18,9 @@ class Command(BaseCommand):
         "TRIAL account that started settings.TRIAL_ONBOARDING_EMAIL_DAY "
         "days ago (catching up missed runs for "
         "settings.TRIAL_ONBOARDING_EMAIL_CATCH_UP_DAYS more days). Each "
-        "account gets it once (trial_onboarding_email_sent_at). Intended "
-        "to run daily via a scheduled task (e.g. Scalingo Scheduler)."
+        "account gets it once (trial_onboarding_email_sent_at). Not "
+        "scheduled: run it by hand (heroku run python manage.py "
+        "send_trial_onboarding_emails)."
     )
 
     def handle(self, *args, **options):
